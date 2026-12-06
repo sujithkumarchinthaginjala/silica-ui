@@ -2,6 +2,12 @@
 
 All elements use Shadow DOM and register themselves on import. Boolean attributes are enabled by their presence. Set `data-theme` on `html` to `light` or `dark`. Component surfaces remain transparent in both themes during the palette review.
 
+## Accordion
+
+Import `spatial-glass-ui/accordion` (or `src/components/ui-accordion.js`), which registers `ui-accordion` and `ui-accordion-item` and exports `UiAccordion` and `UiAccordionItem`.
+
+`ui-accordion` observes `variant` (`separated`, `flush`), `size` (`sm`, `md`, `lg` aligned to `38/46/54px` triggers), `multiple`, and `speed`. Child `ui-accordion-item` elements observe `value`, `heading`, `meta`, `open`, and `disabled`. Supports `ArrowUp`, `ArrowDown`, `Home`, and `End` keyboard navigation skipping disabled rows, and emits bubbling composed `ui-accordion-change` (`{ accordionId, value, open, openValues }`). Demo: `demos/accordion.html`.
+
 ## Button
 
 `ui-button` accepts slotted label content and observes `size`, `variant`, `loading`, `disabled`, and `type`. Sizes are `sm`, `md`, `lg`; `accent` selects the accent variant. Loading disables the internal button and sets `aria-busy`. Normal click events bubble from the internal button. Native form submission through the custom-element host has not been established.

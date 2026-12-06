@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Split-Deck &amp; Flush Accordion — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+.size-row { margin:20px 0; } .size-row>span { display:block; margin-bottom:8px; }
+pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px 90px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
+@media(forced-colors:active) { .card,button,select { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- accordion-module -->
+<script type="module" src="../src/components/ui-accordion.js"></script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Optical Accordion</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+
+<main>
+<div class="eyebrow">Disclosure &amp; hierarchy</div>
+<h1>Plates that elevate and unfold.</h1>
+<p class="intro">Split-deck and flush-stack optical accordions with GSAP optical focus-in unfolding, magnetic hover glide, calm sibling softening, and Three.js vertical light waves on the shared SpatialGlassEngine.</p>
+
+<section class="card">
+  <h2>Accordion playground</h2>
+  <p class="small">Switch between separated split-deck and elevated flush-stack variants, or navigate triggers with ArrowUp, ArrowDown, Home, and End.</p>
+  <div class="controls config">
+    <label>Variant<select id="variant"><option value="separated" selected>Separated (Split deck)</option><option value="flush">Flush (Elevated stack)</option></select></label>
+    <label>Size<select id="size"><option value="sm">Small (38px)</option><option value="md" selected>Medium (46px)</option><option value="lg">Large (54px)</option></select></label>
+    <label><input type="checkbox" id="multiple"> Multiple open</label>
+  </div>
+
+  <ui-accordion id="playground" variant="separated" size="md">
+    <ui-accordion-item value="optics" heading="Optical glass & shared engine" meta="01" open>
+      <p>Scissor-tested Three.js vertical unfolding waves and pointer Fresnel bevels run on the shared <code>SpatialGlassEngine</code> with automatic CSS fallback.</p>
+    </ui-accordion-item>
+    <ui-accordion-item value="motion" heading="Synchronized GSAP elevation" meta="02">
+      <p>Closed rows share a calm resting state with a magnetic hover glide while active rows lift cleanly in flush stack mode.</p>
+    </ui-accordion-item>
+    <ui-accordion-item value="keyboard" heading="WAI-ARIA keyboard navigation" meta="03">
+      <p>Press ArrowUp, ArrowDown, Home, or End between headers; disabled items are skipped automatically.</p>
+    </ui-accordion-item>
+    <ui-accordion-item value="locked" heading="Maintenance lock window" meta="04" disabled>
+      <p>Unavailable while maintenance lock is active.</p>
+    </ui-accordion-item>
+  </ui-accordion>
+
+  <div class="actions">
+    <button id="expand-first" type="button" class="primary">Expand first</button>
+    <button id="collapse-all" type="button">Collapse all</button>
+  </div>
+  <p id="acc-status" class="small" role="status">Open: optics</p>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Event inspector</h2>
+    <pre id="events" aria-live="polite">Expand or collapse an item to inspect ui-accordion-change.</pre>
+  </section>
+  <section class="card">
+    <h2>Flush stack preview</h2>
+    <ui-accordion id="flush-example" variant="flush" size="sm">
+      <ui-accordion-item value="env" heading="Environment variables" meta="12 ms" open>
+        <p>Variables are sealed and synced per deploy context.</p>
+      </ui-accordion-item>
+      <ui-accordion-item value="hooks" heading="Pre-deploy hooks" meta="Pass">
+        <p>Smoke and accessibility checks ran cleanly before promotion.</p>
+      </ui-accordion-item>
+    </ui-accordion>
+  </section>
+</div>
+
+<section class="card section">
+  <h2>Shared sizing</h2>
+  <p class="small">Accordion triggers inherit the 38 / 46 / 54px minimum height scale from <code>control-sizes.js</code>.</p>
+  <div id="sizes">
+    <div class="size-row"><span class="small">SM (38px)</span><ui-accordion size="sm"><ui-accordion-item value="s1" heading="Compact row trigger" meta="SM"></ui-accordion-item></ui-accordion></div>
+    <div class="size-row"><span class="small">MD (46px — default)</span><ui-accordion size="md"><ui-accordion-item value="m1" heading="Standard row trigger" meta="MD"></ui-accordion-item></ui-accordion></div>
+    <div class="size-row"><span class="small">LG (54px)</span><ui-accordion size="lg"><ui-accordion-item value="l1" heading="Spacious row trigger" meta="LG"></ui-accordion-item></ui-accordion></div>
+  </div>
+</section>
+
+<section class="card section">
+  <div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div>
+  <pre id="snippet"></pre>
+</section>
+
+<section class="card section">
+  <h2>API &amp; standards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Surface</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td>Elements</td><td><code>ui-accordion</code> container orchestrating direct <code>ui-accordion-item</code> children (<code>spatial-glass-ui/accordion</code>).</td></tr>
+        <tr><td>Attributes / properties</td><td>Accordion: <code>variant</code> (<code>separated</code>, <code>flush</code>), <code>size</code> (<code>sm</code>, <code>md</code>, <code>lg</code>), <code>multiple</code>, <code>speed</code>. Item: <code>value</code>, <code>heading</code>, <code>meta</code>, <code>open</code>, <code>disabled</code>.</td></tr>
+        <tr><td>Events &amp; methods</td><td>Emits bubbling composed <code>ui-accordion-change</code> (<code>{ accordionId, value, open, openValues }</code>). Items expose <code>focusTrigger()</code>.</td></tr>
+        <tr><td>Keyboard &amp; ARIA</td><td>Trigger buttons set <code>aria-expanded</code> and <code>aria-controls</code>; regions carry <code>role="region"</code> and <code>aria-labelledby</code> within the same shadow tree. <code>ArrowUp</code>, <code>ArrowDown</code>, <code>Home</code>, and <code>End</code> navigate enabled triggers.</td></tr>
+        <tr><td>Styling &amp; parts</td><td>Inherits <code>--ui-primary</code>, <code>--ui-font-sans</code>, <code>--ui-motion-speed</code>, and shared <code>--ui-control-*</code> sizing tokens. Parts: accordion <code>base</code>; item <code>item</code>, <code>trigger</code>, <code>meta</code>, <code>heading</code>, <code>icon</code>, <code>panel</code>, <code>content</code>.</td></tr>
+        <tr><td>Engineering</td><td>Lazy per-document <code>adoptedStyleSheets</code> with fallback, SSR-safe base class, <code>delegatesFocus</code>, property upgrades, <code>ElementInternals</code> states (<code>open</code>, <code>disabled</code>, <code>flush</code>, <code>multiple</code>), reduced motion, forced colors, and unified WebGL cleanup.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<script type="module">
+customElements.whenDefined('ui-accordion').then(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const acc = $('playground');
+  const params = new URLSearchParams(location.search);
+  $('theme').value = params.get('theme') === 'dark' ? 'dark' : 'light';
+  if (['0.4', '0.8', '1.2'].includes(params.get('speed'))) $('speed').value = params.get('speed');
+
+  const colors = {
+    teal: ['#0d7a73', '#38e0ce'],
+    vermilion: ['#d94414', '#ff7a45'],
+    cobalt: ['#1b4dff', '#6e9bff'],
+    jade: ['#0f7b4b', '#34d399']
+  };
+
+  function palette() {
+    if ($('palette').value === 'iris') root.style.removeProperty('--ui-primary');
+    else root.style.setProperty('--ui-primary', colors[$('palette').value][root.dataset.theme === 'dark' ? 1 : 0]);
+  }
+
+  function theme() {
+    root.dataset.theme = $('theme').value;
+    palette();
+  }
+  theme();
+
+  $('theme').addEventListener('change', theme);
+  $('palette').addEventListener('change', palette);
+  new MutationObserver(() => {
+    if ($('theme').value !== root.dataset.theme) {
+      $('theme').value = root.dataset.theme;
+      palette();
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  root.style.setProperty('--ui-motion-speed', $('speed').value);
+  $('speed').addEventListener('change', () => root.style.setProperty('--ui-motion-speed', $('speed').value));
+  $('grid').addEventListener('change', e => root.classList.toggle('grid', e.target.checked));
+
+  function syncStatus() {
+    const openVals = acc.items.filter(i => i.open).map(i => i.value);
+    $('acc-status').textContent = openVals.length ? `Open: ${openVals.join(', ')}` : 'All items collapsed';
+  }
+
+  function syncSnippet() {
+    const attrs = [
+      `variant="${acc.variant}"`,
+      `size="${acc.size}"`,
+      acc.multiple ? 'multiple' : ''
+    ].filter(Boolean).join(' ');
+
+    $('snippet').textContent = `import 'spatial-glass-ui/accordion';\n\n<ui-accordion ${attrs}>\n  <ui-accordion-item value="optics" heading="Optical glass & shared engine" meta="01" open>\n    <p>Refractive WebGL bevels powered by SpatialGlassEngine.</p>\n  </ui-accordion-item>\n  <ui-accordion-item value="motion" heading="Synchronized GSAP elevation" meta="02">\n    <p>Fluid height morphing and optical focus-in.</p>\n  </ui-accordion-item>\n</ui-accordion>`;
+  }
+
+  $('variant').addEventListener('change', e => {
+    acc.variant = e.target.value;
+    syncSnippet();
+  });
+
+  $('size').addEventListener('change', e => {
+    acc.size = e.target.value;
+    syncSnippet();
+  });
+
+  $('multiple').addEventListener('change', e => {
+    acc.multiple = e.target.checked;
+    syncSnippet();
+  });
+
+  $('expand-first').addEventListener('click', () => {
+    const first = acc.items[0];
+    if (first && !first.open) {
+      if (!acc.multiple) acc.items.forEach(i => { if (i !== first && i.open) i.open = false; });
+      first.open = true;
+    }
+    syncStatus();
+  });
+
+  $('collapse-all').addEventListener('click', () => {
+    acc.items.forEach(i => { i.open = false; });
+    syncStatus();
+  });
+
+  acc.addEventListener('ui-accordion-change', e => {
+    $('events').textContent = JSON.stringify({ event: 'ui-accordion-change', ...e.detail }, null, 2);
+    syncStatus();
+    syncSnippet();
+  });
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Select the example to copy';
+    }
+  });
+
+  syncStatus();
+  syncSnippet();
+});
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.js",
     "./spatial-glass": "./src/components/spatial-glass.js",
+    "./accordion": "./src/components/ui-accordion.js",
     "./button": "./src/components/ui-button.js",
     "./card": "./src/components/ui-card.js",
     "./carousel": "./src/components/ui-carousel.js",
@@ -29,7 +30,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test",
-    "check": "node --check index.js && node --check src/index.js && node --check src/components/spatial-glass.js && node --check src/components/ui-button.js && node --check src/components/ui-card.js && node --check src/components/ui-carousel.js && node --check src/components/ui-dropdown.js && node --check src/components/ui-input.js && node --check src/components/ui-modal.js && node --check src/components/ui-tabs.js && node --check src/components/ui-stepper.js && node --check src/components/notify-glass.js && node --check src/components/ui-snackbar.js && node --check src/components/ui-toast.js"
+    "check": "node --check index.js && node --check src/index.js && node --check src/components/spatial-glass.js && node --check src/components/ui-accordion.js && node --check src/components/ui-button.js && node --check src/components/ui-card.js && node --check src/components/ui-carousel.js && node --check src/components/ui-dropdown.js && node --check src/components/ui-input.js && node --check src/components/ui-modal.js && node --check src/components/ui-tabs.js && node --check src/components/ui-stepper.js && node --check src/components/notify-glass.js && node --check src/components/ui-snackbar.js && node --check src/components/ui-toast.js"
   },
   "dependencies": {
     "gsap": "3.12.5",

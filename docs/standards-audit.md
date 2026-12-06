@@ -59,6 +59,12 @@ The card defaults to Iris Blue (`#3949CC`) and Sapphire Blue (`#648DFF`) OKLCH t
 
 Form association and Popover API requirements do not apply: `ui-card` is a layout/action slab rather than a form field or floating overlay. Screen-reader and cross-browser verification remain open before any WCAG conformance claim.
 
+## Optical Accordion
+
+`src/components/ui-accordion.js` is the canonical implementation for `ui-accordion` and `ui-accordion-item` (renamed from `ui-accordion-component.js`), running on `getSpatialGlassEngine('surface')` (`src/components/spatial-glass.js`) and `control-sizes.js` (`38px` / `46px` / `54px` trigger minimum heights).
+
+It defaults to Iris Blue (`#3949CC`) and Sapphire Blue (`#648DFF`) OKLCH tokens, avoids top-level DOM/CSSStyleSheet/WebGL access, exposes `delegatesFocus: true`, reflected properties with `upgradeProperty` guards, `ElementInternals` states (`open`, `disabled`, `flush`, `multiple`), same-shadow `aria-controls`/`aria-labelledby` IDs, `ArrowUp`/`ArrowDown`/`Home`/`End` navigation skipping disabled items, `prefers-reduced-motion`, `forced-colors`, and full teardown on disconnect. Screen-reader and cross-browser verification remain open before any WCAG conformance claim.
+
 ## Morphing Modal & Optical Depth Carousel
 
 `src/components/ui-modal.js` (renamed from `ui_modal_component.js`) and `src/components/ui-carousel.js` (renamed from `ui_carousel_component.js`) run on the shared `SpatialGlassEngine` (`src/components/spatial-glass.js`). `<ui-modal>` instantiates `SpatialGlassEngine` against its Top-Layer `<dialog>` canvas (`ownsCanvas: false`) on open and disposes it when closed; `<ui-carousel>` registers its active card frame and scrub lens onto `getSpatialGlassEngine('surface')`.

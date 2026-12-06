@@ -23,7 +23,7 @@ The studio sidebar opens the developer showcases. Each `demos/ui-*-docs.html` fi
 
 The current build produces the studio and demos. A publishable library build and release pipeline are still needed.
 
-Available elements: `ui-button`, `ui-card`, `ui-carousel`, `ui-carousel-slide`, `ui-dropdown`, `ui-input`, `ui-modal`, `ui-modal-view`, `ui-tabs`, `ui-tab-panel`, `ui-stepper`, `ui-step`, `ui-step-panel`, `ui-snackbar`, `ui-toast`, and `ui-toast-stack`. The toggle described in the blueprint is not yet present. Set `data-theme="dark"` or `data-theme="light"` on the root HTML element. Consumers may supply the Liter font and override supported `--ui-*` variables.
+Available elements: `ui-accordion`, `ui-accordion-item`, `ui-button`, `ui-card`, `ui-carousel`, `ui-carousel-slide`, `ui-dropdown`, `ui-input`, `ui-modal`, `ui-modal-view`, `ui-tabs`, `ui-tab-panel`, `ui-stepper`, `ui-step`, `ui-step-panel`, `ui-snackbar`, `ui-toast`, and `ui-toast-stack`. The toggle described in the blueprint is not yet present. Set `data-theme="dark"` or `data-theme="light"` on the root HTML element. Consumers may supply the Liter font and override supported `--ui-*` variables.
 
 ## Release status
 

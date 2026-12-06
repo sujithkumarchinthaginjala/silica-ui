@@ -111,3 +111,7 @@ writeFileSync(new URL('../demos/ui-carousel-demo.html',import.meta.url), carouse
 const modalSource = spatialGlass + '\n' + stripCdnAndCoreImports(read('src/components/ui-modal.js'));
 const modalDemo = read('demos/modal.html').replace('<script type="module" src="../src/components/ui-modal.js"></script>', moduleTag(modalSource));
 writeFileSync(new URL('../demos/ui-modal-demo.html',import.meta.url), modalDemo);
+
+const accordionSource = spatialGlass + '\n' + controlSizes + '\n' + stripCdnAndCoreImports(read('src/components/ui-accordion.js'));
+const accordionDemo = read('demos/accordion.html').replace('<script type="module" src="../src/components/ui-accordion.js"></script>', moduleTag(accordionSource));
+writeFileSync(new URL('../demos/ui-accordion-demo.html',import.meta.url), accordionDemo);

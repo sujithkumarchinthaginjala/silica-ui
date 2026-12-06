@@ -1,4 +1,5 @@
 const routes = new Map([
+  ['accordion', 'Accordion'],
   ['button', 'Button'],
   ['card', 'Card'],
   ['carousel', 'Carousel'],
@@ -25,7 +26,7 @@ function applySettings() {
     root.style.setProperty('--ui-motion-speed', speed.value);
   }
   const settings = new URLSearchParams({ theme: theme.value, speed: speed.value });
-  const mode = ['stepper', 'snackbar', 'toast', 'card', 'carousel', 'modal'].includes(current) ? 'demo' : 'docs';
+  const mode = ['stepper', 'snackbar', 'toast', 'card', 'carousel', 'modal', 'accordion'].includes(current) ? 'demo' : 'docs';
   standalone.href = `./demos/ui-${current}-${mode}.html?${settings}`;
 }
 
