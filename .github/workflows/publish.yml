@@ -1,0 +1,62 @@
+name: Publish to npm
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Update npm for OIDC Trusted Publishing
+        run: npm install -g npm@latest
+
+      - name: Enforce strict version rules
+        run: |
+          PKG_NAME=$(node -p "require('./package.json').name")
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          ESCAPED_VERSION=${PKG_VERSION//./\\.}
+          COMMIT_MSG=$(git log -1 --pretty=%B)
+
+          echo "Package: ${PKG_NAME}@${PKG_VERSION}"
+          echo "Commit message: ${COMMIT_MSG}"
+
+          # Rule 1: Commit message must include the exact package.json version
+          if ! printf '%s\n' "$COMMIT_MSG" | grep -Eq "(^|[^0-9.])v?${ESCAPED_VERSION}([^0-9.]|$)"; then
+            echo "::error::Commit message must include version v${PKG_VERSION} (matching package.json)."
+            exit 1
+          fi
+
+          # Rule 2: Version must not already exist on npm
+          if npm view "${PKG_NAME}@${PKG_VERSION}" version >/dev/null 2>&1; then
+            echo "::error::Version ${PKG_VERSION} is already published on npm. Bump package.json before merging."
+            exit 1
+          fi
+
+          echo "Strict version checks passed. Proceeding to publish ${PKG_NAME}@${PKG_VERSION}."
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify syntax
+        run: npm run check
+
+      - name: Build package
+        run: npm run build
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public
