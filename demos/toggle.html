@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toggle · Spatial Glass UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" src="../src/components/ui-toggle.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --bg: #ffffff;
+      --bg-card: #f8f9fc;
+      --bg-grid: rgba(15, 23, 42, 0.045);
+      --ink: #0f172a;
+      --ink-muted: #526077;
+      --line: rgba(15, 23, 42, 0.10);
+      --accent: oklch(0.479254 0.201039 271.0724);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #070a10;
+      --bg-card: #0e131e;
+      --bg-grid: rgba(255, 255, 255, 0.045);
+      --ink: #eef2ff;
+      --ink-muted: #8b9bb4;
+      --line: rgba(255, 255, 255, 0.11);
+      --accent: oklch(0.668762 0.174564 266.802);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .stage-grid {
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 28px 96px;
+      display: grid;
+      gap: 32px;
+    }
+
+    header.hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      line-height: 1.05;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--ink-muted);
+      max-width: 580px;
+      font-size: 0.96rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .swatch-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch[aria-pressed="true"] {
+      border-color: var(--ink);
+      transform: scale(1.12);
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .panel {
+      grid-column: span 12;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .panel.half { grid-column: span 6; }
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .panel-title { font-size: 0.98rem; font-weight: 600; margin: 0; }
+    .panel-note { font-size: 0.78rem; color: var(--ink-muted); }
+
+    .stage {
+      padding: 24px;
+      border-radius: 14px;
+      border: 1px dashed var(--line);
+      display: grid;
+      gap: 18px;
+      align-content: start;
+      background: var(--bg);
+    }
+
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .controls-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .event-log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: 92px;
+      max-height: 180px;
+      overflow: auto;
+      display: grid;
+      gap: 4px;
+      align-content: start;
+    }
+
+    .log-entry { color: var(--ink-muted); }
+    .log-entry strong { color: var(--accent); font-weight: 600; }
+
+    .code-wrap { position: relative; }
+    pre.code {
+      margin: 0;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #0b101b;
+      color: #dbe4ff;
+      font-size: 0.78rem;
+      overflow: auto;
+      line-height: 1.55;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font: inherit;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    table.api {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    table.api th, table.api td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    table.api th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Spatial Glass · Binary Switch</div>
+        <h1>&lt;ui-toggle&gt;</h1>
+        <p class="subtitle">
+          Form-associated optical glass switch with liquid-droplet GSAP physics, direct drag-to-toggle, OKLCH chromatic orb refraction, and <code>capsule</code> / <code>rail</code> silhouettes.
+        </p>
+      </div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Theme">
+          <button type="button" data-theme-btn="light" aria-pressed="true">Light</button>
+          <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+        </div>
+        <div class="seg" role="group" aria-label="Animation speed">
+          <button type="button" data-speed-btn="0.4" aria-pressed="false">Fast</button>
+          <button type="button" data-speed-btn="0.8" aria-pressed="true">Default</button>
+          <button type="button" data-speed-btn="1.4" aria-pressed="false">Slow</button>
+        </div>
+        <div class="swatch-row" role="group" aria-label="Accent color">
+          <button type="button" class="swatch" data-accent="iris" aria-pressed="true" title="Iris Blue" style="background: oklch(0.479254 0.201039 271.0724);"></button>
+          <button type="button" class="swatch" data-accent="teal" aria-pressed="false" title="Teal" style="background: #0d9488;"></button>
+          <button type="button" class="swatch" data-accent="vermilion" aria-pressed="false" title="Vermilion" style="background: #ea580c;"></button>
+          <button type="button" class="swatch" data-accent="cobalt" aria-pressed="false" title="Cobalt" style="background: #2563eb;"></button>
+          <button type="button" class="swatch" data-accent="jade" aria-pressed="false" title="Jade" style="background: #16a34a;"></button>
+        </div>
+        <button type="button" class="pill-btn" id="gridBtn" aria-pressed="false">Refraction grid</button>
+      </div>
+    </header>
+
+    <section class="section-grid">
+      <div class="panel half">
+        <div class="panel-head">
+          <h2 class="panel-title">Silhouettes, Sizes &amp; Label Placement</h2>
+          <span class="panel-note">Click or drag thumb · <code>capsule</code> · <code>rail</code> · <code>sm/md/lg</code></span>
+        </div>
+        <div class="stage" id="primaryStage">
+          <div class="row-wrap">
+            <ui-toggle id="heroToggle" name="approval" size="sm">Small (sm)</ui-toggle>
+            <ui-toggle id="mdToggle" name="spatial" size="md" checked>Medium (md)</ui-toggle>
+            <ui-toggle id="lgToggle" size="lg" shape="rail" label-position="left" checked>Large Rail (left)</ui-toggle>
+          </div>
+          <div class="row-wrap">
+            <ui-toggle shape="rail" name="railOff">Floating rail</ui-toggle>
+            <ui-toggle disabled>Disabled off</ui-toggle>
+            <ui-toggle disabled checked>Disabled on</ui-toggle>
+          </div>
+          <div class="controls-inline">
+            <button type="button" class="pill-btn" id="toggleShapeBtn">Switch md shape (capsule/rail)</button>
+            <button type="button" class="pill-btn" id="programToggleBtn">Toggle md programmatically</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel half">
+        <div class="panel-head">
+          <h2 class="panel-title">Native Form Participation &amp; Validation</h2>
+          <span class="panel-note"><code>FormData</code> · <code>required</code> · <code>form.reset()</code></span>
+        </div>
+        <form id="toggleForm" class="stage">
+          <ui-toggle name="guardrail" value="enabled" required>Require human approval guardrail</ui-toggle>
+          <ui-toggle name="autosync" value="on" checked>Auto-sync glass refraction shaders</ui-toggle>
+          <div class="controls-inline">
+            <button type="submit" class="pill-btn">Submit Form</button>
+            <button type="reset" class="pill-btn">Reset Form</button>
+          </div>
+          <div id="formOut" class="panel-note">Submit or reset to inspect native <code>FormData</code> entries.</div>
+        </form>
+      </div>
+
+      <div class="panel half">
+        <div class="panel-head">
+          <h2 class="panel-title">Event Inspector</h2>
+          <span class="panel-note"><code>ui-toggle-change</code> &amp; <code>change</code></span>
+        </div>
+        <div class="event-log" id="eventLog" aria-live="polite">
+          <div class="log-entry">Click, drag, or press Space/Enter on any switch above...</div>
+        </div>
+      </div>
+
+      <div class="panel half">
+        <div class="panel-head">
+          <h2 class="panel-title">Use your component</h2>
+          <span class="panel-note">Copy-ready markup</span>
+        </div>
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+          <pre class="code" id="snippet">&lt;script type="module" src="../src/components/ui-toggle.js"&gt;&lt;/script&gt;
+
+&lt;ui-toggle name="approval" checked&gt;Human-in-the-Loop Gate&lt;/ui-toggle&gt;
+&lt;ui-toggle size="lg" shape="rail" label-position="left"&gt;Spatial Mode&lt;/ui-toggle&gt;</pre>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">API &amp; Standards Summary</h2>
+          <span class="panel-note">Form-associated · CustomStateSet · Direct drag physics</span>
+        </div>
+        <table class="api">
+          <thead>
+            <tr>
+              <th>Attribute / Prop</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td>ON/OFF state; updates <code>:state(checked)</code> and submits <code>value</code> in <code>FormData</code>.</td></tr>
+            <tr><td><code>shape</code></td><td><code>'capsule' | 'rail'</code></td><td><code>'capsule'</code></td><td>Full optical glass capsule or floating recessed rail track.</td></tr>
+            <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>Scales track/orb geometry and aligns label row height to <code>controlSizes</code>.</td></tr>
+            <tr><td><code>label-position</code></td><td><code>'right' | 'left'</code></td><td><code>'right'</code></td><td>Places slotted text before or after the switch track.</td></tr>
+            <tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Participates in native constraint validation via <code>ElementInternals</code>.</td></tr>
+            <tr><td><code>speed</code></td><td><code>number</code></td><td><code>0.8</code></td><td>Scales GSAP liquid droplet stretch and WebGL sweep timing.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    customElements.whenDefined('ui-toggle').then(() => {
+      const root = document.documentElement;
+      const accents = {
+        iris: { light: 'oklch(0.479254 0.201039 271.0724)', dark: 'oklch(0.668762 0.174564 266.802)' },
+        teal: { light: '#0d9488', dark: '#2dd4bf' },
+        vermilion: { light: '#ea580c', dark: '#fb923c' },
+        cobalt: { light: '#2563eb', dark: '#60a5fa' },
+        jade: { light: '#16a34a', dark: '#4ade80' },
+      };
+      let currentAccent = 'iris';
+
+      function applyAccent() {
+        const mode = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const val = accents[currentAccent][mode];
+        root.style.setProperty('--accent', val);
+        root.style.setProperty('--ui-primary', val);
+        root.style.setProperty('--ui-accent', val);
+      }
+
+      document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.themeBtn;
+          root.setAttribute('data-theme', theme);
+          document.querySelectorAll('[data-theme-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          applyAccent();
+        });
+      });
+
+      document.querySelectorAll('[data-speed-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const speed = btn.dataset.speedBtn;
+          document.querySelectorAll('[data-speed-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          document.querySelectorAll('ui-toggle').forEach((el) => el.setAttribute('speed', speed));
+        });
+      });
+
+      document.querySelectorAll('[data-accent]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentAccent = btn.dataset.accent;
+          document.querySelectorAll('[data-accent]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          applyAccent();
+        });
+      });
+
+      const gridBtn = document.getElementById('gridBtn');
+      gridBtn.addEventListener('click', () => {
+        const next = gridBtn.getAttribute('aria-pressed') !== 'true';
+        gridBtn.setAttribute('aria-pressed', String(next));
+        document.querySelectorAll('.stage').forEach((s) => s.classList.toggle('stage-grid', next));
+      });
+
+      const mdToggle = document.getElementById('mdToggle');
+      document.getElementById('toggleShapeBtn').addEventListener('click', () => {
+        mdToggle.shape = mdToggle.shape === 'rail' ? 'capsule' : 'rail';
+      });
+      document.getElementById('programToggleBtn').addEventListener('click', () => {
+        mdToggle.toggle('button');
+      });
+
+      const logEl = document.getElementById('eventLog');
+      function log(msg) {
+        const item = document.createElement('div');
+        item.className = 'log-entry';
+        item.innerHTML = msg;
+        logEl.prepend(item);
+        while (logEl.children.length > 10) logEl.lastElementChild.remove();
+      }
+
+      document.addEventListener('ui-toggle-change', (e) => {
+        const d = e.detail;
+        log(`<strong>ui-toggle-change</strong> · name="${d.name}" · checked=${d.checked} · trigger=${d.trigger}`);
+      });
+
+      const form = document.getElementById('toggleForm');
+      const formOut = document.getElementById('formOut');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!form.reportValidity()) {
+          formOut.textContent = 'Validation blocked submission: enable the required toggle.';
+          return;
+        }
+        const entries = Array.from(new FormData(form).entries()).map(([k, v]) => `${k}=${v}`);
+        formOut.textContent = `Submitted FormData: [${entries.join(', ') || 'empty'}]`;
+        log(`<strong>form submit</strong> · [${entries.join(', ')}]`);
+      });
+      form.addEventListener('reset', () => {
+        requestAnimationFrame(() => {
+          formOut.textContent = 'Form reset to initial checked attributes.';
+          log('<strong>form reset</strong>');
+        });
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', async () => {
+        const text = document.getElementById('snippet').textContent;
+        await navigator.clipboard?.writeText(text).catch(() => {});
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+      });
+    });
+  </script>
+</body>
+</html>

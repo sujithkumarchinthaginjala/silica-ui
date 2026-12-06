@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch control — Atlas</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./settings.js"></script>
+  <script type="module" src="../src/components/ui-button.js"></script>
+  <script type="module" src="./release-demo.js"></script>
+</head>
+<body>
+  <main class="product">
+    <header class="product-heading">
+      <p class="breadcrumb">Atlas / Release Operations</p>
+      <h1>Launch control</h1>
+      <p>Run preflight checks and publish Atlas 2.4.</p>
+    </header>
+    <div class="product-layout">
+      <section class="product-card">
+        <div class="card-heading"><div><h2>Atlas 2.4</h2><p>Workspace navigation and sharing improvements</p></div><span class="status-tag" id="release-status">Draft</span></div>
+        <ul class="detail-list"><li><span>Environment</span><strong>Production</strong></li><li><span>Release owner</span><strong>Maya Chen</strong></li><li><span>Preflight</span><strong id="preflight">Not run</strong></li></ul>
+        <div class="actions">
+          <ui-button id="publish" variant="accent" size="lg" disabled>Publish release</ui-button>
+          <ui-button id="preflight-action">Run preflight</ui-button>
+          <ui-button id="reset-release" size="sm" disabled>Reset release</ui-button>
+        </div>
+        <p class="feedback" id="release-feedback" role="status">Run preflight to enable publishing.</p>
+      </section>
+      <aside class="product-card side-card">
+        <h2>Preflight checklist</h2>
+        <ul class="checklist"><li>Confirm release metadata</li><li>Verify the production target</li><li>Check rollback readiness</li></ul>
+        <p class="muted">Publishing updates this preview only.</p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

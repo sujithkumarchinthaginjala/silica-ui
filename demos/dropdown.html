@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deployment history — Atlas</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./settings.js"></script>
+  <script type="module" src="../src/components/ui-dropdown.js"></script>
+  <script type="module" src="./release-demo.js"></script>
+</head>
+<body>
+  <main class="product">
+    <header class="product-heading">
+      <p class="breadcrumb">Atlas / Release Operations</p>
+      <h1>Deployment history</h1>
+      <p>Find recent releases by environment and outcome.</p>
+    </header>
+    <section class="product-card">
+      <div class="filters">
+        <div class="filter-field"><p>Environment</p><ui-dropdown id="environment" variant="accent" size="lg" value="all"><option value="all">All environments</option><option value="production" data-meta="Live">Production</option><option value="staging" data-meta="Preview">Staging</option><option value="sandbox" disabled>Sandbox</option></ui-dropdown></div>
+        <div class="filter-field"><p>Status</p><ui-dropdown id="outcome" value="all" stamp="off" fill-direction="horizontal"><option value="all">All statuses</option><option value="succeeded">Succeeded</option><option value="failed">Failed</option></ui-dropdown></div>
+        <div class="filter-field"><p>Sort by</p><ui-dropdown id="sort" size="sm" value="newest"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></ui-dropdown></div>
+      </div>
+      <div class="card-heading results-heading"><h2>Deployments</h2><span class="muted" id="deployment-count" role="status">4 deployments</span></div>
+      <ul class="deployment-list" id="deployments">
+        <li data-env="production" data-outcome="succeeded"><div><strong>Atlas 2.3.1</strong><span>Production · Jul 18, 2026</span></div><span class="status-tag">Succeeded</span></li>
+        <li data-env="staging" data-outcome="failed"><div><strong>Atlas 2.4 RC 2</strong><span>Staging · Jul 17, 2026</span></div><span class="status-tag" data-tone="danger">Failed</span></li>
+        <li data-env="staging" data-outcome="succeeded"><div><strong>Atlas 2.4 RC 1</strong><span>Staging · Jul 15, 2026</span></div><span class="status-tag">Succeeded</span></li>
+        <li data-env="production" data-outcome="succeeded"><div><strong>Atlas 2.3</strong><span>Production · Jul 11, 2026</span></div><span class="status-tag">Succeeded</span></li>
+      </ul>
+      <p id="deployment-empty" class="feedback" hidden>No deployments match these filters.</p>
+    </section>
+  </main>
+</body>
+</html>

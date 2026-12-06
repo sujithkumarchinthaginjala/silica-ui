@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Specular Slab Card — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin-top:16px; }
+.stage { padding:24px; border-radius:14px; background:radial-gradient(circle at 20% 20%, color-mix(in oklch, var(--ui-primary, #3949cc) 10%, transparent), transparent 65%); border:1px dashed var(--line); }
+.card-header-row { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px; color:var(--muted); }
+.pill { padding:2px 8px; border-radius:999px; border:1px solid var(--line); font-size:11px; }
+.media-art { display:block; width:100%; height:136px; object-fit:cover; }
+.narrow-frame { max-width:440px; }
+pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px 90px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
+@media(forced-colors:active) { .card,button,select { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- card-module -->
+<script type="module" src="../src/components/ui-card.js"></script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Optical Specular Slab</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+
+<main>
+<div class="eyebrow">Surface containers</div>
+<h1>Tactile slabs, refracted.</h1>
+<p class="intro">Optical Specular Slab cards combine pointer-tracked Three.js Fresnel bevels, damped GSAP 3D micro-tilt, semantic tone rings, and <code>@container</code>-responsive horizontal split layouts.</p>
+
+<section class="card">
+  <h2>Live playground</h2>
+  <p class="small">Move your pointer over the card, toggle selection/loading states, or click the nested action button to verify nested-control isolation.</p>
+  <div class="controls config">
+    <label>Variant<select id="variant"><option value="glass">Glass</option><option value="elevated" selected>Elevated</option><option value="recessed">Recessed</option><option value="accent">Accent</option></select></label>
+    <label>Tone<select id="tone"><option value="">None</option><option value="primary">Primary</option><option value="success">Success</option><option value="warning">Warning</option><option value="danger">Danger</option></select></label>
+    <label>Orientation<select id="orientation"><option value="vertical" selected>Vertical</option><option value="horizontal">Horizontal</option></select></label>
+    <label>Padding<select id="padding"><option value="none">None (0)</option><option value="sm">Small (16px)</option><option value="md" selected>Medium (20px)</option><option value="lg">Large (24px)</option></select></label>
+    <label><input type="checkbox" id="interactive" checked> Interactive</label>
+    <label><input type="checkbox" id="selectable"> Selectable</label>
+    <label><input type="checkbox" id="loading"> Loading scan</label>
+    <label><input type="checkbox" id="disabled"> Disabled</label>
+    <label><input type="checkbox" id="tilt" checked> 3D tilt</label>
+  </div>
+  <div class="stage">
+    <ui-card id="playground" card-id="release-gate" variant="elevated" interactive>
+      <svg slot="media" class="media-art" viewBox="0 0 420 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="slabGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.03" />
+          </linearGradient>
+        </defs>
+        <rect width="420" height="140" fill="url(#slabGrad)" />
+        <path d="M0 98 Q105 42 210 82 T420 56" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.72" />
+        <path d="M0 118 Q130 74 260 100 T420 84" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.38" />
+        <circle cx="292" cy="68" r="5" fill="currentColor" />
+      </svg>
+      <div slot="header" class="card-header-row">
+        <span class="eyebrow">Deployment artifact</span>
+        <span class="pill">Region: us-east</span>
+      </div>
+      <h3>Production release gate</h3>
+      <p>Verify canary metrics, database migrations, and edge certificates before promoting workspace traffic.</p>
+      <div>
+        <button id="nested-action" type="button" class="primary">Inspect diff</button>
+      </div>
+      <div slot="footer" class="card-header-row">
+        <span>Zero lock window</span>
+        <span>Updated 2m ago</span>
+      </div>
+    </ui-card>
+  </div>
+  <div class="actions">
+    <button id="pulse" type="button" class="primary">Pulse specular sweep</button>
+    <button id="reset-card" type="button">Reset state</button>
+  </div>
+  <p id="card-status" class="small" role="status">Card ready</p>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Event inspector</h2>
+    <pre id="events" aria-live="polite">Activate or select the playground card to inspect ui-card-click and ui-card-select.</pre>
+  </section>
+  <section class="card">
+    <h2>When to use Card</h2>
+    <p>Use <strong>&lt;ui-card&gt;</strong> for structured content slabs, selectable workspace options, media previews, and streaming status blocks.</p>
+    <p class="small">Clicks on slotted controls (<code>button</code>, <code>a</code>, <code>input</code>, <code>ui-button</code>, or <code>[data-card-ignore]</code>) are automatically isolated from card activation.</p>
+  </section>
+</div>
+
+<section class="card section">
+  <h2>Variants &amp; semantic tones</h2>
+  <p class="small">Four architectural glass surfaces (<code>glass</code>, <code>elevated</code>, <code>recessed</code>, <code>accent</code>) and selectable option cards.</p>
+  <div class="cards-grid">
+    <ui-card variant="glass" card-id="v-glass" interactive>
+      <div slot="header" class="small">variant="glass"</div>
+      <h3>Default optical slab</h3>
+      <p>Balanced frosted translucency for primary dashboard cards.</p>
+    </ui-card>
+    <ui-card variant="elevated" card-id="v-elevated" interactive>
+      <div slot="header" class="small">variant="elevated"</div>
+      <h3>Higher lift</h3>
+      <p>Stronger upper highlight and deeper specular shadow.</p>
+    </ui-card>
+    <ui-card variant="recessed" card-id="v-recessed">
+      <div slot="header" class="small">variant="recessed"</div>
+      <h3>Inset plane</h3>
+      <p>Quieter background trough for secondary telemetry notes.</p>
+    </ui-card>
+    <ui-card variant="accent" tone="primary" card-id="v-accent" selectable selected>
+      <div slot="header" class="small">selectable + selected</div>
+      <h3>Iris focus slab</h3>
+      <p>Click or press Space/Enter to toggle selection and sweep.</p>
+    </ui-card>
+  </div>
+
+  <div class="cards-grid">
+    <ui-card tone="success" card-id="t-success">
+      <div slot="header" class="small">tone="success"</div>
+      <h3>All checks passed</h3>
+      <p>14 edge nodes synchronized cleanly.</p>
+    </ui-card>
+    <ui-card tone="warning" card-id="t-warning">
+      <div slot="header" class="small">tone="warning"</div>
+      <h3>Review threshold</h3>
+      <p>Token throughput reached 84% capacity.</p>
+    </ui-card>
+    <ui-card tone="danger" loading card-id="t-danger">
+      <div slot="header" class="small">tone="danger" + loading</div>
+      <h3>Incident recovery</h3>
+      <p>Streaming fallback telemetry from replica.</p>
+    </ui-card>
+  </div>
+</section>
+
+<section class="card section">
+  <h2>@container responsive orientation</h2>
+  <p class="small">Horizontal split cards collapse automatically to vertical stacks below <code>520px</code> container width.</p>
+  <div class="controls" style="margin-bottom:16px">
+    <button id="toggle-width" type="button">Toggle 440px narrow container</button>
+  </div>
+  <div id="responsive-wrap">
+    <ui-card orientation="horizontal" variant="glass" card-id="split-example">
+      <svg slot="media" class="media-art" viewBox="0 0 240 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="240" height="160" fill="currentColor" fill-opacity="0.12" />
+        <circle cx="120" cy="80" r="46" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.7" />
+        <circle cx="120" cy="80" r="22" fill="currentColor" fill-opacity="0.35" />
+      </svg>
+      <div slot="header" class="small">orientation="horizontal"</div>
+      <h3>Adaptive container split</h3>
+      <p>When this card's container shrinks below 520px, the left media pane shifts above the body cleanly.</p>
+    </ui-card>
+  </div>
+</section>
+
+<section class="card section">
+  <div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div>
+  <pre id="snippet"></pre>
+</section>
+
+<section class="card section">
+  <h2>API &amp; standards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Surface</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td>Element</td><td><code>ui-card</code> custom element (<code>spatial-glass-ui/card</code>).</td></tr>
+        <tr><td>Slots</td><td>Default body (65ch prose measure), <code>media</code>, <code>header</code>, and <code>footer</code>. Empty optional slots stay hidden automatically.</td></tr>
+        <tr><td>Attributes / properties</td><td><code>variant</code> (<code>glass</code>, <code>elevated</code>, <code>recessed</code>, <code>accent</code>), <code>tone</code> (<code>primary</code>, <code>success</code>, <code>warning</code>, <code>danger</code>), <code>orientation</code> (<code>vertical</code>, <code>horizontal</code>), <code>padding</code> (<code>none</code>, <code>sm</code>, <code>md</code>, <code>lg</code>), <code>interactive</code>, <code>selectable</code>, <code>selected</code>, <code>disabled</code>, <code>loading</code>, <code>tilt</code> (<code>on</code>, <code>off</code>), <code>card-id</code> / <code>cardId</code>, <code>speed</code>.</td></tr>
+        <tr><td>Methods &amp; events</td><td><code>card.pulseSweep()</code> triggers an optical refraction sweep. Cancelable bubbling/composed events: <code>ui-card-click</code> and <code>ui-card-select</code>.</td></tr>
+        <tr><td>Keyboard &amp; ARIA</td><td>Interactive/selectable cards get <code>tabindex="0"</code>, <code>role="button"</code> or <code>role="option"</code>, <code>aria-selected</code>, <code>aria-busy</code>, and <code>Enter</code> / <code>Space</code> activation. Disabled cards clear tabindex and set <code>aria-disabled="true"</code>.</td></tr>
+        <tr><td>Styling &amp; parts</td><td>Inherits <code>--ui-primary</code>, <code>--ui-success</code>, <code>--ui-warning</code>, <code>--ui-danger</code>, <code>--ui-card-radius</code>, <code>--ui-font-sans</code>, and <code>--ui-motion-speed</code>. Parts: <code>base</code>, <code>media</code>, <code>header</code>, <code>body</code>, <code>footer</code>.</td></tr>
+        <tr><td>Engineering</td><td>Lazy per-document <code>adoptedStyleSheets</code> with <code>&lt;style&gt;</code> fallback, SSR-safe base class, <code>delegatesFocus</code>, property upgrade guards, <code>ElementInternals</code> custom states (<code>interactive</code>, <code>selected</code>, <code>loading</code>, <code>disabled</code>), <code>@container</code> collapse, reduced-motion, forced-colors, and on-demand WebGL rendering with full cleanup.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<script type="module">
+customElements.whenDefined('ui-card').then(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const card = $('playground');
+  const params = new URLSearchParams(location.search);
+  $('theme').value = params.get('theme') === 'dark' ? 'dark' : 'light';
+  if (['0.4', '0.8', '1.2'].includes(params.get('speed'))) $('speed').value = params.get('speed');
+
+  const colors = {
+    teal: ['#0d7a73', '#38e0ce'],
+    vermilion: ['#d94414', '#ff7a45'],
+    cobalt: ['#1b4dff', '#6e9bff'],
+    jade: ['#0f7b4b', '#34d399']
+  };
+
+  function palette() {
+    if ($('palette').value === 'iris') root.style.removeProperty('--ui-primary');
+    else root.style.setProperty('--ui-primary', colors[$('palette').value][root.dataset.theme === 'dark' ? 1 : 0]);
+  }
+
+  function theme() {
+    root.dataset.theme = $('theme').value;
+    palette();
+  }
+  theme();
+
+  $('theme').addEventListener('change', theme);
+  $('palette').addEventListener('change', palette);
+  new MutationObserver(() => {
+    if ($('theme').value !== root.dataset.theme) {
+      $('theme').value = root.dataset.theme;
+      palette();
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  root.style.setProperty('--ui-motion-speed', $('speed').value);
+  $('speed').addEventListener('change', () => root.style.setProperty('--ui-motion-speed', $('speed').value));
+  $('grid').addEventListener('change', e => root.classList.toggle('grid', e.target.checked));
+
+  function syncSnippet() {
+    const attrs = [
+      `variant="${card.variant}"`,
+      card.tone ? `tone="${card.tone}"` : '',
+      card.orientation !== 'vertical' ? `orientation="${card.orientation}"` : '',
+      card.padding !== 'md' ? `padding="${card.padding}"` : '',
+      card.interactive ? 'interactive' : '',
+      card.selectable ? 'selectable' : '',
+      card.selected ? 'selected' : '',
+      card.loading ? 'loading' : '',
+      card.disabled ? 'disabled' : '',
+      card.tilt === 'off' ? 'tilt="off"' : '',
+      'card-id="release-gate"'
+    ].filter(Boolean).join(' ');
+
+    $('snippet').textContent = `import 'spatial-glass-ui/card';\n\n<ui-card ${attrs}>\n  <div slot="header">Deployment artifact</div>\n  <h3>Production release gate</h3>\n  <p>Verify canary metrics and migrations before promoting traffic.</p>\n  <div slot="footer">Updated 2m ago</div>\n</ui-card>`;
+  }
+
+  for (const prop of ['variant', 'tone', 'orientation', 'padding']) {
+    $(prop).addEventListener('change', e => {
+      card[prop] = e.target.value;
+      syncSnippet();
+    });
+  }
+
+  for (const prop of ['interactive', 'selectable', 'loading', 'disabled']) {
+    $(prop).addEventListener('change', e => {
+      card[prop] = e.target.checked;
+      syncSnippet();
+    });
+  }
+
+  $('tilt').addEventListener('change', e => {
+    card.tilt = e.target.checked ? 'on' : 'off';
+    syncSnippet();
+  });
+
+  $('pulse').addEventListener('click', () => {
+    card.pulseSweep();
+    $('card-status').textContent = 'Triggered optical specular sweep';
+  });
+
+  $('nested-action').addEventListener('click', () => {
+    $('card-status').textContent = 'Nested button clicked (card click stayed isolated)';
+  });
+
+  $('reset-card').addEventListener('click', () => {
+    card.variant = 'elevated';
+    card.tone = '';
+    card.orientation = 'vertical';
+    card.padding = 'md';
+    card.interactive = true;
+    card.selectable = false;
+    card.selected = false;
+    card.loading = false;
+    card.disabled = false;
+    card.tilt = 'on';
+
+    $('variant').value = 'elevated';
+    $('tone').value = '';
+    $('orientation').value = 'vertical';
+    $('padding').value = 'md';
+    $('interactive').checked = true;
+    $('selectable').checked = false;
+    $('loading').checked = false;
+    $('disabled').checked = false;
+    $('tilt').checked = true;
+    $('card-status').textContent = 'Card reset to default configuration';
+    syncSnippet();
+  });
+
+  for (const eventName of ['ui-card-click', 'ui-card-select']) {
+    document.addEventListener(eventName, e => {
+      $('events').textContent = JSON.stringify({ event: eventName, ...e.detail }, null, 2);
+      if (e.target === card) {
+        $('card-status').textContent = eventName === 'ui-card-select'
+          ? `Playground card ${e.detail.selected ? 'selected' : 'deselected'}`
+          : 'Playground card activated';
+      }
+      syncSnippet();
+    });
+  }
+
+  $('toggle-width').addEventListener('click', () => {
+    const wrap = $('responsive-wrap');
+    wrap.classList.toggle('narrow-frame');
+    $('toggle-width').textContent = wrap.classList.contains('narrow-frame')
+      ? 'Restore full container width'
+      : 'Toggle 440px narrow container';
+  });
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Select the example to copy';
+    }
+  });
+
+  syncSnippet();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2109 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Split-Deck &amp; Flush Accordion — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+.size-row { margin:20px 0; } .size-row>span { display:block; margin-bottom:8px; }
+pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px 90px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
+@media(forced-colors:active) { .card,button,select { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- accordion-module -->
+<script type="module">/**
+ * @file spatial-glass.js
+ * @description Unified core Spatial Glass WebGL Scissor Engine, shared OKLCH
+ * glass tokens, SSR-safe DOM/CSSOM helpers, and lifecycle utilities for every
+ * <ui-*> component.
+ *
+ * Components register their own element-specific GLSL fragment shaders,
+ * uniforms, and GSAP animations/effects onto this core engine rather than
+ * duplicating WebGLRenderer setup, theme observers, and render loops.
+ */
+
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import gsap from 'https://esm.sh/gsap@3.12.5';
+
+// ============================================================================
+// 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
+// ============================================================================
+
+export const HTMLElementBase = globalThis.HTMLElement ?? class {};
+export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+export const prefersReducedMotion = () =>
+  isBrowser &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+
+export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
+  if (!isBrowser) return defaultSpeed;
+  const attr = hostEl ? hostEl.getAttribute('speed') : '';
+  if (attr) {
+    if (attr === 'slow') return 0.4;
+    if (attr === 'normal') return 0.8;
+    if (attr === 'fast') return 1.2;
+    const parsed = parseFloat(attr);
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+  }
+  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--ui-motion-speed') : '';
+  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed');
+  const parsed = parseFloat(hostVal || rootVal);
+  return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
+};
+
+export const upgradeProperty = (el, prop) => {
+  if (Object.prototype.hasOwnProperty.call(el, prop)) {
+    const value = el[prop];
+    delete el[prop];
+    el[prop] = value;
+  }
+};
+
+// Stylesheets are parsed lazily, once per document; no top-level DOM/CSSOM access.
+export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
+
+export const applyStyles = (root, descriptor, cssText) => {
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
+  const doc = root.host.ownerDocument;
+  try {
+    if (!descriptor.documents.has(doc)) {
+      const sheet = new doc.defaultView.CSSStyleSheet();
+      sheet.replaceSync(cssText);
+      descriptor.documents.set(doc, sheet);
+    }
+    root.adoptedStyleSheets = [descriptor.documents.get(doc)];
+  } catch {
+    const style = doc.createElement('style');
+    style.setAttribute('data-spatial-glass', '');
+    style.textContent = cssText;
+    root.prepend(style);
+  }
+};
+
+export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => {
+  if (!isBrowser || !cssColor) return fallback;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return fallback;
+    ctx.fillStyle = cssColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
+  } catch {
+    return fallback;
+  }
+};
+
+// ============================================================================
+// 2. SHARED OPTICAL GLASS DESIGN TOKENS & GLSL PRIMITIVES
+// ============================================================================
+
+export const SPATIAL_GLASS_TOKENS = /* css */ `
+  :host {
+    --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+    --_glass-blur: blur(20px) saturate(175%);
+
+    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
+    --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
+
+    --g-text: oklch(0.185 0.020 260);
+    --g-muted: oklch(0.47 0.015 256);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.78) 0%,
+      oklch(0.968 0.004 250 / 0.66) 55%,
+      oklch(0.946 0.006 250 / 0.72) 100%
+    );
+    --g-border: oklch(0.185 0.020 260 / 0.13);
+    --g-divider: oklch(0.185 0.020 260 / 0.10);
+    --g-recess: oklch(0.185 0.020 260 / 0.045);
+    --g-shadow:
+      inset 0 1.5px 1px oklch(1 0 0 / 0.96),
+      inset 0 -1.5px 4px oklch(0.185 0.020 260 / 0.05),
+      0 2px 6px oklch(0.185 0.020 260 / 0.07),
+      0 12px 28px -8px oklch(0.185 0.020 260 / 0.16);
+    --g-shadow-hover:
+      inset 0 1.5px 1.5px oklch(1 0 0 / 0.98),
+      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
+    --g-hover: oklch(0.185 0.020 260 / 0.06);
+  }
+
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    --g-text: oklch(0.95 0.005 260);
+    --g-muted: oklch(0.65 0.012 260);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.21 0.008 260 / 0.78) 0%,
+      oklch(0.15 0.008 260 / 0.68) 55%,
+      oklch(0.17 0.008 260 / 0.74) 100%
+    );
+    --g-border: oklch(1 0 0 / 0.14);
+    --g-divider: oklch(1 0 0 / 0.11);
+    --g-recess: oklch(1 0 0 / 0.045);
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.24),
+      inset 0 -1px 0 oklch(0 0 0 / 0.42),
+      0 4px 10px oklch(0 0 0 / 0.36),
+      0 14px 34px -8px oklch(0 0 0 / 0.68);
+    --g-shadow-hover:
+      inset 0 1px 0 oklch(1 0 0 / 0.22),
+      0 16px 34px -12px oklch(0 0 0 / 0.76);
+    --g-hover: oklch(1 0 0 / 0.085);
+  }
+`;
+
+export const SPATIAL_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+export const SPATIAL_GLSL_SDF = /* glsl */ `
+  float sdRoundedBox(vec2 p, vec2 b, float r) {
+    float cr = min(r, min(b.x, b.y));
+    vec2 q = abs(p) - b + vec2(cr);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+`;
+
+// ============================================================================
+// 3. CORE SCISSOR-TESTED SPATIAL GLASS WEBGL ENGINE
+// ============================================================================
+
+const DEFAULT_ACCENT_PROPS = ['--c-tone', '--c-primary', '--accent-color', '--_primary', '--ui-primary'];
+
+export class SpatialGlassEngine {
+  constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
+    this.canvasId = id;
+    this.layer = layer;
+    this.zIndex = zIndex;
+    this._customCanvas = canvas;
+    this.ownsCanvas = ownsCanvas;
+    this.canvas = null;
+    this.renderer = null;
+    this.camera = null;
+    this.geometry = null;
+    this.entries = new Set();
+    this.available = false;
+    this.rafId = null;
+    this._syncPending = false;
+    this.isDark = false;
+    this.themeObserver = null;
+    this._ro = null;
+
+    this._onResize = this._onResize.bind(this);
+    this._render = this._render.bind(this);
+
+    this.schedule = () => {
+      if (this.renderer && this.entries.size && !this.rafId) {
+        this.rafId = requestAnimationFrame(this._render);
+      }
+    };
+
+    this.scheduleSync = () => {
+      if (this._syncPending || !this.renderer || !this.entries.size) return;
+      this._syncPending = true;
+      queueMicrotask(() => {
+        this._syncPending = false;
+        this._render();
+      });
+    };
+  }
+
+  init() {
+    if (!isBrowser || this.canvas) return this.available;
+
+    try {
+      let canvas = this._customCanvas || document.getElementById(this.canvasId);
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.id = this.canvasId;
+        canvas.dataset.uiGlassOverlay = this.layer;
+        canvas.setAttribute('aria-hidden', 'true');
+        Object.assign(canvas.style, {
+          position: 'fixed',
+          inset: '0',
+          width: '100vw',
+          height: '100vh',
+          pointerEvents: 'none',
+          zIndex: String(this.zIndex)
+        });
+        document.body.appendChild(canvas);
+      }
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setClearColor(0x000000, 0);
+      renderer.setScissorTest(true);
+
+      this.canvas = canvas;
+      this.renderer = renderer;
+      this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      this.geometry = new THREE.PlaneGeometry(2, 2);
+      this.available = true;
+
+      if (typeof ResizeObserver !== 'undefined') {
+        this._ro = new ResizeObserver(() => this.schedule());
+      }
+
+      window.addEventListener('resize', this._onResize, { passive: true });
+      window.addEventListener('scroll', this.schedule, true);
+      this._syncTheme();
+      this.themeObserver = new MutationObserver(() => this._syncTheme());
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'class', 'style']
+      });
+    } catch {
+      this.destroy();
+      this.available = false;
+    }
+
+    return this.available;
+  }
+
+  _syncTheme() {
+    if (!isBrowser) return;
+    const root = document.documentElement;
+    const explicit = root.getAttribute('data-theme');
+    if (explicit === 'dark' || root.classList.contains('dark')) {
+      this.isDark = true;
+    } else if (explicit === 'light') {
+      this.isDark = false;
+    } else {
+      this.isDark =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    const darkVal = this.isDark ? 1.0 : 0.0;
+    for (const entry of this.entries) {
+      entry.color = '';
+      const u = entry.material.uniforms;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+    }
+    this.schedule();
+  }
+
+  _onResize() {
+    if (!this.available || !this.renderer || !isBrowser) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.schedule();
+  }
+
+  register(element, config = {}) {
+    if (!this.init() || !this.available || !element) return null;
+
+    const {
+      host = element,
+      vertexShader = SPATIAL_VERTEX_SHADER,
+      fragmentShader,
+      uniforms: customUniforms = {},
+      defaultRadius = 11,
+      minSize = 2,
+      accentProps = DEFAULT_ACCENT_PROPS,
+      defaultAccent,
+      onBeforeRender = null
+    } = config;
+
+    if (!fragmentShader) {
+      throw new Error('[spatial-glass] register() requires a component fragmentShader.');
+    }
+
+    const baseUniforms = {
+      uResolution: { value: new THREE.Vector2(160, 44) },
+      uRadius: { value: defaultRadius },
+      uIsDark: { value: this.isDark ? 1.0 : 0.0 },
+      uOpacity: { value: 1.0 },
+      uAccent: { value: new THREE.Vector3(0.224, 0.286, 0.8) }
+    };
+
+    const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
+    const mergedUniforms = { ...baseUniforms, ...resolvedUniforms };
+
+    const scene = new THREE.Scene();
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      uniforms: mergedUniforms,
+      vertexShader,
+      fragmentShader
+    });
+
+    scene.add(new THREE.Mesh(this.geometry, material));
+
+    const entry = {
+      el: element,
+      host,
+      scene,
+      material,
+      engine: this,
+      defaultRadius,
+      minSize,
+      accentProps,
+      defaultAccent,
+      onBeforeRender,
+      color: '',
+      rgb: [0.224, 0.286, 0.8],
+      tweenTargets: new Set()
+    };
+
+    this.entries.add(entry);
+    this._ro?.observe(element);
+    this.schedule();
+
+    return entry;
+  }
+
+  unregister(entry, extraKillTargets = []) {
+    if (!entry) return;
+    for (const target of entry.tweenTargets) {
+      gsap.killTweensOf(target);
+    }
+    for (const target of extraKillTargets) {
+      if (target) gsap.killTweensOf(target);
+    }
+    this._ro?.unobserve(entry.el);
+    entry.material.dispose();
+    this.entries.delete(entry);
+
+    if (this.entries.size === 0) {
+      this.destroy();
+    } else {
+      this.schedule();
+    }
+  }
+
+  animate(entry, target, vars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.to(target, {
+      ...vars,
+      onUpdate: (...args) => {
+        vars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  fromTo(entry, target, fromVars, toVars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.fromTo(target, fromVars, {
+      ...toVars,
+      onUpdate: (...args) => {
+        toVars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  invalidateAccent(entry) {
+    if (!entry) return;
+    entry.color = '';
+    this.schedule();
+  }
+
+  destroy() {
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this._syncPending = false;
+    if (this._ro) {
+      this._ro.disconnect();
+      this._ro = null;
+    }
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    if (isBrowser) {
+      window.removeEventListener('resize', this._onResize);
+      window.removeEventListener('scroll', this.schedule, true);
+    }
+    if (this.geometry) {
+      this.geometry.dispose();
+      this.geometry = null;
+    }
+    if (this.renderer) {
+      this.renderer.setScissorTest(false);
+      this.renderer.clear();
+      this.renderer.dispose();
+      this.renderer = null;
+    }
+    if (this.ownsCanvas && this.canvas && this.canvas.parentNode) {
+      this.canvas.parentNode.removeChild(this.canvas);
+    }
+    this.canvas = null;
+    this.camera = null;
+    this.available = false;
+  }
+
+  _resolveAccent(entry, hostStyle) {
+    let accentCss = '';
+    for (const prop of entry.accentProps) {
+      const val = hostStyle.getPropertyValue(prop).trim();
+      if (val) {
+        accentCss = val;
+        break;
+      }
+    }
+    if (!accentCss) {
+      accentCss =
+        getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
+        entry.defaultAccent ||
+        (this.isDark ? 'oklch(0.668762 0.174564 266.802)' : 'oklch(0.479254 0.201039 271.0724)');
+    }
+    if (entry.color !== accentCss) {
+      entry.color = accentCss;
+      entry.rgb = parseCssColorToRGB(accentCss);
+    }
+    return entry.rgb;
+  }
+
+  _render() {
+    this.rafId = null;
+    if (!this.available || !this.renderer || this.entries.size === 0) {
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    this.renderer.setScissorTest(false);
+    this.renderer.clear();
+    this.renderer.setScissorTest(true);
+
+    if (prefersReducedMotion()) return;
+
+    for (const entry of this.entries) {
+      if (!entry.el || !entry.el.isConnected) continue;
+      const style = getComputedStyle(entry.el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+      const hostStyle = entry.host && entry.host !== entry.el ? getComputedStyle(entry.host) : style;
+      if (hostStyle.display === 'none' || hostStyle.visibility === 'hidden') continue;
+
+      const domOpacity = parseFloat(style.opacity) * parseFloat(hostStyle.opacity);
+      if (domOpacity <= 0.01) continue;
+
+      const rect = entry.el.getBoundingClientRect();
+      if (
+        rect.width < entry.minSize ||
+        rect.height < entry.minSize ||
+        rect.bottom < 0 ||
+        rect.top > vh ||
+        rect.right < 0 ||
+        rect.left > vw
+      ) {
+        continue;
+      }
+
+      const [r, g, b] = this._resolveAccent(entry, hostStyle);
+      const u = entry.material.uniforms;
+      const radius = parseFloat(style.borderRadius) || entry.defaultRadius;
+      const darkVal = this.isDark ? 1.0 : 0.0;
+
+      if (u.uResolution) u.uResolution.value.set(rect.width, rect.height);
+      if (u.uSize) u.uSize.value.set(rect.width, rect.height);
+      if (u.uRadius) u.uRadius.value = radius;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+      if (u.uOpacity) u.uOpacity.value = domOpacity;
+      if (u.uAccent) u.uAccent.value.set(r, g, b);
+
+      entry.onBeforeRender?.(entry, { rect, style, hostStyle, isDark: this.isDark });
+
+      const x = Math.floor(rect.left);
+      const y = Math.floor(vh - rect.bottom);
+      const w = Math.ceil(rect.width);
+      const h = Math.ceil(rect.height);
+
+      this.renderer.setViewport(x, y, w, h);
+      this.renderer.setScissor(x, y, w, h);
+      this.renderer.render(entry.scene, this.camera);
+    }
+  }
+}
+
+const LAYERS = {
+  surface: { id: 'ui-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'ui-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
+
+const engines = new Map();
+
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}
+
+// Shared sizing contract. Public tokens inherit from the consuming application.
+export const controlSizes = /* css */ `
+  :host {
+    --_ui-height: var(--ui-control-height-md, 46px);
+    --_ui-font-size: var(--ui-control-font-size-md, 0.9rem);
+    --_ui-radius: var(--ui-control-radius-md, 11px);
+  }
+  :host([size="sm"]) {
+    --_ui-height: var(--ui-control-height-sm, 38px);
+    --_ui-font-size: var(--ui-control-font-size-sm, 0.8rem);
+    --_ui-radius: var(--ui-control-radius-sm, 9px);
+  }
+  :host([size="lg"]) {
+    --_ui-height: var(--ui-control-height-lg, 54px);
+    --_ui-font-size: var(--ui-control-font-size-lg, 1rem);
+    --_ui-radius: var(--ui-control-radius-lg, 12px);
+  }
+`;
+
+/**
+ * @file ui-accordion.js
+ * @description Standalone, repo-ready ES module for the Optical Split-Deck &
+ * Elevated Flush Stack Accordion (<ui-accordion> and <ui-accordion-item>).
+ *
+ * Signature Features:
+ * - Split Deck (`variant="separated"`) & Elevated Flush Stack (`variant="flush"`)
+ * - Synchronized Click-to-Elevate + Liquid-Crystal Height Unfolding (GSAP)
+ * - Isolated Three.js Vertical Unfolding Light Wave & Pointer-Tracked Fresnel Bevels
+ * - Optical Focus-In Unblur, Magnetic Hover Glide, & Calm Sibling Softening
+ * - Full WAI-ARIA Keyboard Navigation (ArrowUp, ArrowDown, Home, End)
+ *
+ * Dependencies: three, gsap (`npm i three gsap`)
+ * Font: 'Liter' (load via Google Fonts or self-host in your app)
+ *
+ * Standards:
+ * - W3C Custom Elements v1 + Open Shadow DOM (`delegatesFocus: true`) + lazy per-document adoptedStyleSheets
+ * - ElementInternals & CustomStateSet (:state(open), :state(disabled), :state(flush), :state(multiple))
+ * - Public ::part() & --ui-* Iris/Sapphire OKLCH Design Token Surface + shared controlSizes
+ * - SSR-safe lifecycle (zero top-level DOM/CSSStyleSheet/WebGL access)
+ * - Lazy property upgrade guards (React 19, Angular 21, Vue 3 interop)
+ * - Unified SpatialGlassEngine core (./spatial-glass.js) with component-level unfolding light wave
+ */
+
+// ============================================================================
+// 1. COMPONENT-LEVEL WEBGL UNFOLDING LIGHT WAVE SHADER & EFFECTS
+//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
+// ============================================================================
+
+const ACCORDION_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uRadius;
+  uniform float uIsDark;
+  uniform float uHover;
+  uniform float uOpen;
+  uniform float uOpacity;
+  uniform float uSweep;
+  uniform float uSweepPos;
+  uniform vec2 uPointer;
+  uniform vec3 uAccent;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+
+    vec2 px = vUv * uResolution;
+    vec2 halfSize = uResolution * 0.5;
+    vec2 centered = px - halfSize;
+
+    float d = sdRoundedBox(centered, halfSize, uRadius);
+    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (mask <= 0.001) discard;
+
+    // Precision Fresnel edge bevel
+    float edgeRim = smoothstep(-2.2, -0.22, d);
+    float innerBevel = smoothstep(-8.0, -0.8, d);
+    float topMask = smoothstep(0.28, 1.0, vUv.y);
+    float bottomMask = smoothstep(0.36, 0.0, vUv.y);
+
+    // Pointer-tracked Fresnel rim illumination
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    float ptrDist = length((vUv - uPointer) * aspect);
+    float ptrRim = edgeRim * exp(-ptrDist * 2.5) * uHover;
+    float ptrCaustic = exp(-ptrDist * 3.4) * uHover * 0.10;
+
+    // Vertical optical refraction wave that rides top-to-bottom as the plate unfolds
+    float vertCoord = 1.0 - vUv.y;
+    float slant = (vUv.x - 0.5) * 0.08;
+    float distWave = vertCoord + slant - uSweepPos;
+    float scanBand = exp(-pow(distWave * 5.2, 2.0));
+    float leadDispersion = exp(-pow((distWave - 0.04) * 7.5, 2.0));
+    float sweepLight = scanBand * uSweep;
+
+    float stateBoost = mix(0.68, 1.18, uOpen);
+
+    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    float tintAmt = clamp(
+      uOpen * 0.30 +
+      sweepLight * 0.34 +
+      leadDispersion * uSweep * 0.42 +
+      ptrRim * 0.25,
+      0.0,
+      0.76
+    );
+    vec3 col = mix(baseCol, uAccent, tintAmt);
+
+    float alpha = 0.0;
+    if (uIsDark > 0.5) {
+      alpha = (
+        edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
+        innerBevel * (0.06 * topMask + 0.02 * bottomMask)
+      ) * stateBoost +
+        ptrRim * 0.42 +
+        ptrCaustic * 0.42 +
+        sweepLight * 0.32 +
+        edgeRim * uSweep * 0.26 +
+        edgeRim * uOpen * 0.18;
+    } else {
+      alpha = (
+        edgeRim * (0.52 * topMask + 0.12 * bottomMask) +
+        innerBevel * (0.11 * topMask + 0.03 * bottomMask)
+      ) * stateBoost +
+        ptrRim * 0.48 +
+        ptrCaustic * 0.52 +
+        sweepLight * 0.46 +
+        edgeRim * uSweep * 0.30 +
+        edgeRim * uOpen * 0.20;
+    }
+
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.90) * mask * uOpacity);
+  }
+`;
+
+const accordionGlass = {
+  schedule: () => getSpatialGlassEngine('surface')?.schedule(),
+  scheduleSync: () => getSpatialGlassEngine('surface')?.scheduleSync(),
+
+  register(el, hostEl) {
+    const core = getSpatialGlassEngine('surface');
+    if (!core || !el) return null;
+    return core.register(el, {
+      host: hostEl || el,
+      fragmentShader: ACCORDION_FRAGMENT_SHADER,
+      defaultRadius: 11,
+      minSize: 8,
+      accentProps: ['--a-primary', '--ui-primary'],
+      uniforms: () => ({
+        uResolution: { value: new THREE.Vector2(600, 46) },
+        uHover: { value: 0.0 },
+        uOpen: { value: 0.0 },
+        uSweep: { value: 0.0 },
+        uSweepPos: { value: -0.2 },
+        uPointer: { value: new THREE.Vector2(0.5, 0.72) }
+      })
+    });
+  },
+
+  unregister(entry) {
+    if (!entry) return;
+    const u = entry.material.uniforms;
+    entry.engine.unregister(entry, [u.uHover, u.uOpen, u.uSweep, u.uSweepPos, u.uPointer.value]);
+  },
+
+  setHover(entry, hovered) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uHover, {
+      value: hovered ? 1.0 : 0.0,
+      duration: 0.26,
+      ease: 'power2.out'
+    });
+  },
+
+  setOpen(entry, isOpen) {
+    if (!entry) return;
+    if (prefersReducedMotion()) {
+      entry.material.uniforms.uOpen.value = isOpen ? 1.0 : 0.0;
+      entry.engine.schedule();
+      return;
+    }
+    entry.engine.animate(entry, entry.material.uniforms.uOpen, {
+      value: isOpen ? 1.0 : 0.0,
+      duration: 0.3,
+      ease: 'power2.out'
+    });
+  },
+
+  setPointer(entry, nx, ny) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
+      x: nx,
+      y: ny,
+      duration: 0.2,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  },
+
+  pulseSweep(entry, duration = 0.56) {
+    if (!entry || prefersReducedMotion()) return;
+    const u = entry.material.uniforms;
+    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
+    u.uSweepPos.value = -0.22;
+
+    entry.engine.animate(entry, u.uSweepPos, {
+      value: 1.22,
+      duration,
+      ease: 'power2.out'
+    });
+
+    entry.engine.fromTo(
+      entry,
+      u.uSweep,
+      { value: 0 },
+      {
+        value: 1,
+        duration: duration * 0.32,
+        ease: 'power2.out',
+        onComplete: () => {
+          entry.engine.animate(entry, u.uSweep, {
+            value: 0,
+            duration: duration * 0.68,
+            ease: 'power3.out'
+          });
+        }
+      }
+    );
+  }
+};
+
+let uidCounter = 0;
+
+// ============================================================================
+// 2. <ui-accordion-item> — INDIVIDUAL OPTICAL GLASS PLATE
+// ============================================================================
+
+const ITEM_CSS = /* css */ `
+  :host {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    --a-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+    --a-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    --a-radius: var(--ui-accordion-radius, var(--_acc-radius, 11px));
+    --a-header-h: var(--ui-accordion-header-height, var(--_acc-header-h, 46px));
+    --a-pad-x: var(--ui-accordion-pad-x, var(--_acc-pad-x, 18px));
+    --a-title-size: var(--ui-accordion-title-size, var(--_acc-title-size, 0.9rem));
+
+    --a-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --a-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--a-primary) 12%, transparent));
+    --a-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--a-primary) 34%, transparent));
+
+    /* Light Mode Optical Glass Tokens */
+    --g-text: oklch(0.185 0.020 260);
+    --g-muted: oklch(0.48 0.016 256);
+    --g-border: oklch(0.185 0.020 260 / 0.11);
+    --g-divider: oklch(0.185 0.020 260 / 0.09);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.72) 0%,
+      oklch(0.974 0.004 250 / 0.56) 100%
+    );
+    --g-bg-open: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.92) 0%,
+      oklch(0.978 0.004 250 / 0.78) 100%
+    );
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.92),
+      0 2px 10px -4px oklch(0.185 0.020 260 / 0.07);
+    --g-shadow-open:
+      inset 0 1.5px 0 oklch(1 0 0 / 1),
+      0 14px 32px -14px oklch(0.185 0.020 260 / 0.16),
+      0 3px 8px -3px oklch(0.185 0.020 260 / 0.06);
+  }
+
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --a-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    --g-text: oklch(0.95 0.005 260);
+    --g-muted: oklch(0.64 0.013 260);
+    --g-border: oklch(1 0 0 / 0.11);
+    --g-divider: oklch(1 0 0 / 0.09);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.17 0.008 260 / 0.64) 0%,
+      oklch(0.13 0.008 260 / 0.54) 100%
+    );
+    --g-bg-open: linear-gradient(
+      180deg,
+      oklch(0.21 0.009 260 / 0.84) 0%,
+      oklch(0.145 0.008 260 / 0.76) 100%
+    );
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.12),
+      0 4px 14px -6px oklch(0 0 0 / 0.45);
+    --g-shadow-open:
+      inset 0 1px 0 oklch(1 0 0 / 0.20),
+      0 18px 38px -14px oklch(0 0 0 / 0.76);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  .item-plate {
+    position: relative;
+    width: 100%;
+    border-radius: var(--a-radius);
+    background: var(--g-bg);
+    border: 1px solid var(--g-border);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    box-shadow: var(--g-shadow);
+    overflow: hidden;
+    font-family: var(--a-font);
+    color: var(--g-text);
+    will-change: transform, box-shadow;
+    transition:
+      background 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      border-radius 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      margin 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease;
+  }
+
+  :host([open]) .item-plate,
+  :host(:state(open)) .item-plate {
+    background: var(--g-bg-open);
+    border-color: var(--a-primary-ring);
+    box-shadow: var(--g-shadow-open);
+  }
+
+  /* Split-Deck spatial breathing room when an item expands */
+  :host([data-variant="separated"][open]) .item-plate {
+    margin: 7px 0;
+  }
+
+  /* Calm sibling focus softening when another plate is open */
+  :host([data-dimmed="true"]) .item-plate {
+    opacity: 0.72;
+  }
+
+  :host([data-dimmed="true"]) .item-plate:hover,
+  :host([data-dimmed="true"]:focus-within) .item-plate {
+    opacity: 1;
+  }
+
+  /* Flush Stack mode: flat hairline-divided rows; opened item elevates smoothly */
+  :host([data-variant="flush"]) .item-plate {
+    border-radius: 0;
+    border: 1px solid transparent;
+    border-bottom: 1px solid var(--g-divider);
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    z-index: 1;
+  }
+
+  :host([data-variant="flush"]:last-child) .item-plate {
+    border-bottom-color: transparent;
+  }
+
+  :host([data-variant="flush"][open]) .item-plate {
+    position: relative;
+    z-index: 4;
+    border-radius: var(--a-radius);
+    background: var(--g-bg-open);
+    border: 1px solid var(--a-primary-ring);
+    backdrop-filter: blur(20px) saturate(175%);
+    -webkit-backdrop-filter: blur(20px) saturate(175%);
+    box-shadow: var(--g-shadow-open);
+  }
+
+  :host([disabled]) .item-plate,
+  :host(:state(disabled)) .item-plate {
+    opacity: 0.44;
+  }
+
+  .trigger {
+    width: 100%;
+    min-height: var(--a-header-h);
+    padding: 8px var(--a-pad-x);
+    border: none;
+    background: transparent;
+    color: var(--g-text);
+    font-family: var(--a-font);
+    font-size: var(--a-title-size);
+    letter-spacing: -0.01em;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s ease;
+  }
+
+  .trigger:hover:not(:disabled) .heading-text {
+    color: var(--a-primary);
+  }
+
+  .trigger:focus-visible {
+    outline: 2px solid var(--a-primary);
+    outline-offset: -2px;
+    border-radius: var(--a-radius);
+  }
+
+  .trigger:disabled {
+    cursor: not-allowed;
+  }
+
+  .trigger-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .meta-tag {
+    font-family: var(--a-mono);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--g-muted);
+    flex-shrink: 0;
+    transition: color 0.22s ease;
+  }
+
+  .meta-tag:empty {
+    display: none;
+  }
+
+  :host([open]) .meta-tag {
+    color: var(--a-primary);
+  }
+
+  .heading-text {
+    line-height: 1.3;
+    color: var(--g-text);
+    transition: color 0.22s ease;
+  }
+
+  /* Kinetic Plus-to-Minus Optical Morph Reticle */
+  .morph-icon {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--g-muted);
+    transition: color 0.24s ease, background-color 0.24s ease;
+  }
+
+  :host([open]) .morph-icon {
+    color: var(--a-primary);
+    background: var(--a-primary-soft);
+  }
+
+  .bar {
+    position: absolute;
+    width: 11px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  }
+
+  .bar-v {
+    transform: rotate(90deg);
+  }
+
+  :host([open]) .bar-v {
+    transform: rotate(0deg) scaleX(0);
+    opacity: 0;
+  }
+
+  :host([open]) .bar-h {
+    transform: rotate(180deg);
+  }
+
+  .panel-clip {
+    height: 0;
+    overflow: hidden;
+    will-change: height;
+  }
+
+  .panel-inner {
+    padding: 2px var(--a-pad-x) 20px;
+    will-change: transform, opacity, filter;
+  }
+
+  .panel-divider {
+    height: 1px;
+    background: var(--g-divider);
+    margin-bottom: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .item-plate, .bar, .morph-icon, .trigger, .meta-tag, .heading-text {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .item-plate,
+    :host([data-variant="flush"][open]) .item-plate {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid CanvasText;
+    }
+  }
+`;
+
+const itemSheet = createSheet(ITEM_CSS);
+
+/**
+ * @tag ui-accordion-item
+ * @summary Individual optical glass plate inside <ui-accordion>.
+ *
+ * @slot - Expandable body content.
+ * @slot heading - Optional rich heading content (overrides the `heading` attribute).
+ *
+ * @attr {string} value - Unique identifier included in `ui-accordion-change` event details.
+ * @attr {string} heading - Header label text.
+ * @attr {string} meta - Optional leading monospace metadata (e.g. "01", "42 ms", "Awaiting").
+ * @attr {boolean} open - Reflects whether the item is currently expanded.
+ * @attr {boolean} disabled - Disables interaction and skips item during keyboard navigation.
+ *
+ * @prop {boolean} open - Gets or sets expanded state.
+ * @prop {boolean} disabled - Gets or sets disabled state.
+ * @prop {string} value - Gets or sets the item identifier.
+ * @prop {string} heading - Gets or sets header label text.
+ * @prop {string} meta - Gets or sets leading monospace metadata.
+ *
+ * @csspart item - Outer optical glass plate.
+ * @csspart trigger - Header button element.
+ * @csspart meta - Leading monospace metadata label.
+ * @csspart heading - Heading text wrapper.
+ * @csspart icon - Kinetic plus-to-minus morph icon.
+ * @csspart panel - Collapsible ARIA region container.
+ * @csspart content - Inner padded content container.
+ */
+export class UiAccordionItem extends HTMLElementBase {
+  static get observedAttributes() {
+    return ['open', 'heading', 'meta', 'disabled', 'value', 'data-variant'];
+  }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+
+    this._uid = ++uidCounter;
+    this._domBuilt = false;
+    this._bound = false;
+    this._glassEntry = null;
+    this._heightTween = null;
+    this._initialized = false;
+  }
+
+  get open() {
+    return this.hasAttribute('open');
+  }
+  set open(val) {
+    this.toggleAttribute('open', Boolean(val));
+  }
+
+  get disabled() {
+    return this.hasAttribute('disabled');
+  }
+  set disabled(val) {
+    this.toggleAttribute('disabled', Boolean(val));
+  }
+
+  get value() {
+    return this.getAttribute('value') || `item-${this._uid}`;
+  }
+  set value(val) {
+    if (val !== null && val !== undefined && val !== '') this.setAttribute('value', String(val));
+    else this.removeAttribute('value');
+  }
+
+  get heading() {
+    return this.getAttribute('heading') || '';
+  }
+  set heading(val) {
+    if (val !== null && val !== undefined && val !== '') this.setAttribute('heading', String(val));
+    else this.removeAttribute('heading');
+  }
+
+  get meta() {
+    return this.getAttribute('meta') || '';
+  }
+  set meta(val) {
+    if (val !== null && val !== undefined && val !== '') this.setAttribute('meta', String(val));
+    else this.removeAttribute('meta');
+  }
+
+  _buildDom() {
+    if (this._domBuilt) return;
+    applyStyles(this.shadowRoot, itemSheet, ITEM_CSS);
+
+    const plate = document.createElement('div');
+    plate.className = 'item-plate';
+    plate.setAttribute('part', 'item');
+    plate.innerHTML = `
+      <button type="button" class="trigger" part="trigger" aria-expanded="false">
+        <span class="trigger-left">
+          <span class="meta-tag" part="meta"></span>
+          <span class="heading-text" part="heading"><slot name="heading"></slot></span>
+        </span>
+        <span class="morph-icon" part="icon" aria-hidden="true">
+          <span class="bar bar-h"></span>
+          <span class="bar bar-v"></span>
+        </span>
+      </button>
+
+      <div class="panel-clip" part="panel" role="region" hidden>
+        <div class="panel-inner" part="content">
+          <div class="panel-divider" aria-hidden="true"></div>
+          <slot></slot>
+        </div>
+      </div>
+    `;
+
+    this.shadowRoot.appendChild(plate);
+
+    this._plate = plate;
+    this._trigger = plate.querySelector('.trigger');
+    this._metaEl = plate.querySelector('.meta-tag');
+    this._headingSlot = plate.querySelector('slot[name="heading"]');
+    this._headingText = plate.querySelector('.heading-text');
+    this._panelClip = plate.querySelector('.panel-clip');
+    this._panelInner = plate.querySelector('.panel-inner');
+    this._domBuilt = true;
+  }
+
+  connectedCallback() {
+    this._buildDom();
+
+    for (const prop of ['open', 'disabled', 'value', 'heading', 'meta']) {
+      upgradeProperty(this, prop);
+    }
+
+    const triggerId = `ui-acc-trg-${this._uid}`;
+    const panelId = `ui-acc-pnl-${this._uid}`;
+    this._trigger.id = triggerId;
+    this._trigger.setAttribute('aria-controls', panelId);
+    this._panelClip.id = panelId;
+    this._panelClip.setAttribute('aria-labelledby', triggerId);
+
+    this._syncHeader();
+    this._syncGlassRegistration();
+
+    if (!this._bound) {
+      this._bindEvents();
+      this._headingSlot.addEventListener('slotchange', () => this._syncHeader());
+      this._bound = true;
+    }
+
+    this._applyOpenState(false);
+    this._initialized = true;
+  }
+
+  disconnectedCallback() {
+    if (this._heightTween) {
+      this._heightTween.kill();
+      this._heightTween = null;
+    }
+    if (this._plate) {
+      gsap.killTweensOf([this._plate, this._panelClip, this._panelInner]);
+    }
+    accordionGlass.unregister(this._glassEntry);
+    this._glassEntry = null;
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal || !this._domBuilt) return;
+    if (name === 'heading' || name === 'meta' || name === 'disabled') {
+      this._syncHeader();
+    } else if (name === 'data-variant') {
+      this._syncGlassRegistration();
+      if (this._initialized) {
+        gsap.set(this._plate, { scale: this._getRestingScale() });
+        accordionGlass.schedule();
+      }
+    } else if (name === 'open' && this._initialized) {
+      this._applyOpenState(true);
+    }
+  }
+
+  _getRestingScale() {
+    const isFlush = this.getAttribute('data-variant') === 'flush';
+    return isFlush && this.open ? 1.016 : 1;
+  }
+
+  _syncGlassRegistration() {
+    const isFlush = this.getAttribute('data-variant') === 'flush';
+    const shouldTrack = !isFlush || this.open;
+
+    if (!shouldTrack) {
+      if (this._glassEntry) {
+        accordionGlass.unregister(this._glassEntry);
+        this._glassEntry = null;
+      }
+    } else if (!this._glassEntry && this.isConnected) {
+      this._glassEntry = accordionGlass.register(this._plate, this);
+      accordionGlass.setOpen(this._glassEntry, this.open);
+    }
+  }
+
+  _syncHeader() {
+    const hasSlottedHeading = this._headingSlot.assignedNodes({ flatten: true }).length > 0;
+    if (!hasSlottedHeading) {
+      this._headingText.textContent = this.heading;
+    }
+    this._metaEl.textContent = this.meta;
+    this._trigger.disabled = this.disabled;
+
+    if (this._internals?.states) {
+      if (this.disabled) this._internals.states.add('disabled');
+      else this._internals.states.delete('disabled');
+    }
+  }
+
+  _bindEvents() {
+    this._trigger.addEventListener('click', () => {
+      if (this.disabled) return;
+      this.dispatchEvent(
+        new CustomEvent('ui-accordion-item-request', {
+          bubbles: true,
+          composed: true,
+          detail: { item: this, value: this.value, nextOpen: !this.open }
+        })
+      );
+    });
+
+    this._plate.addEventListener('pointerenter', () => {
+      if (this.disabled) return;
+      if (this._glassEntry) accordionGlass.setHover(this._glassEntry, true);
+      this.dispatchEvent(
+        new CustomEvent('ui-accordion-item-hover', {
+          bubbles: true,
+          composed: true,
+          detail: { item: this }
+        })
+      );
+    });
+
+    this._plate.addEventListener('pointermove', (e) => {
+      if (this.disabled || !this._glassEntry) return;
+      const rect = this._plate.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, 1.0 - (e.clientY - rect.top) / rect.height));
+        accordionGlass.setPointer(this._glassEntry, nx, ny);
+      }
+    });
+
+    this._plate.addEventListener('pointerleave', () => {
+      if (this._glassEntry) {
+        accordionGlass.setHover(this._glassEntry, false);
+        accordionGlass.setPointer(this._glassEntry, 0.5, 0.72);
+      }
+    });
+
+    // Subtle tactile press detent that respects open elevation scale
+    this._trigger.addEventListener('pointerdown', () => {
+      if (this.disabled || prefersReducedMotion()) return;
+      const rest = this._getRestingScale();
+      gsap.to(this._plate, {
+        scale: rest - 0.008,
+        duration: 0.1 / getMotionSpeed(this),
+        ease: 'power2.out',
+        overwrite: 'auto',
+        onUpdate: accordionGlass.scheduleSync
+      });
+    });
+
+    const cancelDetent = () => {
+      if (prefersReducedMotion()) return;
+      gsap.to(this._plate, {
+        scale: this._getRestingScale(),
+        duration: 0.34 / getMotionSpeed(this),
+        ease: 'expo.out',
+        overwrite: 'auto',
+        onUpdate: accordionGlass.scheduleSync
+      });
+    };
+
+    this._trigger.addEventListener('pointercancel', cancelDetent);
+    this._trigger.addEventListener('pointerleave', cancelDetent);
+  }
+
+  /** Programmatically focus this item's header button. */
+  focusTrigger() {
+    if (this._trigger) this._trigger.focus();
+  }
+
+  _applyOpenState(animate = true) {
+    const isOpen = this.open;
+    this._trigger.setAttribute('aria-expanded', String(isOpen));
+
+    if (this._internals?.states) {
+      if (isOpen) this._internals.states.add('open');
+      else this._internals.states.delete('open');
+    }
+
+    this._syncGlassRegistration();
+
+    if (this._glassEntry) {
+      accordionGlass.setOpen(this._glassEntry, isOpen);
+    }
+
+    if (this._heightTween) this._heightTween.kill();
+    gsap.killTweensOf([this._plate, this._panelClip, this._panelInner]);
+
+    const speed = getMotionSpeed(this);
+    const targetScale = this._getRestingScale();
+
+    if (!animate || prefersReducedMotion()) {
+      gsap.set(this._plate, { scale: targetScale });
+      if (isOpen) {
+        this._panelClip.hidden = false;
+        gsap.set(this._panelClip, { height: 'auto' });
+        gsap.set(this._panelInner, { opacity: 1, y: 0, filter: 'blur(0px)' });
+      } else {
+        gsap.set(this._panelClip, { height: 0 });
+        this._panelClip.hidden = true;
+      }
+      accordionGlass.schedule();
+      return;
+    }
+
+    if (isOpen) {
+      this._panelClip.hidden = false;
+      const startH = this._panelClip.getBoundingClientRect().height;
+      gsap.set(this._panelClip, { height: 'auto' });
+      const targetH = this._panelClip.getBoundingClientRect().height;
+      gsap.set(this._panelClip, { height: startH });
+
+      const tl = gsap.timeline({
+        onUpdate: accordionGlass.scheduleSync,
+        onComplete: () => {
+          if (this.open) gsap.set(this._panelClip, { height: 'auto' });
+          accordionGlass.scheduleSync();
+        }
+      });
+      this._heightTween = tl;
+
+      // Elevate smoothly from frame 0 in lockstep with height unfolding
+      tl.to(
+        this._plate,
+        {
+          scale: targetScale,
+          duration: 0.48 / speed,
+          ease: 'expo.out',
+          force3D: true
+        },
+        0
+      );
+
+      tl.to(
+        this._panelClip,
+        {
+          height: targetH,
+          duration: 0.48 / speed,
+          ease: 'expo.out'
+        },
+        0
+      );
+
+      // Optical Focus-In: subtle unblur + crisp settle
+      tl.fromTo(
+        this._panelInner,
+        { opacity: 0, y: -10, filter: 'blur(4px)' },
+        {
+          opacity: 1,
+          y: 0,
+          filter: 'blur(0px)',
+          duration: 0.38 / speed,
+          delay: 0.05 / speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,filter'
+        },
+        0
+      );
+
+      accordionGlass.pulseSweep(this._glassEntry, 0.58 / speed);
+    } else {
+      const curH = this._panelClip.getBoundingClientRect().height;
+      gsap.set(this._panelClip, { height: curH });
+
+      const tl = gsap.timeline({
+        onUpdate: accordionGlass.scheduleSync,
+        onComplete: () => {
+          if (!this.open) this._panelClip.hidden = true;
+          accordionGlass.scheduleSync();
+        }
+      });
+      this._heightTween = tl;
+
+      // Settle smoothly back into the stack in lockstep with collapse
+      tl.to(
+        this._plate,
+        {
+          scale: targetScale,
+          duration: 0.38 / speed,
+          ease: 'expo.out',
+          force3D: true
+        },
+        0
+      );
+
+      tl.to(
+        this._panelInner,
+        {
+          opacity: 0,
+          y: -6,
+          filter: 'blur(2px)',
+          duration: 0.16 / speed,
+          ease: 'power2.in'
+        },
+        0
+      );
+
+      tl.to(
+        this._panelClip,
+        {
+          height: 0,
+          duration: 0.34 / speed,
+          ease: 'expo.out'
+        },
+        0.03 / speed
+      );
+    }
+  }
+}
+
+// ============================================================================
+// 3. <ui-accordion> — MASTER OPTICAL SPLIT-DECK / FLUSH STACK ORCHESTRATOR
+// ============================================================================
+
+const ACCORDION_CSS = /* css */ `
+  ${controlSizes}
+
+  :host {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    --_acc-radius: var(--ui-accordion-radius, var(--_ui-radius));
+    --_acc-header-h: var(--ui-accordion-header-height, var(--_ui-height));
+    --_acc-pad-x: var(--ui-accordion-pad-x, 18px);
+    --_acc-title-size: var(--ui-accordion-title-size, var(--_ui-font-size));
+
+    --_acc-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --_acc-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--_acc-primary) 12%, transparent));
+
+    --g-flush-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.78) 0%,
+      oklch(0.972 0.004 250 / 0.64) 100%
+    );
+    --g-flush-border: oklch(0.185 0.020 260 / 0.11);
+    --g-flush-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.94),
+      0 10px 28px -12px oklch(0.185 0.020 260 / 0.12);
+  }
+
+  :host([size="sm"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 14px); }
+  :host([size="md"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 18px); }
+  :host([size="lg"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 22px); }
+
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --_acc-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    --g-flush-bg: linear-gradient(
+      180deg,
+      oklch(0.18 0.008 260 / 0.76) 0%,
+      oklch(0.13 0.008 260 / 0.66) 100%
+    );
+    --g-flush-border: oklch(1 0 0 / 0.11);
+    --g-flush-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.14),
+      0 14px 34px -12px oklch(0 0 0 / 0.65);
+  }
+
+  .stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  /* Magnetic Optical Hover Highlight (glides smoothly behind closed rows) */
+  .hover-glide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    border-radius: var(--_acc-radius);
+    background: var(--_acc-primary-soft);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, height, opacity;
+  }
+
+  :host([variant="flush"]) .hover-glide {
+    border-radius: 0;
+  }
+
+  :host([variant="flush"]) .stack {
+    gap: 0;
+    border-radius: var(--_acc-radius);
+    background: var(--g-flush-bg);
+    border: 1px solid var(--g-flush-border);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    box-shadow: var(--g-flush-shadow);
+    overflow: visible;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hover-glide {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hover-glide {
+      display: none;
+    }
+    :host([variant="flush"]) .stack {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid CanvasText;
+    }
+  }
+`;
+
+const accordionSheet = createSheet(ACCORDION_CSS);
+
+/**
+ * @tag ui-accordion
+ * @summary Optical Split-Deck & Elevated Flush Stack Accordion orchestrator.
+ *
+ * @slot - Accepts <ui-accordion-item> child elements.
+ *
+ * @attr {'separated'|'flush'} variant - Visual layout mode (default: 'separated').
+ * @attr {'sm'|'md'|'lg'} size - Shared control density & typography tier: 38px / 46px / 54px (default: 'md').
+ * @attr {boolean} multiple - Allows multiple items to remain expanded simultaneously.
+ * @attr {number|string} speed - GSAP motion speed multiplier (default: inherits `--ui-motion-speed` or 0.8).
+ *
+ * @prop {'separated'|'flush'} variant - Gets or sets the layout variant.
+ * @prop {'sm'|'md'|'lg'} size - Gets or sets the size tier.
+ * @prop {boolean} multiple - Gets or sets multi-expand mode.
+ * @prop {string} speed - Gets or sets the motion speed override attribute.
+ * @prop {UiAccordionItem[]} items - Returns direct child <ui-accordion-item> elements.
+ *
+ * @fires {CustomEvent<{accordionId: string, value: string, open: boolean, openValues: string[]}>} ui-accordion-change - Fired whenever an item is expanded or collapsed.
+ *
+ * @csspart base - Outer accordion stack container.
+ *
+ * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
+ * @cssprop [--ui-primary-soft] - Soft hover highlight tint.
+ * @cssprop [--ui-primary-ring] - Active plate border ring tint.
+ * @cssprop [--ui-accordion-radius] - Corner radius of plates and flush container (defaults to `--_ui-radius`).
+ * @cssprop [--ui-accordion-header-height] - Minimum header button height (defaults to `--_ui-height`: 38 / 46 / 54px).
+ * @cssprop [--ui-accordion-title-size] - Trigger title font size (defaults to `--_ui-font-size`).
+ * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ */
+export class UiAccordion extends HTMLElementBase {
+  static get observedAttributes() {
+    return ['variant', 'multiple', 'size', 'speed'];
+  }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+    this._domBuilt = false;
+    this._bound = false;
+  }
+
+  get variant() {
+    return this.getAttribute('variant') === 'flush' ? 'flush' : 'separated';
+  }
+  set variant(val) {
+    this.setAttribute('variant', val === 'flush' ? 'flush' : 'separated');
+  }
+
+  get size() {
+    const s = this.getAttribute('size');
+    return s === 'sm' || s === 'lg' ? s : 'md';
+  }
+  set size(val) {
+    this.setAttribute('size', val === 'sm' || val === 'lg' ? val : 'md');
+  }
+
+  get multiple() {
+    return this.hasAttribute('multiple');
+  }
+  set multiple(val) {
+    this.toggleAttribute('multiple', Boolean(val));
+  }
+
+  get speed() {
+    return this.getAttribute('speed') || '';
+  }
+  set speed(val) {
+    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
+    else this.removeAttribute('speed');
+  }
+
+  get items() {
+    return Array.from(this.querySelectorAll(':scope > ui-accordion-item'));
+  }
+
+  _buildDom() {
+    if (this._domBuilt) return;
+    applyStyles(this.shadowRoot, accordionSheet, ACCORDION_CSS);
+
+    const stack = document.createElement('div');
+    stack.className = 'stack';
+    stack.setAttribute('part', 'base');
+    stack.innerHTML = `
+      <div class="hover-glide" aria-hidden="true"></div>
+      <slot></slot>
+    `;
+
+    this.shadowRoot.appendChild(stack);
+    this._stack = stack;
+    this._hoverGlide = stack.querySelector('.hover-glide');
+    this._slot = stack.querySelector('slot');
+    this._domBuilt = true;
+  }
+
+  connectedCallback() {
+    this._buildDom();
+
+    for (const prop of ['variant', 'size', 'multiple', 'speed']) {
+      upgradeProperty(this, prop);
+    }
+
+    this._syncStates();
+    this._syncChildrenVariant();
+    this._syncFocusDimming();
+
+    if (!this._bound) {
+      this._bindEvents();
+      this._bound = true;
+    }
+  }
+
+  disconnectedCallback() {
+    if (this._hoverGlide) {
+      gsap.killTweensOf(this._hoverGlide);
+    }
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal || !this._domBuilt) return;
+    this._syncStates();
+    if (name === 'variant') {
+      this._syncChildrenVariant();
+      accordionGlass.schedule();
+    } else if (name === 'size') {
+      accordionGlass.schedule();
+    }
+  }
+
+  _syncStates() {
+    if (!this._internals?.states) return;
+    const st = this._internals.states;
+    const set = (k, on) => (on ? st.add(k) : st.delete(k));
+    set('flush', this.variant === 'flush');
+    set('multiple', this.multiple);
+  }
+
+  _bindEvents() {
+    this._slot.addEventListener('slotchange', () => {
+      this._syncChildrenVariant();
+      this._syncFocusDimming();
+    });
+
+    // Magnetic Optical Hover Glide across closed accordion items
+    this.addEventListener('ui-accordion-item-hover', (e) => {
+      e.stopPropagation();
+      const item = e.detail?.item;
+      if (!item || item.disabled || item.open) {
+        this._hideHoverGlide();
+        return;
+      }
+      this._moveHoverGlide(item);
+    });
+
+    this._stack.addEventListener('pointerleave', () => this._hideHoverGlide());
+
+    this.addEventListener('ui-accordion-item-request', (e) => {
+      e.stopPropagation();
+      const { item, value, nextOpen } = e.detail;
+      if (!this.multiple && nextOpen) {
+        this.items.forEach((other) => {
+          if (other !== item && other.open) other.open = false;
+        });
+      }
+      item.open = nextOpen;
+      this._hideHoverGlide();
+      this._syncFocusDimming();
+
+      this.dispatchEvent(
+        new CustomEvent('ui-accordion-change', {
+          bubbles: true,
+          composed: true,
+          detail: {
+            accordionId: this.id || '',
+            value,
+            open: nextOpen,
+            openValues: this.items.filter((i) => i.open).map((i) => i.value)
+          }
+        })
+      );
+    });
+
+    // Full WAI-ARIA Keyboard Navigation (ArrowUp, ArrowDown, Home, End)
+    this.addEventListener('keydown', (e) => {
+      const enabled = this.items.filter((i) => !i.disabled);
+      if (!enabled.length) return;
+
+      const path = e.composedPath ? e.composedPath() : [];
+      const activeItem =
+        path.find((el) => el instanceof Element && el.tagName === 'UI-ACCORDION-ITEM') ||
+        (e.target instanceof Element ? e.target.closest('ui-accordion-item') : null);
+      const curIdx = enabled.indexOf(activeItem);
+      if (curIdx < 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        enabled[(curIdx + 1) % enabled.length].focusTrigger();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        enabled[(curIdx - 1 + enabled.length) % enabled.length].focusTrigger();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        enabled[0].focusTrigger();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        enabled[enabled.length - 1].focusTrigger();
+      }
+    });
+  }
+
+  _syncChildrenVariant() {
+    const v = this.variant;
+    this.items.forEach((item) => item.setAttribute('data-variant', v));
+  }
+
+  _syncFocusDimming() {
+    const anyOpen = this.items.some((i) => i.open);
+    this.items.forEach((item) => {
+      const shouldDim = anyOpen && !item.open && !item.disabled;
+      if (shouldDim) item.setAttribute('data-dimmed', 'true');
+      else item.removeAttribute('data-dimmed');
+    });
+  }
+
+  _moveHoverGlide(item) {
+    if (!this._hoverGlide || prefersReducedMotion()) return;
+    const stackRect = this._stack.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    if (itemRect.height <= 0) return;
+
+    const y = itemRect.top - stackRect.top;
+    const h = itemRect.height;
+    const speed = getMotionSpeed(this);
+    const isVisible = parseFloat(getComputedStyle(this._hoverGlide).opacity) > 0.05;
+
+    if (!isVisible) {
+      gsap.set(this._hoverGlide, { y, height: h });
+      gsap.to(this._hoverGlide, {
+        opacity: 0.72,
+        duration: 0.22 / speed,
+        ease: 'power2.out',
+        overwrite: 'auto'
+      });
+    } else {
+      gsap.to(this._hoverGlide, {
+        y,
+        height: h,
+        opacity: 0.72,
+        duration: 0.32 / speed,
+        ease: 'expo.out',
+        overwrite: 'auto'
+      });
+    }
+  }
+
+  _hideHoverGlide() {
+    if (!this._hoverGlide) return;
+    gsap.to(this._hoverGlide, {
+      opacity: 0,
+      duration: 0.2 / getMotionSpeed(this),
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  }
+}
+
+// ============================================================================
+// 4. SAFE CUSTOM ELEMENT REGISTRATION
+// ============================================================================
+
+if (isBrowser && 'customElements' in window) {
+  if (!customElements.get('ui-accordion-item')) {
+    customElements.define('ui-accordion-item', UiAccordionItem);
+  }
+  if (!customElements.get('ui-accordion')) {
+    customElements.define('ui-accordion', UiAccordion);
+  }
+}
+</script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Optical Accordion</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+
+<main>
+<div class="eyebrow">Disclosure &amp; hierarchy</div>
+<h1>Plates that elevate and unfold.</h1>
+<p class="intro">Split-deck and flush-stack optical accordions with GSAP optical focus-in unfolding, magnetic hover glide, calm sibling softening, and Three.js vertical light waves on the shared SpatialGlassEngine.</p>
+
+<section class="card">
+  <h2>Accordion playground</h2>
+  <p class="small">Switch between separated split-deck and elevated flush-stack variants, or navigate triggers with ArrowUp, ArrowDown, Home, and End.</p>
+  <div class="controls config">
+    <label>Variant<select id="variant"><option value="separated" selected>Separated (Split deck)</option><option value="flush">Flush (Elevated stack)</option></select></label>
+    <label>Size<select id="size"><option value="sm">Small (38px)</option><option value="md" selected>Medium (46px)</option><option value="lg">Large (54px)</option></select></label>
+    <label><input type="checkbox" id="multiple"> Multiple open</label>
+  </div>
+
+  <ui-accordion id="playground" variant="separated" size="md">
+    <ui-accordion-item value="optics" heading="Optical glass & shared engine" meta="01" open>
+      <p>Scissor-tested Three.js vertical unfolding waves and pointer Fresnel bevels run on the shared <code>SpatialGlassEngine</code> with automatic CSS fallback.</p>
+    </ui-accordion-item>
+    <ui-accordion-item value="motion" heading="Synchronized GSAP elevation" meta="02">
+      <p>Closed rows share a calm resting state with a magnetic hover glide while active rows lift cleanly in flush stack mode.</p>
+    </ui-accordion-item>
+    <ui-accordion-item value="keyboard" heading="WAI-ARIA keyboard navigation" meta="03">
+      <p>Press ArrowUp, ArrowDown, Home, or End between headers; disabled items are skipped automatically.</p>
+    </ui-accordion-item>
+    <ui-accordion-item value="locked" heading="Maintenance lock window" meta="04" disabled>
+      <p>Unavailable while maintenance lock is active.</p>
+    </ui-accordion-item>
+  </ui-accordion>
+
+  <div class="actions">
+    <button id="expand-first" type="button" class="primary">Expand first</button>
+    <button id="collapse-all" type="button">Collapse all</button>
+  </div>
+  <p id="acc-status" class="small" role="status">Open: optics</p>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Event inspector</h2>
+    <pre id="events" aria-live="polite">Expand or collapse an item to inspect ui-accordion-change.</pre>
+  </section>
+  <section class="card">
+    <h2>Flush stack preview</h2>
+    <ui-accordion id="flush-example" variant="flush" size="sm">
+      <ui-accordion-item value="env" heading="Environment variables" meta="12 ms" open>
+        <p>Variables are sealed and synced per deploy context.</p>
+      </ui-accordion-item>
+      <ui-accordion-item value="hooks" heading="Pre-deploy hooks" meta="Pass">
+        <p>Smoke and accessibility checks ran cleanly before promotion.</p>
+      </ui-accordion-item>
+    </ui-accordion>
+  </section>
+</div>
+
+<section class="card section">
+  <h2>Shared sizing</h2>
+  <p class="small">Accordion triggers inherit the 38 / 46 / 54px minimum height scale from <code>control-sizes.js</code>.</p>
+  <div id="sizes">
+    <div class="size-row"><span class="small">SM (38px)</span><ui-accordion size="sm"><ui-accordion-item value="s1" heading="Compact row trigger" meta="SM"></ui-accordion-item></ui-accordion></div>
+    <div class="size-row"><span class="small">MD (46px — default)</span><ui-accordion size="md"><ui-accordion-item value="m1" heading="Standard row trigger" meta="MD"></ui-accordion-item></ui-accordion></div>
+    <div class="size-row"><span class="small">LG (54px)</span><ui-accordion size="lg"><ui-accordion-item value="l1" heading="Spacious row trigger" meta="LG"></ui-accordion-item></ui-accordion></div>
+  </div>
+</section>
+
+<section class="card section">
+  <div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div>
+  <pre id="snippet"></pre>
+</section>
+
+<section class="card section">
+  <h2>API &amp; standards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Surface</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td>Elements</td><td><code>ui-accordion</code> container orchestrating direct <code>ui-accordion-item</code> children (<code>spatial-glass-ui/accordion</code>).</td></tr>
+        <tr><td>Attributes / properties</td><td>Accordion: <code>variant</code> (<code>separated</code>, <code>flush</code>), <code>size</code> (<code>sm</code>, <code>md</code>, <code>lg</code>), <code>multiple</code>, <code>speed</code>. Item: <code>value</code>, <code>heading</code>, <code>meta</code>, <code>open</code>, <code>disabled</code>.</td></tr>
+        <tr><td>Events &amp; methods</td><td>Emits bubbling composed <code>ui-accordion-change</code> (<code>{ accordionId, value, open, openValues }</code>). Items expose <code>focusTrigger()</code>.</td></tr>
+        <tr><td>Keyboard &amp; ARIA</td><td>Trigger buttons set <code>aria-expanded</code> and <code>aria-controls</code>; regions carry <code>role="region"</code> and <code>aria-labelledby</code> within the same shadow tree. <code>ArrowUp</code>, <code>ArrowDown</code>, <code>Home</code>, and <code>End</code> navigate enabled triggers.</td></tr>
+        <tr><td>Styling &amp; parts</td><td>Inherits <code>--ui-primary</code>, <code>--ui-font-sans</code>, <code>--ui-motion-speed</code>, and shared <code>--ui-control-*</code> sizing tokens. Parts: accordion <code>base</code>; item <code>item</code>, <code>trigger</code>, <code>meta</code>, <code>heading</code>, <code>icon</code>, <code>panel</code>, <code>content</code>.</td></tr>
+        <tr><td>Engineering</td><td>Lazy per-document <code>adoptedStyleSheets</code> with fallback, SSR-safe base class, <code>delegatesFocus</code>, property upgrades, <code>ElementInternals</code> states (<code>open</code>, <code>disabled</code>, <code>flush</code>, <code>multiple</code>), reduced motion, forced colors, and unified WebGL cleanup.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<script type="module">
+customElements.whenDefined('ui-accordion').then(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const acc = $('playground');
+  const params = new URLSearchParams(location.search);
+  $('theme').value = params.get('theme') === 'dark' ? 'dark' : 'light';
+  if (['0.4', '0.8', '1.2'].includes(params.get('speed'))) $('speed').value = params.get('speed');
+
+  const colors = {
+    teal: ['#0d7a73', '#38e0ce'],
+    vermilion: ['#d94414', '#ff7a45'],
+    cobalt: ['#1b4dff', '#6e9bff'],
+    jade: ['#0f7b4b', '#34d399']
+  };
+
+  function palette() {
+    if ($('palette').value === 'iris') root.style.removeProperty('--ui-primary');
+    else root.style.setProperty('--ui-primary', colors[$('palette').value][root.dataset.theme === 'dark' ? 1 : 0]);
+  }
+
+  function theme() {
+    root.dataset.theme = $('theme').value;
+    palette();
+  }
+  theme();
+
+  $('theme').addEventListener('change', theme);
+  $('palette').addEventListener('change', palette);
+  new MutationObserver(() => {
+    if ($('theme').value !== root.dataset.theme) {
+      $('theme').value = root.dataset.theme;
+      palette();
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  root.style.setProperty('--ui-motion-speed', $('speed').value);
+  $('speed').addEventListener('change', () => root.style.setProperty('--ui-motion-speed', $('speed').value));
+  $('grid').addEventListener('change', e => root.classList.toggle('grid', e.target.checked));
+
+  function syncStatus() {
+    const openVals = acc.items.filter(i => i.open).map(i => i.value);
+    $('acc-status').textContent = openVals.length ? `Open: ${openVals.join(', ')}` : 'All items collapsed';
+  }
+
+  function syncSnippet() {
+    const attrs = [
+      `variant="${acc.variant}"`,
+      `size="${acc.size}"`,
+      acc.multiple ? 'multiple' : ''
+    ].filter(Boolean).join(' ');
+
+    $('snippet').textContent = `import 'spatial-glass-ui/accordion';\n\n<ui-accordion ${attrs}>\n  <ui-accordion-item value="optics" heading="Optical glass & shared engine" meta="01" open>\n    <p>Refractive WebGL bevels powered by SpatialGlassEngine.</p>\n  </ui-accordion-item>\n  <ui-accordion-item value="motion" heading="Synchronized GSAP elevation" meta="02">\n    <p>Fluid height morphing and optical focus-in.</p>\n  </ui-accordion-item>\n</ui-accordion>`;
+  }
+
+  $('variant').addEventListener('change', e => {
+    acc.variant = e.target.value;
+    syncSnippet();
+  });
+
+  $('size').addEventListener('change', e => {
+    acc.size = e.target.value;
+    syncSnippet();
+  });
+
+  $('multiple').addEventListener('change', e => {
+    acc.multiple = e.target.checked;
+    syncSnippet();
+  });
+
+  $('expand-first').addEventListener('click', () => {
+    const first = acc.items[0];
+    if (first && !first.open) {
+      if (!acc.multiple) acc.items.forEach(i => { if (i !== first && i.open) i.open = false; });
+      first.open = true;
+    }
+    syncStatus();
+  });
+
+  $('collapse-all').addEventListener('click', () => {
+    acc.items.forEach(i => { i.open = false; });
+    syncStatus();
+  });
+
+  acc.addEventListener('ui-accordion-change', e => {
+    $('events').textContent = JSON.stringify({ event: 'ui-accordion-change', ...e.detail }, null, 2);
+    syncStatus();
+    syncSnippet();
+  });
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Select the example to copy';
+    }
+  });
+
+  syncStatus();
+  syncSnippet();
+});
+</script>
+</body>
+</html>

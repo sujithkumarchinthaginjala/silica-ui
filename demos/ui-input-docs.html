@@ -1,0 +1,3705 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input · Spatial Glass UI</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Liter&display=swap" media="print" onload="this.media='all'"><style>:root {
+  color-scheme: light;
+  font-family: 'Liter', system-ui, sans-serif;
+  --studio-accent: #3949cc;
+  --studio-line: color-mix(in srgb, CanvasText 18%, transparent);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --studio-accent: #648dff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: CanvasText; }
+a { color: inherit; }
+button, select { font: inherit; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 3px; }
+
+.studio { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 100vh; }
+.sidebar { padding: 1.75rem 1rem; border-inline-end: 1px solid var(--studio-line); }
+.sidebar h1 { margin: 0; font-size: 1.1rem; }
+.studio-caption { margin: 0.25rem 0 1.5rem; font-size: 0.82rem; color: color-mix(in srgb, CanvasText 65%, Canvas); }
+.sidebar nav { display: flex; flex-direction: column; gap: 0.35rem; }
+.sidebar a { padding: 0.6rem 0.75rem; border: 1px solid transparent; border-radius: 0.65rem; text-decoration: none; }
+.sidebar a:hover { border-color: var(--studio-line); }
+.sidebar a[aria-current] { border-color: currentColor; color: var(--studio-accent); }
+.workspace { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); border-bottom: 1px solid var(--studio-line); }
+.toolbar label { display: inline-flex; align-items: center; gap: 0.5rem; }
+.toolbar a { margin-inline-start: auto; }
+iframe { display: block; width: 100%; height: 100%; min-height: 0; border: 0; }
+.toolbar select, .product-action {
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--studio-line);
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+.toolbar a { font-size: 0.875rem; text-underline-offset: 0.2em; }
+.product {
+  --muted: color-mix(in srgb, CanvasText 68%, Canvas);
+  max-width: 78rem;
+  margin: auto;
+  padding: clamp(1.25rem, 4.5vw, 3.5rem);
+}
+.product-heading { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.product-heading h1 { margin: 0.35rem 0 0.6rem; font-size: clamp(2rem, 4.8vw, 3.25rem); letter-spacing: -0.055em; line-height: 1.08; }
+.product-heading p, .card-heading p { margin: 0; color: var(--muted); line-height: 1.5; }
+.product-heading .breadcrumb { font-size: 0.82rem; color: var(--studio-accent); font-weight: 650; }
+.product-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.37fr); align-items: start; gap: 1.5rem; }
+.product-card { min-width: 0; border: 1px solid var(--studio-line); border-radius: 1rem; padding: clamp(1rem, 2.7vw, 2rem); }
+.product h2 { margin: 0 0 0.7rem; font-size: 1.12rem; letter-spacing: -0.02em; }
+.card-heading, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+.card-heading { justify-content: space-between; }
+.card-heading h2 { margin: 0; }
+.card-heading p { margin-top: 0.35rem; }
+.status-tag { display: inline-block; width: max-content; padding: 0.3rem 0.65rem; color: var(--studio-accent); border: 1px solid currentColor; border-radius: 2rem; font-size: 0.78rem; }
+.status-tag[data-tone='danger'] { color: #b33434; }
+[data-theme='dark'] .status-tag[data-tone='danger'] { color: #ff9994; }
+.status-tag[data-tone='ready'] { color: #137248; }
+[data-theme='dark'] .status-tag[data-tone='ready'] { color: #71d4a0; }
+.detail-list, .deployment-list { list-style: none; padding: 0; margin: 0.95rem 0 1.4rem; }
+.detail-list li, .deployment-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; border-bottom: 1px solid var(--studio-line); padding: 0.8rem 0; }
+.detail-list li strong { text-align: end; overflow-wrap: anywhere; }
+.detail-list li span, .muted, .deployment-list li div span { color: var(--muted); }
+.deployment-list li[hidden] { display: none; }
+.deployment-list li div span { display: block; margin-top: 0.3rem; font-size: 0.86rem; }
+.checklist { padding-inline-start: 1.15rem; line-height: 1.75; }
+.feedback { margin: 0.85rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--muted); }
+output.feedback { display: block; }
+output.feedback:empty { display: none; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+.filter-field { min-width: 0; }
+.filter-field p { margin: 0 0 0.45rem; font-size: 0.85rem; }
+.filter-field ui-dropdown { max-width: 100%; }
+.results-heading { margin-top: 2rem; }
+.form-section + .form-section { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--studio-line); }
+.form-section summary { cursor: pointer; font-weight: 650; }
+.form-section details, .form-section .examples { margin-top: 0.9rem; }
+.input-demo .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.35rem; }
+.full-field { grid-column: 1 / -1; }
+.reviewers { margin: 0; padding-inline-start: 1.2rem; color: var(--muted); }
+.form-section + .actions { margin-top: 1.5rem; }
+.primary-action { color: var(--studio-accent); border-color: currentColor; font-weight: 650; }
+.panel-body { padding-top: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1rem; }
+.metrics div { border-top: 1px solid var(--studio-line); padding-top: 0.85rem; }
+.metrics dt { color: var(--muted); font-size: 0.85rem; }
+.metrics dd { margin: 0.3rem 0 0; font-size: 1.35rem; font-weight: 650; }
+.secondary-card { margin-top: 1.5rem; }
+.product ui-tab-panel { line-height: 1.55; }
+
+@media (max-width: 54rem) {
+  .product-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 38rem) {
+  .input-demo .examples { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 42rem) {
+  .studio { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; height: 100dvh; }
+  .sidebar { padding: 0.85rem 1rem; border-inline-end: 0; border-bottom: 1px solid var(--studio-line); }
+  .studio-caption { margin-bottom: 0.65rem; }
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+  .workspace { height: auto; min-height: 0; }
+  .toolbar a { margin-inline-start: 0; }
+}
+:root { --page: #f3f5f8; --line: color-mix(in srgb, currentColor 18%, transparent); }
+.swatches { display:inline-flex; align-items:center; gap:.35rem; }
+.swatches button { width:1.5rem; height:1.5rem; padding:0; border-radius:50%; background:var(--sample); border:3px solid var(--page); cursor:pointer; }
+.swatches button[aria-pressed=true] { outline:1px solid currentColor; }
+:root[data-theme='dark'] { --page: #0a0a0c; }
+body.ambient-bg { background: radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--studio-accent) 6%,transparent),transparent 42rem),var(--page); }
+.refraction-grid body { background-image: linear-gradient(var(--studio-line) 1px,transparent 1px),linear-gradient(90deg,var(--studio-line) 1px,transparent 1px); background-size: 28px 28px; }
+.showcase { max-width: 1040px; margin: auto; padding: clamp(1rem,4vw,2.5rem); }
+.showcase h1 { font-size: clamp(2rem,6vw,3.8rem); letter-spacing: -.065em; margin: .5rem 0; }
+.showcase h2 { margin: 0 0 1rem; font-size: 1.4rem; }
+.showcase h3 { margin: 0 0 .65rem; }
+.showcase p { line-height: 1.55; }
+.doc-toolbar,.languages,.badges { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; }
+.doc-toolbar { justify-content:flex-end; padding-bottom:1rem; border-bottom:1px solid var(--line); }
+.doc-toolbar label,.config label { display:inline-flex; align-items:center; gap:.45rem; font-size:.85rem; }
+.showcase select,.doc-button { color:inherit; background:var(--page); border:1px solid var(--line); border-radius:.45rem; padding:.42rem .6rem; font:inherit; }
+.doc-button { cursor:pointer; }
+.doc-button[aria-pressed=true] { color:var(--studio-accent); border-color:currentColor; }
+.embedded .outer-control { display:none; }
+.config label[hidden] { display:none; }
+.doc-hero,.doc-section { margin-block:2.6rem; }
+.badges span { border:1px solid var(--line); border-radius:2rem; padding:.22rem .65rem; font-size:.78rem; }
+.doc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.doc-box { border:1px solid var(--line); border-radius:1rem; padding:clamp(1rem,2.5vw,1.6rem); min-width:0; }
+.doc-box p:last-child { margin-bottom:0; }
+.config { display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+.preview { padding:1.3rem 0; min-height:5rem; }
+.showcase pre { max-width:100%; max-height:24rem; overflow:auto; padding:1rem; border:1px solid var(--line); border-radius:.6rem; font: .82rem/1.55 ui-monospace,monospace; tab-size:2; }
+.showcase summary { cursor:pointer; }
+.showcase .product { padding:0; }
+.showcase .product-heading { margin-top:1rem; }
+.showcase .product-heading .breadcrumb { margin:0; }
+.recipe { margin-bottom:1rem; }
+.recipe details.recipe-code { margin-top:1rem; }
+.table-wrap { overflow:auto; }
+.showcase table { width:100%; border-collapse:collapse; text-align:left; font-size:.88rem; }
+.showcase th,.showcase td { padding:.7rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.showcase dd { margin:0 0 .85rem; line-height:1.5; }
+.showcase dt { font-weight:650; margin-bottom:.25rem; }
+.showcase [data-copy] { margin-left:auto; }
+@media(max-width:48rem) { .doc-grid,.showcase .product-layout { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.160.0","gsap":"https://esm.sh/gsap@3.12.5"}}</script>
+</head><body class="ambient-bg"><main class="showcase">
+<header class="doc-toolbar" aria-label="Studio controls"><label class="outer-control">Theme <select id="doc-theme"><option>light</option><option>dark</option></select></label>
+<label class="outer-control">Motion <select id="doc-speed"><option>0.4</option><option selected>0.8</option><option>1.2</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label><label>Primary palette <select id="palette"><option value="Iris">Iris / Sapphire</option><option value="Teal">Mineral Teal</option><option value="Vermilion">Signal Vermilion</option><option value="Cobalt">Optical Cobalt</option><option value="Jade">Botanical Jade</option></select></label></header>
+<section class="doc-hero"><p>Spatial Glass UI / Components</p><h1>&lt;ui-input&gt;</h1><p>Collect validated form values with native submission and optical focus feedback.</p><div class="badges"><span>Web Component</span><span>Three.js + GSAP</span></div></section>
+<div class="doc-grid"><article class="doc-box"><h2>When to use</h2><p>Collect a release name, scheduled date, password, or contact detail.</p></article><article class="doc-box"><h2>When to use an alternative</h2><p>Use a dropdown for a short fixed list of choices.</p></article></div>
+<section class="doc-section"><h2>Live playground</h2><div class="doc-grid"><div class="doc-box"><form class="config" id="controls" aria-label="Component configuration"></form><div class="preview" id="preview"></div><h3>Event inspector</h3><pre id="events"></pre></div>
+<div class="doc-box"><div class="languages" aria-label="Code language"><button class="doc-button" data-language="HTML">HTML</button><button class="doc-button" data-language="React">React</button><button class="doc-button" data-language="Vue">Vue</button><button class="doc-button" data-copy="snippet">Copy</button></div><pre id="snippet"></pre>
+<p>Use the local package with a bundler. For Vue, configure the compiler to recognize <code>ui-*</code> custom elements.</p></div></div></section>
+<section class="doc-section"><h2>Product recipes</h2><article class="doc-box recipe"><div class="product input-demo">
+    <header class="product-heading">
+      <p class="breadcrumb">Atlas / Release Operations</p>
+      <h3>Schedule a release</h3>
+      <p>Set the launch window, assign an owner, and prepare the release notes.</p>
+    </header>
+    <div class="product-layout">
+      <form id="release-form" class="product-card">
+        <div class="form-section"><h2>Release details</h2><div class="examples"><ui-input label="Release name" type="text" name="release" placeholder="e.g. Atlas 2.4" required clearable></ui-input>
+          <ui-input label="Release notes URL" type="url" name="url" placeholder="https://example.com/releases/atlas-2-4" ></ui-input>
+          <ui-input label="Release summary" type="textarea" name="summary" placeholder="Describe what will change for customers" class="full-field" rows="3" maxlength="160" show-count></ui-input></div></div>
+        <div class="form-section"><h2>Launch window</h2><div class="examples"><ui-input label="Launch date" type="date" name="date" placeholder="Select a date" required clearable></ui-input>
+          <ui-input label="Launch time (UTC)" type="time" name="time" placeholder="Select a time" required clearable></ui-input>
+          <ui-input label="Rollout percentage" type="number" name="rollout" placeholder="e.g. 10" min="1" max="100" step="1" value="10" helper="Percentage of workspaces in the first wave."></ui-input>
+          <ui-input label="Environment" type="text" size="sm" value="Production" readonly></ui-input></div></div>
+        <div class="form-section"><h2>Release owner</h2><div class="examples"><ui-input label="Owner email" type="email" name="email" placeholder="name@example.com" required></ui-input>
+          <ui-input label="On-call phone" type="tel" name="phone" placeholder="415 555 0132" dial-code="+1" clearable></ui-input></div></div>
+        <details class="form-section">
+          <summary>Preview access</summary>
+          <div class="examples">
+            <ui-input label="Preview password" type="password" name="password" placeholder="Create a preview password" minlength="8" require-upper require-number show-strength></ui-input>
+            <ui-input label="Search reviewers" type="search" placeholder="Search by name" id="reviewer-search" clearable></ui-input>
+            <ul class="reviewers full-field" id="reviewers"><li>Maya Chen</li><li>Jules Rivera</li><li>Sam Okafor</li></ul>
+            <p class="feedback full-field" id="no-reviewers" hidden>No reviewers match that name.</p>
+          </div>
+        </details>
+        <div class="actions"><button class="product-action primary-action" type="submit">Schedule release</button><button class="product-action" type="reset">Reset</button></div>
+        <output class="feedback" id="submission" aria-live="polite"></output>
+      </form>
+      <aside class="product-card side-card">
+        <h2>Launch summary</h2>
+        <ul class="detail-list"><li><span>Release</span><strong id="summary-release">Untitled release</strong></li><li><span>Window (UTC)</span><strong id="summary-window">Unscheduled</strong></li><li><span>First wave</span><strong id="summary-rollout">10%</strong></li></ul>
+      </aside>
+    </div>
+  </div><details class="recipe-code"><summary>Implementation</summary><button class="doc-button" data-copy="atlas-code">Copy</button><pre id="atlas-code">&lt;script type=&quot;module&quot;&gt;import 'spatial-glass-ui/input';&lt;/script&gt;
+&lt;div class=&quot;product input-demo&quot;&gt;
+    &lt;header class=&quot;product-heading&quot;&gt;
+      &lt;p class=&quot;breadcrumb&quot;&gt;Atlas / Release Operations&lt;/p&gt;
+      &lt;h3&gt;Schedule a release&lt;/h3&gt;
+      &lt;p&gt;Set the launch window, assign an owner, and prepare the release notes.&lt;/p&gt;
+    &lt;/header&gt;
+    &lt;div class=&quot;product-layout&quot;&gt;
+      &lt;form id=&quot;release-form&quot; class=&quot;product-card&quot;&gt;
+        &lt;div class=&quot;form-section&quot;&gt;&lt;h2&gt;Release details&lt;/h2&gt;&lt;div class=&quot;examples&quot;&gt;&lt;ui-input label=&quot;Release name&quot; type=&quot;text&quot; name=&quot;release&quot; placeholder=&quot;e.g. Atlas 2.4&quot; required clearable&gt;&lt;/ui-input&gt;
+          &lt;ui-input label=&quot;Release notes URL&quot; type=&quot;url&quot; name=&quot;url&quot; placeholder=&quot;https://example.com/releases/atlas-2-4&quot; &gt;&lt;/ui-input&gt;
+          &lt;ui-input label=&quot;Release summary&quot; type=&quot;textarea&quot; name=&quot;summary&quot; placeholder=&quot;Describe what will change for customers&quot; class=&quot;full-field&quot; rows=&quot;3&quot; maxlength=&quot;160&quot; show-count&gt;&lt;/ui-input&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;form-section&quot;&gt;&lt;h2&gt;Launch window&lt;/h2&gt;&lt;div class=&quot;examples&quot;&gt;&lt;ui-input label=&quot;Launch date&quot; type=&quot;date&quot; name=&quot;date&quot; placeholder=&quot;Select a date&quot; required clearable&gt;&lt;/ui-input&gt;
+          &lt;ui-input label=&quot;Launch time (UTC)&quot; type=&quot;time&quot; name=&quot;time&quot; placeholder=&quot;Select a time&quot; required clearable&gt;&lt;/ui-input&gt;
+          &lt;ui-input label=&quot;Rollout percentage&quot; type=&quot;number&quot; name=&quot;rollout&quot; placeholder=&quot;e.g. 10&quot; min=&quot;1&quot; max=&quot;100&quot; step=&quot;1&quot; value=&quot;10&quot; helper=&quot;Percentage of workspaces in the first wave.&quot;&gt;&lt;/ui-input&gt;
+          &lt;ui-input label=&quot;Environment&quot; type=&quot;text&quot; size=&quot;sm&quot; value=&quot;Production&quot; readonly&gt;&lt;/ui-input&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;form-section&quot;&gt;&lt;h2&gt;Release owner&lt;/h2&gt;&lt;div class=&quot;examples&quot;&gt;&lt;ui-input label=&quot;Owner email&quot; type=&quot;email&quot; name=&quot;email&quot; placeholder=&quot;name@example.com&quot; required&gt;&lt;/ui-input&gt;
+          &lt;ui-input label=&quot;On-call phone&quot; type=&quot;tel&quot; name=&quot;phone&quot; placeholder=&quot;415 555 0132&quot; dial-code=&quot;+1&quot; clearable&gt;&lt;/ui-input&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;details class=&quot;form-section&quot;&gt;
+          &lt;summary&gt;Preview access&lt;/summary&gt;
+          &lt;div class=&quot;examples&quot;&gt;
+            &lt;ui-input label=&quot;Preview password&quot; type=&quot;password&quot; name=&quot;password&quot; placeholder=&quot;Create a preview password&quot; minlength=&quot;8&quot; require-upper require-number show-strength&gt;&lt;/ui-input&gt;
+            &lt;ui-input label=&quot;Search reviewers&quot; type=&quot;search&quot; placeholder=&quot;Search by name&quot; id=&quot;reviewer-search&quot; clearable&gt;&lt;/ui-input&gt;
+            &lt;ul class=&quot;reviewers full-field&quot; id=&quot;reviewers&quot;&gt;&lt;li&gt;Maya Chen&lt;/li&gt;&lt;li&gt;Jules Rivera&lt;/li&gt;&lt;li&gt;Sam Okafor&lt;/li&gt;&lt;/ul&gt;
+            &lt;p class=&quot;feedback full-field&quot; id=&quot;no-reviewers&quot; hidden&gt;No reviewers match that name.&lt;/p&gt;
+          &lt;/div&gt;
+        &lt;/details&gt;
+        &lt;div class=&quot;actions&quot;&gt;&lt;button class=&quot;product-action primary-action&quot; type=&quot;submit&quot;&gt;Schedule release&lt;/button&gt;&lt;button class=&quot;product-action&quot; type=&quot;reset&quot;&gt;Reset&lt;/button&gt;&lt;/div&gt;
+        &lt;output class=&quot;feedback&quot; id=&quot;submission&quot; aria-live=&quot;polite&quot;&gt;&lt;/output&gt;
+      &lt;/form&gt;
+      &lt;aside class=&quot;product-card side-card&quot;&gt;
+        &lt;h2&gt;Launch summary&lt;/h2&gt;
+        &lt;ul class=&quot;detail-list&quot;&gt;&lt;li&gt;&lt;span&gt;Release&lt;/span&gt;&lt;strong id=&quot;summary-release&quot;&gt;Untitled release&lt;/strong&gt;&lt;/li&gt;&lt;li&gt;&lt;span&gt;Window (UTC)&lt;/span&gt;&lt;strong id=&quot;summary-window&quot;&gt;Unscheduled&lt;/strong&gt;&lt;/li&gt;&lt;li&gt;&lt;span&gt;First wave&lt;/span&gt;&lt;strong id=&quot;summary-rollout&quot;&gt;10%&lt;/strong&gt;&lt;/li&gt;&lt;/ul&gt;
+      &lt;/aside&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;script type=&quot;module&quot;&gt;const find = id =&gt; document.getElementById(id);
+const preflight = find('preflight-action');
+const deployments = find('deployments');
+const form = find('release-form');
+
+if (preflight) {
+  const publish = find('publish');
+  const reset = find('reset-release');
+  const status = find('release-status');
+  const checks = find('preflight');
+  const feedback = find('release-feedback');
+  const wait = () =&gt; new Promise(resolve =&gt; setTimeout(resolve, 800));
+
+  preflight.addEventListener('click', async () =&gt; {
+    preflight.setAttribute('loading', '');
+    publish.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    checks.textContent = 'Running';
+    feedback.textContent = 'Checking release metadata, production access, and rollback readiness.';
+    await wait();
+    preflight.removeAttribute('loading');
+    publish.removeAttribute('disabled');
+    reset.removeAttribute('disabled');
+    checks.textContent = 'Passed';
+    feedback.textContent = 'Preflight passed. You can publish this release.';
+  });
+
+  publish.addEventListener('click', async () =&gt; {
+    publish.setAttribute('loading', '');
+    preflight.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    status.textContent = 'Publishing';
+    feedback.textContent = 'Publishing Atlas 2.4 to the preview environment.';
+    await wait();
+    publish.setAttribute('disabled', '');
+    publish.removeAttribute('loading');
+    reset.removeAttribute('disabled');
+    status.textContent = 'Published';
+    status.dataset.tone = 'ready';
+    feedback.textContent = 'Atlas 2.4 is published in this preview.';
+  });
+
+  reset.addEventListener('click', () =&gt; {
+    preflight.removeAttribute('disabled');
+    publish.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    status.textContent = 'Draft';
+    delete status.dataset.tone;
+    checks.textContent = 'Not run';
+    feedback.textContent = 'Run preflight to enable publishing.';
+    preflight.shadowRoot.querySelector('button').focus();
+  });
+}
+
+if (deployments) {
+  const environment = find('environment');
+  const outcome = find('outcome');
+  const sort = find('sort');
+  const rows = Array.from(deployments.children);
+
+  function updateDeployments() {
+    let count = 0;
+    for (const row of rows) {
+      const matchesEnvironment = environment.value === 'all' || row.dataset.env === environment.value;
+      const matchesOutcome = outcome.value === 'all' || row.dataset.outcome === outcome.value;
+      row.hidden = !(matchesEnvironment &amp;&amp; matchesOutcome);
+      if (!row.hidden) count++;
+    }
+    const sorted = sort.value === 'oldest' ? [...rows].reverse() : rows;
+    deployments.append(...sorted);
+    find('deployment-count').textContent = `${count} ${count === 1 ? 'deployment' : 'deployments'}`;
+    find('deployment-empty').hidden = count &gt; 0;
+  }
+
+  for (const dropdown of [environment, outcome, sort]) {
+    dropdown.addEventListener('change', updateDeployments);
+  }
+}
+
+if (form) {
+  const reviewerSearch = find('reviewer-search');
+  const reviewers = Array.from(find('reviewers').children);
+
+  function updateSummary() {
+    const data = new FormData(form);
+    const date = data.get('date');
+    const time = data.get('time');
+    const rollout = data.get('rollout');
+    find('summary-release').textContent = data.get('release') || 'Untitled release';
+    find('summary-window').textContent = [date, time].filter(Boolean).join(' · ') || 'Unscheduled';
+    find('summary-rollout').textContent = rollout ? `${rollout}%` : 'Not set';
+    const query = reviewerSearch.value.trim().toLowerCase();
+    for (const reviewer of reviewers) {
+      reviewer.hidden = !reviewer.textContent.toLowerCase().includes(query);
+    }
+    find('no-reviewers').hidden = reviewers.some(reviewer =&gt; !reviewer.hidden);
+  }
+
+  form.addEventListener('input', updateSummary);
+  form.addEventListener('change', updateSummary);
+  form.addEventListener('submit', event =&gt; {
+    event.preventDefault();
+    const data = new FormData(form);
+    find('submission').textContent = `${data.get('release')} is scheduled for ${data.get('date')} at ${data.get('time')} UTC in this preview.`;
+  });
+  form.addEventListener('invalid', event =&gt; {
+    const details = event.target.closest('details');
+    if (details) details.open = true;
+  }, true);
+  form.addEventListener('reset', () =&gt; {
+    find('submission').textContent = '';
+    queueMicrotask(updateSummary);
+  });
+}
+&lt;/script&gt;</pre></details></article><div class="doc-grid"><article class="doc-box recipe"><h3>Company sign-in</h3><p>Domain validation keeps work accounts in the expected organization.</p><div class="preview"><ui-input label="Work email" name="email" type="email" placeholder="name@example.com" required allowed-domains="example.com"></ui-input></div><details class="recipe-code"><summary>Implementation</summary><button class="doc-button" data-copy="recipe-0">Copy</button><pre id="recipe-0">&lt;script type=&quot;module&quot;&gt;import 'spatial-glass-ui/input';&lt;/script&gt;
+&lt;ui-input label=&quot;Work email&quot; name=&quot;email&quot; type=&quot;email&quot; placeholder=&quot;name@example.com&quot; required allowed-domains=&quot;example.com&quot;&gt;&lt;/ui-input&gt;</pre></details></article>
+<article class="doc-box recipe"><h3>Account security</h3><p>Live rule feedback explains what the password still needs.</p><div class="preview"><ui-input label="New password" type="password" placeholder="Create a password" minlength="8" require-upper require-number show-strength></ui-input></div><details class="recipe-code"><summary>Implementation</summary><button class="doc-button" data-copy="recipe-1">Copy</button><pre id="recipe-1">&lt;script type=&quot;module&quot;&gt;import 'spatial-glass-ui/input';&lt;/script&gt;
+&lt;ui-input label=&quot;New password&quot; type=&quot;password&quot; placeholder=&quot;Create a password&quot; minlength=&quot;8&quot; require-upper require-number show-strength&gt;&lt;/ui-input&gt;</pre></details></article></div></section>
+<section class="doc-section"><h2>Anatomy and states</h2><p>A label names the native control. The shell groups its actions, with helper text or validation feedback beneath. Hover or keyboard-focus an enabled example to inspect feedback.</p><div class="doc-grid"><div class="doc-box"><h3>Small</h3><ui-input size="sm" label="Project name" placeholder="Atlas"></ui-input></div><div class="doc-box"><h3>Medium</h3><ui-input size="md" label="Project name" placeholder="Atlas"></ui-input></div><div class="doc-box"><h3>Large</h3><ui-input size="lg" label="Project name" placeholder="Atlas"></ui-input></div><div class="doc-box"><h3>readonly value=&quot;Atlas&quot;</h3><ui-input readonly value="Atlas" label="Workspace" placeholder="Workspace name"></ui-input></div><div class="doc-box"><h3>disabled</h3><ui-input disabled label="Workspace" placeholder="Workspace name"></ui-input></div><div class="doc-box"><h3>error=&quot;Name already taken&quot;</h3><ui-input error="Name already taken" label="Workspace" placeholder="Workspace name"></ui-input></div></div></section>
+<section class="doc-section"><h2>Developer API</h2><div class="doc-box"><div class="table-wrap"><table><caption>Attributes and defaults</caption><thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Behavior</th></tr></thead><tbody><tr><td>size</td><td>sm, md, lg</td><td>md</td><td>Changes the scale of the control.</td></tr><tr><td>type</td><td>text, email, password, search, number, tel, url, date, time, textarea</td><td>text</td><td>Chooses the underlying field or custom picker.</td></tr><tr><td>required</td><td>boolean</td><td>false</td><td>Requires a value for validation.</td></tr><tr><td>readonly</td><td>boolean</td><td>false</td><td>Keeps the value readable.</td></tr><tr><td>disabled</td><td>boolean</td><td>false</td><td>Disables interaction.</td></tr><tr><td>clearable</td><td>boolean</td><td>false</td><td>Offers a clear action when filled.</td></tr><tr><td>show-count</td><td>boolean</td><td>false</td><td>Shows character count.</td></tr><tr><td>error</td><td>This value needs review.</td><td>unset</td><td>Displays a custom validation message.</td></tr><tr><td>label, name, placeholder, helper, value</td><td>text</td><td>empty</td><td>Label, form key, entry hint, instructions, and reset value.</td></tr><tr><td>minlength, maxlength, rows</td><td>integer</td><td>unset; textarea rows 3</td><td>Length constraints and textarea height.</td></tr><tr><td>min, max, step</td><td>number</td><td>unset</td><td>Numeric constraints.</td></tr><tr><td>pattern, restrict</td><td>regex or restriction preset</td><td>unset</td><td>Validate a pattern or filter typed characters.</td></tr><tr><td>allowed-domains, blocked-domains</td><td>comma-separated domains</td><td>unset</td><td>Email domain policies.</td></tr><tr><td>dial-code</td><td>calling prefix</td><td>picker off</td><td>Enable the telephone country picker.</td></tr><tr><td>require-upper, require-lower, require-number, require-symbol, show-strength</td><td>boolean</td><td>false</td><td>Password requirements and strength display.</td></tr><tr><td>error-*</td><td>message text</td><td>built-in messages</td><td>Override a validation message such as error-required or error-domain.</td></tr><tr><td>speed</td><td>positive multiplier or slow, normal, fast</td><td>CSS or 0.8</td><td>Controls focus and picker motion.</td></tr></tbody></table></div>
+<dl><dt>Properties and methods</dt><dd>validate(), reset(), setError(message), clearError(), setErrorMessages(map), checkValidity(), reportValidity(), closePopover(). Read or set value and read dialCode.</dd><dt>Events</dt><dd>input and change — custom detail includes name and value. Telephone fields with a dial code also include dialCode and fullNumber. Password values are masked in this inspector.</dd><dt>Keyboard</dt><dd>Tab moves between the field and available actions. Native text editing applies. Escape dismisses an open picker.</dd><dt>Styling</dt><dd>Use --ui-primary, --ui-primary-ring and --ui-font-sans. WebGL highlights use the built-in palette. --ui-motion-speed scales component timing.</dd><dt>Shadow parts</dt><dd><code>::part(root)</code>, <code>::part(label)</code>, <code>::part(count)</code>, <code>::part(shell)</code>, <code>::part(popover)</code>, <code>::part(helper)</code>, <code>::part(error)</code></dd></dl></div></section></main>
+<script type="application/json" id="showcase-config">{"key":"input","lead":"Collect validated form values with native submission and optical focus feedback.","use":"Collect a release name, scheduled date, password, or contact detail.","avoid":"Use a dropdown for a short fixed list of choices.","fields":{"size":["sm","md","lg"],"type":["text","email","password","search","number","tel","url","date","time","textarea"],"required":false,"readonly":false,"disabled":false,"clearable":false,"show-count":false,"error":["","This value needs review."],"show-strength":false,"require-upper":false,"require-lower":false,"require-symbol":false,"require-number":false,"dial-code":["","+91","+1","+44"],"restrict":["","alpha","alpha-space","numeric","decimal","alphanumeric","alphanumeric-underscore","no-spaces","phone"],"allowed-domains":["","example.com"],"blocked-domains":["","example.org"],"rows":["3","5","8"]},"defaults":{"size":"md"},"base":{"label":"Release field","name":"release","placeholder":"Enter a value"},"anatomy":"A label names the native control. The shell groups its actions, with helper text or validation feedback beneath.","keyboard":"Tab moves between the field and available actions. Native text editing applies. Escape dismisses an open picker.","events":"input and change — custom detail includes name and value. Telephone fields with a dial code also include dialCode and fullNumber. Password values are masked in this inspector.","methods":"validate(), reset(), setError(message), clearError(), setErrorMessages(map), checkValidity(), reportValidity(), closePopover(). Read or set value and read dialCode.","attributes":[["label, name, placeholder, helper, value","text","empty","Label, form key, entry hint, instructions, and reset value."],["minlength, maxlength, rows","integer","unset; textarea rows 3","Length constraints and textarea height."],["min, max, step","number","unset","Numeric constraints."],["pattern, restrict","regex or restriction preset","unset","Validate a pattern or filter typed characters."],["allowed-domains, blocked-domains","comma-separated domains","unset","Email domain policies."],["dial-code","calling prefix","picker off","Enable the telephone country picker."],["require-upper, require-lower, require-number, require-symbol, show-strength","boolean","false","Password requirements and strength display."],["error-*","message text","built-in messages","Override a validation message such as error-required or error-domain."],["speed","positive multiplier or slow, normal, fast","CSS or 0.8","Controls focus and picker motion."]],"recipes":[["Company sign-in","Domain validation keeps work accounts in the expected organization.","\u003cui-input label=\"Work email\" name=\"email\" type=\"email\" placeholder=\"name@example.com\" required allowed-domains=\"example.com\">\u003c/ui-input>"],["Account security","Live rule feedback explains what the password still needs.","\u003cui-input label=\"New password\" type=\"password\" placeholder=\"Create a password\" minlength=\"8\" require-upper require-number show-strength>\u003c/ui-input>"]]}</script>
+<script type="module">/**
+ * @file spatial-glass.js
+ * @description Unified core Spatial Glass WebGL Scissor Engine, shared OKLCH
+ * glass tokens, SSR-safe DOM/CSSOM helpers, and lifecycle utilities for every
+ * <ui-*> component.
+ *
+ * Components register their own element-specific GLSL fragment shaders,
+ * uniforms, and GSAP animations/effects onto this core engine rather than
+ * duplicating WebGLRenderer setup, theme observers, and render loops.
+ */
+
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import gsap from 'https://esm.sh/gsap@3.12.5';
+
+// ============================================================================
+// 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
+// ============================================================================
+
+export const HTMLElementBase = globalThis.HTMLElement ?? class {};
+export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+export const prefersReducedMotion = () =>
+  isBrowser &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+
+export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
+  if (!isBrowser) return defaultSpeed;
+  const attr = hostEl ? hostEl.getAttribute('speed') : '';
+  if (attr) {
+    if (attr === 'slow') return 0.4;
+    if (attr === 'normal') return 0.8;
+    if (attr === 'fast') return 1.2;
+    const parsed = parseFloat(attr);
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+  }
+  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--ui-motion-speed') : '';
+  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed');
+  const parsed = parseFloat(hostVal || rootVal);
+  return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
+};
+
+export const upgradeProperty = (el, prop) => {
+  if (Object.prototype.hasOwnProperty.call(el, prop)) {
+    const value = el[prop];
+    delete el[prop];
+    el[prop] = value;
+  }
+};
+
+// Stylesheets are parsed lazily, once per document; no top-level DOM/CSSOM access.
+export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
+
+export const applyStyles = (root, descriptor, cssText) => {
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
+  const doc = root.host.ownerDocument;
+  try {
+    if (!descriptor.documents.has(doc)) {
+      const sheet = new doc.defaultView.CSSStyleSheet();
+      sheet.replaceSync(cssText);
+      descriptor.documents.set(doc, sheet);
+    }
+    root.adoptedStyleSheets = [descriptor.documents.get(doc)];
+  } catch {
+    const style = doc.createElement('style');
+    style.setAttribute('data-spatial-glass', '');
+    style.textContent = cssText;
+    root.prepend(style);
+  }
+};
+
+export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => {
+  if (!isBrowser || !cssColor) return fallback;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return fallback;
+    ctx.fillStyle = cssColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
+  } catch {
+    return fallback;
+  }
+};
+
+// ============================================================================
+// 2. SHARED OPTICAL GLASS DESIGN TOKENS & GLSL PRIMITIVES
+// ============================================================================
+
+export const SPATIAL_GLASS_TOKENS = /* css */ `
+  :host {
+    --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+    --_glass-blur: blur(20px) saturate(175%);
+
+    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
+    --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
+
+    --g-text: oklch(0.185 0.020 260);
+    --g-muted: oklch(0.47 0.015 256);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.78) 0%,
+      oklch(0.968 0.004 250 / 0.66) 55%,
+      oklch(0.946 0.006 250 / 0.72) 100%
+    );
+    --g-border: oklch(0.185 0.020 260 / 0.13);
+    --g-divider: oklch(0.185 0.020 260 / 0.10);
+    --g-recess: oklch(0.185 0.020 260 / 0.045);
+    --g-shadow:
+      inset 0 1.5px 1px oklch(1 0 0 / 0.96),
+      inset 0 -1.5px 4px oklch(0.185 0.020 260 / 0.05),
+      0 2px 6px oklch(0.185 0.020 260 / 0.07),
+      0 12px 28px -8px oklch(0.185 0.020 260 / 0.16);
+    --g-shadow-hover:
+      inset 0 1.5px 1.5px oklch(1 0 0 / 0.98),
+      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
+    --g-hover: oklch(0.185 0.020 260 / 0.06);
+  }
+
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    --g-text: oklch(0.95 0.005 260);
+    --g-muted: oklch(0.65 0.012 260);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.21 0.008 260 / 0.78) 0%,
+      oklch(0.15 0.008 260 / 0.68) 55%,
+      oklch(0.17 0.008 260 / 0.74) 100%
+    );
+    --g-border: oklch(1 0 0 / 0.14);
+    --g-divider: oklch(1 0 0 / 0.11);
+    --g-recess: oklch(1 0 0 / 0.045);
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.24),
+      inset 0 -1px 0 oklch(0 0 0 / 0.42),
+      0 4px 10px oklch(0 0 0 / 0.36),
+      0 14px 34px -8px oklch(0 0 0 / 0.68);
+    --g-shadow-hover:
+      inset 0 1px 0 oklch(1 0 0 / 0.22),
+      0 16px 34px -12px oklch(0 0 0 / 0.76);
+    --g-hover: oklch(1 0 0 / 0.085);
+  }
+`;
+
+export const SPATIAL_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+export const SPATIAL_GLSL_SDF = /* glsl */ `
+  float sdRoundedBox(vec2 p, vec2 b, float r) {
+    float cr = min(r, min(b.x, b.y));
+    vec2 q = abs(p) - b + vec2(cr);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+`;
+
+// ============================================================================
+// 3. CORE SCISSOR-TESTED SPATIAL GLASS WEBGL ENGINE
+// ============================================================================
+
+const DEFAULT_ACCENT_PROPS = ['--c-tone', '--c-primary', '--accent-color', '--_primary', '--ui-primary'];
+
+export class SpatialGlassEngine {
+  constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
+    this.canvasId = id;
+    this.layer = layer;
+    this.zIndex = zIndex;
+    this._customCanvas = canvas;
+    this.ownsCanvas = ownsCanvas;
+    this.canvas = null;
+    this.renderer = null;
+    this.camera = null;
+    this.geometry = null;
+    this.entries = new Set();
+    this.available = false;
+    this.rafId = null;
+    this._syncPending = false;
+    this.isDark = false;
+    this.themeObserver = null;
+    this._ro = null;
+
+    this._onResize = this._onResize.bind(this);
+    this._render = this._render.bind(this);
+
+    this.schedule = () => {
+      if (this.renderer && this.entries.size && !this.rafId) {
+        this.rafId = requestAnimationFrame(this._render);
+      }
+    };
+
+    this.scheduleSync = () => {
+      if (this._syncPending || !this.renderer || !this.entries.size) return;
+      this._syncPending = true;
+      queueMicrotask(() => {
+        this._syncPending = false;
+        this._render();
+      });
+    };
+  }
+
+  init() {
+    if (!isBrowser || this.canvas) return this.available;
+
+    try {
+      let canvas = this._customCanvas || document.getElementById(this.canvasId);
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.id = this.canvasId;
+        canvas.dataset.uiGlassOverlay = this.layer;
+        canvas.setAttribute('aria-hidden', 'true');
+        Object.assign(canvas.style, {
+          position: 'fixed',
+          inset: '0',
+          width: '100vw',
+          height: '100vh',
+          pointerEvents: 'none',
+          zIndex: String(this.zIndex)
+        });
+        document.body.appendChild(canvas);
+      }
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setClearColor(0x000000, 0);
+      renderer.setScissorTest(true);
+
+      this.canvas = canvas;
+      this.renderer = renderer;
+      this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      this.geometry = new THREE.PlaneGeometry(2, 2);
+      this.available = true;
+
+      if (typeof ResizeObserver !== 'undefined') {
+        this._ro = new ResizeObserver(() => this.schedule());
+      }
+
+      window.addEventListener('resize', this._onResize, { passive: true });
+      window.addEventListener('scroll', this.schedule, true);
+      this._syncTheme();
+      this.themeObserver = new MutationObserver(() => this._syncTheme());
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'class', 'style']
+      });
+    } catch {
+      this.destroy();
+      this.available = false;
+    }
+
+    return this.available;
+  }
+
+  _syncTheme() {
+    if (!isBrowser) return;
+    const root = document.documentElement;
+    const explicit = root.getAttribute('data-theme');
+    if (explicit === 'dark' || root.classList.contains('dark')) {
+      this.isDark = true;
+    } else if (explicit === 'light') {
+      this.isDark = false;
+    } else {
+      this.isDark =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    const darkVal = this.isDark ? 1.0 : 0.0;
+    for (const entry of this.entries) {
+      entry.color = '';
+      const u = entry.material.uniforms;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+    }
+    this.schedule();
+  }
+
+  _onResize() {
+    if (!this.available || !this.renderer || !isBrowser) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.schedule();
+  }
+
+  register(element, config = {}) {
+    if (!this.init() || !this.available || !element) return null;
+
+    const {
+      host = element,
+      vertexShader = SPATIAL_VERTEX_SHADER,
+      fragmentShader,
+      uniforms: customUniforms = {},
+      defaultRadius = 11,
+      minSize = 2,
+      accentProps = DEFAULT_ACCENT_PROPS,
+      defaultAccent,
+      onBeforeRender = null
+    } = config;
+
+    if (!fragmentShader) {
+      throw new Error('[spatial-glass] register() requires a component fragmentShader.');
+    }
+
+    const baseUniforms = {
+      uResolution: { value: new THREE.Vector2(160, 44) },
+      uRadius: { value: defaultRadius },
+      uIsDark: { value: this.isDark ? 1.0 : 0.0 },
+      uOpacity: { value: 1.0 },
+      uAccent: { value: new THREE.Vector3(0.224, 0.286, 0.8) }
+    };
+
+    const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
+    const mergedUniforms = { ...baseUniforms, ...resolvedUniforms };
+
+    const scene = new THREE.Scene();
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      uniforms: mergedUniforms,
+      vertexShader,
+      fragmentShader
+    });
+
+    scene.add(new THREE.Mesh(this.geometry, material));
+
+    const entry = {
+      el: element,
+      host,
+      scene,
+      material,
+      engine: this,
+      defaultRadius,
+      minSize,
+      accentProps,
+      defaultAccent,
+      onBeforeRender,
+      color: '',
+      rgb: [0.224, 0.286, 0.8],
+      tweenTargets: new Set()
+    };
+
+    this.entries.add(entry);
+    this._ro?.observe(element);
+    this.schedule();
+
+    return entry;
+  }
+
+  unregister(entry, extraKillTargets = []) {
+    if (!entry) return;
+    for (const target of entry.tweenTargets) {
+      gsap.killTweensOf(target);
+    }
+    for (const target of extraKillTargets) {
+      if (target) gsap.killTweensOf(target);
+    }
+    this._ro?.unobserve(entry.el);
+    entry.material.dispose();
+    this.entries.delete(entry);
+
+    if (this.entries.size === 0) {
+      this.destroy();
+    } else {
+      this.schedule();
+    }
+  }
+
+  animate(entry, target, vars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.to(target, {
+      ...vars,
+      onUpdate: (...args) => {
+        vars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  fromTo(entry, target, fromVars, toVars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.fromTo(target, fromVars, {
+      ...toVars,
+      onUpdate: (...args) => {
+        toVars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  invalidateAccent(entry) {
+    if (!entry) return;
+    entry.color = '';
+    this.schedule();
+  }
+
+  destroy() {
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this._syncPending = false;
+    if (this._ro) {
+      this._ro.disconnect();
+      this._ro = null;
+    }
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    if (isBrowser) {
+      window.removeEventListener('resize', this._onResize);
+      window.removeEventListener('scroll', this.schedule, true);
+    }
+    if (this.geometry) {
+      this.geometry.dispose();
+      this.geometry = null;
+    }
+    if (this.renderer) {
+      this.renderer.setScissorTest(false);
+      this.renderer.clear();
+      this.renderer.dispose();
+      this.renderer = null;
+    }
+    if (this.ownsCanvas && this.canvas && this.canvas.parentNode) {
+      this.canvas.parentNode.removeChild(this.canvas);
+    }
+    this.canvas = null;
+    this.camera = null;
+    this.available = false;
+  }
+
+  _resolveAccent(entry, hostStyle) {
+    let accentCss = '';
+    for (const prop of entry.accentProps) {
+      const val = hostStyle.getPropertyValue(prop).trim();
+      if (val) {
+        accentCss = val;
+        break;
+      }
+    }
+    if (!accentCss) {
+      accentCss =
+        getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
+        entry.defaultAccent ||
+        (this.isDark ? 'oklch(0.668762 0.174564 266.802)' : 'oklch(0.479254 0.201039 271.0724)');
+    }
+    if (entry.color !== accentCss) {
+      entry.color = accentCss;
+      entry.rgb = parseCssColorToRGB(accentCss);
+    }
+    return entry.rgb;
+  }
+
+  _render() {
+    this.rafId = null;
+    if (!this.available || !this.renderer || this.entries.size === 0) {
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    this.renderer.setScissorTest(false);
+    this.renderer.clear();
+    this.renderer.setScissorTest(true);
+
+    if (prefersReducedMotion()) return;
+
+    for (const entry of this.entries) {
+      if (!entry.el || !entry.el.isConnected) continue;
+      const style = getComputedStyle(entry.el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+      const hostStyle = entry.host && entry.host !== entry.el ? getComputedStyle(entry.host) : style;
+      if (hostStyle.display === 'none' || hostStyle.visibility === 'hidden') continue;
+
+      const domOpacity = parseFloat(style.opacity) * parseFloat(hostStyle.opacity);
+      if (domOpacity <= 0.01) continue;
+
+      const rect = entry.el.getBoundingClientRect();
+      if (
+        rect.width < entry.minSize ||
+        rect.height < entry.minSize ||
+        rect.bottom < 0 ||
+        rect.top > vh ||
+        rect.right < 0 ||
+        rect.left > vw
+      ) {
+        continue;
+      }
+
+      const [r, g, b] = this._resolveAccent(entry, hostStyle);
+      const u = entry.material.uniforms;
+      const radius = parseFloat(style.borderRadius) || entry.defaultRadius;
+      const darkVal = this.isDark ? 1.0 : 0.0;
+
+      if (u.uResolution) u.uResolution.value.set(rect.width, rect.height);
+      if (u.uSize) u.uSize.value.set(rect.width, rect.height);
+      if (u.uRadius) u.uRadius.value = radius;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+      if (u.uOpacity) u.uOpacity.value = domOpacity;
+      if (u.uAccent) u.uAccent.value.set(r, g, b);
+
+      entry.onBeforeRender?.(entry, { rect, style, hostStyle, isDark: this.isDark });
+
+      const x = Math.floor(rect.left);
+      const y = Math.floor(vh - rect.bottom);
+      const w = Math.ceil(rect.width);
+      const h = Math.ceil(rect.height);
+
+      this.renderer.setViewport(x, y, w, h);
+      this.renderer.setScissor(x, y, w, h);
+      this.renderer.render(entry.scene, this.camera);
+    }
+  }
+}
+
+const LAYERS = {
+  surface: { id: 'ui-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'ui-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
+
+const engines = new Map();
+
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}
+
+function irisColor(hex) {
+  const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  return {
+    hex,
+    rgb: channels.join(', '),
+    glsl: `vec3(${channels.map(channel => (channel / 255).toFixed(6)).join(', ')})`
+  };
+}
+
+export const irisLight = irisColor('#3949CC');
+export const irisDark = irisColor('#648DFF');
+
+// Shared sizing contract. Public tokens inherit from the consuming application.
+export const controlSizes = /* css */ `
+  :host {
+    --_ui-height: var(--ui-control-height-md, 46px);
+    --_ui-font-size: var(--ui-control-font-size-md, 0.9rem);
+    --_ui-radius: var(--ui-control-radius-md, 11px);
+  }
+  :host([size="sm"]) {
+    --_ui-height: var(--ui-control-height-sm, 38px);
+    --_ui-font-size: var(--ui-control-font-size-sm, 0.8rem);
+    --_ui-radius: var(--ui-control-radius-sm, 9px);
+  }
+  :host([size="lg"]) {
+    --_ui-height: var(--ui-control-height-lg, 54px);
+    --_ui-font-size: var(--ui-control-font-size-lg, 1rem);
+    --_ui-radius: var(--ui-control-radius-lg, 12px);
+  }
+`;
+
+/**
+ * ============================================================================
+ * <ui-input> — Clean Refractive Optical Glass Form Input Web Component
+ * ============================================================================
+ * Dependencies: three, gsap (install via `npm i three gsap`)
+ * Font: 'Liter' (load via Google Fonts or self-host in your app)
+ *
+ * Usage (HTML / React / Vue / Angular):
+ *   import './ui-input.js';
+ *
+ *   <!-- Email with domain restrictions & custom error messages -->
+ *   <ui-input
+ *     type="email"
+ *     name="email"
+ *     label="Work Email"
+ *     placeholder="alex@acme.io"
+ *     required
+ *     clearable
+ *     allowed-domains="acme.io,google.com,spatial.dev"
+ *     blocked-domains="tempmail.com,mailinator.com"
+ *     error-required="Work email is required."
+ *     error-domain="Please use an approved company domain."
+ *   ></ui-input>
+ *
+ *   <!-- Password with strength meter & live policy pills -->
+ *   <ui-input
+ *     type="password"
+ *     name="password"
+ *     label="Vault Password"
+ *     required
+ *     minlength="8"
+ *     require-upper
+ *     require-lower
+ *     require-number
+ *     require-symbol
+ *     show-strength
+ *   ></ui-input>
+ *
+ *   <!-- Mobile number with searchable optical glass dial-code picker -->
+ *   <ui-input
+ *     type="tel"
+ *     name="mobile"
+ *     dial-code="+91"
+ *     label="Mobile Number"
+ *     placeholder="98765 43210"
+ *     minlength="10"
+ *     maxlength="12"
+ *     required
+ *     clearable
+ *   ></ui-input>
+ *
+ *   <!-- Custom optical glass Calendar & Time pickers -->
+ *   <ui-input type="date" name="deploy-date" label="Release Date" value="2026-12-15"></ui-input>
+ *   <ui-input type="time" name="deploy-time" label="Maintenance Window" value="14:30"></ui-input>
+ *
+ * Dynamic Error API (JavaScript):
+ *   inputEl.setErrorMessages({ required: 'Custom required text', domain: 'Custom domain text' });
+ *   inputEl.setError('Server rejected this email.');
+ *   inputEl.clearError();
+ *   const isValid = inputEl.validate();
+ *   inputEl.reset();
+ *
+ * Attributes:
+ *   - type: "text" | "email" | "password" | "search" | "number" | "tel" | "url" | "date" | "time" | "textarea"
+ *   - size: "sm" | "md" (default) | "lg"
+ *   - speed: "0.4" | "0.8" (default) | "1.2" | "slow" | "normal" | "fast" | number
+ *   - dial-code: enables country dial-code picker when type="tel" (e.g. "+91", "+1")
+ *   - restrict: "alpha" | "alpha-space" | "numeric" | "decimal" | "alphanumeric" |
+ *               "alphanumeric-underscore" | "no-spaces" | "phone" | custom RegExp pattern
+ *   - allowed-domains / blocked-domains: comma-separated domain lists for type="email"
+ *   - require-upper / require-lower / require-number / require-symbol / show-strength
+ *   - clearable / show-count / required / readonly / disabled / rows / min / max / step / minlength / maxlength / pattern
+ *   - error / error-required / error-email / error-domain / error-blocked-domain /
+ *     error-password / error-url / error-tel / error-number / error-min / error-max /
+ *     error-minlength / error-maxlength / error-pattern / error-restrict
+ *
+ * Events:
+ *   - "input": CustomEvent with `detail: { name, value, dialCode?, fullNumber? }`
+ *   - "change": CustomEvent with `detail: { name, value, dialCode?, fullNumber? }`
+ *
+ * Theme & Token Sync:
+ *   - Automatically tracks `<html data-theme="dark">` / `<html data-theme="light">`.
+ *   - Inherits `--ui-primary`, `--ui-primary-soft`, `--ui-primary-ring`, `--ui-danger`,
+ *     `--ui-danger-soft`, `--ui-danger-ring`, `--ui-success`, `--ui-warning`, and `--ui-motion-speed`.
+ * ============================================================================
+ */
+
+// ============================================================================
+// 1. Component-Level Optical Glass Effects for <ui-input>
+//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
+// ============================================================================
+
+const FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uRadius;
+  uniform float uIsDark;
+  uniform float uHover;
+  uniform float uFocus;
+  uniform float uError;
+  uniform float uOpacity;
+  uniform float uSweep;
+  uniform float uSweepPos;
+  uniform vec2 uPointer;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+
+    vec2 px = vUv * uResolution;
+    vec2 halfSize = uResolution * 0.5;
+    vec2 centered = px - halfSize;
+
+    float d = sdRoundedBox(centered, halfSize, uRadius);
+    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (alphaMask <= 0.001) discard;
+
+    // Multi-layered architectural glass bevel & upper studio gloss
+    float edgeRim = smoothstep(-2.2, -0.25, d);
+    float innerBevel = smoothstep(-8.0, -0.8, d);
+    float topMask = smoothstep(0.24, 1.0, vUv.y);
+    float bottomMask = smoothstep(0.45, 0.0, vUv.y);
+
+    float curveY = 0.56 + 0.05 * sin(vUv.x * 3.14159);
+    float glossBand = smoothstep(curveY - 0.04, curveY + 0.18, vUv.y);
+    float glossFadeTop = smoothstep(1.0, 0.74, vUv.y);
+    float glossCoat = glossBand * (0.5 + 0.5 * glossFadeTop) * max(uHover, uFocus);
+
+    // Pointer-reactive sheen
+    float sheenDist = length((vUv - vec2(uPointer.x, 0.85)) * vec2(1.0, 2.4));
+    float internalSheen = exp(-sheenDist * 2.4) * (0.55 * uHover + 0.35 * uFocus);
+
+    // Directional specular refraction sweep on focus or validation pulse
+    float slant = (vUv.y - 0.5) * 0.14;
+    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 5.0, 2.0));
+    float refractionSweep = scanBand * uSweep;
+    float rimBoost = edgeRim * (uFocus * 0.24 + uSweep * 0.28);
+
+    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 errCol = uIsDark > 0.5 ? vec3(1.0, 0.55, 0.55) : vec3(0.92, 0.28, 0.28);
+    vec3 iris = uIsDark > 0.5 ? ${irisDark.glsl} : ${irisLight.glsl};
+    vec3 col = mix(mix(baseCol, iris, refractionSweep * 0.35), errCol, uError * 0.55);
+
+    float glassAlpha = 0.0;
+    if (uIsDark > 0.5) {
+      glassAlpha =
+        edgeRim * (0.26 * topMask + 0.07 * bottomMask) +
+        innerBevel * (0.06 * topMask + 0.03 * bottomMask) +
+        glossCoat * 0.075 +
+        internalSheen * 0.065 +
+        refractionSweep * 0.22 +
+        rimBoost * 0.48;
+    } else {
+      glassAlpha =
+        edgeRim * (0.54 * topMask + 0.14 * bottomMask) +
+        innerBevel * (0.12 * topMask + 0.04 * bottomMask) +
+        glossCoat * 0.20 +
+        internalSheen * 0.12 +
+        refractionSweep * 0.36 +
+        rimBoost * 0.52;
+    }
+
+    gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.90) * alphaMask * uOpacity);
+  }
+`;
+
+const inputGlass = {
+  schedule() {
+    getSpatialGlassEngine('surface')?.schedule();
+  },
+
+  scheduleSync() {
+    getSpatialGlassEngine('surface')?.scheduleSync();
+  },
+
+  register(element) {
+    const core = getSpatialGlassEngine('surface');
+    if (!core || !element) return null;
+    return core.register(element, {
+      fragmentShader: FRAGMENT_SHADER,
+      defaultRadius: 11,
+      minSize: 2,
+      uniforms: () => ({
+        uResolution: { value: new THREE.Vector2(280, 46) },
+        uHover: { value: 0.0 },
+        uFocus: { value: 0.0 },
+        uError: { value: 0.0 },
+        uSweep: { value: 0.0 },
+        uSweepPos: { value: -0.2 },
+        uPointer: { value: new THREE.Vector2(0.5, 0.72) }
+      })
+    });
+  },
+
+  unregister(entry) {
+    if (!entry) return;
+    const u = entry.material.uniforms;
+    entry.engine.unregister(entry, [u.uHover, u.uFocus, u.uError, u.uSweep, u.uSweepPos, u.uPointer.value]);
+  },
+
+  setHover(entry, isHovered) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uHover, {
+      value: isHovered ? 1.0 : 0.0,
+      duration: 0.28,
+      ease: 'power2.out'
+    });
+  },
+
+  setFocus(entry, isFocused, speed = 0.8) {
+    if (!entry) return;
+    const u = entry.material.uniforms;
+    if (prefersReducedMotion()) {
+      u.uFocus.value = isFocused ? 1.0 : 0.0;
+      entry.engine.schedule();
+      return;
+    }
+    entry.engine.animate(entry, u.uFocus, {
+      value: isFocused ? 1.0 : 0.0,
+      duration: 0.28 / speed,
+      ease: 'power2.out'
+    });
+    if (isFocused) {
+      this.pulseSweep(entry, 0.52 / speed);
+    }
+  },
+
+  setError(entry, isError) {
+    if (!entry) return;
+    if (prefersReducedMotion()) {
+      entry.material.uniforms.uError.value = isError ? 1.0 : 0.0;
+      entry.engine.schedule();
+      return;
+    }
+    entry.engine.animate(entry, entry.material.uniforms.uError, {
+      value: isError ? 1.0 : 0.0,
+      duration: 0.25,
+      ease: 'power2.out'
+    });
+  },
+
+  pulseSweep(entry, duration = 0.5) {
+    if (!entry || prefersReducedMotion()) return;
+    const u = entry.material.uniforms;
+    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
+    u.uSweepPos.value = -0.18;
+
+    entry.engine.animate(entry, u.uSweepPos, {
+      value: 1.18,
+      duration,
+      ease: 'power2.out'
+    });
+
+    entry.engine.fromTo(
+      entry,
+      u.uSweep,
+      { value: 0 },
+      {
+        value: 1,
+        duration: duration * 0.32,
+        ease: 'power2.out',
+        onComplete: () => {
+          entry.engine.animate(entry, u.uSweep, {
+            value: 0,
+            duration: duration * 0.68,
+            ease: 'power3.out'
+          });
+        }
+      }
+    );
+  },
+
+  setPointer(entry, normX, normY) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
+      x: normX,
+      y: normY,
+      duration: 0.28,
+      ease: 'power2.out'
+    });
+  }
+};
+
+/**
+ * Returns the shared SpatialGlassEngine instance used by <ui-input>.
+ */
+export function getInputGlassEngine() {
+  return getSpatialGlassEngine('surface');
+}
+
+// ============================================================================
+// 2. Constants, Validation Maps & Country Dial Codes
+// ============================================================================
+
+export const DEFAULT_ERROR_MESSAGES = {
+  required: 'This field is required.',
+  email: 'Please enter a valid email address.',
+  domain: 'Email domain is not permitted.',
+  blockedDomain: 'Disposable or blocked email domains are not allowed.',
+  password: 'Password does not meet the required strength rules.',
+  url: 'Please enter a valid URL (including https://).',
+  tel: 'Please enter a valid phone number.',
+  number: 'Please enter a valid number.',
+  min: 'Value must be at least {min}.',
+  max: 'Value must be at most {max}.',
+  minlength: 'Must be at least {minlength} characters.',
+  maxlength: 'Must be no more than {maxlength} characters.',
+  pattern: 'Input format does not match the required pattern.',
+  restrict: 'Only permitted characters are allowed.'
+};
+
+const RESTRICT_FILTERS = {
+  alpha: /[^a-zA-Z]/g,
+  'alpha-space': /[^a-zA-Z\s]/g,
+  numeric: /[^0-9]/g,
+  decimal: /[^0-9.-]/g,
+  alphanumeric: /[^a-zA-Z0-9]/g,
+  'alphanumeric-underscore': /[^a-zA-Z0-9_]/g,
+  'no-spaces': /\s/g,
+  phone: /[^0-9\s\-]/g
+};
+
+export const DIAL_CODES = [
+  { code: '+91', iso: 'IN', name: 'India' },
+  { code: '+1', iso: 'US', name: 'United States' },
+  { code: '+44', iso: 'GB', name: 'United Kingdom' },
+  { code: '+971', iso: 'AE', name: 'United Arab Emirates' },
+  { code: '+65', iso: 'SG', name: 'Singapore' },
+  { code: '+49', iso: 'DE', name: 'Germany' },
+  { code: '+61', iso: 'AU', name: 'Australia' },
+  { code: '+81', iso: 'JP', name: 'Japan' },
+  { code: '+33', iso: 'FR', name: 'France' },
+  { code: '+1', iso: 'CA', name: 'Canada' },
+  { code: '+31', iso: 'NL', name: 'Netherlands' },
+  { code: '+41', iso: 'CH', name: 'Switzerland' }
+];
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+const MONTH_SHORT = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
+
+const DAY_HEADERS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+const ICONS = {
+  email: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M4 7L12 13L20 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  password: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2.2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V7.8A4 4 0 0 1 16 7.8V11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  search: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M16 16L20.5 20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  tel: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6.5 4.5H9.5L11 8.5L9 10C10.1 12.2 11.8 13.9 14 15L15.5 13L19.5 14.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5C10.6 19.1 4.9 13.4 4.5 6.5C4.5 5.4 5.4 4.5 6.5 4.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  url: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.8 12H20.2M12 3.5C14.3 6 15.5 8.9 15.5 12C15.5 15.1 14.3 18 12 20.5C9.7 18 8.5 15.1 8.5 12C8.5 8.9 9.7 6 12 3.5Z" stroke="currentColor" stroke-width="1.5"/></svg>`,
+  date: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9.5H20.5M8 3.2V6.2M16 3.2V6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  time: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5V12L15 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  valid: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1.6L14.4 8L8 14.4L1.6 8L8 1.6Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>`,
+  error: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.35"/><path d="M8 4.8V8.5M8 10.9V11.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`
+};
+
+// ============================================================================
+// 3. <ui-input> Custom Element Template & Class
+// ============================================================================
+
+const INPUT_TEMPLATE_HTML = `
+  <style>
+    ${controlSizes}
+    :host {
+      display: block;
+      width: 100%;
+      position: relative;
+      --input-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+
+      /* Light Mode Optical Glass Tokens */
+      --g-text: #0f172a;
+      --g-muted: #64748b;
+      --g-placeholder: rgba(100, 116, 139, 0.72);
+      --g-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.74) 0%,
+        rgba(244, 247, 251, 0.50) 52%,
+        rgba(232, 238, 245, 0.60) 100%
+      );
+      --g-popover-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(246, 249, 252, 0.86) 60%,
+        rgba(238, 243, 249, 0.90) 100%
+      );
+      --g-border: rgba(15, 23, 42, 0.13);
+      --g-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1.5px 4px rgba(15, 23, 42, 0.05),
+        0 1px 2px rgba(15, 23, 42, 0.05),
+        0 6px 14px -6px rgba(15, 23, 42, 0.10);
+      --g-shadow-focus:
+        inset 0 1.5px 1px rgba(255, 255, 255, 1),
+        inset 0 -1.5px 4px rgba(15, 23, 42, 0.04),
+        0 0 0 3px var(--i-primary-soft),
+        0 8px 20px -8px rgba(15, 23, 42, 0.16);
+      --g-popover-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+        inset 0 -1.5px 4px rgba(15, 23, 42, 0.05),
+        0 8px 24px -6px rgba(15, 23, 42, 0.14),
+        0 22px 46px -14px rgba(15, 23, 42, 0.22);
+
+      --i-primary: var(--ui-primary, ${irisLight.hex});
+      --i-primary-soft: var(--ui-primary-soft, rgba(${irisLight.rgb}, 0.12));
+      --i-primary-ring: var(--ui-primary-ring, rgba(${irisLight.rgb}, 0.30));
+
+      --i-danger: var(--ui-danger, #cf2e2e);
+      --i-danger-soft: var(--ui-danger-soft, rgba(207, 46, 46, 0.10));
+      --i-danger-ring: var(--ui-danger-ring, rgba(207, 46, 46, 0.34));
+
+      --i-success: var(--ui-success, #0f7b4b);
+      --i-warning: var(--ui-warning, #b45309);
+      --i-icon-hover: rgba(15, 23, 42, 0.06);
+      --i-divider: rgba(15, 23, 42, 0.10);
+    }
+
+    :host(.has-popover-open) {
+      z-index: 150;
+    }
+
+    :host-context(html[data-theme="dark"]) {
+      --g-text: #f4f4f6;
+      --g-muted: #949aa4;
+      --g-placeholder: rgba(148, 154, 164, 0.58);
+      --g-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.085) 0%,
+        rgba(255, 255, 255, 0.032) 52%,
+        rgba(255, 255, 255, 0.055) 100%
+      );
+      --g-popover-bg: linear-gradient(
+        180deg,
+        rgba(26, 28, 34, 0.94) 0%,
+        rgba(18, 20, 25, 0.92) 60%,
+        rgba(22, 24, 30, 0.95) 100%
+      );
+      --g-border: rgba(255, 255, 255, 0.14);
+      --g-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.42),
+        0 2px 6px rgba(0, 0, 0, 0.34),
+        0 8px 18px -8px rgba(0, 0, 0, 0.55);
+      --g-shadow-focus:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 0 0 3px var(--i-primary-soft),
+        0 10px 24px -8px rgba(0, 0, 0, 0.72);
+      --g-popover-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+        0 14px 36px -6px rgba(0, 0, 0, 0.68),
+        0 26px 56px -14px rgba(0, 0, 0, 0.8);
+
+      --i-primary: var(--ui-primary, ${irisDark.hex});
+      --i-primary-soft: var(--ui-primary-soft, rgba(${irisDark.rgb}, 0.16));
+      --i-primary-ring: var(--ui-primary-ring, rgba(${irisDark.rgb}, 0.34));
+
+      --i-danger: var(--ui-danger, #ff6b6b);
+      --i-danger-soft: var(--ui-danger-soft, rgba(255, 107, 107, 0.14));
+      --i-danger-ring: var(--ui-danger-ring, rgba(255, 107, 107, 0.38));
+
+      --i-success: var(--ui-success, #34d399);
+      --i-warning: var(--ui-warning, #fbbf24);
+      --i-icon-hover: rgba(255, 255, 255, 0.08);
+      --i-divider: rgba(255, 255, 255, 0.12);
+    }
+
+    .field-root {
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+      width: 100%;
+      font-family: var(--input-font);
+    }
+
+    .field-anchor {
+      position: relative;
+      width: 100%;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 1.15rem;
+    }
+
+    .label-row:empty {
+      display: none;
+    }
+
+    .field-label {
+      font-size: calc(var(--_ui-font-size) * 0.9222);
+      letter-spacing: 0.015em;
+      color: var(--g-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      transition: color 0.2s ease;
+    }
+
+    .req-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--i-primary);
+      display: none;
+      opacity: 0.85;
+    }
+
+    :host([required]) .req-dot {
+      display: inline-block;
+    }
+
+    .char-count {
+      font-size: 0.72rem;
+      color: var(--g-muted);
+      display: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :host([show-count]) .char-count {
+      display: inline-block;
+    }
+
+    /* Refractive Optical Glass Input Shell */
+    .input-shell {
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      border-radius: var(--_ui-radius);
+      padding: 0 0.82rem;
+      min-height: var(--_ui-height);
+      background: transparent;
+      border: 1px solid var(--g-border);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: var(--g-shadow);
+      overflow: hidden;
+      transition:
+        border-color 0.22s ease,
+        box-shadow 0.22s ease,
+        opacity 0.2s ease;
+      will-change: transform;
+    }
+
+    :host([type="textarea"]) .input-shell {
+      align-items: flex-start;
+      padding: 0.7rem 0.85rem;
+      min-height: auto;
+    }
+
+    :host([type="date"]) .input-shell,
+    :host([type="time"]) .input-shell {
+      cursor: pointer;
+    }
+
+    /* Sizes */
+    :host([size="sm"]) .input-shell {
+      min-height: var(--_ui-height);
+      padding: 0 0.68rem;
+      border-radius: var(--_ui-radius);
+    }
+
+    :host([size="sm"]) .native-control {
+      font-size: var(--_ui-font-size);
+    }
+
+    :host([size="lg"]) .input-shell {
+      min-height: var(--_ui-height);
+      padding: 0 1rem;
+      border-radius: var(--_ui-radius);
+    }
+
+    :host([size="lg"]) .native-control {
+      font-size: var(--_ui-font-size);
+    }
+
+    .input-shell.is-focused {
+      border-color: var(--i-primary-ring);
+      box-shadow: var(--g-shadow-focus);
+    }
+
+    .input-shell.is-error {
+      border-color: var(--i-danger-ring);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 0 0 3px var(--i-danger-soft),
+        0 6px 14px -6px rgba(0, 0, 0, 0.14);
+    }
+
+    .input-shell.is-disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    /* Integrated Dial Code Trigger for Mobile Number Field */
+    .dial-trigger {
+      display: none;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.52rem 0.3rem 0.25rem;
+      margin-left: -0.2rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--g-text);
+      font-family: var(--input-font);
+      font-size: calc(var(--_ui-font-size) * 0.9333);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .dial-trigger.is-visible {
+      display: inline-flex;
+    }
+
+    .dial-trigger:hover {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    .dial-iso {
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      padding: 0.12rem 0.34rem;
+      border-radius: 5px;
+      color: var(--i-primary);
+      border: 1px solid var(--i-primary-ring);
+    }
+
+    .dial-code-val {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dial-chevron {
+      width: 12px;
+      height: 12px;
+      opacity: 0.65;
+      transition: transform 0.2s ease;
+    }
+
+    .dial-trigger[aria-expanded="true"] .dial-chevron {
+      transform: rotate(180deg);
+    }
+
+    .dial-divider {
+      display: none;
+      width: 1px;
+      height: 20px;
+      background: var(--i-divider);
+      flex-shrink: 0;
+    }
+
+    .dial-divider.is-visible {
+      display: block;
+    }
+
+    /* Photon Focus Hairline at Bottom Edge */
+    .focus-beam {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 0;
+      height: 1.5px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--i-primary) 50%,
+        transparent 100%
+      );
+      opacity: 0;
+      transform: scaleX(0.2);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .input-shell.is-error .focus-beam {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--i-danger) 50%,
+        transparent 100%
+      );
+    }
+
+    /* Leading Icon */
+    .leading-icon {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--g-muted);
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      transition: color 0.2s ease;
+    }
+
+    .leading-icon.is-visible {
+      display: inline-flex;
+    }
+
+    .input-shell.is-focused .leading-icon {
+      color: var(--i-primary);
+    }
+
+    .input-shell.is-error .leading-icon {
+      color: var(--i-danger);
+    }
+
+    /* Native Input / Textarea */
+    .native-control {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--g-text);
+      font-family: var(--input-font);
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+      line-height: 1.4;
+      padding: 0.5rem 0;
+      caret-color: var(--i-primary);
+    }
+
+    :host([type="date"]) .native-control,
+    :host([type="time"]) .native-control {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    :host([type="textarea"]) .native-control {
+      padding: 0;
+      resize: vertical;
+      min-height: 74px;
+    }
+
+    .native-control::placeholder {
+      color: var(--g-placeholder);
+    }
+
+    .native-control:disabled {
+      cursor: not-allowed;
+    }
+
+    .native-control::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* Trailing Controls */
+    .trailing-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: calc(var(--_ui-font-size) * 1.8056);
+      height: calc(var(--_ui-font-size) * 1.8056);
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--g-muted);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .icon-btn.is-visible {
+      display: inline-flex;
+    }
+
+    .icon-btn:hover {
+      box-shadow: inset 0 0 0 1px currentColor;
+      color: var(--g-text);
+    }
+
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--i-primary);
+      outline-offset: 1px;
+    }
+
+    .status-icon {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .status-icon.is-valid {
+      display: inline-flex;
+      color: var(--i-success);
+    }
+
+    .status-icon.is-error {
+      display: inline-flex;
+      color: var(--i-danger);
+    }
+
+    /* =========================================================================
+       Floating Optical Glass Popover (Dial Code, Calendar, Time Picker)
+       ========================================================================= */
+    .glass-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 160;
+      display: none;
+      opacity: 0;
+      border-radius: 14px;
+      background: transparent;
+      border: 1px solid var(--g-border);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      box-shadow: var(--g-popover-shadow);
+      padding: 0.65rem;
+      transform-origin: top left;
+      will-change: transform, opacity;
+    }
+
+    .dial-popover {
+      width: 256px;
+    }
+
+    .dial-search {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.45rem 0.65rem;
+      margin-bottom: 0.45rem;
+      border-radius: 8px;
+      border: 1px solid var(--i-divider);
+      background: transparent;
+      color: var(--g-text);
+      font-family: var(--input-font);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .dial-search:focus {
+      border-color: var(--i-primary-ring);
+    }
+
+    .dial-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      scrollbar-width: thin;
+    }
+
+    .dial-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.48rem 0.6rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--g-text);
+      font-family: var(--input-font);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .dial-option:hover {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    .dial-option.is-selected {
+      color: var(--i-primary);
+    }
+
+    .dial-opt-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .dial-opt-iso {
+      font-size: 0.68rem;
+      color: var(--g-muted);
+      width: 22px;
+    }
+
+    .dial-opt-code {
+      font-size: 0.78rem;
+      color: var(--g-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dial-option.is-selected .dial-opt-code,
+    .dial-option.is-selected .dial-opt-iso {
+      color: var(--i-primary);
+    }
+
+    /* Custom Optical Glass Calendar Popover */
+    .calendar-popover {
+      width: 292px;
+      padding: 0.85rem;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.7rem;
+    }
+
+    .cal-month-title {
+      font-size: 0.88rem;
+      color: var(--g-text);
+      letter-spacing: 0.01em;
+    }
+
+    .cal-nav-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--g-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cal-nav-btn:hover {
+      box-shadow: inset 0 0 0 1px currentColor;
+      color: var(--g-text);
+      border-color: var(--i-divider);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.15rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--g-muted);
+      padding: 0.2rem 0;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.2rem;
+    }
+
+    .cal-day {
+      height: 32px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--g-text);
+      font-family: var(--input-font);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    .cal-day.is-outside {
+      opacity: 0.32;
+    }
+
+    .cal-day.is-today {
+      border-color: var(--i-primary-ring);
+    }
+
+    .cal-day.is-selected {
+      border-color: var(--i-primary-ring);
+      color: var(--i-primary);
+    }
+
+    .popover-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.7rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--i-divider);
+    }
+
+    .pop-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--g-muted);
+      font-family: var(--input-font);
+      font-size: 0.76rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pop-link-btn:hover {
+      box-shadow: inset 0 0 0 1px currentColor;
+      color: var(--g-text);
+    }
+
+    .pop-link-btn.is-primary {
+      color: var(--i-primary);
+    }
+
+    /* Custom Optical Glass Time Picker Popover */
+    .time-popover {
+      width: 268px;
+      padding: 0.85rem;
+    }
+
+    .time-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 0.5rem;
+    }
+
+    .time-col-head {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--g-muted);
+      text-align: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .time-scroll {
+      max-height: 176px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding-right: 0.15rem;
+      scrollbar-width: thin;
+    }
+
+    .time-pill {
+      padding: 0.38rem 0.25rem;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--g-text);
+      font-family: var(--input-font);
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .time-pill:hover {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    .time-pill.is-selected {
+      border-color: var(--i-primary-ring);
+      color: var(--i-primary);
+    }
+
+    /* Password Strength Meter & Live Rules */
+    .strength-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.15rem;
+    }
+
+    .strength-wrap.is-visible {
+      display: flex;
+    }
+
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      height: 4px;
+    }
+
+    .strength-seg {
+      border-radius: 999px;
+      background: var(--g-border);
+      transition: background-color 0.28s ease;
+    }
+
+    .strength-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .strength-label {
+      font-size: 0.73rem;
+      color: var(--g-muted);
+    }
+
+    .rule-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .rule-pill {
+      font-size: 0.71rem;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      border: 1px solid var(--g-border);
+      color: var(--g-muted);
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .rule-pill.is-met {
+      color: var(--i-success);
+      border-color: rgba(15, 123, 75, 0.32);
+    }
+
+    :host-context(html[data-theme="dark"]) .rule-pill.is-met {
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    /* Helper & Dynamic Error Message Row */
+    .feedback-row {
+      min-height: 1.1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.35rem;
+      overflow: hidden;
+    }
+
+    .feedback-row:empty {
+      display: none;
+    }
+
+    .helper-text {
+      font-size: 0.76rem;
+      color: var(--g-muted);
+      line-height: 1.45;
+    }
+
+    .error-text {
+      font-size: 0.77rem;
+      color: var(--i-danger);
+      line-height: 1.45;
+      display: none;
+      will-change: transform, opacity;
+    }
+
+    .error-text.is-visible {
+      display: block;
+    }
+
+    .helper-text.is-hidden {
+      display: none;
+    }
+  </style>
+
+  <div class="field-root" part="root">
+    <div class="label-row">
+      <label class="field-label" part="label" for="control">
+        <span class="label-text"></span>
+        <span class="req-dot" aria-hidden="true"></span>
+      </label>
+      <span class="char-count" part="count"></span>
+    </div>
+
+    <div class="field-anchor">
+      <div class="input-shell" part="shell">
+        <button type="button" class="dial-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Select country dial code">
+          <span class="dial-iso">IN</span>
+          <span class="dial-code-val">+91</span>
+          <svg class="dial-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <span class="dial-divider" aria-hidden="true"></span>
+        <span class="leading-icon" aria-hidden="true"></span>
+        <div class="control-mount" style="display: contents;"></div>
+        <span class="trailing-group">
+          <button type="button" class="icon-btn btn-clear" aria-label="Clear input">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn btn-eye" aria-label="Toggle password visibility" aria-pressed="false">
+            <svg class="eye-open" width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            <svg class="eye-closed" width="15" height="15" viewBox="0 0 24 24" fill="none" style="display:none;">
+              <path d="M3 3L21 21M10.5 10.67A2 2 0 0 0 13.33 13.5M6.71 6.72C4.64 8.05 3.1 9.88 2 12C4.5 16.5 8 18.5 12 18.5C14.04 18.5 15.92 17.98 17.55 17.07M14.12 5.79C13.43 5.6 12.72 5.5 12 5.5C10.95 5.5 9.94 5.67 9 5.99M20.36 14.5C21.02 13.75 21.57 12.92 22 12C20.47 9.25 18.35 7.36 15.85 6.38" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn btn-picker" aria-label="Open picker">
+            <svg class="picker-cal" width="15" height="15" viewBox="0 0 24 24" fill="none" style="display:none;">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M3.5 9.5H20.5M8 3.2V6.2M16 3.2V6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <svg class="picker-clock" width="15" height="15" viewBox="0 0 24 24" fill="none" style="display:none;">
+              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 7.5V12L15 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="status-icon" aria-hidden="true"></span>
+        </span>
+        <span class="focus-beam" aria-hidden="true"></span>
+      </div>
+
+      <!-- Floating Optical Glass Popover Container -->
+      <div class="glass-popover" part="popover"></div>
+    </div>
+
+    <div class="strength-wrap" aria-live="polite">
+      <div class="strength-bars">
+        <span class="strength-seg"></span>
+        <span class="strength-seg"></span>
+        <span class="strength-seg"></span>
+        <span class="strength-seg"></span>
+      </div>
+      <div class="strength-meta">
+        <span class="strength-label">Strength: Standby</span>
+        <div class="rule-pills"></div>
+      </div>
+    </div>
+
+    <div class="feedback-row">
+      <span id="helper" class="helper-text" part="helper"></span>
+      <span id="error" class="error-text" part="error" role="alert" aria-live="polite"></span>
+    </div>
+  </div>
+`;
+
+let _inputTemplate = null;
+function getInputTemplate() {
+  if (!_inputTemplate) {
+    _inputTemplate = document.createElement('template');
+    _inputTemplate.innerHTML = INPUT_TEMPLATE_HTML;
+  }
+  return _inputTemplate;
+}
+
+export class UiInput extends HTMLElementBase {
+  static formAssociated = true;
+
+  static get observedAttributes() {
+    return [
+      'type', 'name', 'label', 'placeholder', 'value', 'helper', 'size', 'speed', 'dial-code',
+      'required', 'disabled', 'readonly', 'clearable', 'rows',
+      'minlength', 'maxlength', 'min', 'max', 'step', 'pattern', 'restrict',
+      'allowed-domains', 'blocked-domains',
+      'require-upper', 'require-lower', 'require-number', 'require-symbol', 'show-strength', 'show-count',
+      'error', 'error-required', 'error-email', 'error-domain', 'error-blocked-domain',
+      'error-password', 'error-url', 'error-tel', 'error-number',
+      'error-min', 'error-max', 'error-minlength', 'error-maxlength', 'error-pattern', 'error-restrict'
+    ];
+  }
+
+  constructor() {
+    super();
+    const internals = this.attachInternals?.();
+    this._internals = typeof internals?.setFormValue === 'function' ? internals : null;
+    this._formDisabled = false;
+    this._pendingValue = undefined;
+    this.attachShadow({ mode: 'open' });
+    this.shadowRoot.appendChild(getInputTemplate().content.cloneNode(true));
+
+    this._shell = this.shadowRoot.querySelector('.input-shell');
+    this._labelText = this.shadowRoot.querySelector('.label-text');
+    this._countEl = this.shadowRoot.querySelector('.char-count');
+    this._dialTrigger = this.shadowRoot.querySelector('.dial-trigger');
+    this._dialIsoEl = this.shadowRoot.querySelector('.dial-iso');
+    this._dialCodeEl = this.shadowRoot.querySelector('.dial-code-val');
+    this._dialDivider = this.shadowRoot.querySelector('.dial-divider');
+    this._leadingIcon = this.shadowRoot.querySelector('.leading-icon');
+    this._mount = this.shadowRoot.querySelector('.control-mount');
+    this._btnClear = this.shadowRoot.querySelector('.btn-clear');
+    this._btnEye = this.shadowRoot.querySelector('.btn-eye');
+    this._eyeOpen = this.shadowRoot.querySelector('.eye-open');
+    this._eyeClosed = this.shadowRoot.querySelector('.eye-closed');
+    this._btnPicker = this.shadowRoot.querySelector('.btn-picker');
+    this._pickerCalIcon = this.shadowRoot.querySelector('.picker-cal');
+    this._pickerClockIcon = this.shadowRoot.querySelector('.picker-clock');
+    this._statusIcon = this.shadowRoot.querySelector('.status-icon');
+    this._focusBeam = this.shadowRoot.querySelector('.focus-beam');
+    this._popover = this.shadowRoot.querySelector('.glass-popover');
+    this._strengthWrap = this.shadowRoot.querySelector('.strength-wrap');
+    this._strengthSegs = Array.from(this.shadowRoot.querySelectorAll('.strength-seg'));
+    this._strengthLabel = this.shadowRoot.querySelector('.strength-label');
+    this._rulePills = this.shadowRoot.querySelector('.rule-pills');
+    this._helperEl = this.shadowRoot.querySelector('.helper-text');
+    this._errorEl = this.shadowRoot.querySelector('.error-text');
+
+    this._engine = null;
+    this._control = null;
+    this._glassEntry = null;
+    this._bound = false;
+    this._touched = false;
+    this._isPasswordVisible = false;
+    this._customMessages = {};
+    this._manualError = '';
+    this._lastErrorKey = null;
+    this._lastErrorMessage = '';
+
+    // Structured state for dial code, custom date, and custom time
+    this._dialCode = '+91';
+    this._dialIso = 'IN';
+    this._rawDate = ''; // YYYY-MM-DD
+    this._rawTime = ''; // HH:MM (24h)
+    this._calViewYear = new Date().getFullYear();
+    this._calViewMonth = new Date().getMonth();
+    this._popoverMode = null; // 'dial' | 'date' | 'time' | null
+
+    this._onDocPointerDown = this._onDocPointerDown.bind(this);
+    this._onDocKeyDown = this._onDocKeyDown.bind(this);
+  }
+
+  get dialCode() {
+    return this._dialCode;
+  }
+
+  get value() {
+    if (!this._control) return this._pendingValue ?? this.getAttribute('value') ?? '';
+    const type = this.getAttribute('type') || 'text';
+    if (type === 'date') return this._rawDate;
+    if (type === 'time') return this._rawTime;
+    return this._control ? this._control.value : (this.getAttribute('value') || '');
+  }
+
+  set value(val) {
+    const next = val === null || val === undefined ? '' : String(val);
+    if (!this._control) {
+      this._pendingValue = next;
+      return;
+    }
+    const type = this.getAttribute('type') || 'text';
+    if (type === 'date') {
+      this._rawDate = next;
+      if (this._control) this._control.value = this._formatDateDisplay(next);
+    } else if (type === 'time') {
+      this._rawTime = next;
+      if (this._control) this._control.value = this._formatTimeDisplay(next);
+    } else if (this._control && this._control.value !== next) {
+      this._control.value = next;
+    }
+    this._updateAuxiliaryUI();
+    if (this._touched) {
+      this.validate({ silent: true });
+    } else {
+      this._syncFormState();
+    }
+  }
+
+  get form() { return this._internals?.form ?? null; }
+  get validity() { return this._internals?.validity; }
+  get validationMessage() { return this._internals?.validationMessage ?? ''; }
+  get willValidate() { return this._internals?.willValidate ?? false; }
+  checkValidity() { return this._internals?.checkValidity() ?? this.validate({ silent: true }); }
+  reportValidity() { return this._internals?.reportValidity() ?? this.validate(); }
+
+  formDisabledCallback(disabled) {
+    this._formDisabled = disabled;
+    if (this._control) this._syncAllAttributes();
+  }
+
+  formResetCallback() {
+    this.reset();
+  }
+
+  formStateRestoreCallback(state) {
+    if (typeof state === 'string') this.value = state;
+  }
+
+  _isDisabled() {
+    return this._formDisabled || this.hasAttribute('disabled');
+  }
+
+  _syncFormState(issue) {
+    if (!this._internals || !this._control) return;
+    this._internals.setFormValue(this._isDisabled() ? null : this.value);
+    if (issue === undefined) issue = this._getValidationIssue();
+    if (issue && this.willValidate) {
+      this._internals.setValidity({ [issue.flag]: true }, issue.message, this._control);
+    } else {
+      this._internals.setValidity({});
+    }
+  }
+
+  /**
+   * Dynamically override one or more validation error messages at runtime.
+   * Immediately refreshes the visible error if that rule is currently active.
+   */
+  setErrorMessages(map = {}) {
+    this._customMessages = { ...this._customMessages, ...map };
+    if (this._lastErrorKey && !this._manualError) {
+      this.validate({ silent: true });
+    } else {
+      this._syncFormState();
+    }
+  }
+
+  /**
+   * Programmatically display a custom error message (e.g., from an API response).
+   */
+  setError(message) {
+    this._manualError = message ? String(message) : '';
+    if (this._manualError) {
+      this._renderError(this._manualError, { animate: true });
+      this._syncFormState();
+    } else {
+      this.clearError();
+    }
+  }
+
+  clearError() {
+    this._manualError = '';
+    this._lastErrorKey = null;
+    this._lastErrorMessage = '';
+    this._shell.classList.remove('is-error');
+    if (this._engine) this._engine.setError(this._glassEntry, false);
+    this._errorEl.textContent = '';
+    this._errorEl.classList.remove('is-visible');
+    this._helperEl.classList.remove('is-hidden');
+    if (this._control) {
+      this._control.removeAttribute('aria-invalid');
+      this._control.setAttribute('aria-describedby', 'helper');
+    }
+    this._updateStatusIcon('idle');
+    this._syncFormState();
+  }
+
+  reset() {
+    this.closePopover();
+    this._touched = false;
+    this._manualError = '';
+    this._syncDialCode();
+    this.value = this.getAttribute('value') || '';
+    this.clearError();
+    this._updateAuxiliaryUI();
+  }
+
+  connectedCallback() {
+    this._engine = inputGlass;
+    if (!this._control) {
+      this._syncDialCode();
+      this._mountControl();
+    }
+    this._glassEntry = inputGlass.register(this._shell);
+
+    if (!this._bound) {
+      this._bindShellEvents();
+      this._bound = true;
+    }
+
+    this._syncAllAttributes();
+
+    const initErr = this.getAttribute('error');
+    if (initErr) {
+      this._manualError = initErr;
+      this._renderError(initErr, { animate: false });
+      this._syncFormState();
+    }
+  }
+
+  disconnectedCallback() {
+    this.closePopover();
+    if (this._engine) {
+      this._engine.unregister(this._glassEntry);
+    }
+    this._glassEntry = null;
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal || !this._control) return;
+
+    if (name === 'type') {
+      this._mountControl();
+    }
+
+    if (name === 'dial-code') this._syncDialCode();
+
+    if (name === 'error') {
+      this.setError(newVal);
+      return;
+    }
+
+    this._syncAllAttributes();
+
+    if (name.startsWith('error-') && this._lastErrorKey && !this._manualError) {
+      this.validate({ silent: true });
+    }
+  }
+
+  _syncDialCode() {
+    this._dialCode = this.getAttribute('dial-code') || '+91';
+    this._dialIso = DIAL_CODES.find(item => item.code === this._dialCode)?.iso || 'GL';
+    this._dialCodeEl.textContent = this._dialCode;
+    this._dialIsoEl.textContent = this._dialIso;
+  }
+
+  _getSpeedMultiplier() {
+    const attr = this.getAttribute('speed');
+    if (attr) {
+      if (attr === 'slow') return 0.4;
+      if (attr === 'normal') return 0.8;
+      if (attr === 'fast') return 1.2;
+      const parsed = parseFloat(attr);
+      if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+    }
+    const cssVal = parseFloat(
+      getComputedStyle(this).getPropertyValue('--ui-motion-speed') ||
+      getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed')
+    );
+    return !Number.isNaN(cssVal) && cssVal > 0 ? cssVal : 0.8;
+  }
+
+  _formatDateDisplay(isoStr) {
+    if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
+    const [y, m, d] = isoStr.split('-').map(Number);
+    return `${MONTH_SHORT[m - 1]} ${String(d).padStart(2, '0')}, ${y}`;
+  }
+
+  _formatTimeDisplay(timeStr) {
+    if (!timeStr || !/^\d{2}:\d{2}$/.test(timeStr)) return '';
+    const [h24, m] = timeStr.split(':').map(Number);
+    const period = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+  }
+
+  _mountControl() {
+    const type = this.getAttribute('type') || 'text';
+    const isTextarea = type === 'textarea';
+    const isCustomPicker = type === 'date' || type === 'time';
+    const prevVal = this.value;
+    this._pendingValue = undefined;
+
+    this._mount.innerHTML = '';
+    const el = document.createElement(isTextarea ? 'textarea' : 'input');
+    el.className = 'native-control';
+    el.id = 'control';
+    el.setAttribute('aria-describedby', 'helper');
+
+    if (!isTextarea) {
+      if (isCustomPicker) {
+        el.type = 'text';
+        el.readOnly = true;
+      } else {
+        el.type = type === 'password' && this._isPasswordVisible ? 'text' : type;
+      }
+    } else {
+      el.rows = parseInt(this.getAttribute('rows') || '3', 10);
+    }
+
+    if (type === 'date') {
+      this._rawDate = prevVal;
+      el.value = this._formatDateDisplay(prevVal);
+      if (prevVal && /^\d{4}-\d{2}-\d{2}$/.test(prevVal)) {
+        const [y, m] = prevVal.split('-').map(Number);
+        this._calViewYear = y;
+        this._calViewMonth = m - 1;
+      }
+    } else if (type === 'time') {
+      this._rawTime = prevVal;
+      el.value = this._formatTimeDisplay(prevVal);
+    } else {
+      el.value = prevVal;
+    }
+
+    el.addEventListener('focus', () => this._handleFocus());
+    el.addEventListener('blur', () => {
+      if (!this._popoverMode) this._handleBlur();
+    });
+    el.addEventListener('input', (e) => this._handleInput(e));
+
+    if (isCustomPicker) {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.hasAttribute('disabled') || this.hasAttribute('readonly')) return;
+        this._togglePopover(type);
+      });
+    }
+
+    this._mount.appendChild(el);
+    this._control = el;
+  }
+
+  _bindShellEvents() {
+    this._shell.addEventListener('pointerenter', () => {
+      if (this.hasAttribute('disabled') || !this._engine) return;
+      this._engine.setHover(this._glassEntry, true);
+    });
+
+    this._shell.addEventListener('pointermove', (e) => {
+      if (this.hasAttribute('disabled') || !this._engine) return;
+      const rect = this._shell.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const normX = (e.clientX - rect.left) / rect.width;
+      const normY = 1.0 - (e.clientY - rect.top) / rect.height;
+      this._engine.setPointer(this._glassEntry, normX, normY);
+    });
+
+    this._shell.addEventListener('pointerleave', () => {
+      if (!this._engine) return;
+      this._engine.setHover(this._glassEntry, false);
+      this._engine.setPointer(this._glassEntry, 0.5, 0.72);
+    });
+
+    this._dialTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.hasAttribute('disabled') || this.hasAttribute('readonly')) return;
+      this._togglePopover('dial');
+    });
+
+    this._btnPicker.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.hasAttribute('disabled') || this.hasAttribute('readonly')) return;
+      const type = this.getAttribute('type');
+      if (type === 'date' || type === 'time') {
+        this._togglePopover(type);
+      }
+    });
+
+    this._btnClear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.hasAttribute('disabled') || this.hasAttribute('readonly')) return;
+      this.value = '';
+      this._manualError = '';
+      this._updateAuxiliaryUI();
+      if (this._touched) this.validate({ silent: true });
+      this._control.focus();
+      this._emitEvent('input');
+      this._emitEvent('change');
+    });
+
+    this._btnEye.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.hasAttribute('disabled')) return;
+      this._isPasswordVisible = !this._isPasswordVisible;
+      this._control.type = this._isPasswordVisible ? 'text' : 'password';
+      this._btnEye.setAttribute('aria-pressed', String(this._isPasswordVisible));
+      this._eyeOpen.style.display = this._isPasswordVisible ? 'none' : 'block';
+      this._eyeClosed.style.display = this._isPasswordVisible ? 'block' : 'none';
+      this._control.focus();
+    });
+  }
+
+  // ==========================================================================
+  // Floating Optical Glass Popovers: Dial Code, Calendar, and Time Picker
+  // ==========================================================================
+
+  _togglePopover(mode) {
+    if (this._popoverMode === mode) {
+      this.closePopover();
+    } else {
+      this._openPopover(mode);
+    }
+  }
+
+  _openPopover(mode) {
+    // Close any other open <ui-input> popovers on the page
+    document.querySelectorAll('ui-input').forEach((el) => {
+      if (el !== this && typeof el.closePopover === 'function') {
+        el.closePopover();
+      }
+    });
+
+    this._popoverMode = mode;
+    this.classList.add('has-popover-open');
+    this._shell.classList.add('is-focused');
+    if (this._engine) {
+      this._engine.setFocus(this._glassEntry, true, this._getSpeedMultiplier());
+    }
+
+    if (mode === 'dial') {
+      this._dialTrigger.setAttribute('aria-expanded', 'true');
+      this._renderDialPopover();
+    } else if (mode === 'date') {
+      this._renderCalendarPopover();
+    } else if (mode === 'time') {
+      this._renderTimePopover();
+    }
+
+    const speed = this._getSpeedMultiplier();
+    this._popover.style.display = 'block';
+    gsap.killTweensOf(this._popover);
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(this._popover, { opacity: 1, y: 0, scale: 1 });
+    } else {
+      gsap.fromTo(
+        this._popover,
+        { opacity: 0, y: -8, scale: 0.97 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.24 / speed,
+          ease: 'power3.out',
+          force3D: true
+        }
+      );
+    }
+
+    document.addEventListener('pointerdown', this._onDocPointerDown);
+    document.addEventListener('keydown', this._onDocKeyDown);
+  }
+
+  closePopover() {
+    if (!this._popoverMode) return;
+    this._popoverMode = null;
+    this._dialTrigger.setAttribute('aria-expanded', 'false');
+    this._shell.classList.remove('is-focused');
+    if (this._engine) {
+      this._engine.setFocus(this._glassEntry, false, this._getSpeedMultiplier());
+    }
+
+    document.removeEventListener('pointerdown', this._onDocPointerDown);
+    document.removeEventListener('keydown', this._onDocKeyDown);
+
+    const speed = this._getSpeedMultiplier();
+    gsap.killTweensOf(this._popover);
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this._popover.style.opacity = '0';
+      this._popover.style.display = 'none';
+      this.classList.remove('has-popover-open');
+    } else {
+      gsap.to(this._popover, {
+        opacity: 0,
+        y: -6,
+        scale: 0.97,
+        duration: 0.16 / speed,
+        ease: 'power2.in',
+        onComplete: () => {
+          if (!this._popoverMode) {
+            this._popover.style.display = 'none';
+            this.classList.remove('has-popover-open');
+          }
+        }
+      });
+    }
+  }
+
+  _onDocPointerDown(e) {
+    const path = e.composedPath ? e.composedPath() : [];
+    if (!path.includes(this)) {
+      this.closePopover();
+    }
+  }
+
+  _onDocKeyDown(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      this.closePopover();
+    }
+  }
+
+  _renderDialPopover(filterQuery = '') {
+    this._popover.className = 'glass-popover dial-popover';
+
+    if (!this._popover.querySelector('.dial-search')) {
+      this._popover.innerHTML = `
+        <input type="text" class="dial-search" placeholder="Search country or code..." aria-label="Search country dial code" />
+        <div class="dial-list" role="listbox"></div>
+      `;
+      const searchInput = this._popover.querySelector('.dial-search');
+      searchInput.addEventListener('input', (e) => {
+        this._renderDialList(e.target.value);
+      });
+      setTimeout(() => searchInput.focus(), 30);
+    }
+    this._renderDialList(filterQuery);
+  }
+
+  _renderDialList(filterQuery = '') {
+    const listEl = this._popover.querySelector('.dial-list');
+    if (!listEl) return;
+    const q = filterQuery.trim().toLowerCase();
+    const filtered = DIAL_CODES.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.iso.toLowerCase().includes(q) ||
+        item.code.includes(q)
+    );
+
+    listEl.innerHTML = '';
+    filtered.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `dial-option ${
+        item.code === this._dialCode && item.iso === this._dialIso ? 'is-selected' : ''
+      }`;
+      btn.innerHTML = `
+        <span class="dial-opt-left">
+          <span class="dial-opt-iso"></span>
+          <span class="dial-opt-name"></span>
+        </span>
+        <span class="dial-opt-code"></span>
+      `;
+      btn.querySelector('.dial-opt-iso').textContent = item.iso;
+      btn.querySelector('.dial-opt-name').textContent = item.name;
+      btn.querySelector('.dial-opt-code').textContent = item.code;
+
+      btn.addEventListener('click', () => {
+        this._dialCode = item.code;
+        this._dialIso = item.iso;
+        this._dialIsoEl.textContent = item.iso;
+        this._dialCodeEl.textContent = item.code;
+        this.closePopover();
+        this._control.focus();
+        this._emitEvent('change');
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  _renderCalendarPopover() {
+    this._popover.className = 'glass-popover calendar-popover';
+    const year = this._calViewYear;
+    const month = this._calViewMonth;
+
+    const firstDayOfWeek = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrev = new Date(year, month, 0).getDate();
+
+    const today = new Date();
+    const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+    let daysHtml = '';
+    for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+      daysHtml += `<button type="button" class="cal-day is-outside" disabled>${daysInPrev - i}</button>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const isSelected = iso === this._rawDate;
+      const isToday = iso === todayIso;
+      daysHtml += `<button type="button" class="cal-day ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}" data-iso="${iso}">${d}</button>`;
+    }
+
+    this._popover.innerHTML = `
+      <div class="cal-header">
+        <button type="button" class="cal-nav-btn" data-cal-nav="-1" aria-label="Previous month">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="cal-month-title">${MONTH_NAMES[month]} ${year}</span>
+        <button type="button" class="cal-nav-btn" data-cal-nav="1" aria-label="Next month">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="cal-weekdays">
+        ${DAY_HEADERS.map((d) => `<span class="cal-weekday">${d}</span>`).join('')}
+      </div>
+      <div class="cal-grid">${daysHtml}</div>
+      <div class="popover-footer">
+        <button type="button" class="pop-link-btn" data-cal-clear>Clear</button>
+        <button type="button" class="pop-link-btn is-primary" data-cal-today>Today</button>
+      </div>
+    `;
+
+    this._popover.querySelectorAll('[data-cal-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const delta = parseInt(btn.getAttribute('data-cal-nav'), 10);
+        this._calViewMonth += delta;
+        if (this._calViewMonth < 0) {
+          this._calViewMonth = 11;
+          this._calViewYear -= 1;
+        } else if (this._calViewMonth > 11) {
+          this._calViewMonth = 0;
+          this._calViewYear += 1;
+        }
+        this._renderCalendarPopover();
+      });
+    });
+
+    this._popover.querySelectorAll('.cal-day[data-iso]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.value = btn.getAttribute('data-iso');
+        this._emitEvent('input');
+        this._emitEvent('change');
+        this.closePopover();
+      });
+    });
+
+    this._popover.querySelector('[data-cal-today]').addEventListener('click', () => {
+      this._calViewYear = today.getFullYear();
+      this._calViewMonth = today.getMonth();
+      this.value = todayIso;
+      this._emitEvent('input');
+      this._emitEvent('change');
+      this.closePopover();
+    });
+
+    this._popover.querySelector('[data-cal-clear]').addEventListener('click', () => {
+      this.value = '';
+      this._emitEvent('input');
+      this._emitEvent('change');
+      this.closePopover();
+    });
+  }
+
+  _renderTimePopover() {
+    this._popover.className = 'glass-popover time-popover';
+    let curH24 = 9;
+    let curMin = 0;
+    if (this._rawTime && /^\d{2}:\d{2}$/.test(this._rawTime)) {
+      [curH24, curMin] = this._rawTime.split(':').map(Number);
+    }
+    let selPeriod = curH24 >= 12 ? 'PM' : 'AM';
+    let selH12 = curH24 % 12 === 0 ? 12 : curH24 % 12;
+    let selMin = curMin;
+
+    const commitTime = () => {
+      let h24 = selH12 % 12;
+      if (selPeriod === 'PM') h24 += 12;
+      const formatted = `${String(h24).padStart(2, '0')}:${String(selMin).padStart(2, '0')}`;
+      this.value = formatted;
+      this._emitEvent('input');
+      this._emitEvent('change');
+    };
+
+    const hours = Array.from({ length: 12 }, (_, i) => i + 1);
+    const mins = Array.from({ length: 12 }, (_, i) => i * 5);
+    if (!mins.includes(selMin)) {
+      mins.push(selMin);
+      mins.sort((a, b) => a - b);
+    }
+
+    this._popover.innerHTML = `
+      <div class="time-columns">
+        <div>
+          <div class="time-col-head">Hour</div>
+          <div class="time-scroll" data-col="hour">
+            ${hours.map((h) => `<button type="button" class="time-pill ${h === selH12 ? 'is-selected' : ''}" data-hour="${h}">${String(h).padStart(2, '0')}</button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="time-col-head">Min</div>
+          <div class="time-scroll" data-col="min">
+            ${mins.map((m) => `<button type="button" class="time-pill ${m === selMin ? 'is-selected' : ''}" data-min="${m}">${String(m).padStart(2, '0')}</button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="time-col-head">Period</div>
+          <div class="time-scroll" data-col="period">
+            <button type="button" class="time-pill ${selPeriod === 'AM' ? 'is-selected' : ''}" data-period="AM">AM</button>
+            <button type="button" class="time-pill ${selPeriod === 'PM' ? 'is-selected' : ''}" data-period="PM">PM</button>
+          </div>
+        </div>
+      </div>
+      <div class="popover-footer">
+        <button type="button" class="pop-link-btn" data-time-now>Now</button>
+        <button type="button" class="pop-link-btn is-primary" data-time-done>Done</button>
+      </div>
+    `;
+
+    this._popover.querySelectorAll('[data-hour]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selH12 = parseInt(btn.getAttribute('data-hour'), 10);
+        commitTime();
+        this._renderTimePopover();
+      });
+    });
+
+    this._popover.querySelectorAll('[data-min]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selMin = parseInt(btn.getAttribute('data-min'), 10);
+        commitTime();
+        this._renderTimePopover();
+      });
+    });
+
+    this._popover.querySelectorAll('[data-period]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selPeriod = btn.getAttribute('data-period');
+        commitTime();
+        this._renderTimePopover();
+      });
+    });
+
+    this._popover.querySelector('[data-time-now]').addEventListener('click', () => {
+      const now = new Date();
+      this.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      this._emitEvent('input');
+      this._emitEvent('change');
+      this.closePopover();
+    });
+
+    this._popover.querySelector('[data-time-done]').addEventListener('click', () => {
+      commitTime();
+      this.closePopover();
+    });
+  }
+
+  // ==========================================================================
+  // Attribute Sync, Live Restrictions & Dynamic Validation Engine
+  // ==========================================================================
+
+  _syncAllAttributes() {
+    const type = this.getAttribute('type') || 'text';
+    const label = this.getAttribute('label') || '';
+    const helper = this.getAttribute('helper') || '';
+    const hasDial = type === 'tel' && this.hasAttribute('dial-code');
+
+    this._labelText.textContent = label;
+    this._helperEl.textContent = helper;
+
+    this._dialTrigger.classList.toggle('is-visible', hasDial);
+    this._dialDivider.classList.toggle('is-visible', hasDial);
+    if (hasDial) {
+      this._dialIsoEl.textContent = this._dialIso;
+      this._dialCodeEl.textContent = this._dialCode;
+    }
+
+    if (this._control) {
+      this._control.placeholder =
+        this.getAttribute('placeholder') ||
+        (type === 'date' ? 'Select date' : type === 'time' ? 'Select time' : '');
+      this._control.disabled = this._isDisabled();
+      this._control.setAttribute('aria-required', String(this.hasAttribute('required')));
+      if (type !== 'date' && type !== 'time') {
+        this._control.readOnly = this.hasAttribute('readonly');
+      }
+      const maxLength = this.getAttribute('maxlength');
+      if (maxLength === null) this._control.removeAttribute('maxlength');
+      else this._control.setAttribute('maxlength', maxLength);
+      if (type === 'number') {
+        for (const name of ['min', 'max', 'step']) {
+          const value = this.getAttribute(name);
+          if (value === null) this._control.removeAttribute(name);
+          else this._control.setAttribute(name, value);
+        }
+      }
+      if (type === 'textarea' && this.hasAttribute('rows')) {
+        this._control.rows = parseInt(this.getAttribute('rows'), 10);
+      }
+    }
+
+    const disabled = this._isDisabled();
+    for (const button of [this._dialTrigger, this._btnClear, this._btnEye, this._btnPicker]) {
+      button.disabled = disabled;
+    }
+    if (disabled) this.closePopover();
+    this._shell.classList.toggle('is-disabled', disabled);
+
+    if (!hasDial && ICONS[type]) {
+      this._leadingIcon.innerHTML = ICONS[type];
+      this._leadingIcon.classList.add('is-visible');
+    } else {
+      this._leadingIcon.innerHTML = '';
+      this._leadingIcon.classList.remove('is-visible');
+    }
+
+    const isDate = type === 'date';
+    const isTime = type === 'time';
+    this._btnPicker.classList.toggle('is-visible', isDate || isTime);
+    this._pickerCalIcon.style.display = isDate ? 'block' : 'none';
+    this._pickerClockIcon.style.display = isTime ? 'block' : 'none';
+
+    const isPass = type === 'password';
+    this._btnEye.classList.toggle('is-visible', isPass);
+    const showStrength = isPass && this.hasAttribute('show-strength');
+    this._strengthWrap.classList.toggle('is-visible', showStrength);
+
+    this._updateAuxiliaryUI();
+    this._syncFormState();
+  }
+
+  _handleFocus() {
+    const speed = this._getSpeedMultiplier();
+    this._shell.classList.add('is-focused');
+    if (this._engine) this._engine.setFocus(this._glassEntry, true, speed);
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.to(this._focusBeam, {
+        opacity: 0.85,
+        scaleX: 1,
+        duration: 0.28 / speed,
+        ease: 'expo.out'
+      });
+    } else {
+      this._focusBeam.style.opacity = '0.85';
+      this._focusBeam.style.transform = 'scaleX(1)';
+    }
+  }
+
+  _handleBlur() {
+    const speed = this._getSpeedMultiplier();
+    this._shell.classList.remove('is-focused');
+    if (this._engine) this._engine.setFocus(this._glassEntry, false, speed);
+
+    gsap.to(this._focusBeam, {
+      opacity: 0,
+      scaleX: 0.2,
+      duration: 0.22 / speed,
+      ease: 'power2.out'
+    });
+
+    this._touched = true;
+    this.validate({ silent: false });
+    this._emitEvent('change');
+  }
+
+  _handleInput() {
+    if (this._manualError) {
+      this._manualError = '';
+    }
+
+    const type = this.getAttribute('type') || 'text';
+    const restrictMode =
+      this.getAttribute('restrict') ||
+      (type === 'tel' && this.hasAttribute('dial-code') ? 'phone' : '');
+
+    let restrictedBlocked = false;
+    if (restrictMode && this._control) {
+      try {
+        const raw = this._control.value;
+        const filterRegex = RESTRICT_FILTERS[restrictMode] || new RegExp(restrictMode, 'g');
+        const sanitized = raw.replace(filterRegex, '');
+        if (sanitized !== raw) {
+          this._control.value = sanitized;
+          restrictedBlocked = true;
+        }
+      } catch (err) {
+        console.warn('[ui-input] Invalid restrict RegExp pattern:', restrictMode, err);
+      }
+    }
+
+    this._updateAuxiliaryUI();
+
+    if (restrictedBlocked) {
+      const msg = this._resolveErrorMessage('restrict');
+      this._renderError(msg, { animate: true });
+      this._lastErrorKey = 'restrict';
+    } else if (this._touched || this._lastErrorKey) {
+      this.validate({ silent: true });
+    }
+
+    this._emitEvent('input');
+  }
+
+  _updateAuxiliaryUI() {
+    const val = this.value;
+    const maxLen = this.getAttribute('maxlength');
+    if (this.hasAttribute('show-count')) {
+      this._countEl.textContent = maxLen ? `${val.length} / ${maxLen}` : `${val.length}`;
+    }
+
+    const showClear =
+      this.hasAttribute('clearable') &&
+      val.length > 0 &&
+      !this._isDisabled() &&
+      !this.hasAttribute('readonly');
+    this._btnClear.classList.toggle('is-visible', showClear);
+
+    if ((this.getAttribute('type') || 'text') === 'password' && this.hasAttribute('show-strength')) {
+      this._updatePasswordStrength(val);
+    }
+  }
+
+  _evaluatePasswordRules(val) {
+    const minLen = parseInt(this.getAttribute('minlength') || '8', 10);
+    const rules = [
+      { key: 'len', label: `${minLen}+ chars`, met: val.length >= minLen }
+    ];
+    if (this.hasAttribute('require-upper')) {
+      rules.push({ key: 'upper', label: 'A-Z', met: /[A-Z]/.test(val) });
+    }
+    if (this.hasAttribute('require-lower')) {
+      rules.push({ key: 'lower', label: 'a-z', met: /[a-z]/.test(val) });
+    }
+    if (this.hasAttribute('require-number')) {
+      rules.push({ key: 'num', label: '0-9', met: /[0-9]/.test(val) });
+    }
+    if (this.hasAttribute('require-symbol')) {
+      rules.push({ key: 'sym', label: 'Symbol', met: /[^A-Za-z0-9]/.test(val) });
+    }
+    return rules;
+  }
+
+  _updatePasswordStrength(val) {
+    const rules = this._evaluatePasswordRules(val);
+    const metCount = rules.filter((r) => r.met).length;
+    const ratio = rules.length ? metCount / rules.length : 0;
+
+    let level = 0;
+    let label = 'Strength: Standby';
+    let color = 'var(--g-border)';
+
+    if (val.length > 0) {
+      if (ratio < 0.4) {
+        level = 1;
+        label = 'Strength: Weak';
+        color = 'var(--i-danger)';
+      } else if (ratio < 0.75) {
+        level = 2;
+        label = 'Strength: Fair';
+        color = 'var(--i-warning)';
+      } else if (ratio < 1) {
+        level = 3;
+        label = 'Strength: Good';
+        color = 'var(--i-primary)';
+      } else {
+        level = 4;
+        label = 'Strength: Strong';
+        color = 'var(--i-success)';
+      }
+    }
+
+    this._strengthLabel.textContent = label;
+    this._strengthSegs.forEach((seg, idx) => {
+      seg.style.backgroundColor = idx < level ? color : 'var(--g-border)';
+    });
+
+    this._rulePills.innerHTML = '';
+    rules.forEach((rule) => {
+      const pill = document.createElement('span');
+      pill.className = `rule-pill ${rule.met ? 'is-met' : ''}`;
+      pill.textContent = rule.label;
+      this._rulePills.appendChild(pill);
+    });
+  }
+
+  _resolveErrorMessage(key, tokens = {}) {
+    const attrKey = `error-${key.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}`;
+    let template =
+      this._customMessages[key] ||
+      this.getAttribute(attrKey) ||
+      DEFAULT_ERROR_MESSAGES[key] ||
+      'Invalid value.';
+
+    Object.entries(tokens).forEach(([k, v]) => {
+      template = template.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+    });
+    return template;
+  }
+
+  _getValidationIssue() {
+    if (this._isDisabled() || this.hasAttribute('readonly')) return null;
+    if (this._manualError) {
+      return { key: 'manual', flag: 'customError', message: this._manualError };
+    }
+
+    const val = this.value;
+    const trimmed = val.trim();
+    const type = this.getAttribute('type') || 'text';
+
+    let errKey = null;
+    const tokens = {};
+
+    if (type === 'number' && this._control?.validity.badInput) {
+      return { key: 'number', flag: 'badInput', message: this._resolveErrorMessage('number') };
+    }
+    if (this.hasAttribute('required') && trimmed.length === 0) {
+      errKey = 'required';
+    }
+
+    if (!errKey && trimmed.length > 0) {
+      if (type === 'email') {
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!emailRe.test(trimmed)) {
+          errKey = 'email';
+        } else {
+          const domain = trimmed.split('@')[1].toLowerCase();
+          const blockedAttr = this.getAttribute('blocked-domains');
+          const allowedAttr = this.getAttribute('allowed-domains');
+
+          if (blockedAttr) {
+            const blocked = blockedAttr.split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
+            if (blocked.includes(domain)) {
+              errKey = 'blockedDomain';
+            }
+          }
+          if (!errKey && allowedAttr) {
+            const allowed = allowedAttr.split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
+            if (allowed.length && !allowed.includes(domain)) {
+              errKey = 'domain';
+            }
+          }
+        }
+      } else if (type === 'password') {
+        const rules = this._evaluatePasswordRules(val);
+        if (!rules.every((r) => r.met)) {
+          errKey = 'password';
+        }
+      } else if (type === 'url') {
+        try {
+          const parsed = new URL(trimmed);
+          if (!['http:', 'https:'].includes(parsed.protocol)) {
+            errKey = 'url';
+          }
+        } catch {
+          errKey = 'url';
+        }
+      } else if (type === 'number') {
+        const num = Number(trimmed);
+        if (Number.isNaN(num)) {
+          errKey = 'number';
+        } else {
+          if (this.hasAttribute('min') && num < Number(this.getAttribute('min'))) {
+            errKey = 'min';
+            tokens.min = this.getAttribute('min');
+          } else if (this.hasAttribute('max') && num > Number(this.getAttribute('max'))) {
+            errKey = 'max';
+            tokens.max = this.getAttribute('max');
+          }
+        }
+      }
+
+      if (!errKey && this.hasAttribute('minlength')) {
+        const minLen = parseInt(this.getAttribute('minlength'), 10);
+        if (val.length < minLen) {
+          errKey = 'minlength';
+          tokens.minlength = minLen;
+        }
+      }
+      if (!errKey && this.hasAttribute('maxlength')) {
+        const maxLen = parseInt(this.getAttribute('maxlength'), 10);
+        if (val.length > maxLen) {
+          errKey = 'maxlength';
+          tokens.maxlength = maxLen;
+        }
+      }
+      if (!errKey && this.hasAttribute('pattern')) {
+        try {
+          const pat = new RegExp(this.getAttribute('pattern'));
+          if (!pat.test(val)) {
+            errKey = 'pattern';
+          }
+        } catch (err) {
+          console.warn('[ui-input] Invalid pattern attribute:', err);
+        }
+      }
+    }
+
+    if (errKey) {
+      const flags = {
+        required: 'valueMissing', email: 'typeMismatch', url: 'typeMismatch',
+        min: 'rangeUnderflow', max: 'rangeOverflow', pattern: 'patternMismatch',
+        minlength: 'tooShort', maxlength: 'tooLong'
+      };
+      return { key: errKey, flag: flags[errKey] || 'customError', message: this._resolveErrorMessage(errKey, tokens) };
+    }
+    if (type === 'number' && this._control?.validity.stepMismatch) {
+      return { key: 'step', flag: 'stepMismatch', message: this._control.validationMessage };
+    }
+    return null;
+  }
+
+  validate({ silent = false } = {}) {
+    this._touched = true;
+    const issue = this._getValidationIssue();
+    this._syncFormState(issue);
+    if (issue) {
+      const shouldAnimate = !silent || this._lastErrorMessage !== issue.message;
+      this._lastErrorKey = issue.key;
+      this._lastErrorMessage = issue.message;
+      this._renderError(issue.message, { animate: shouldAnimate });
+      return false;
+    }
+
+    this._lastErrorKey = null;
+    this._lastErrorMessage = '';
+    this._shell.classList.remove('is-error');
+    if (this._engine) this._engine.setError(this._glassEntry, false);
+    this._errorEl.textContent = '';
+    this._errorEl.classList.remove('is-visible');
+    this._helperEl.classList.remove('is-hidden');
+    if (this._control) {
+      this._control.removeAttribute('aria-invalid');
+      this._control.setAttribute('aria-describedby', 'helper');
+    }
+
+    const type = this.getAttribute('type') || 'text';
+    const hasConstraints =
+      this.hasAttribute('required') ||
+      type === 'email' ||
+      type === 'password' ||
+      type === 'url';
+    this._updateStatusIcon(this.value.trim().length > 0 && hasConstraints ? 'valid' : 'idle');
+    return true;
+  }
+
+  _renderError(message, { animate = true } = {}) {
+    const speed = this._getSpeedMultiplier();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    this._shell.classList.add('is-error');
+    if (this._engine) this._engine.setError(this._glassEntry, true);
+    this._updateStatusIcon('error');
+
+    this._errorEl.textContent = message;
+    this._errorEl.classList.add('is-visible');
+    this._helperEl.classList.add('is-hidden');
+    if (this._control) {
+      this._control.setAttribute('aria-invalid', 'true');
+      this._control.setAttribute('aria-describedby', 'error');
+    }
+
+    if (animate && !reduced) {
+      gsap.killTweensOf([this._shell, this._errorEl]);
+      gsap.fromTo(
+        this._shell,
+        { x: -5 },
+        {
+          x: 0,
+          duration: 0.34 / speed,
+          ease: 'elastic.out(1.2, 0.35)',
+          clearProps: 'transform',
+          onUpdate: () => inputGlass.scheduleSync()
+        }
+      );
+      gsap.fromTo(
+        this._errorEl,
+        { opacity: 0, y: -4 },
+        { opacity: 1, y: 0, duration: 0.22 / speed, ease: 'power2.out' }
+      );
+      if (this._engine) this._engine.pulseSweep(this._glassEntry, 0.45 / speed);
+    }
+  }
+
+  _updateStatusIcon(state) {
+    this._statusIcon.classList.remove('is-valid', 'is-error');
+    if (state === 'valid') {
+      this._statusIcon.innerHTML = ICONS.valid;
+      this._statusIcon.classList.add('is-valid');
+    } else if (state === 'error') {
+      this._statusIcon.innerHTML = ICONS.error;
+      this._statusIcon.classList.add('is-error');
+    } else {
+      this._statusIcon.innerHTML = '';
+    }
+  }
+
+  _emitEvent(eventName) {
+    this._syncFormState();
+    const type = this.getAttribute('type') || 'text';
+    const detail = {
+      name: this.getAttribute('name') || '',
+      value: this.value
+    };
+    if (type === 'tel' && this.hasAttribute('dial-code')) {
+      detail.dialCode = this._dialCode;
+      detail.fullNumber = `${this._dialCode} ${this.value}`.trim();
+    }
+    this.dispatchEvent(
+      new CustomEvent(eventName, {
+        bubbles: true,
+        composed: true,
+        detail
+      })
+    );
+  }
+}
+
+// Safe registration (prevents duplicate-define errors during HMR or micro-frontends)
+if (typeof customElements !== 'undefined' && !customElements.get('ui-input')) {
+  customElements.define('ui-input', UiInput);
+}
+</script>
+<script type="module">// The showcase builder embeds this module and its configuration in each page.
+import gsap from 'gsap';
+const config = JSON.parse(document.querySelector('#showcase-config').textContent);
+const { key, fields, defaults, base = {}, children = '' } = config;
+const root = document.documentElement;
+const byId = id => document.getElementById(id);
+const form = byId('controls');
+const palettes = {
+  Iris: ['#3949CC','#648DFF'], Teal: ['#0d7a73','#38e0ce'],
+  Vermilion: ['#d94414','#ff7a45'], Cobalt: ['#1b4dff','#6e9bff'], Jade: ['#0f7b4b','#34d399']
+};
+let language = 'HTML';
+let markup = '';
+let snippet = '';
+const applicableTypes = {
+  'show-strength':['password'], 'require-upper':['password'], 'require-lower':['password'],
+  'require-number':['password'], 'require-symbol':['password'], 'dial-code':['tel'],
+  'allowed-domains':['email'], 'blocked-domains':['email'], rows:['textarea']
+};
+
+function applyPalette() {
+  const dark = root.dataset.theme === 'dark';
+  const accent = palettes[byId('palette').value][Number(dark)];
+  root.style.setProperty('--studio-accent', accent);
+  root.style.setProperty('--ui-primary', accent);
+  root.style.setProperty('--ui-primary-soft', `color-mix(in srgb, ${accent} 13%, transparent)`);
+  root.style.setProperty('--ui-primary-ring', `color-mix(in srgb, ${accent} 32%, transparent)`);
+}
+const params = new URLSearchParams(location.search);
+root.dataset.theme = params.get('theme') === 'dark' ? 'dark' : 'light';
+byId('doc-theme').value = root.dataset.theme;
+byId('doc-speed').value = ['0.4','1.2'].includes(params.get('speed')) ? params.get('speed') : '0.8';
+root.style.setProperty('--ui-motion-speed', byId('doc-speed').value);
+byId('doc-theme').onchange = event => { root.dataset.theme = event.target.value; };
+byId('doc-speed').onchange = event => root.style.setProperty('--ui-motion-speed', event.target.value);
+if (key === 'button') {
+  // This page contains only button animations. Its isolated timeline lets
+  // developers inspect the component's fixed-duration press and ripple.
+  const syncSpeed = () => gsap.globalTimeline.timeScale((parseFloat(root.style.getPropertyValue('--ui-motion-speed')) || 0.8) / 0.8);
+  new MutationObserver(syncSpeed).observe(root, { attributes:true, attributeFilter:['style'] });
+  syncSpeed();
+}
+byId('grid').onchange = event => root.classList.toggle('refraction-grid', event.target.checked);
+byId('palette').onchange = applyPalette;
+const swatches = document.createElement('div');
+swatches.className = 'swatches';
+for (const option of byId('palette').options) {
+  const swatch = document.createElement('button');
+  swatch.title = option.textContent;
+  swatch.setAttribute('aria-label', option.textContent + ' swatch');
+  swatch.style.setProperty('--sample', palettes[option.value][0]);
+  swatch.setAttribute('aria-pressed', String(option.selected));
+  swatch.onclick = () => {
+    byId('palette').value = option.value;
+    byId('palette').dispatchEvent(new Event('change'));
+  };
+  byId('palette').addEventListener('change', () => swatch.setAttribute('aria-pressed', String(option.selected)));
+  swatches.append(swatch);
+}
+byId('palette').closest('label').after(swatches);
+new MutationObserver(applyPalette).observe(root, { attributes:true, attributeFilter:['data-theme'] });
+if (window.parent !== window) root.classList.add('embedded');
+applyPalette();
+
+for (const [name, values] of Object.entries(fields)) {
+  const label = document.createElement('label');
+  label.textContent = name;
+  const control = document.createElement(Array.isArray(values) ? 'select' : 'input');
+  control.name = name;
+  control.setAttribute('aria-label', name);
+  if (Array.isArray(values)) {
+    for (const value of values) control.add(new Option(value || 'Unset', value));
+    control.value = defaults[name] ?? values[0];
+  } else {
+    control.type = 'checkbox';
+  }
+  label.append(control);
+  form.append(label);
+}
+
+function updatePreview() {
+  recent.length = 0;
+  const attributes = { ...base };
+  for (const control of form.elements) {
+    const types = applicableTypes[control.name];
+    control.closest('label').hidden = Boolean(types && !types.includes(form.elements.type?.value));
+    if (control.closest('label').hidden) continue;
+    if (control.type === 'checkbox') {
+      if (control.checked) attributes[control.name] = '';
+    } else if (control.value) attributes[control.name] = control.value;
+  }
+  if (key === 'input') {
+    if (['date','time'].includes(attributes.type)) attributes.placeholder = 'Select ' + attributes.type;
+  }
+  // Serialize before upgrade so snippets contain only authored attributes.
+  const template = document.createElement('template');
+  template.innerHTML = `<ui-${key}>${children}</ui-${key}>`;
+  const element = template.content.firstElementChild;
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  markup = element.outerHTML;
+  byId('preview').replaceChildren(element);
+  byId('events').textContent = 'Interact with the preview to see events.';
+  updateSnippet();
+}
+
+function updateSnippet() {
+  const source = `spatial-glass-ui/${key}`;
+  if (language === 'React') {
+    const jsx = markup.replace(/ ([\w-]+)=""/g, ' $1={true}');
+    snippet = `import '${source}';\n\nexport default function Example() {\n  return (\n${jsx.split('\n').map(line => '    ' + line).join('\n')}\n  );\n}`;
+  } else if (language === 'Vue') {
+    snippet = `<script setup>\nimport '${source}';\n<\/script>\n\n<template>\n${markup}\n</template>`;
+  } else {
+    snippet = `<script type="module">\n  import '${source}';\n<\/script>\n\n${markup}`;
+  }
+  byId('snippet').textContent = snippet;
+  for (const button of document.querySelectorAll('[data-language]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  }
+}
+
+form.onchange = updatePreview;
+for (const button of document.querySelectorAll('[data-language]')) {
+  button.onclick = () => { language = button.dataset.language; updateSnippet(); };
+}
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.onclick = async () => {
+    const source = byId(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Selected for copying';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+  };
+}
+const recent = [];
+for (const name of key === 'button' ? ['click'] : ['input','change']) {
+  byId('preview').addEventListener(name, event => {
+    if (key !== 'button' && !(event instanceof CustomEvent)) return;
+    const detail = key === 'input' && form.elements.type.value === 'password'
+      ? { ...event.detail, value: '••••••' } : event.detail;
+    recent.unshift(name + '  ' + JSON.stringify(detail));
+    recent.length = Math.min(5, recent.length);
+    byId('events').textContent = recent.join('\n');
+  });
+}
+updatePreview();
+</script>
+<script type="module">const find = id => document.getElementById(id);
+const preflight = find('preflight-action');
+const deployments = find('deployments');
+const form = find('release-form');
+
+if (preflight) {
+  const publish = find('publish');
+  const reset = find('reset-release');
+  const status = find('release-status');
+  const checks = find('preflight');
+  const feedback = find('release-feedback');
+  const wait = () => new Promise(resolve => setTimeout(resolve, 800));
+
+  preflight.addEventListener('click', async () => {
+    preflight.setAttribute('loading', '');
+    publish.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    checks.textContent = 'Running';
+    feedback.textContent = 'Checking release metadata, production access, and rollback readiness.';
+    await wait();
+    preflight.removeAttribute('loading');
+    publish.removeAttribute('disabled');
+    reset.removeAttribute('disabled');
+    checks.textContent = 'Passed';
+    feedback.textContent = 'Preflight passed. You can publish this release.';
+  });
+
+  publish.addEventListener('click', async () => {
+    publish.setAttribute('loading', '');
+    preflight.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    status.textContent = 'Publishing';
+    feedback.textContent = 'Publishing Atlas 2.4 to the preview environment.';
+    await wait();
+    publish.setAttribute('disabled', '');
+    publish.removeAttribute('loading');
+    reset.removeAttribute('disabled');
+    status.textContent = 'Published';
+    status.dataset.tone = 'ready';
+    feedback.textContent = 'Atlas 2.4 is published in this preview.';
+  });
+
+  reset.addEventListener('click', () => {
+    preflight.removeAttribute('disabled');
+    publish.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    status.textContent = 'Draft';
+    delete status.dataset.tone;
+    checks.textContent = 'Not run';
+    feedback.textContent = 'Run preflight to enable publishing.';
+    preflight.shadowRoot.querySelector('button').focus();
+  });
+}
+
+if (deployments) {
+  const environment = find('environment');
+  const outcome = find('outcome');
+  const sort = find('sort');
+  const rows = Array.from(deployments.children);
+
+  function updateDeployments() {
+    let count = 0;
+    for (const row of rows) {
+      const matchesEnvironment = environment.value === 'all' || row.dataset.env === environment.value;
+      const matchesOutcome = outcome.value === 'all' || row.dataset.outcome === outcome.value;
+      row.hidden = !(matchesEnvironment && matchesOutcome);
+      if (!row.hidden) count++;
+    }
+    const sorted = sort.value === 'oldest' ? [...rows].reverse() : rows;
+    deployments.append(...sorted);
+    find('deployment-count').textContent = `${count} ${count === 1 ? 'deployment' : 'deployments'}`;
+    find('deployment-empty').hidden = count > 0;
+  }
+
+  for (const dropdown of [environment, outcome, sort]) {
+    dropdown.addEventListener('change', updateDeployments);
+  }
+}
+
+if (form) {
+  const reviewerSearch = find('reviewer-search');
+  const reviewers = Array.from(find('reviewers').children);
+
+  function updateSummary() {
+    const data = new FormData(form);
+    const date = data.get('date');
+    const time = data.get('time');
+    const rollout = data.get('rollout');
+    find('summary-release').textContent = data.get('release') || 'Untitled release';
+    find('summary-window').textContent = [date, time].filter(Boolean).join(' · ') || 'Unscheduled';
+    find('summary-rollout').textContent = rollout ? `${rollout}%` : 'Not set';
+    const query = reviewerSearch.value.trim().toLowerCase();
+    for (const reviewer of reviewers) {
+      reviewer.hidden = !reviewer.textContent.toLowerCase().includes(query);
+    }
+    find('no-reviewers').hidden = reviewers.some(reviewer => !reviewer.hidden);
+  }
+
+  form.addEventListener('input', updateSummary);
+  form.addEventListener('change', updateSummary);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    find('submission').textContent = `${data.get('release')} is scheduled for ${data.get('date')} at ${data.get('time')} UTC in this preview.`;
+  });
+  form.addEventListener('invalid', event => {
+    const details = event.target.closest('details');
+    if (details) details.open = true;
+  }, true);
+  form.addEventListener('reset', () => {
+    find('submission').textContent = '';
+    queueMicrotask(updateSummary);
+  });
+}
+</script></body></html>

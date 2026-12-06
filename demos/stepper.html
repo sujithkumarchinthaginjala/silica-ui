@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Stepper Deck — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 80px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:620px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:28px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+ui-step-panel h3 { margin-top:4px; } ui-step-panel p { margin-bottom:0; } .details { display:flex; gap:32px; flex-wrap:wrap; padding-top:12px; } .details span { display:grid; gap:4px; font-size:12px; color:var(--muted); } .details strong { color:var(--ink); font-weight:400; font-size:14px; } pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:88px; } #snippet { max-height:370px; overflow:auto; } .size-row { margin:24px 0; } .size-row>span { display:block; margin-bottom:8px; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
+@media(forced-colors:active) { .card,button,select { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- stepper-module -->
+<script type="module" src="../src/components/ui-stepper.js"></script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Optical Stepper Deck</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+<main><div class="eyebrow">Workflow navigation</div><h1>Every stage, in focus.</h1><p class="intro">A recessed rail, a gliding glass lens, and a fine line of progress. Your Optical Stepper Deck, in the library’s Iris Blue and Sapphire palette.</p>
+<section class="card"><h2>Prepare a release</h2><p class="small">Explore horizontal, vertical split, and vertical inline layouts.</p><div class="controls config">
+<label>Orientation<select id="orientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
+<label>Layout<select id="layout"><option value="split">Split stage</option><option value="inline">Inline stage</option></select></label>
+<label>Size<select id="size"><option value="sm">Small</option><option value="md" selected>Medium</option><option value="lg">Large</option></select></label>
+<label><input type="checkbox" id="linear" checked> Linear</label><label><input type="checkbox" id="disabled"> Disabled</label><label><input type="checkbox" id="error"> Current step error</label></div>
+<ui-stepper id="playground" active="1" linear label="Release progress">
+  <ui-step step-id="scope" label="Scope" description="Define the release" completed></ui-step>
+  <ui-step step-id="review" label="Review" description="Check readiness"></ui-step>
+  <ui-step step-id="approve" label="Approve" description="Confirm the plan"></ui-step>
+  <ui-step step-id="deploy" label="Deploy" description="Ship with confidence"></ui-step>
+  <ui-step-panel step-id="scope"><div class="eyebrow">Release scope</div><h3>A focused update</h3><p>Choose the workspace and environment for this release.</p><div class="details"><span>Workspace<strong>Atlas Platform</strong></span><span>Environment<strong>Production</strong></span></div></ui-step-panel>
+  <ui-step-panel step-id="review"><div class="eyebrow">Readiness review</div><h3>Everything in its place</h3><p>Review the release scope and checks before requesting approval.</p><div class="details"><span>Checks<strong>12 passed</strong></span><span>Change window<strong>Scheduled</strong></span><span>Rollback<strong>Available</strong></span></div></ui-step-panel>
+  <ui-step-panel step-id="approve"><div class="eyebrow">Approval</div><h3>Make the final call</h3><p>Confirm the release plan with your team. This demo does not deploy anything.</p><div class="details"><span>Owner<strong>Platform team</strong></span><span>Risk level<strong>Low</strong></span></div></ui-step-panel>
+  <ui-step-panel step-id="deploy"><div class="eyebrow">Ready to deploy</div><h3>A clear path to production</h3><p>Complete this stage to finish the demonstration workflow.</p></ui-step-panel>
+</ui-stepper>
+<div class="actions"><button id="back" type="button">Back</button><button id="next" type="button" class="primary">Complete & continue</button><button id="reset" type="button">Reset</button></div><p id="status" class="small" role="status">Step 2 of 4</p></section>
+<div class="split"><section class="card"><h2>Event inspector</h2><pre id="events" aria-live="polite">Navigate to inspect ui-step-change, ui-step-blocked, and ui-complete.</pre></section><section class="card"><h2>Use for staged work</h2><p>Release reviews, onboarding, approvals, and setup flows with distinct content at each stage.</p><p class="small">Use tabs for peer views. Completion is explicit; visiting a later step does not complete earlier steps.</p></section></div>
+<section class="section"><h2>Vertical layouts</h2><p>The same deck supports a separate content stage or an inline stage below the selected plate.</p>
+<div class="split"><article class="card"><h3>Split stage</h3><ui-stepper id="split-example" orientation="vertical" active="1" label="Split layout example"><ui-step step-id="one" label="Identity" description="Account verified" completed></ui-step><ui-step step-id="two" label="Access" description="Review permissions"></ui-step><ui-step label="Finish" disabled></ui-step><ui-step-panel step-id="one"><h3>Identity confirmed</h3><p>Account details have been verified.</p></ui-step-panel><ui-step-panel step-id="two"><h3>Access review</h3><p>Confirm the workspace permissions.</p></ui-step-panel></ui-stepper></article>
+<article class="card"><h3>Inline stage</h3><ui-stepper id="inline-example" orientation="vertical" layout="inline" active="1" label="Inline layout example"><ui-step label="Preflight" description="Checks complete" completed></ui-step><ui-step label="Policy" description="Needs attention" error></ui-step><ui-step label="Deploy" disabled></ui-step><ui-step-panel><h3>Checks passed</h3><p>All automated checks are complete.</p></ui-step-panel><ui-step-panel><h3>Review required</h3><p>Resolve the policy check before continuing.</p></ui-step-panel></ui-stepper></article></div></section>
+<section class="card section"><h2>Shared sizing</h2><p class="small">Step plates use 38 / 46 / 54px minimum heights. The outer rail adds its border and padding.</p><div id="sizes"></div></section>
+<section class="card section"><div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div><pre id="snippet"></pre></section>
+<section class="card section"><h2>API & standards</h2><div class="table-wrap"><table><thead><tr><th>Surface</th><th>Contract</th></tr></thead><tbody>
+<tr><td>Elements</td><td>ui-stepper contains ui-step definitions and ui-step-panel content. Match panels by step-id, or by index when the step has no ID.</td></tr>
+<tr><td>Attributes / properties</td><td>active (zero-based), orientation, layout, size, linear, disabled, speed, label. Child steps expose label, description, stepId, status, completed, error, disabled.</td></tr>
+<tr><td>Methods</td><td>goTo(index), next(), prev(), reset(), setStepState(index, state). next() completes a valid current step. Linear navigation requires all preceding steps to be completed. Errors and disabled states block progression.</td></tr>
+<tr><td>Events</td><td>ui-step-change: index, previousIndex, stepId, direction. ui-step-blocked: index, stepId, reason. ui-complete: totalSteps. Events bubble and cross shadow boundaries.</td></tr>
+<tr><td>Keyboard</td><td>Tab enters the rail once. Arrows move focus, skipping disabled steps; Home/End jump to the first/last enabled step. Enter/Space activate. Horizontal arrows respect RTL. Active panels are keyboard focusable.</td></tr>
+<tr><td>Styling</td><td>Inherited --ui-primary, --ui-font-sans, --ui-motion-speed, shared control size tokens, and component surface tokens. ::part(rail), lens, plate, index, title, subtitle, status, stage, conduit, conduit-fill; panel ::part(content).</td></tr>
+<tr><td>Engineering</td><td>Lazy shared stylesheets with fallback, delegatesFocus, property upgrades, ElementInternals states, CEM annotations, container adaptation, reduced motion, forced colors, and renderer/tween cleanup.</td></tr>
+</tbody></table></div><p class="small">This is workflow navigation, not a form input; it does not submit values or validate slotted forms. It has no overlay requiring a Popover API. Screen-reader and multi-browser review remain necessary before claiming WCAG conformance.</p></section>
+</main>
+<script type="module">
+customElements.whenDefined('ui-stepper').then(()=>{
+const $=id=>document.getElementById(id), root=document.documentElement, flow=$('playground');
+const params=new URLSearchParams(location.search); $('theme').value=params.get('theme')==='dark'?'dark':'light'; if(['0.4','0.8','1.2'].includes(params.get('speed'))) $('speed').value=params.get('speed');
+const colors={teal:['#0d7a73','#38e0ce'],vermilion:['#d94414','#ff7a45'],cobalt:['#1b4dff','#6e9bff'],jade:['#0f7b4b','#34d399']};
+function palette(){if($('palette').value==='iris') root.style.removeProperty('--ui-primary');else root.style.setProperty('--ui-primary',colors[$('palette').value][root.dataset.theme==='dark'?1:0]);}
+function theme(){root.dataset.theme=$('theme').value;palette();} theme();
+$('theme').addEventListener('change',theme);$('palette').addEventListener('change',palette);
+new MutationObserver(()=>{if($('theme').value!==root.dataset.theme){$('theme').value=root.dataset.theme;palette();}}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+root.style.setProperty('--ui-motion-speed',$('speed').value);$('speed').addEventListener('change',()=>root.style.setProperty('--ui-motion-speed',$('speed').value));$('grid').addEventListener('change',event=>root.classList.toggle('grid',event.target.checked));
+function sync(){const steps=[...flow.querySelectorAll('ui-step')],current=steps[flow.active];$('back').disabled=flow.disabled||flow.active===0;$('next').disabled=flow.disabled||Boolean(current?.error)||Boolean(current?.disabled);$('next').textContent=flow.active===steps.length-1?'Complete workflow':'Complete & continue';$('error').checked=Boolean(current?.error);$('status').textContent=steps.every(step=>step.completed)?'Workflow complete':`Step ${flow.active+1} of ${steps.length}`;$('snippet').textContent=`import 'spatial-glass-ui/stepper';\n\n<ui-stepper active="${flow.active}" orientation="${flow.orientation}" layout="${flow.layout}" size="${flow.size}"${flow.linear?' linear':''}${flow.disabled?' disabled':''} label="Release progress">\n  <ui-step step-id="scope" label="Scope" completed></ui-step>\n  <ui-step step-id="review" label="Review"></ui-step>\n  <ui-step label="Approve"></ui-step>\n  <ui-step label="Deploy"></ui-step>\n  <ui-step-panel step-id="scope">Release scope</ui-step-panel>\n  <ui-step-panel step-id="review">Readiness review</ui-step-panel>\n</ui-stepper>`;}
+for(const eventName of ['ui-step-change','ui-step-blocked','ui-complete']) flow.addEventListener(eventName,event=>{const {step,...detail}=event.detail;$('events').textContent=JSON.stringify({event:eventName,...detail},null,2);sync();});
+for(const prop of ['orientation','layout','size']) $(prop).addEventListener('change',event=>{flow[prop]=event.target.value;sync();});
+for(const prop of ['linear','disabled']) $(prop).addEventListener('change',event=>{flow[prop]=event.target.checked;sync();});
+$('error').addEventListener('change',event=>{flow.setStepState(flow.active,event.target.checked?'error':'pending');sync();});
+$('back').addEventListener('click',()=>{flow.prev();sync();});$('next').addEventListener('click',()=>{flow.next();sync();});$('reset').addEventListener('click',()=>{flow.reset();sync();});
+for(const size of ['sm','md','lg']) {const row=document.createElement('div');row.className='size-row';const label=document.createElement('span');label.textContent=size.toUpperCase();label.className='small';const example=document.createElement('ui-stepper');example.size=size;example.active=1;example.label=`${size} size example`;for(const [i,title] of ['Plan','Review','Ship'].entries()){const step=document.createElement('ui-step');step.label=title;step.completed=i===0;example.append(step);}row.append(label,example);$('sizes').append(row);}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('snippet').textContent);$('copy').textContent='Copied';}catch{$('copy').textContent='Select the example to copy';}});sync();
+});
+</script>
+</body></html>

@@ -1,0 +1,84 @@
+{
+  "name": "silica-ui",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Framework-agnostic Spatial Optical Glass Web Components for Vanilla JS, React 18 & 19, Vue 3, and Angular 17+",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": true,
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/types/adapters/react.d.ts",
+      "import": "./dist/adapters/react.js"
+    },
+    "./vue": {
+      "types": "./dist/types/adapters/vue.d.ts",
+      "import": "./dist/adapters/vue.js"
+    },
+    "./angular": {
+      "types": "./dist/types/adapters/angular.d.ts",
+      "import": "./dist/adapters/angular.js"
+    },
+    "./*": {
+      "types": "./dist/types/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "scripts": {
+    "showcases": "node scripts/build-showcases.mjs",
+    "predev": "node scripts/build-showcases.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/build-types.mjs",
+    "types": "node scripts/build-types.mjs",
+    "prepublishOnly": "npm run build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "playwright test",
+    "check": "node --check index.js && node --check src/index.js && node --check src/adapters/react.js && node --check src/adapters/vue.js && node --check src/adapters/angular.js && node --check scripts/build-types.mjs && node --check src/components/spatial-glass.js && node --check src/components/ui-accordion.js && node --check src/components/ui-button.js && node --check src/components/ui-card.js && node --check src/components/ui-carousel.js && node --check src/components/ui-checkbox.js && node --check src/components/ui-dropdown.js && node --check src/components/ui-input.js && node --check src/components/ui-modal.js && node --check src/components/ui-radio.js && node --check src/components/ui-tabs.js && node --check src/components/ui-stepper.js && node --check src/components/notify-glass.js && node --check src/components/ui-snackbar.js && node --check src/components/ui-toast.js && node --check src/components/ui-toggle.js"
+  },
+  "dependencies": {
+    "gsap": "3.12.5",
+    "three": "0.160.0"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=17.0.0",
+    "@angular/forms": ">=17.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0",
+    "vue": ">=3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "@angular/forms": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "vite": "6.4.6"
+  }
+}
