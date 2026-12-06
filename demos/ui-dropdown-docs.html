@@ -1,0 +1,2588 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropdown · Spatial Glass UI</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Liter&display=swap" media="print" onload="this.media='all'"><style>:root {
+  color-scheme: light;
+  font-family: 'Liter', system-ui, sans-serif;
+  --studio-accent: #3949cc;
+  --studio-line: color-mix(in srgb, CanvasText 18%, transparent);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --studio-accent: #648dff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: CanvasText; }
+a { color: inherit; }
+button, select { font: inherit; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 3px; }
+
+.studio { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 100vh; }
+.sidebar { padding: 1.75rem 1rem; border-inline-end: 1px solid var(--studio-line); }
+.sidebar h1 { margin: 0; font-size: 1.1rem; }
+.studio-caption { margin: 0.25rem 0 1.5rem; font-size: 0.82rem; color: color-mix(in srgb, CanvasText 65%, Canvas); }
+.sidebar nav { display: flex; flex-direction: column; gap: 0.35rem; }
+.sidebar a { padding: 0.6rem 0.75rem; border: 1px solid transparent; border-radius: 0.65rem; text-decoration: none; }
+.sidebar a:hover { border-color: var(--studio-line); }
+.sidebar a[aria-current] { border-color: currentColor; color: var(--studio-accent); }
+.workspace { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); border-bottom: 1px solid var(--studio-line); }
+.toolbar label { display: inline-flex; align-items: center; gap: 0.5rem; }
+.toolbar a { margin-inline-start: auto; }
+iframe { display: block; width: 100%; height: 100%; min-height: 0; border: 0; }
+.toolbar select, .product-action {
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--studio-line);
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+.toolbar a { font-size: 0.875rem; text-underline-offset: 0.2em; }
+.product {
+  --muted: color-mix(in srgb, CanvasText 68%, Canvas);
+  max-width: 78rem;
+  margin: auto;
+  padding: clamp(1.25rem, 4.5vw, 3.5rem);
+}
+.product-heading { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.product-heading h1 { margin: 0.35rem 0 0.6rem; font-size: clamp(2rem, 4.8vw, 3.25rem); letter-spacing: -0.055em; line-height: 1.08; }
+.product-heading p, .card-heading p { margin: 0; color: var(--muted); line-height: 1.5; }
+.product-heading .breadcrumb { font-size: 0.82rem; color: var(--studio-accent); font-weight: 650; }
+.product-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.37fr); align-items: start; gap: 1.5rem; }
+.product-card { min-width: 0; border: 1px solid var(--studio-line); border-radius: 1rem; padding: clamp(1rem, 2.7vw, 2rem); }
+.product h2 { margin: 0 0 0.7rem; font-size: 1.12rem; letter-spacing: -0.02em; }
+.card-heading, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+.card-heading { justify-content: space-between; }
+.card-heading h2 { margin: 0; }
+.card-heading p { margin-top: 0.35rem; }
+.status-tag { display: inline-block; width: max-content; padding: 0.3rem 0.65rem; color: var(--studio-accent); border: 1px solid currentColor; border-radius: 2rem; font-size: 0.78rem; }
+.status-tag[data-tone='danger'] { color: #b33434; }
+[data-theme='dark'] .status-tag[data-tone='danger'] { color: #ff9994; }
+.status-tag[data-tone='ready'] { color: #137248; }
+[data-theme='dark'] .status-tag[data-tone='ready'] { color: #71d4a0; }
+.detail-list, .deployment-list { list-style: none; padding: 0; margin: 0.95rem 0 1.4rem; }
+.detail-list li, .deployment-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; border-bottom: 1px solid var(--studio-line); padding: 0.8rem 0; }
+.detail-list li strong { text-align: end; overflow-wrap: anywhere; }
+.detail-list li span, .muted, .deployment-list li div span { color: var(--muted); }
+.deployment-list li[hidden] { display: none; }
+.deployment-list li div span { display: block; margin-top: 0.3rem; font-size: 0.86rem; }
+.checklist { padding-inline-start: 1.15rem; line-height: 1.75; }
+.feedback { margin: 0.85rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--muted); }
+output.feedback { display: block; }
+output.feedback:empty { display: none; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+.filter-field { min-width: 0; }
+.filter-field p { margin: 0 0 0.45rem; font-size: 0.85rem; }
+.filter-field ui-dropdown { max-width: 100%; }
+.results-heading { margin-top: 2rem; }
+.form-section + .form-section { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--studio-line); }
+.form-section summary { cursor: pointer; font-weight: 650; }
+.form-section details, .form-section .examples { margin-top: 0.9rem; }
+.input-demo .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.35rem; }
+.full-field { grid-column: 1 / -1; }
+.reviewers { margin: 0; padding-inline-start: 1.2rem; color: var(--muted); }
+.form-section + .actions { margin-top: 1.5rem; }
+.primary-action { color: var(--studio-accent); border-color: currentColor; font-weight: 650; }
+.panel-body { padding-top: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1rem; }
+.metrics div { border-top: 1px solid var(--studio-line); padding-top: 0.85rem; }
+.metrics dt { color: var(--muted); font-size: 0.85rem; }
+.metrics dd { margin: 0.3rem 0 0; font-size: 1.35rem; font-weight: 650; }
+.secondary-card { margin-top: 1.5rem; }
+.product ui-tab-panel { line-height: 1.55; }
+
+@media (max-width: 54rem) {
+  .product-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 38rem) {
+  .input-demo .examples { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 42rem) {
+  .studio { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; height: 100dvh; }
+  .sidebar { padding: 0.85rem 1rem; border-inline-end: 0; border-bottom: 1px solid var(--studio-line); }
+  .studio-caption { margin-bottom: 0.65rem; }
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+  .workspace { height: auto; min-height: 0; }
+  .toolbar a { margin-inline-start: 0; }
+}
+:root { --page: #f3f5f8; --line: color-mix(in srgb, currentColor 18%, transparent); }
+.swatches { display:inline-flex; align-items:center; gap:.35rem; }
+.swatches button { width:1.5rem; height:1.5rem; padding:0; border-radius:50%; background:var(--sample); border:3px solid var(--page); cursor:pointer; }
+.swatches button[aria-pressed=true] { outline:1px solid currentColor; }
+:root[data-theme='dark'] { --page: #0a0a0c; }
+body.ambient-bg { background: radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--studio-accent) 6%,transparent),transparent 42rem),var(--page); }
+.refraction-grid body { background-image: linear-gradient(var(--studio-line) 1px,transparent 1px),linear-gradient(90deg,var(--studio-line) 1px,transparent 1px); background-size: 28px 28px; }
+.showcase { max-width: 1040px; margin: auto; padding: clamp(1rem,4vw,2.5rem); }
+.showcase h1 { font-size: clamp(2rem,6vw,3.8rem); letter-spacing: -.065em; margin: .5rem 0; }
+.showcase h2 { margin: 0 0 1rem; font-size: 1.4rem; }
+.showcase h3 { margin: 0 0 .65rem; }
+.showcase p { line-height: 1.55; }
+.doc-toolbar,.languages,.badges { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; }
+.doc-toolbar { justify-content:flex-end; padding-bottom:1rem; border-bottom:1px solid var(--line); }
+.doc-toolbar label,.config label { display:inline-flex; align-items:center; gap:.45rem; font-size:.85rem; }
+.showcase select,.doc-button { color:inherit; background:var(--page); border:1px solid var(--line); border-radius:.45rem; padding:.42rem .6rem; font:inherit; }
+.doc-button { cursor:pointer; }
+.doc-button[aria-pressed=true] { color:var(--studio-accent); border-color:currentColor; }
+.embedded .outer-control { display:none; }
+.config label[hidden] { display:none; }
+.doc-hero,.doc-section { margin-block:2.6rem; }
+.badges span { border:1px solid var(--line); border-radius:2rem; padding:.22rem .65rem; font-size:.78rem; }
+.doc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.doc-box { border:1px solid var(--line); border-radius:1rem; padding:clamp(1rem,2.5vw,1.6rem); min-width:0; }
+.doc-box p:last-child { margin-bottom:0; }
+.config { display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+.preview { padding:1.3rem 0; min-height:5rem; }
+.showcase pre { max-width:100%; max-height:24rem; overflow:auto; padding:1rem; border:1px solid var(--line); border-radius:.6rem; font: .82rem/1.55 ui-monospace,monospace; tab-size:2; }
+.showcase summary { cursor:pointer; }
+.showcase .product { padding:0; }
+.showcase .product-heading { margin-top:1rem; }
+.showcase .product-heading .breadcrumb { margin:0; }
+.recipe { margin-bottom:1rem; }
+.recipe details.recipe-code { margin-top:1rem; }
+.table-wrap { overflow:auto; }
+.showcase table { width:100%; border-collapse:collapse; text-align:left; font-size:.88rem; }
+.showcase th,.showcase td { padding:.7rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.showcase dd { margin:0 0 .85rem; line-height:1.5; }
+.showcase dt { font-weight:650; margin-bottom:.25rem; }
+.showcase [data-copy] { margin-left:auto; }
+@media(max-width:48rem) { .doc-grid,.showcase .product-layout { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.160.0","gsap":"https://esm.sh/gsap@3.12.5"}}</script>
+</head><body class="ambient-bg"><main class="showcase">
+<header class="doc-toolbar" aria-label="Studio controls"><label class="outer-control">Theme <select id="doc-theme"><option>light</option><option>dark</option></select></label>
+<label class="outer-control">Motion <select id="doc-speed"><option>0.4</option><option selected>0.8</option><option>1.2</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label><label>Primary palette <select id="palette"><option value="Iris">Iris / Sapphire</option><option value="Teal">Mineral Teal</option><option value="Vermilion">Signal Vermilion</option><option value="Cobalt">Optical Cobalt</option><option value="Jade">Botanical Jade</option></select></label></header>
+<section class="doc-hero"><p>Spatial Glass UI / Components</p><h1>&lt;ui-dropdown&gt;</h1><p>Choose one value from a compact list with a staged opening animation.</p><div class="badges"><span>Web Component</span><span>Three.js + GSAP</span></div></section>
+<div class="doc-grid"><article class="doc-box"><h2>When to use</h2><p>Filter deployments or select an environment from a known set.</p></article><article class="doc-box"><h2>When to use an alternative</h2><p>Use a search field for free text or a checkbox group for multiple selections.</p></article></div>
+<section class="doc-section"><h2>Live playground</h2><div class="doc-grid"><div class="doc-box"><form class="config" id="controls" aria-label="Component configuration"></form><div class="preview" id="preview"></div><p>Fill direction configures the water layer, which is hidden in the transparent palette.</p><h3>Event inspector</h3><pre id="events"></pre></div>
+<div class="doc-box"><div class="languages" aria-label="Code language"><button class="doc-button" data-language="HTML">HTML</button><button class="doc-button" data-language="React">React</button><button class="doc-button" data-language="Vue">Vue</button><button class="doc-button" data-copy="snippet">Copy</button></div><pre id="snippet"></pre>
+<p>Use the local package with a bundler. For Vue, configure the compiler to recognize <code>ui-*</code> custom elements.</p></div></div></section>
+<section class="doc-section"><h2>Product recipes</h2><article class="doc-box recipe"><div class="product">
+    <header class="product-heading">
+      <p class="breadcrumb">Atlas / Release Operations</p>
+      <h3>Deployment history</h3>
+      <p>Find recent releases by environment and outcome.</p>
+    </header>
+    <section class="product-card">
+      <div class="filters">
+        <div class="filter-field"><p>Environment</p><ui-dropdown id="environment" variant="accent" size="lg" value="all"><option value="all">All environments</option><option value="production" data-meta="Live">Production</option><option value="staging" data-meta="Preview">Staging</option><option value="sandbox" disabled>Sandbox</option></ui-dropdown></div>
+        <div class="filter-field"><p>Status</p><ui-dropdown id="outcome" value="all" stamp="off" fill-direction="horizontal"><option value="all">All statuses</option><option value="succeeded">Succeeded</option><option value="failed">Failed</option></ui-dropdown></div>
+        <div class="filter-field"><p>Sort by</p><ui-dropdown id="sort" size="sm" value="newest"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></ui-dropdown></div>
+      </div>
+      <div class="card-heading results-heading"><h2>Deployments</h2><span class="muted" id="deployment-count" role="status">4 deployments</span></div>
+      <ul class="deployment-list" id="deployments">
+        <li data-env="production" data-outcome="succeeded"><div><strong>Atlas 2.3.1</strong><span>Production · Jul 18, 2026</span></div><span class="status-tag">Succeeded</span></li>
+        <li data-env="staging" data-outcome="failed"><div><strong>Atlas 2.4 RC 2</strong><span>Staging · Jul 17, 2026</span></div><span class="status-tag" data-tone="danger">Failed</span></li>
+        <li data-env="staging" data-outcome="succeeded"><div><strong>Atlas 2.4 RC 1</strong><span>Staging · Jul 15, 2026</span></div><span class="status-tag">Succeeded</span></li>
+        <li data-env="production" data-outcome="succeeded"><div><strong>Atlas 2.3</strong><span>Production · Jul 11, 2026</span></div><span class="status-tag">Succeeded</span></li>
+      </ul>
+      <p id="deployment-empty" class="feedback" hidden>No deployments match these filters.</p>
+    </section>
+  </div><details class="recipe-code"><summary>Implementation</summary><button class="doc-button" data-copy="atlas-code">Copy</button><pre id="atlas-code">&lt;script type=&quot;module&quot;&gt;import 'spatial-glass-ui/dropdown';&lt;/script&gt;
+&lt;div class=&quot;product&quot;&gt;
+    &lt;header class=&quot;product-heading&quot;&gt;
+      &lt;p class=&quot;breadcrumb&quot;&gt;Atlas / Release Operations&lt;/p&gt;
+      &lt;h3&gt;Deployment history&lt;/h3&gt;
+      &lt;p&gt;Find recent releases by environment and outcome.&lt;/p&gt;
+    &lt;/header&gt;
+    &lt;section class=&quot;product-card&quot;&gt;
+      &lt;div class=&quot;filters&quot;&gt;
+        &lt;div class=&quot;filter-field&quot;&gt;&lt;p&gt;Environment&lt;/p&gt;&lt;ui-dropdown id=&quot;environment&quot; variant=&quot;accent&quot; size=&quot;lg&quot; value=&quot;all&quot;&gt;&lt;option value=&quot;all&quot;&gt;All environments&lt;/option&gt;&lt;option value=&quot;production&quot; data-meta=&quot;Live&quot;&gt;Production&lt;/option&gt;&lt;option value=&quot;staging&quot; data-meta=&quot;Preview&quot;&gt;Staging&lt;/option&gt;&lt;option value=&quot;sandbox&quot; disabled&gt;Sandbox&lt;/option&gt;&lt;/ui-dropdown&gt;&lt;/div&gt;
+        &lt;div class=&quot;filter-field&quot;&gt;&lt;p&gt;Status&lt;/p&gt;&lt;ui-dropdown id=&quot;outcome&quot; value=&quot;all&quot; stamp=&quot;off&quot; fill-direction=&quot;horizontal&quot;&gt;&lt;option value=&quot;all&quot;&gt;All statuses&lt;/option&gt;&lt;option value=&quot;succeeded&quot;&gt;Succeeded&lt;/option&gt;&lt;option value=&quot;failed&quot;&gt;Failed&lt;/option&gt;&lt;/ui-dropdown&gt;&lt;/div&gt;
+        &lt;div class=&quot;filter-field&quot;&gt;&lt;p&gt;Sort by&lt;/p&gt;&lt;ui-dropdown id=&quot;sort&quot; size=&quot;sm&quot; value=&quot;newest&quot;&gt;&lt;option value=&quot;newest&quot;&gt;Newest first&lt;/option&gt;&lt;option value=&quot;oldest&quot;&gt;Oldest first&lt;/option&gt;&lt;/ui-dropdown&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;card-heading results-heading&quot;&gt;&lt;h2&gt;Deployments&lt;/h2&gt;&lt;span class=&quot;muted&quot; id=&quot;deployment-count&quot; role=&quot;status&quot;&gt;4 deployments&lt;/span&gt;&lt;/div&gt;
+      &lt;ul class=&quot;deployment-list&quot; id=&quot;deployments&quot;&gt;
+        &lt;li data-env=&quot;production&quot; data-outcome=&quot;succeeded&quot;&gt;&lt;div&gt;&lt;strong&gt;Atlas 2.3.1&lt;/strong&gt;&lt;span&gt;Production · Jul 18, 2026&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;status-tag&quot;&gt;Succeeded&lt;/span&gt;&lt;/li&gt;
+        &lt;li data-env=&quot;staging&quot; data-outcome=&quot;failed&quot;&gt;&lt;div&gt;&lt;strong&gt;Atlas 2.4 RC 2&lt;/strong&gt;&lt;span&gt;Staging · Jul 17, 2026&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;status-tag&quot; data-tone=&quot;danger&quot;&gt;Failed&lt;/span&gt;&lt;/li&gt;
+        &lt;li data-env=&quot;staging&quot; data-outcome=&quot;succeeded&quot;&gt;&lt;div&gt;&lt;strong&gt;Atlas 2.4 RC 1&lt;/strong&gt;&lt;span&gt;Staging · Jul 15, 2026&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;status-tag&quot;&gt;Succeeded&lt;/span&gt;&lt;/li&gt;
+        &lt;li data-env=&quot;production&quot; data-outcome=&quot;succeeded&quot;&gt;&lt;div&gt;&lt;strong&gt;Atlas 2.3&lt;/strong&gt;&lt;span&gt;Production · Jul 11, 2026&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;status-tag&quot;&gt;Succeeded&lt;/span&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+      &lt;p id=&quot;deployment-empty&quot; class=&quot;feedback&quot; hidden&gt;No deployments match these filters.&lt;/p&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;script type=&quot;module&quot;&gt;const find = id =&gt; document.getElementById(id);
+const preflight = find('preflight-action');
+const deployments = find('deployments');
+const form = find('release-form');
+
+if (preflight) {
+  const publish = find('publish');
+  const reset = find('reset-release');
+  const status = find('release-status');
+  const checks = find('preflight');
+  const feedback = find('release-feedback');
+  const wait = () =&gt; new Promise(resolve =&gt; setTimeout(resolve, 800));
+
+  preflight.addEventListener('click', async () =&gt; {
+    preflight.setAttribute('loading', '');
+    publish.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    checks.textContent = 'Running';
+    feedback.textContent = 'Checking release metadata, production access, and rollback readiness.';
+    await wait();
+    preflight.removeAttribute('loading');
+    publish.removeAttribute('disabled');
+    reset.removeAttribute('disabled');
+    checks.textContent = 'Passed';
+    feedback.textContent = 'Preflight passed. You can publish this release.';
+  });
+
+  publish.addEventListener('click', async () =&gt; {
+    publish.setAttribute('loading', '');
+    preflight.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    status.textContent = 'Publishing';
+    feedback.textContent = 'Publishing Atlas 2.4 to the preview environment.';
+    await wait();
+    publish.setAttribute('disabled', '');
+    publish.removeAttribute('loading');
+    reset.removeAttribute('disabled');
+    status.textContent = 'Published';
+    status.dataset.tone = 'ready';
+    feedback.textContent = 'Atlas 2.4 is published in this preview.';
+  });
+
+  reset.addEventListener('click', () =&gt; {
+    preflight.removeAttribute('disabled');
+    publish.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    status.textContent = 'Draft';
+    delete status.dataset.tone;
+    checks.textContent = 'Not run';
+    feedback.textContent = 'Run preflight to enable publishing.';
+    preflight.shadowRoot.querySelector('button').focus();
+  });
+}
+
+if (deployments) {
+  const environment = find('environment');
+  const outcome = find('outcome');
+  const sort = find('sort');
+  const rows = Array.from(deployments.children);
+
+  function updateDeployments() {
+    let count = 0;
+    for (const row of rows) {
+      const matchesEnvironment = environment.value === 'all' || row.dataset.env === environment.value;
+      const matchesOutcome = outcome.value === 'all' || row.dataset.outcome === outcome.value;
+      row.hidden = !(matchesEnvironment &amp;&amp; matchesOutcome);
+      if (!row.hidden) count++;
+    }
+    const sorted = sort.value === 'oldest' ? [...rows].reverse() : rows;
+    deployments.append(...sorted);
+    find('deployment-count').textContent = `${count} ${count === 1 ? 'deployment' : 'deployments'}`;
+    find('deployment-empty').hidden = count &gt; 0;
+  }
+
+  for (const dropdown of [environment, outcome, sort]) {
+    dropdown.addEventListener('change', updateDeployments);
+  }
+}
+
+if (form) {
+  const reviewerSearch = find('reviewer-search');
+  const reviewers = Array.from(find('reviewers').children);
+
+  function updateSummary() {
+    const data = new FormData(form);
+    const date = data.get('date');
+    const time = data.get('time');
+    const rollout = data.get('rollout');
+    find('summary-release').textContent = data.get('release') || 'Untitled release';
+    find('summary-window').textContent = [date, time].filter(Boolean).join(' · ') || 'Unscheduled';
+    find('summary-rollout').textContent = rollout ? `${rollout}%` : 'Not set';
+    const query = reviewerSearch.value.trim().toLowerCase();
+    for (const reviewer of reviewers) {
+      reviewer.hidden = !reviewer.textContent.toLowerCase().includes(query);
+    }
+    find('no-reviewers').hidden = reviewers.some(reviewer =&gt; !reviewer.hidden);
+  }
+
+  form.addEventListener('input', updateSummary);
+  form.addEventListener('change', updateSummary);
+  form.addEventListener('submit', event =&gt; {
+    event.preventDefault();
+    const data = new FormData(form);
+    find('submission').textContent = `${data.get('release')} is scheduled for ${data.get('date')} at ${data.get('time')} UTC in this preview.`;
+  });
+  form.addEventListener('invalid', event =&gt; {
+    const details = event.target.closest('details');
+    if (details) details.open = true;
+  }, true);
+  form.addEventListener('reset', () =&gt; {
+    find('submission').textContent = '';
+    queueMicrotask(updateSummary);
+  });
+}
+&lt;/script&gt;</pre></details></article><div class="doc-grid"><article class="doc-box recipe"><h3>Review priority</h3><p>A preselected value keeps the triage queue moving.</p><div class="preview"><ui-dropdown value="normal"><option value="normal">Normal priority</option><option value="urgent">Urgent review</option></ui-dropdown></div><details class="recipe-code"><summary>Implementation</summary><button class="doc-button" data-copy="recipe-0">Copy</button><pre id="recipe-0">&lt;script type=&quot;module&quot;&gt;import 'spatial-glass-ui/dropdown';&lt;/script&gt;
+&lt;ui-dropdown value=&quot;normal&quot;&gt;&lt;option value=&quot;normal&quot;&gt;Normal priority&lt;/option&gt;&lt;option value=&quot;urgent&quot;&gt;Urgent review&lt;/option&gt;&lt;/ui-dropdown&gt;</pre></details></article>
+<article class="doc-box recipe"><h3>Workspace switcher</h3><p>Option metadata distinguishes team and personal spaces.</p><div class="preview"><ui-dropdown placeholder="Choose workspace"><option value="atlas" data-meta="Team">Atlas</option><option value="draft" data-meta="Personal">Drafts</option></ui-dropdown></div><details class="recipe-code"><summary>Implementation</summary><button class="doc-button" data-copy="recipe-1">Copy</button><pre id="recipe-1">&lt;script type=&quot;module&quot;&gt;import 'spatial-glass-ui/dropdown';&lt;/script&gt;
+&lt;ui-dropdown placeholder=&quot;Choose workspace&quot;&gt;&lt;option value=&quot;atlas&quot; data-meta=&quot;Team&quot;&gt;Atlas&lt;/option&gt;&lt;option value=&quot;draft&quot; data-meta=&quot;Personal&quot;&gt;Drafts&lt;/option&gt;&lt;/ui-dropdown&gt;</pre></details></article></div></section>
+<section class="doc-section"><h2>Anatomy and states</h2><p>The trigger shows the current choice. The listbox mirrors the supplied option elements. Hover or keyboard-focus an enabled example to inspect feedback.</p><div class="doc-grid"><div class="doc-box"><h3>Small</h3><ui-dropdown size="sm" ><option value="staging">Staging</option><option value="production">Production</option><option value="archive" disabled>Archive</option></ui-dropdown></div><div class="doc-box"><h3>Medium</h3><ui-dropdown size="md" ><option value="staging">Staging</option><option value="production">Production</option><option value="archive" disabled>Archive</option></ui-dropdown></div><div class="doc-box"><h3>Large</h3><ui-dropdown size="lg" ><option value="staging">Staging</option><option value="production">Production</option><option value="archive" disabled>Archive</option></ui-dropdown></div><div class="doc-box"><h3>disabled</h3><ui-dropdown disabled><option value="staging">Staging</option><option value="production">Production</option><option value="archive" disabled>Archive</option></ui-dropdown></div><div class="doc-box"><h3>variant=&quot;accent&quot; value=&quot;staging&quot;</h3><ui-dropdown variant="accent" value="staging"><option value="staging">Staging</option><option value="production">Production</option><option value="archive" disabled>Archive</option></ui-dropdown></div></div></section>
+<section class="doc-section"><h2>Developer API</h2><div class="doc-box"><div class="table-wrap"><table><caption>Attributes and defaults</caption><thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>Behavior</th></tr></thead><tbody><tr><td>size</td><td>sm, md, lg</td><td>md</td><td>Changes the scale of the control.</td></tr><tr><td>variant</td><td>default, accent</td><td>default</td><td>Accent emphasizes the action.</td></tr><tr><td>value</td><td>staging, production</td><td>unset</td><td>Initial choice or selected panel.</td></tr><tr><td>stamp</td><td>on, off</td><td>on</td><td>Enables the selection stamp.</td></tr><tr><td>fill-direction</td><td>vertical, horizontal</td><td>vertical</td><td>Sets the direction of the water layer.</td></tr><tr><td>disabled</td><td>boolean</td><td>false</td><td>Disables interaction.</td></tr><tr><td>placeholder</td><td>text</td><td>Select option</td><td>Label before selection.</td></tr><tr><td>speed</td><td>positive multiplier or slow, normal, fast</td><td>CSS or 0.8</td><td>Controls selection and menu timing.</td></tr></tbody></table></div>
+<dl><dt>Properties and methods</dt><dd>open(), close(), toggle() control the menu. The value property reflects the selected value.</dd><dt>Events</dt><dd>change — detail contains value and label.</dd><dt>Keyboard</dt><dd>Enter, Space, or an arrow opens the list. Arrows, Home, and End move among enabled options. Enter selects and Escape closes.</dd><dt>Styling</dt><dd>Use --ui-primary, --ui-primary-ring and --ui-font-sans. WebGL highlights use the built-in palette. --ui-motion-speed scales component timing.</dd><dt>Shadow parts</dt><dd><code>::part(trigger)</code>, <code>::part(menu)</code></dd></dl></div></section></main>
+<script type="application/json" id="showcase-config">{"key":"dropdown","lead":"Choose one value from a compact list with a staged opening animation.","use":"Filter deployments or select an environment from a known set.","avoid":"Use a search field for free text or a checkbox group for multiple selections.","fields":{"size":["sm","md","lg"],"variant":["default","accent"],"value":["","staging","production"],"stamp":["on","off"],"fill-direction":["vertical","horizontal"],"disabled":false},"defaults":{"size":"md","variant":"default"},"base":{"placeholder":"Select environment"},"children":"\u003coption value=\"staging\">Staging\u003c/option>\u003coption value=\"production\">Production\u003c/option>\u003coption value=\"archive\" disabled>Archive\u003c/option>","anatomy":"The trigger shows the current choice. The listbox mirrors the supplied option elements.","keyboard":"Enter, Space, or an arrow opens the list. Arrows, Home, and End move among enabled options. Enter selects and Escape closes.","events":"change — detail contains value and label.","methods":"open(), close(), toggle() control the menu. The value property reflects the selected value.","attributes":[["placeholder","text","Select option","Label before selection."],["speed","positive multiplier or slow, normal, fast","CSS or 0.8","Controls selection and menu timing."]],"note":"Fill direction configures the water layer, which is hidden in the transparent palette.","recipes":[["Review priority","A preselected value keeps the triage queue moving.","\u003cui-dropdown value=\"normal\">\u003coption value=\"normal\">Normal priority\u003c/option>\u003coption value=\"urgent\">Urgent review\u003c/option>\u003c/ui-dropdown>"],["Workspace switcher","Option metadata distinguishes team and personal spaces.","\u003cui-dropdown placeholder=\"Choose workspace\">\u003coption value=\"atlas\" data-meta=\"Team\">Atlas\u003c/option>\u003coption value=\"draft\" data-meta=\"Personal\">Drafts\u003c/option>\u003c/ui-dropdown>"]]}</script>
+<script type="module">/**
+ * @file spatial-glass.js
+ * @description Unified core Spatial Glass WebGL Scissor Engine, shared OKLCH
+ * glass tokens, SSR-safe DOM/CSSOM helpers, and lifecycle utilities for every
+ * <ui-*> component.
+ *
+ * Components register their own element-specific GLSL fragment shaders,
+ * uniforms, and GSAP animations/effects onto this core engine rather than
+ * duplicating WebGLRenderer setup, theme observers, and render loops.
+ */
+
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import gsap from 'https://esm.sh/gsap@3.12.5';
+
+// ============================================================================
+// 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
+// ============================================================================
+
+export const HTMLElementBase = globalThis.HTMLElement ?? class {};
+export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+export const prefersReducedMotion = () =>
+  isBrowser &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+
+export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
+  if (!isBrowser) return defaultSpeed;
+  const attr = hostEl ? hostEl.getAttribute('speed') : '';
+  if (attr) {
+    if (attr === 'slow') return 0.4;
+    if (attr === 'normal') return 0.8;
+    if (attr === 'fast') return 1.2;
+    const parsed = parseFloat(attr);
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+  }
+  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--ui-motion-speed') : '';
+  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed');
+  const parsed = parseFloat(hostVal || rootVal);
+  return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
+};
+
+export const upgradeProperty = (el, prop) => {
+  if (Object.prototype.hasOwnProperty.call(el, prop)) {
+    const value = el[prop];
+    delete el[prop];
+    el[prop] = value;
+  }
+};
+
+// Stylesheets are parsed lazily, once per document; no top-level DOM/CSSOM access.
+export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
+
+export const applyStyles = (root, descriptor, cssText) => {
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
+  const doc = root.host.ownerDocument;
+  try {
+    if (!descriptor.documents.has(doc)) {
+      const sheet = new doc.defaultView.CSSStyleSheet();
+      sheet.replaceSync(cssText);
+      descriptor.documents.set(doc, sheet);
+    }
+    root.adoptedStyleSheets = [descriptor.documents.get(doc)];
+  } catch {
+    const style = doc.createElement('style');
+    style.setAttribute('data-spatial-glass', '');
+    style.textContent = cssText;
+    root.prepend(style);
+  }
+};
+
+export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => {
+  if (!isBrowser || !cssColor) return fallback;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return fallback;
+    ctx.fillStyle = cssColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
+  } catch {
+    return fallback;
+  }
+};
+
+// ============================================================================
+// 2. SHARED OPTICAL GLASS DESIGN TOKENS & GLSL PRIMITIVES
+// ============================================================================
+
+export const SPATIAL_GLASS_TOKENS = /* css */ `
+  :host {
+    --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+    --_glass-blur: blur(20px) saturate(175%);
+
+    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
+    --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
+
+    --g-text: oklch(0.185 0.020 260);
+    --g-muted: oklch(0.47 0.015 256);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.78) 0%,
+      oklch(0.968 0.004 250 / 0.66) 55%,
+      oklch(0.946 0.006 250 / 0.72) 100%
+    );
+    --g-border: oklch(0.185 0.020 260 / 0.13);
+    --g-divider: oklch(0.185 0.020 260 / 0.10);
+    --g-recess: oklch(0.185 0.020 260 / 0.045);
+    --g-shadow:
+      inset 0 1.5px 1px oklch(1 0 0 / 0.96),
+      inset 0 -1.5px 4px oklch(0.185 0.020 260 / 0.05),
+      0 2px 6px oklch(0.185 0.020 260 / 0.07),
+      0 12px 28px -8px oklch(0.185 0.020 260 / 0.16);
+    --g-shadow-hover:
+      inset 0 1.5px 1.5px oklch(1 0 0 / 0.98),
+      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
+    --g-hover: oklch(0.185 0.020 260 / 0.06);
+  }
+
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    --g-text: oklch(0.95 0.005 260);
+    --g-muted: oklch(0.65 0.012 260);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.21 0.008 260 / 0.78) 0%,
+      oklch(0.15 0.008 260 / 0.68) 55%,
+      oklch(0.17 0.008 260 / 0.74) 100%
+    );
+    --g-border: oklch(1 0 0 / 0.14);
+    --g-divider: oklch(1 0 0 / 0.11);
+    --g-recess: oklch(1 0 0 / 0.045);
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.24),
+      inset 0 -1px 0 oklch(0 0 0 / 0.42),
+      0 4px 10px oklch(0 0 0 / 0.36),
+      0 14px 34px -8px oklch(0 0 0 / 0.68);
+    --g-shadow-hover:
+      inset 0 1px 0 oklch(1 0 0 / 0.22),
+      0 16px 34px -12px oklch(0 0 0 / 0.76);
+    --g-hover: oklch(1 0 0 / 0.085);
+  }
+`;
+
+export const SPATIAL_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+export const SPATIAL_GLSL_SDF = /* glsl */ `
+  float sdRoundedBox(vec2 p, vec2 b, float r) {
+    float cr = min(r, min(b.x, b.y));
+    vec2 q = abs(p) - b + vec2(cr);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+`;
+
+// ============================================================================
+// 3. CORE SCISSOR-TESTED SPATIAL GLASS WEBGL ENGINE
+// ============================================================================
+
+const DEFAULT_ACCENT_PROPS = ['--c-tone', '--c-primary', '--accent-color', '--_primary', '--ui-primary'];
+
+export class SpatialGlassEngine {
+  constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
+    this.canvasId = id;
+    this.layer = layer;
+    this.zIndex = zIndex;
+    this._customCanvas = canvas;
+    this.ownsCanvas = ownsCanvas;
+    this.canvas = null;
+    this.renderer = null;
+    this.camera = null;
+    this.geometry = null;
+    this.entries = new Set();
+    this.available = false;
+    this.rafId = null;
+    this._syncPending = false;
+    this.isDark = false;
+    this.themeObserver = null;
+    this._ro = null;
+
+    this._onResize = this._onResize.bind(this);
+    this._render = this._render.bind(this);
+
+    this.schedule = () => {
+      if (this.renderer && this.entries.size && !this.rafId) {
+        this.rafId = requestAnimationFrame(this._render);
+      }
+    };
+
+    this.scheduleSync = () => {
+      if (this._syncPending || !this.renderer || !this.entries.size) return;
+      this._syncPending = true;
+      queueMicrotask(() => {
+        this._syncPending = false;
+        this._render();
+      });
+    };
+  }
+
+  init() {
+    if (!isBrowser || this.canvas) return this.available;
+
+    try {
+      let canvas = this._customCanvas || document.getElementById(this.canvasId);
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.id = this.canvasId;
+        canvas.dataset.uiGlassOverlay = this.layer;
+        canvas.setAttribute('aria-hidden', 'true');
+        Object.assign(canvas.style, {
+          position: 'fixed',
+          inset: '0',
+          width: '100vw',
+          height: '100vh',
+          pointerEvents: 'none',
+          zIndex: String(this.zIndex)
+        });
+        document.body.appendChild(canvas);
+      }
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setClearColor(0x000000, 0);
+      renderer.setScissorTest(true);
+
+      this.canvas = canvas;
+      this.renderer = renderer;
+      this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      this.geometry = new THREE.PlaneGeometry(2, 2);
+      this.available = true;
+
+      if (typeof ResizeObserver !== 'undefined') {
+        this._ro = new ResizeObserver(() => this.schedule());
+      }
+
+      window.addEventListener('resize', this._onResize, { passive: true });
+      window.addEventListener('scroll', this.schedule, true);
+      this._syncTheme();
+      this.themeObserver = new MutationObserver(() => this._syncTheme());
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'class', 'style']
+      });
+    } catch {
+      this.destroy();
+      this.available = false;
+    }
+
+    return this.available;
+  }
+
+  _syncTheme() {
+    if (!isBrowser) return;
+    const root = document.documentElement;
+    const explicit = root.getAttribute('data-theme');
+    if (explicit === 'dark' || root.classList.contains('dark')) {
+      this.isDark = true;
+    } else if (explicit === 'light') {
+      this.isDark = false;
+    } else {
+      this.isDark =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    const darkVal = this.isDark ? 1.0 : 0.0;
+    for (const entry of this.entries) {
+      entry.color = '';
+      const u = entry.material.uniforms;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+    }
+    this.schedule();
+  }
+
+  _onResize() {
+    if (!this.available || !this.renderer || !isBrowser) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.schedule();
+  }
+
+  register(element, config = {}) {
+    if (!this.init() || !this.available || !element) return null;
+
+    const {
+      host = element,
+      vertexShader = SPATIAL_VERTEX_SHADER,
+      fragmentShader,
+      uniforms: customUniforms = {},
+      defaultRadius = 11,
+      minSize = 2,
+      accentProps = DEFAULT_ACCENT_PROPS,
+      defaultAccent,
+      onBeforeRender = null
+    } = config;
+
+    if (!fragmentShader) {
+      throw new Error('[spatial-glass] register() requires a component fragmentShader.');
+    }
+
+    const baseUniforms = {
+      uResolution: { value: new THREE.Vector2(160, 44) },
+      uRadius: { value: defaultRadius },
+      uIsDark: { value: this.isDark ? 1.0 : 0.0 },
+      uOpacity: { value: 1.0 },
+      uAccent: { value: new THREE.Vector3(0.224, 0.286, 0.8) }
+    };
+
+    const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
+    const mergedUniforms = { ...baseUniforms, ...resolvedUniforms };
+
+    const scene = new THREE.Scene();
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      uniforms: mergedUniforms,
+      vertexShader,
+      fragmentShader
+    });
+
+    scene.add(new THREE.Mesh(this.geometry, material));
+
+    const entry = {
+      el: element,
+      host,
+      scene,
+      material,
+      engine: this,
+      defaultRadius,
+      minSize,
+      accentProps,
+      defaultAccent,
+      onBeforeRender,
+      color: '',
+      rgb: [0.224, 0.286, 0.8],
+      tweenTargets: new Set()
+    };
+
+    this.entries.add(entry);
+    this._ro?.observe(element);
+    this.schedule();
+
+    return entry;
+  }
+
+  unregister(entry, extraKillTargets = []) {
+    if (!entry) return;
+    for (const target of entry.tweenTargets) {
+      gsap.killTweensOf(target);
+    }
+    for (const target of extraKillTargets) {
+      if (target) gsap.killTweensOf(target);
+    }
+    this._ro?.unobserve(entry.el);
+    entry.material.dispose();
+    this.entries.delete(entry);
+
+    if (this.entries.size === 0) {
+      this.destroy();
+    } else {
+      this.schedule();
+    }
+  }
+
+  animate(entry, target, vars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.to(target, {
+      ...vars,
+      onUpdate: (...args) => {
+        vars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  fromTo(entry, target, fromVars, toVars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.fromTo(target, fromVars, {
+      ...toVars,
+      onUpdate: (...args) => {
+        toVars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  invalidateAccent(entry) {
+    if (!entry) return;
+    entry.color = '';
+    this.schedule();
+  }
+
+  destroy() {
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this._syncPending = false;
+    if (this._ro) {
+      this._ro.disconnect();
+      this._ro = null;
+    }
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    if (isBrowser) {
+      window.removeEventListener('resize', this._onResize);
+      window.removeEventListener('scroll', this.schedule, true);
+    }
+    if (this.geometry) {
+      this.geometry.dispose();
+      this.geometry = null;
+    }
+    if (this.renderer) {
+      this.renderer.setScissorTest(false);
+      this.renderer.clear();
+      this.renderer.dispose();
+      this.renderer = null;
+    }
+    if (this.ownsCanvas && this.canvas && this.canvas.parentNode) {
+      this.canvas.parentNode.removeChild(this.canvas);
+    }
+    this.canvas = null;
+    this.camera = null;
+    this.available = false;
+  }
+
+  _resolveAccent(entry, hostStyle) {
+    let accentCss = '';
+    for (const prop of entry.accentProps) {
+      const val = hostStyle.getPropertyValue(prop).trim();
+      if (val) {
+        accentCss = val;
+        break;
+      }
+    }
+    if (!accentCss) {
+      accentCss =
+        getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
+        entry.defaultAccent ||
+        (this.isDark ? 'oklch(0.668762 0.174564 266.802)' : 'oklch(0.479254 0.201039 271.0724)');
+    }
+    if (entry.color !== accentCss) {
+      entry.color = accentCss;
+      entry.rgb = parseCssColorToRGB(accentCss);
+    }
+    return entry.rgb;
+  }
+
+  _render() {
+    this.rafId = null;
+    if (!this.available || !this.renderer || this.entries.size === 0) {
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    this.renderer.setScissorTest(false);
+    this.renderer.clear();
+    this.renderer.setScissorTest(true);
+
+    if (prefersReducedMotion()) return;
+
+    for (const entry of this.entries) {
+      if (!entry.el || !entry.el.isConnected) continue;
+      const style = getComputedStyle(entry.el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+      const hostStyle = entry.host && entry.host !== entry.el ? getComputedStyle(entry.host) : style;
+      if (hostStyle.display === 'none' || hostStyle.visibility === 'hidden') continue;
+
+      const domOpacity = parseFloat(style.opacity) * parseFloat(hostStyle.opacity);
+      if (domOpacity <= 0.01) continue;
+
+      const rect = entry.el.getBoundingClientRect();
+      if (
+        rect.width < entry.minSize ||
+        rect.height < entry.minSize ||
+        rect.bottom < 0 ||
+        rect.top > vh ||
+        rect.right < 0 ||
+        rect.left > vw
+      ) {
+        continue;
+      }
+
+      const [r, g, b] = this._resolveAccent(entry, hostStyle);
+      const u = entry.material.uniforms;
+      const radius = parseFloat(style.borderRadius) || entry.defaultRadius;
+      const darkVal = this.isDark ? 1.0 : 0.0;
+
+      if (u.uResolution) u.uResolution.value.set(rect.width, rect.height);
+      if (u.uSize) u.uSize.value.set(rect.width, rect.height);
+      if (u.uRadius) u.uRadius.value = radius;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+      if (u.uOpacity) u.uOpacity.value = domOpacity;
+      if (u.uAccent) u.uAccent.value.set(r, g, b);
+
+      entry.onBeforeRender?.(entry, { rect, style, hostStyle, isDark: this.isDark });
+
+      const x = Math.floor(rect.left);
+      const y = Math.floor(vh - rect.bottom);
+      const w = Math.ceil(rect.width);
+      const h = Math.ceil(rect.height);
+
+      this.renderer.setViewport(x, y, w, h);
+      this.renderer.setScissor(x, y, w, h);
+      this.renderer.render(entry.scene, this.camera);
+    }
+  }
+}
+
+const LAYERS = {
+  surface: { id: 'ui-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'ui-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
+
+const engines = new Map();
+
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}
+
+function irisColor(hex) {
+  const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  return {
+    hex,
+    rgb: channels.join(', '),
+    glsl: `vec3(${channels.map(channel => (channel / 255).toFixed(6)).join(', ')})`
+  };
+}
+
+export const irisLight = irisColor('#3949CC');
+export const irisDark = irisColor('#648DFF');
+
+// Shared sizing contract. Public tokens inherit from the consuming application.
+export const controlSizes = /* css */ `
+  :host {
+    --_ui-height: var(--ui-control-height-md, 46px);
+    --_ui-font-size: var(--ui-control-font-size-md, 0.9rem);
+    --_ui-radius: var(--ui-control-radius-md, 11px);
+  }
+  :host([size="sm"]) {
+    --_ui-height: var(--ui-control-height-sm, 38px);
+    --_ui-font-size: var(--ui-control-font-size-sm, 0.8rem);
+    --_ui-radius: var(--ui-control-radius-sm, 9px);
+  }
+  :host([size="lg"]) {
+    --_ui-height: var(--ui-control-height-lg, 54px);
+    --_ui-font-size: var(--ui-control-font-size-lg, 1rem);
+    --_ui-radius: var(--ui-control-radius-lg, 12px);
+  }
+`;
+
+/**
+ * ============================================================================
+ * <ui-dropdown> — Clean Refractive Optical Glass Web Component
+ * ============================================================================
+ * Dependencies: three, gsap (install via `npm i three gsap`)
+ * Font: 'Liter' (load via Google Fonts or self-host in your app)
+ *
+ * Usage (HTML / React / Vue / Angular):
+ *   import './ui-dropdown.js';
+ *
+ *   <ui-dropdown
+ *     size="md"
+ *     variant="default"
+ *     speed="0.8"
+ *     fill-direction="vertical"
+ *     stamp="on"
+ *     placeholder="Select model"
+ *     value="gemini-3-pro"
+ *   >
+ *     <option value="gemini-3-pro" data-meta="Reasoning">Gemini 3.1 Pro</option>
+ *     <option value="gemini-3-flash" data-meta="Fast">Gemini 3 Flash</option>
+ *   </ui-dropdown>
+ *
+ * Attributes:
+ *   - size: "sm" | "md" (default) | "lg"
+ *   - variant: "default" | "accent"
+ *   - value: currently selected option value
+ *   - placeholder: label shown when no option is selected
+ *   - disabled: boolean attribute to disable interaction
+ *   - speed: "0.4" | "0.8" (default) | "1.2" | "slow" | "normal" | "fast" | number
+ *   - fill-direction: "vertical" (default) | "horizontal"
+ *   - stamp: "on" (default) | "off"
+ *
+ * Events:
+ *   - "change": CustomEvent with `detail: { value, label }`
+ *
+ * Theme & Token Sync:
+ *   - Tracks `<html data-theme="dark">` / `<html data-theme="light">` automatically.
+ *   - Inherits `--ui-primary`, `--ui-primary-soft`, `--ui-primary-ring`, and
+ *     `--ui-motion-speed` from CSS (defaults to Iris Blue & 0.8x speed).
+ * ============================================================================
+ */
+
+// ============================================================================
+// 1. Component-Level Optical Glass Surface Shader & Effects
+//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
+// ============================================================================
+
+const FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uRadius;
+  uniform float uIsDark;
+  uniform float uIsAccent;
+  uniform float uHover;
+  uniform float uOpacity;
+  uniform vec2 uPointer;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+
+    vec2 px = vUv * uResolution;
+    vec2 halfSize = uResolution * 0.5;
+    vec2 centered = px - halfSize;
+
+    float d = sdRoundedBox(centered, halfSize, uRadius);
+    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (alphaMask <= 0.001) discard;
+
+    // Multi-layered optical glass bevel & studio gloss coat
+    float edgeRim = smoothstep(-2.4, -0.3, d);
+    float innerBevel = smoothstep(-9.0, -0.8, d);
+    float topMask = smoothstep(0.28, 1.0, vUv.y);
+    float bottomMask = smoothstep(0.42, 0.0, vUv.y);
+
+    // Curved upper-half studio gloss reflection
+    float curveY = 0.54 + 0.07 * sin(vUv.x * 3.14159);
+    float glossBand = smoothstep(curveY - 0.04, curveY + 0.18, vUv.y);
+    float glossFadeTop = smoothstep(1.0, 0.72, vUv.y);
+    float glossCoat = glossBand * (0.55 + 0.45 * glossFadeTop) * uHover;
+
+    // Subtle internal specular sheen shifting gently with pointer on hover
+    float sheenDist = length((vUv - vec2(uPointer.x, 0.85)) * vec2(1.0, 2.2));
+    float internalSheen = exp(-sheenDist * 2.4) * (uHover);
+
+    vec3 col = vec3(1.0);
+    float glassAlpha = 0.0;
+
+    if (uIsDark > 0.5) {
+      glassAlpha =
+        edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
+        innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
+        glossCoat * 0.085 +
+        internalSheen * 0.07;
+      col = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, uHover * uIsAccent * 0.35);
+    } else {
+      glassAlpha =
+        edgeRim * (0.58 * topMask + 0.16 * bottomMask) +
+        innerBevel * (0.14 * topMask + 0.05 * bottomMask) +
+        glossCoat * 0.24 +
+        internalSheen * 0.14;
+      col = mix(vec3(1.0), ${irisLight.glsl}, uHover * uIsAccent * 0.16);
+    }
+
+    gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.92) * alphaMask * uOpacity);
+  }
+`;
+
+const dropdownGlass = {
+  schedule(layer = 'surface') {
+    getSpatialGlassEngine(layer)?.schedule();
+  },
+
+  scheduleSync(layer = 'surface') {
+    getSpatialGlassEngine(layer)?.scheduleSync();
+  },
+
+  register(element, { isAccent = false, opacity = 1.0, layer = 'surface' } = {}) {
+    const core = getSpatialGlassEngine(layer);
+    if (!core || !element) return null;
+    return core.register(element, {
+      fragmentShader: FRAGMENT_SHADER,
+      defaultRadius: 11,
+      minSize: 2,
+      uniforms: () => ({
+        uResolution: { value: new THREE.Vector2(224, 44) },
+        uIsAccent: { value: isAccent ? 1.0 : 0.0 },
+        uHover: { value: 0.0 },
+        uOpacity: { value: opacity },
+        uPointer: { value: new THREE.Vector2(0.5, 0.72) }
+      })
+    });
+  },
+
+  unregister(entry) {
+    if (!entry) return;
+    const u = entry.material.uniforms;
+    entry.engine.unregister(entry, [u.uHover, u.uPointer.value]);
+  },
+
+  setHover(entry, isHovered) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uHover, {
+      value: isHovered ? 1.0 : 0.0,
+      duration: 0.35,
+      ease: 'power2.out'
+    });
+  },
+
+  setPointer(entry, normX, normY) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
+      x: normX,
+      y: normY,
+      duration: 0.32,
+      ease: 'power2.out'
+    });
+  }
+};
+
+/**
+ * Returns the shared SpatialGlassEngine instance used by <ui-dropdown>.
+ */
+export function getDropdownGlassEngine() {
+  return getSpatialGlassEngine('surface');
+}
+
+// ============================================================================
+// 2. <ui-dropdown> Custom Element
+// ============================================================================
+
+const DROPDOWN_TEMPLATE = document.createElement('template');
+DROPDOWN_TEMPLATE.innerHTML = `
+  <style>
+    ${controlSizes}
+    :host {
+      position: relative;
+      display: inline-block;
+      min-width: 224px;
+      --dd-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+
+      /* Light Mode Optical Glass Tokens */
+      --g-text: #0f172a;
+      --g-muted: #64748b;
+      --g-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(241, 245, 249, 0.42) 48%,
+        rgba(226, 232, 240, 0.54) 100%
+      );
+      --g-menu-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.84) 0%,
+        rgba(244, 247, 251, 0.72) 55%,
+        rgba(235, 240, 246, 0.78) 100%
+      );
+      --g-border: rgba(15, 23, 42, 0.13);
+      --g-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -2px 5px rgba(15, 23, 42, 0.06),
+        0 1px 2px rgba(15, 23, 42, 0.06),
+        0 8px 18px -6px rgba(15, 23, 42, 0.12);
+      --g-shadow-hover:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
+        inset 0 -2px 6px rgba(15, 23, 42, 0.08),
+        0 2px 5px rgba(15, 23, 42, 0.08),
+        0 12px 24px -8px rgba(15, 23, 42, 0.16);
+      --g-menu-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -2px 6px rgba(15, 23, 42, 0.05),
+        0 4px 12px rgba(15, 23, 42, 0.08),
+        0 20px 42px -12px rgba(15, 23, 42, 0.18);
+
+      --item-hover: rgba(15, 23, 42, 0.055);
+      --item-selected-bg: var(--ui-primary-soft, rgba(${irisLight.rgb}, 0.11));
+      --item-selected-ring: var(--ui-primary-ring, rgba(${irisLight.rgb}, 0.24));
+      --item-indicator: var(--ui-primary, ${irisLight.hex});
+
+      /* Accent Variant (Light) */
+      --g-accent-text: var(--ui-primary, ${irisLight.hex});
+      --g-accent-bg: linear-gradient(
+        180deg,
+        rgba(239, 246, 255, 0.78) 0%,
+        rgba(219, 234, 254, 0.48) 50%,
+        rgba(191, 219, 254, 0.58) 100%
+      );
+      --g-accent-border: var(--ui-primary-ring, rgba(${irisLight.rgb}, 0.28));
+      --g-accent-check: var(--item-indicator);
+    }
+
+    :host([size="sm"]) {
+      min-width: 172px;
+    }
+
+    :host([size="lg"]) {
+      min-width: 264px;
+    }
+
+    /* Dark Mode Optical Glass Tokens */
+    :host-context(html[data-theme="dark"]) {
+      --g-text: #f4f4f6;
+      --g-muted: #949aa4;
+      --g-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(255, 255, 255, 0.04) 50%,
+        rgba(255, 255, 255, 0.08) 100%
+      );
+      --g-menu-bg: linear-gradient(
+        180deg,
+        rgba(28, 30, 36, 0.86) 0%,
+        rgba(18, 20, 24, 0.82) 55%,
+        rgba(22, 24, 30, 0.86) 100%
+      );
+      --g-border: rgba(255, 255, 255, 0.15);
+      --g-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+        0 2px 6px rgba(0, 0, 0, 0.35),
+        0 8px 20px -8px rgba(0, 0, 0, 0.55);
+      --g-shadow-hover:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 4px 10px rgba(0, 0, 0, 0.42),
+        0 12px 26px -8px rgba(0, 0, 0, 0.65);
+      --g-menu-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 12px 32px -4px rgba(0, 0, 0, 0.62),
+        0 24px 48px -12px rgba(0, 0, 0, 0.72);
+
+      --item-hover: rgba(255, 255, 255, 0.075);
+      --item-selected-bg: var(--ui-primary-soft, rgba(${irisDark.rgb}, 0.13));
+      --item-selected-ring: var(--ui-primary-ring, rgba(${irisDark.rgb}, 0.28));
+      --item-indicator: var(--ui-primary, ${irisDark.hex});
+
+      /* Accent Variant (Dark) */
+      --g-accent-text: var(--ui-primary, ${irisDark.hex});
+      --g-accent-bg: linear-gradient(
+        180deg,
+        rgba(56, 189, 248, 0.20) 0%,
+        rgba(56, 189, 248, 0.08) 50%,
+        rgba(56, 189, 248, 0.13) 100%
+      );
+      --g-accent-border: var(--ui-primary-ring, rgba(${irisDark.rgb}, 0.34));
+      --g-accent-check: var(--item-indicator);
+    }
+
+    .trigger {
+      position: relative;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--dd-font);
+      font-weight: 400;
+      letter-spacing: 0.012em;
+      line-height: 1;
+      color: var(--g-text);
+      background: transparent;
+      border: 1px solid var(--g-border);
+      border-radius: var(--_ui-radius);
+      padding: 0.72rem 0.95rem 0.72rem 1.15rem;
+      font-size: var(--_ui-font-size);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: var(--g-shadow);
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        opacity 0.2s ease;
+      will-change: transform;
+    
+      box-sizing: border-box;
+      min-height: var(--_ui-height);
+}
+
+    .trigger:hover:not(:disabled) {
+      box-shadow: var(--g-shadow-hover);
+    }
+
+    .trigger:focus-visible {
+      outline: 2px solid var(--ui-accent, var(--g-accent-text));
+      outline-offset: 3px;
+    }
+
+    .trigger:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+    }
+
+    .trigger-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .trigger-label.is-placeholder {
+      color: var(--g-muted);
+    }
+
+    .chevron {
+      width: 1em;
+      height: 1em;
+      flex-shrink: 0;
+      opacity: 0.72;
+      will-change: transform;
+    }
+
+    /* Sizes */
+    :host([size="sm"]) .trigger {
+      padding: 0.52rem 0.78rem 0.52rem 0.9rem;
+      font-size: var(--_ui-font-size);
+      border-radius: var(--_ui-radius);
+    }
+
+    :host([size="lg"]) .trigger {
+      padding: 0.92rem 1.15rem 0.92rem 1.35rem;
+      font-size: var(--_ui-font-size);
+      border-radius: var(--_ui-radius);
+    }
+
+    /* Accent Variant */
+    :host([variant="accent"]) .trigger {
+      color: var(--g-accent-text);
+      border-color: var(--g-accent-border);
+    }
+
+    :host([variant="accent"]) .option-indicator {
+      color: var(--g-accent-check);
+    }
+
+    /* Exact-Width Floating Optical Glass Menu */
+    .menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 100%;
+      box-sizing: border-box;
+      z-index: 200;
+      padding: 0.35rem;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid var(--g-border);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: var(--g-menu-shadow);
+      display: none;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: top center;
+      will-change: transform, opacity;
+    }
+
+    .option {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      width: 100%;
+      padding: 0.56rem 0.75rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--g-text);
+      font-family: var(--dd-font);
+      font-size: 0.875rem;
+      letter-spacing: 0.01em;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.16s ease, color 0.16s ease;
+      will-change: transform, opacity;
+    }
+
+    :host([size="sm"]) .option {
+      padding: 0.45rem 0.65rem;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    :host([size="lg"]) .option {
+      padding: 0.68rem 0.85rem;
+      font-size: 0.95rem;
+      border-radius: 9px;
+    }
+
+    .option:hover,
+    .option.is-active {
+      outline: 1px solid currentColor;
+      outline-offset: -1px;
+    }
+
+    .option-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      box-shadow: inset 0 0 0 1px transparent;
+    }
+
+    .option[aria-selected="true"] .option-fill {
+      box-shadow: inset 0 0 0 1px var(--item-selected-ring);
+    }
+
+    /* Vertical Liquid Water Fill (default: bottom-to-top) */
+    .option-water {
+      visibility: hidden;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(100% + 12px);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .option[aria-selected="true"] .option-water {
+      transform: translateY(0%);
+      opacity: 1;
+    }
+
+    .option-wave-v {
+      width: 200%;
+      height: 12px;
+      flex-shrink: 0;
+      display: block;
+      will-change: transform;
+    }
+
+    .option-wave-h {
+      width: 12px;
+      height: 200%;
+      flex-shrink: 0;
+      display: none;
+      will-change: transform;
+    }
+
+    .option-water-body {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: var(--item-selected-bg);
+    }
+
+    /* Horizontal Liquid Water Fill (left-to-right) */
+    :host-context(html[data-fill="horizontal"]) .option-water,
+    :host([fill-direction="horizontal"]) .option-water {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: auto;
+      height: 100%;
+      width: calc(100% + 12px);
+      flex-direction: row;
+      transform: translateX(-100%);
+    }
+
+    :host-context(html[data-fill="horizontal"]) .option[aria-selected="true"] .option-water,
+    :host([fill-direction="horizontal"]) .option[aria-selected="true"] .option-water {
+      transform: translateX(0%);
+      opacity: 1;
+    }
+
+    :host-context(html[data-fill="horizontal"]) .option-wave-v,
+    :host([fill-direction="horizontal"]) .option-wave-v {
+      display: none;
+    }
+
+    :host-context(html[data-fill="horizontal"]) .option-wave-h,
+    :host([fill-direction="horizontal"]) .option-wave-h {
+      display: block;
+    }
+
+    .option-main {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .option-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Crystalline Diamond-Reticle Indicator */
+    .option-indicator {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--item-indicator);
+      opacity: 0;
+      transform: scale(0.55) rotate(-45deg);
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .option[aria-selected="true"] .option-indicator {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .option-meta {
+      position: relative;
+      z-index: 1;
+      font-size: 0.74rem;
+      color: var(--g-muted);
+      flex-shrink: 0;
+    }
+
+    /* Hidden slot for declarative <option> children */
+    .source-slot {
+      display: none;
+    }
+  </style>
+
+  <button
+    type="button"
+    class="trigger"
+    part="trigger"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+  >
+    <span class="trigger-label"></span>
+    <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M4 6.25L8 10.25L12 6.25"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+
+  <div class="menu" part="menu" role="listbox"></div>
+  <div class="source-slot"><slot></slot></div>
+`;
+
+export class UiDropdown extends HTMLElement {
+  static get observedAttributes() {
+    return ['size', 'variant', 'placeholder', 'value', 'disabled', 'speed', 'fill-direction', 'stamp'];
+  }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this.shadowRoot.appendChild(DROPDOWN_TEMPLATE.content.cloneNode(true));
+
+    this._trigger = this.shadowRoot.querySelector('.trigger');
+    this._labelEl = this.shadowRoot.querySelector('.trigger-label');
+    this._chevron = this.shadowRoot.querySelector('.chevron');
+    this._menu = this.shadowRoot.querySelector('.menu');
+    this._slot = this.shadowRoot.querySelector('slot');
+
+    this._engine = null;
+    this._triggerEntry = null;
+    this._menuEntry = null;
+    this._bound = false;
+
+    this._isOpen = false;
+    this._isSelecting = false;
+    this._options = [];
+    this._activeIndex = -1;
+    this._tl = null;
+    this._selectTl = null;
+
+    this._onDocumentPointerDown = this._onDocumentPointerDown.bind(this);
+    this._onDocumentKeyDown = this._onDocumentKeyDown.bind(this);
+    this._onSlotChange = this._onSlotChange.bind(this);
+  }
+
+  get value() {
+    return this.getAttribute('value') || '';
+  }
+
+  set value(val) {
+    if (val === null || val === undefined || val === '') {
+      this.removeAttribute('value');
+    } else {
+      this.setAttribute('value', String(val));
+    }
+  }
+
+  connectedCallback() {
+    this._engine = dropdownGlass;
+    const isAccent = this.getAttribute('variant') === 'accent';
+
+    this._triggerEntry = dropdownGlass.register(this._trigger, { isAccent, opacity: 1.0, layer: 'surface' });
+    this._menuEntry = dropdownGlass.register(this._menu, { isAccent, opacity: 0.0, layer: 'overlay' });
+
+    this._syncOptions();
+
+    if (!this._bound) {
+      this._bindEvents();
+      this._slot.addEventListener('slotchange', this._onSlotChange);
+      this._bound = true;
+    }
+
+    this._syncState();
+  }
+
+  disconnectedCallback() {
+    if (this._tl) this._tl.kill();
+    if (this._selectTl) this._selectTl.kill();
+    gsap.killTweensOf([this._trigger, this._menu]);
+    dropdownGlass.unregister(this._triggerEntry);
+    dropdownGlass.unregister(this._menuEntry);
+    this._triggerEntry = null;
+    this._menuEntry = null;
+    document.removeEventListener('pointerdown', this._onDocumentPointerDown);
+    document.removeEventListener('keydown', this._onDocumentKeyDown);
+  }
+
+  attributeChangedCallback(name) {
+    if (!this._trigger) return;
+    if (name === 'variant') {
+      const isAccent = this.getAttribute('variant') === 'accent' ? 1.0 : 0.0;
+      if (this._triggerEntry) {
+        this._triggerEntry.material.uniforms.uIsAccent.value = isAccent;
+        this._triggerEntry.engine.schedule();
+      }
+      if (this._menuEntry) {
+        this._menuEntry.material.uniforms.uIsAccent.value = isAccent;
+        this._menuEntry.engine.schedule();
+      }
+    }
+    this._syncState();
+  }
+
+  _onSlotChange() {
+    this._syncOptions();
+  }
+
+  _getSpeedMultiplier() {
+    const attr = this.getAttribute('speed');
+    if (attr) {
+      if (attr === 'slow') return 0.4;
+      if (attr === 'normal') return 0.8;
+      if (attr === 'fast') return 1.2;
+      const parsed = parseFloat(attr);
+      if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+    }
+    const cssVal = parseFloat(
+      getComputedStyle(this).getPropertyValue('--ui-motion-speed') ||
+      getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed')
+    );
+    return !Number.isNaN(cssVal) && cssVal > 0 ? cssVal : 0.8;
+  }
+
+  _getFillDirection() {
+    const attr = this.getAttribute('fill-direction');
+    if (attr === 'horizontal' || attr === 'vertical') return attr;
+    return document.documentElement.getAttribute('data-fill') === 'horizontal'
+      ? 'horizontal'
+      : 'vertical';
+  }
+
+  _isStampEnabled() {
+    const attr = this.getAttribute('stamp');
+    if (attr === 'off' || attr === 'false') return false;
+    if (attr === 'on' || attr === 'true') return true;
+    return document.documentElement.getAttribute('data-stamp') !== 'off';
+  }
+
+  _syncOptions() {
+    const optionNodes = Array.from(this.querySelectorAll('option'));
+    this._options = optionNodes.map((opt) => ({
+      value: opt.getAttribute('value') ?? opt.textContent.trim(),
+      label: opt.textContent.trim(),
+      meta: opt.getAttribute('data-meta') || '',
+      disabled: opt.disabled || Boolean(opt.closest('optgroup[disabled]'))
+    }));
+
+    this._menu.innerHTML = '';
+    const total = this._options.length;
+
+    this._options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option';
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('data-value', opt.value);
+      btn.setAttribute('aria-selected', String(opt.value === this.value));
+      btn.disabled = opt.disabled;
+      btn.setAttribute('aria-disabled', String(opt.disabled));
+      btn.tabIndex = -1;
+      // Earlier options sit above later options so each emerges cleanly from behind the one above it
+      btn.style.zIndex = String(total - idx);
+
+      btn.innerHTML = `
+        <span class="option-fill" aria-hidden="true">
+          <span class="option-water">
+            <svg class="option-wave-v" viewBox="0 0 200 12" preserveAspectRatio="none">
+              <path
+                d="M0,6 Q25,0 50,6 T100,6 T150,6 T200,6 L200,12 L0,12 Z"
+                fill="var(--item-selected-bg)"
+              />
+              <path
+                d="M0,6 Q25,0 50,6 T100,6 T150,6 T200,6"
+                fill="none"
+                stroke="var(--item-selected-ring)"
+                stroke-width="1.2"
+              />
+            </svg>
+            <span class="option-water-body"></span>
+            <svg class="option-wave-h" viewBox="0 0 12 200" preserveAspectRatio="none">
+              <path
+                d="M0,0 L6,0 Q12,25 6,50 T6,100 T6,150 T6,200 L0,200 Z"
+                fill="var(--item-selected-bg)"
+              />
+              <path
+                d="M6,0 Q12,25 6,50 T6,100 T6,150 T6,200"
+                fill="none"
+                stroke="var(--item-selected-ring)"
+                stroke-width="1.2"
+              />
+            </svg>
+          </span>
+        </span>
+        <span class="option-main">
+          <svg class="option-indicator" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M8 1.5L14.5 8L8 14.5L1.5 8L8 1.5Z"
+              stroke="currentColor"
+              stroke-width="1.35"
+              stroke-linejoin="round"
+            />
+            <circle cx="8" cy="8" r="2.1" fill="currentColor" />
+          </svg>
+          <span class="option-text"></span>
+        </span>
+      `;
+
+      // Safe text assignment (prevents HTML injection from option labels/meta)
+      btn.querySelector('.option-text').textContent = opt.label;
+      if (opt.meta) {
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'option-meta';
+        metaSpan.textContent = opt.meta;
+        btn.appendChild(metaSpan);
+      }
+
+      btn.addEventListener('pointerenter', () => this._setActiveIndex(idx));
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this._selectOption(opt.value);
+      });
+
+      this._menu.appendChild(btn);
+    });
+
+    this._syncState();
+  }
+
+  _syncState() {
+    const isDisabled = this.hasAttribute('disabled');
+    this._trigger.disabled = isDisabled;
+    if (isDisabled && this._isOpen) {
+      this.close();
+    }
+
+    const selected = this._options.find((o) => o.value === this.value);
+    if (selected) {
+      this._labelEl.textContent = selected.label;
+      this._labelEl.classList.remove('is-placeholder');
+    } else {
+      this._labelEl.textContent = this.getAttribute('placeholder') || 'Select option';
+      this._labelEl.classList.add('is-placeholder');
+    }
+
+    const itemEls = this._menu.querySelectorAll('.option');
+    itemEls.forEach((el) => {
+      const match = el.getAttribute('data-value') === this.value;
+      el.setAttribute('aria-selected', String(match));
+    });
+  }
+
+  _bindEvents() {
+    const trigger = this._trigger;
+    const menu = this._menu;
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    trigger.addEventListener('pointerenter', () => {
+      if (trigger.disabled || !this._engine) return;
+      this._engine.setHover(this._triggerEntry, true);
+    });
+
+    trigger.addEventListener('pointermove', (e) => {
+      if (trigger.disabled || !this._engine) return;
+      const rect = trigger.getBoundingClientRect();
+      const normX = (e.clientX - rect.left) / rect.width;
+      const normY = 1.0 - (e.clientY - rect.top) / rect.height;
+      this._engine.setPointer(this._triggerEntry, normX, normY);
+    });
+
+    trigger.addEventListener('pointerleave', () => {
+      if (this._engine) {
+        this._engine.setHover(this._triggerEntry, false);
+        this._engine.setPointer(this._triggerEntry, 0.5, 0.72);
+      }
+      if (!reducedMotion()) {
+        gsap.to(trigger, { scale: 1, duration: 0.35, ease: 'power2.out', onUpdate: () => dropdownGlass.scheduleSync('surface') });
+      }
+    });
+
+    trigger.addEventListener('pointerdown', () => {
+      if (trigger.disabled || reducedMotion()) return;
+      gsap.to(trigger, { scale: 0.985, duration: 0.1, ease: 'power2.out', onUpdate: () => dropdownGlass.scheduleSync('surface') });
+    });
+
+    trigger.addEventListener('pointerup', () => {
+      if (trigger.disabled || reducedMotion()) return;
+      gsap.to(trigger, { scale: 1, duration: 0.35, ease: 'power2.out', onUpdate: () => dropdownGlass.scheduleSync('surface') });
+    });
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggle();
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+      if (trigger.disabled) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        if (!this._isOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.open();
+        }
+      }
+    });
+
+    menu.addEventListener('pointerenter', () => {
+      if (this._engine) this._engine.setHover(this._menuEntry, true);
+    });
+
+    menu.addEventListener('pointermove', (e) => {
+      if (!this._engine) return;
+      const rect = menu.getBoundingClientRect();
+      const normX = (e.clientX - rect.left) / rect.width;
+      const normY = 1.0 - (e.clientY - rect.top) / rect.height;
+      this._engine.setPointer(this._menuEntry, normX, normY);
+    });
+
+    menu.addEventListener('pointerleave', () => {
+      if (this._engine) {
+        this._engine.setHover(this._menuEntry, false);
+        this._engine.setPointer(this._menuEntry, 0.5, 0.72);
+      }
+    });
+  }
+
+  _setActiveIndex(index) {
+    if (index >= 0 && (!this._options[index] || this._options[index].disabled)) return;
+    const items = this._menu.querySelectorAll('.option');
+    items.forEach((el, i) => {
+      el.classList.toggle('is-active', i === index);
+    });
+    this._activeIndex = index;
+  }
+
+  _selectOption(value) {
+    if (this._isSelecting) return;
+    if (!this._options.some(option => option.value === value && !option.disabled)) return;
+
+    const prevBtn = this._menu.querySelector('.option[aria-selected="true"]');
+    const itemEls = Array.from(this._menu.querySelectorAll('.option'));
+    const targetBtn = itemEls.find((el) => el.getAttribute('data-value') === value);
+
+    const selected = this._options.find((o) => o.value === value);
+    this.value = value;
+    this._syncState();
+
+    this.dispatchEvent(
+      new CustomEvent('change', {
+        bubbles: true,
+        composed: true,
+        detail: {
+          value,
+          label: selected ? selected.label : value
+        }
+      })
+    );
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !targetBtn) {
+      this.close();
+      this._trigger.focus();
+      return;
+    }
+
+    // Tactile selection sequence: optional stamp impact -> liquid meniscus water fill
+    this._isSelecting = true;
+    if (this._selectTl) this._selectTl.kill();
+
+    const speed = this._getSpeedMultiplier();
+    const isHorizontal = this._getFillDirection() === 'horizontal';
+    const stampOn = this._isStampEnabled();
+
+    const fillEl = targetBtn.querySelector('.option-fill');
+    const waterEl = targetBtn.querySelector('.option-water');
+    const waveV = targetBtn.querySelector('.option-wave-v');
+    const waveH = targetBtn.querySelector('.option-wave-h');
+    const iconEl = targetBtn.querySelector('.option-indicator');
+    const prevFill = prevBtn && prevBtn !== targetBtn ? prevBtn.querySelector('.option-fill') : null;
+    const prevWater = prevBtn && prevBtn !== targetBtn ? prevBtn.querySelector('.option-water') : null;
+    const prevIcon = prevBtn && prevBtn !== targetBtn ? prevBtn.querySelector('.option-indicator') : null;
+
+    gsap.killTweensOf(
+      [fillEl, waterEl, waveV, waveH, iconEl, targetBtn, prevFill, prevWater, prevIcon].filter(Boolean)
+    );
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        gsap.set([fillEl, waterEl, waveV, waveH, iconEl, targetBtn].filter(Boolean), {
+          clearProps: 'transform,opacity,boxShadow'
+        });
+        if (prevFill) gsap.set(prevFill, { clearProps: 'boxShadow' });
+        if (prevWater) gsap.set(prevWater, { clearProps: 'transform,opacity' });
+        if (prevIcon) gsap.set(prevIcon, { clearProps: 'transform,opacity' });
+        this._isSelecting = false;
+        this.close();
+        this._trigger.focus();
+      }
+    });
+    this._selectTl = tl;
+
+    // 1. Gently drain previous selection if switching options
+    if (prevWater && prevIcon) {
+      if (prevFill) {
+        tl.to(
+          prevFill,
+          { boxShadow: 'inset 0 0 0 1px transparent', duration: 0.14 / speed, ease: 'power2.out' },
+          0
+        );
+      }
+      tl.fromTo(
+        prevWater,
+        { xPercent: 0, yPercent: 0, opacity: 1 },
+        {
+          xPercent: isHorizontal ? -100 : 0,
+          yPercent: isHorizontal ? 0 : 100,
+          opacity: 0,
+          duration: 0.2 / speed,
+          ease: 'sine.in',
+          force3D: true
+        },
+        0
+      );
+      tl.fromTo(
+        prevIcon,
+        { scale: 1, opacity: 1 },
+        { scale: 0.5, opacity: 0, duration: 0.14 / speed, ease: 'power2.in', force3D: true },
+        0
+      );
+    }
+
+    // Prepare water fill outside its starting edge
+    gsap.set(fillEl, { boxShadow: 'inset 0 0 0 1px transparent' });
+    gsap.set(waterEl, {
+      xPercent: isHorizontal ? -100 : 0,
+      yPercent: isHorizontal ? 0 : 100,
+      opacity: 0
+    });
+    gsap.set(waveV, { xPercent: 0 });
+    gsap.set(waveH, { yPercent: 0 });
+
+    const fillDur = 0.32 / speed;
+    let landAt = 0;
+
+    if (stampOn) {
+      // 2a. Stamp ON: crystalline icon drops first, then liquid fill starts on impact
+      const impactTime = 0.2 / speed;
+      landAt = impactTime;
+
+      tl.fromTo(
+        iconEl,
+        { opacity: 0, scale: 2.35, y: -7, rotation: -22 },
+        {
+          opacity: 1,
+          scale: 0.86,
+          y: 1,
+          rotation: 0,
+          duration: impactTime,
+          ease: 'power4.in',
+          force3D: true
+        },
+        0
+      );
+      tl.to(
+        iconEl,
+        { scale: 1, y: 0, duration: 0.15 / speed, ease: 'back.out(2.4)', force3D: true },
+        landAt
+      );
+      tl.to(
+        targetBtn,
+        { scale: 0.985, duration: 0.065 / speed, ease: 'power2.out', force3D: true },
+        landAt - 0.015 / speed
+      );
+      tl.to(
+        targetBtn,
+        { scale: 1, duration: 0.15 / speed, ease: 'power2.out', force3D: true },
+        landAt + 0.05 / speed
+      );
+    } else {
+      // 2b. Stamp OFF: smooth simultaneous icon settle
+      tl.fromTo(
+        iconEl,
+        { opacity: 0, scale: 0.65, y: 0, rotation: -25 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.24 / speed, ease: 'power2.out', force3D: true },
+        0
+      );
+    }
+
+    // 3. Smooth liquid water fill (vertical bottom-to-top or horizontal left-to-right)
+    tl.fromTo(
+      waterEl,
+      {
+        xPercent: isHorizontal ? -100 : 0,
+        yPercent: isHorizontal ? 0 : 100,
+        opacity: 0.72
+      },
+      {
+        xPercent: 0,
+        yPercent: 0,
+        opacity: 1,
+        duration: fillDur,
+        ease: 'sine.inOut',
+        force3D: true
+      },
+      landAt
+    );
+
+    if (isHorizontal) {
+      tl.fromTo(
+        waveH,
+        { yPercent: 0 },
+        { yPercent: -42, duration: fillDur, ease: 'sine.inOut', force3D: true },
+        landAt
+      );
+    } else {
+      tl.fromTo(
+        waveV,
+        { xPercent: 0 },
+        { xPercent: -42, duration: fillDur, ease: 'sine.inOut', force3D: true },
+        landAt
+      );
+    }
+
+    tl.to(
+      fillEl,
+      {
+        boxShadow: 'inset 0 0 0 1px var(--item-selected-ring)',
+        duration: fillDur * 0.5,
+        ease: 'sine.out'
+      },
+      landAt + fillDur * 0.5
+    );
+
+    // 4. Brief settle pause before folding shut
+    tl.to({}, { duration: 0.1 / speed });
+  }
+
+  _onDocumentPointerDown(e) {
+    const path = e.composedPath ? e.composedPath() : [];
+    if (!path.includes(this)) {
+      this.close();
+    }
+  }
+
+  _onDocumentKeyDown(e) {
+    if (!this._isOpen) return;
+    const enabled = this._options.map((option, index) => option.disabled ? -1 : index).filter(index => index >= 0);
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        if (enabled.length) this._setActiveIndex(enabled[(enabled.indexOf(this._activeIndex) + 1) % enabled.length]);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        if (enabled.length) this._setActiveIndex(enabled[(enabled.indexOf(this._activeIndex) + enabled.length - 1) % enabled.length]);
+        break;
+      case 'Home':
+        e.preventDefault();
+        if (enabled.length) this._setActiveIndex(enabled[0]);
+        break;
+      case 'End':
+        e.preventDefault();
+        if (enabled.length) this._setActiveIndex(enabled[enabled.length - 1]);
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        if (this._activeIndex >= 0 && this._options[this._activeIndex]) {
+          this._selectOption(this._options[this._activeIndex].value);
+        }
+        break;
+      case 'Escape':
+        e.preventDefault();
+        this.close();
+        this._trigger.focus();
+        break;
+      case 'Tab':
+        this.close();
+        break;
+    }
+  }
+
+  toggle() {
+    if (this._isOpen) {
+      this.close();
+    } else {
+      this.open();
+    }
+  }
+
+  open() {
+    if (this._isOpen || this.hasAttribute('disabled')) return;
+    this._isOpen = true;
+    this._isSelecting = false;
+    if (this._selectTl) this._selectTl.kill();
+    this._trigger.setAttribute('aria-expanded', 'true');
+
+    // Close any other open <ui-dropdown> instances on the page
+    document.querySelectorAll('ui-dropdown').forEach((dd) => {
+      if (dd !== this && dd._isOpen) dd.close();
+    });
+
+    const selectedIdx = this._options.findIndex((o) => o.value === this.value && !o.disabled);
+    this._setActiveIndex(selectedIdx >= 0 ? selectedIdx : this._options.findIndex(o => !o.disabled));
+
+    const items = Array.from(this._menu.querySelectorAll('.option'));
+    if (this._tl) this._tl.kill();
+    gsap.killTweensOf([this._menu, this._chevron, ...items]);
+
+    this._menu.style.display = 'block';
+    this._menu.style.height = 'auto';
+
+    const speed = this._getSpeedMultiplier();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      this._menu.style.opacity = '1';
+      this._chevron.style.transform = 'rotate(180deg)';
+      items.forEach((el) => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+    } else {
+      // Sequential stack landing: 1 lands cleanly -> 2 drops from 1 -> 3 drops from 2...
+      const menuStyle = getComputedStyle(this._menu);
+      const padY =
+        (parseFloat(menuStyle.paddingTop) || 0) +
+        (parseFloat(menuStyle.paddingBottom) || 0);
+      const fullHeight = this._menu.offsetHeight;
+      const stepY = items[0]?.offsetHeight || 34;
+
+      const itemDur = 0.22 / speed;
+      const stepGap = 0.19 / speed;
+
+      gsap.set(this._menu, {
+        opacity: 0,
+        y: -6,
+        height: items.length > 0 ? padY + stepY : fullHeight
+      });
+
+      items.forEach((el, i) => {
+        gsap.set(el, {
+          opacity: 0,
+          y: i === 0 ? -10 : -stepY
+        });
+      });
+
+      const tl = gsap.timeline({
+        onUpdate: () => dropdownGlass.scheduleSync('overlay'),
+        onComplete: () => {
+          gsap.set(this._menu, { clearProps: 'height' });
+          gsap.set(items, { clearProps: 'transform' });
+          dropdownGlass.scheduleSync('overlay');
+        }
+      });
+      this._tl = tl;
+
+      tl.to(
+        this._chevron,
+        {
+          rotation: 180,
+          duration: Math.max(0.28 / speed, itemDur + Math.max(0, items.length - 1) * stepGap),
+          ease: 'power3.out',
+          force3D: true
+        },
+        0
+      );
+
+      tl.to(
+        this._menu,
+        {
+          opacity: 1,
+          y: 0,
+          duration: itemDur,
+          ease: 'power3.out',
+          force3D: true
+        },
+        0
+      );
+
+      items.forEach((el, i) => {
+        const startTime = i * stepGap;
+
+        if (i > 0) {
+          const targetH = i === items.length - 1 ? fullHeight : padY + stepY * (i + 1);
+          tl.to(
+            this._menu,
+            {
+              height: targetH,
+              duration: itemDur,
+              ease: 'power3.out'
+            },
+            startTime
+          );
+        }
+
+        tl.to(
+          el,
+          {
+            opacity: 1,
+            y: 0,
+            duration: itemDur,
+            ease: 'power3.out',
+            force3D: true
+          },
+          startTime
+        );
+      });
+    }
+
+    document.addEventListener('pointerdown', this._onDocumentPointerDown);
+    document.addEventListener('keydown', this._onDocumentKeyDown);
+  }
+
+  close() {
+    if (!this._isOpen) return;
+    this._isOpen = false;
+    this._isSelecting = false;
+    if (this._selectTl) this._selectTl.kill();
+    this._trigger.setAttribute('aria-expanded', 'false');
+
+    document.removeEventListener('pointerdown', this._onDocumentPointerDown);
+    document.removeEventListener('keydown', this._onDocumentKeyDown);
+
+    const items = Array.from(this._menu.querySelectorAll('.option'));
+    if (this._tl) this._tl.kill();
+    gsap.killTweensOf([this._menu, this._chevron, ...items]);
+
+    const speed = this._getSpeedMultiplier();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      this._menu.style.opacity = '0';
+      this._menu.style.display = 'none';
+      this._menu.style.height = 'auto';
+      this._chevron.style.transform = 'rotate(0deg)';
+      dropdownGlass.schedule('overlay');
+    } else {
+      // Reverse sequential tuck: bottom option folds up into the one above it -> ... -> 1
+      const menuStyle = getComputedStyle(this._menu);
+      const padY =
+        (parseFloat(menuStyle.paddingTop) || 0) +
+        (parseFloat(menuStyle.paddingBottom) || 0);
+      const stepY = items[0]?.offsetHeight || 34;
+
+      const closeDur = 0.13 / speed;
+      const closeGap = 0.095 / speed;
+
+      gsap.set(this._menu, { height: this._menu.offsetHeight });
+
+      const tl = gsap.timeline({
+        onUpdate: () => dropdownGlass.scheduleSync('overlay'),
+        onComplete: () => {
+          if (!this._isOpen) {
+            this._menu.style.display = 'none';
+            gsap.set(this._menu, { clearProps: 'height' });
+            dropdownGlass.scheduleSync('overlay');
+          }
+        }
+      });
+      this._tl = tl;
+
+      tl.to(
+        this._chevron,
+        {
+          rotation: 0,
+          duration: Math.max(0.22 / speed, closeDur + Math.max(0, items.length - 1) * closeGap),
+          ease: 'power3.out',
+          force3D: true
+        },
+        0
+      );
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const stepIndex = items.length - 1 - i;
+        const startTime = stepIndex * closeGap;
+        const el = items[i];
+
+        tl.to(
+          el,
+          {
+            opacity: 0,
+            y: i === 0 ? -10 : -stepY,
+            duration: closeDur,
+            ease: 'power2.in',
+            force3D: true
+          },
+          startTime
+        );
+
+        if (i > 0) {
+          tl.to(
+            this._menu,
+            {
+              height: padY + stepY * i,
+              duration: closeDur,
+              ease: 'power2.in'
+            },
+            startTime
+          );
+        } else {
+          tl.to(
+            this._menu,
+            {
+              opacity: 0,
+              y: -6,
+              duration: closeDur,
+              ease: 'power2.in',
+              force3D: true
+            },
+            startTime
+          );
+        }
+      }
+    }
+  }
+}
+
+// Safe registration (prevents duplicate-define errors during HMR or micro-frontends)
+if (typeof customElements !== 'undefined' && !customElements.get('ui-dropdown')) {
+  customElements.define('ui-dropdown', UiDropdown);
+}
+</script>
+<script type="module">// The showcase builder embeds this module and its configuration in each page.
+import gsap from 'gsap';
+const config = JSON.parse(document.querySelector('#showcase-config').textContent);
+const { key, fields, defaults, base = {}, children = '' } = config;
+const root = document.documentElement;
+const byId = id => document.getElementById(id);
+const form = byId('controls');
+const palettes = {
+  Iris: ['#3949CC','#648DFF'], Teal: ['#0d7a73','#38e0ce'],
+  Vermilion: ['#d94414','#ff7a45'], Cobalt: ['#1b4dff','#6e9bff'], Jade: ['#0f7b4b','#34d399']
+};
+let language = 'HTML';
+let markup = '';
+let snippet = '';
+const applicableTypes = {
+  'show-strength':['password'], 'require-upper':['password'], 'require-lower':['password'],
+  'require-number':['password'], 'require-symbol':['password'], 'dial-code':['tel'],
+  'allowed-domains':['email'], 'blocked-domains':['email'], rows:['textarea']
+};
+
+function applyPalette() {
+  const dark = root.dataset.theme === 'dark';
+  const accent = palettes[byId('palette').value][Number(dark)];
+  root.style.setProperty('--studio-accent', accent);
+  root.style.setProperty('--ui-primary', accent);
+  root.style.setProperty('--ui-primary-soft', `color-mix(in srgb, ${accent} 13%, transparent)`);
+  root.style.setProperty('--ui-primary-ring', `color-mix(in srgb, ${accent} 32%, transparent)`);
+}
+const params = new URLSearchParams(location.search);
+root.dataset.theme = params.get('theme') === 'dark' ? 'dark' : 'light';
+byId('doc-theme').value = root.dataset.theme;
+byId('doc-speed').value = ['0.4','1.2'].includes(params.get('speed')) ? params.get('speed') : '0.8';
+root.style.setProperty('--ui-motion-speed', byId('doc-speed').value);
+byId('doc-theme').onchange = event => { root.dataset.theme = event.target.value; };
+byId('doc-speed').onchange = event => root.style.setProperty('--ui-motion-speed', event.target.value);
+if (key === 'button') {
+  // This page contains only button animations. Its isolated timeline lets
+  // developers inspect the component's fixed-duration press and ripple.
+  const syncSpeed = () => gsap.globalTimeline.timeScale((parseFloat(root.style.getPropertyValue('--ui-motion-speed')) || 0.8) / 0.8);
+  new MutationObserver(syncSpeed).observe(root, { attributes:true, attributeFilter:['style'] });
+  syncSpeed();
+}
+byId('grid').onchange = event => root.classList.toggle('refraction-grid', event.target.checked);
+byId('palette').onchange = applyPalette;
+const swatches = document.createElement('div');
+swatches.className = 'swatches';
+for (const option of byId('palette').options) {
+  const swatch = document.createElement('button');
+  swatch.title = option.textContent;
+  swatch.setAttribute('aria-label', option.textContent + ' swatch');
+  swatch.style.setProperty('--sample', palettes[option.value][0]);
+  swatch.setAttribute('aria-pressed', String(option.selected));
+  swatch.onclick = () => {
+    byId('palette').value = option.value;
+    byId('palette').dispatchEvent(new Event('change'));
+  };
+  byId('palette').addEventListener('change', () => swatch.setAttribute('aria-pressed', String(option.selected)));
+  swatches.append(swatch);
+}
+byId('palette').closest('label').after(swatches);
+new MutationObserver(applyPalette).observe(root, { attributes:true, attributeFilter:['data-theme'] });
+if (window.parent !== window) root.classList.add('embedded');
+applyPalette();
+
+for (const [name, values] of Object.entries(fields)) {
+  const label = document.createElement('label');
+  label.textContent = name;
+  const control = document.createElement(Array.isArray(values) ? 'select' : 'input');
+  control.name = name;
+  control.setAttribute('aria-label', name);
+  if (Array.isArray(values)) {
+    for (const value of values) control.add(new Option(value || 'Unset', value));
+    control.value = defaults[name] ?? values[0];
+  } else {
+    control.type = 'checkbox';
+  }
+  label.append(control);
+  form.append(label);
+}
+
+function updatePreview() {
+  recent.length = 0;
+  const attributes = { ...base };
+  for (const control of form.elements) {
+    const types = applicableTypes[control.name];
+    control.closest('label').hidden = Boolean(types && !types.includes(form.elements.type?.value));
+    if (control.closest('label').hidden) continue;
+    if (control.type === 'checkbox') {
+      if (control.checked) attributes[control.name] = '';
+    } else if (control.value) attributes[control.name] = control.value;
+  }
+  if (key === 'input') {
+    if (['date','time'].includes(attributes.type)) attributes.placeholder = 'Select ' + attributes.type;
+  }
+  // Serialize before upgrade so snippets contain only authored attributes.
+  const template = document.createElement('template');
+  template.innerHTML = `<ui-${key}>${children}</ui-${key}>`;
+  const element = template.content.firstElementChild;
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  markup = element.outerHTML;
+  byId('preview').replaceChildren(element);
+  byId('events').textContent = 'Interact with the preview to see events.';
+  updateSnippet();
+}
+
+function updateSnippet() {
+  const source = `spatial-glass-ui/${key}`;
+  if (language === 'React') {
+    const jsx = markup.replace(/ ([\w-]+)=""/g, ' $1={true}');
+    snippet = `import '${source}';\n\nexport default function Example() {\n  return (\n${jsx.split('\n').map(line => '    ' + line).join('\n')}\n  );\n}`;
+  } else if (language === 'Vue') {
+    snippet = `<script setup>\nimport '${source}';\n<\/script>\n\n<template>\n${markup}\n</template>`;
+  } else {
+    snippet = `<script type="module">\n  import '${source}';\n<\/script>\n\n${markup}`;
+  }
+  byId('snippet').textContent = snippet;
+  for (const button of document.querySelectorAll('[data-language]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  }
+}
+
+form.onchange = updatePreview;
+for (const button of document.querySelectorAll('[data-language]')) {
+  button.onclick = () => { language = button.dataset.language; updateSnippet(); };
+}
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.onclick = async () => {
+    const source = byId(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Selected for copying';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+  };
+}
+const recent = [];
+for (const name of key === 'button' ? ['click'] : ['input','change']) {
+  byId('preview').addEventListener(name, event => {
+    if (key !== 'button' && !(event instanceof CustomEvent)) return;
+    const detail = key === 'input' && form.elements.type.value === 'password'
+      ? { ...event.detail, value: '••••••' } : event.detail;
+    recent.unshift(name + '  ' + JSON.stringify(detail));
+    recent.length = Math.min(5, recent.length);
+    byId('events').textContent = recent.join('\n');
+  });
+}
+updatePreview();
+</script>
+<script type="module">const find = id => document.getElementById(id);
+const preflight = find('preflight-action');
+const deployments = find('deployments');
+const form = find('release-form');
+
+if (preflight) {
+  const publish = find('publish');
+  const reset = find('reset-release');
+  const status = find('release-status');
+  const checks = find('preflight');
+  const feedback = find('release-feedback');
+  const wait = () => new Promise(resolve => setTimeout(resolve, 800));
+
+  preflight.addEventListener('click', async () => {
+    preflight.setAttribute('loading', '');
+    publish.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    checks.textContent = 'Running';
+    feedback.textContent = 'Checking release metadata, production access, and rollback readiness.';
+    await wait();
+    preflight.removeAttribute('loading');
+    publish.removeAttribute('disabled');
+    reset.removeAttribute('disabled');
+    checks.textContent = 'Passed';
+    feedback.textContent = 'Preflight passed. You can publish this release.';
+  });
+
+  publish.addEventListener('click', async () => {
+    publish.setAttribute('loading', '');
+    preflight.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    status.textContent = 'Publishing';
+    feedback.textContent = 'Publishing Atlas 2.4 to the preview environment.';
+    await wait();
+    publish.setAttribute('disabled', '');
+    publish.removeAttribute('loading');
+    reset.removeAttribute('disabled');
+    status.textContent = 'Published';
+    status.dataset.tone = 'ready';
+    feedback.textContent = 'Atlas 2.4 is published in this preview.';
+  });
+
+  reset.addEventListener('click', () => {
+    preflight.removeAttribute('disabled');
+    publish.setAttribute('disabled', '');
+    reset.setAttribute('disabled', '');
+    status.textContent = 'Draft';
+    delete status.dataset.tone;
+    checks.textContent = 'Not run';
+    feedback.textContent = 'Run preflight to enable publishing.';
+    preflight.shadowRoot.querySelector('button').focus();
+  });
+}
+
+if (deployments) {
+  const environment = find('environment');
+  const outcome = find('outcome');
+  const sort = find('sort');
+  const rows = Array.from(deployments.children);
+
+  function updateDeployments() {
+    let count = 0;
+    for (const row of rows) {
+      const matchesEnvironment = environment.value === 'all' || row.dataset.env === environment.value;
+      const matchesOutcome = outcome.value === 'all' || row.dataset.outcome === outcome.value;
+      row.hidden = !(matchesEnvironment && matchesOutcome);
+      if (!row.hidden) count++;
+    }
+    const sorted = sort.value === 'oldest' ? [...rows].reverse() : rows;
+    deployments.append(...sorted);
+    find('deployment-count').textContent = `${count} ${count === 1 ? 'deployment' : 'deployments'}`;
+    find('deployment-empty').hidden = count > 0;
+  }
+
+  for (const dropdown of [environment, outcome, sort]) {
+    dropdown.addEventListener('change', updateDeployments);
+  }
+}
+
+if (form) {
+  const reviewerSearch = find('reviewer-search');
+  const reviewers = Array.from(find('reviewers').children);
+
+  function updateSummary() {
+    const data = new FormData(form);
+    const date = data.get('date');
+    const time = data.get('time');
+    const rollout = data.get('rollout');
+    find('summary-release').textContent = data.get('release') || 'Untitled release';
+    find('summary-window').textContent = [date, time].filter(Boolean).join(' · ') || 'Unscheduled';
+    find('summary-rollout').textContent = rollout ? `${rollout}%` : 'Not set';
+    const query = reviewerSearch.value.trim().toLowerCase();
+    for (const reviewer of reviewers) {
+      reviewer.hidden = !reviewer.textContent.toLowerCase().includes(query);
+    }
+    find('no-reviewers').hidden = reviewers.some(reviewer => !reviewer.hidden);
+  }
+
+  form.addEventListener('input', updateSummary);
+  form.addEventListener('change', updateSummary);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    find('submission').textContent = `${data.get('release')} is scheduled for ${data.get('date')} at ${data.get('time')} UTC in this preview.`;
+  });
+  form.addEventListener('invalid', event => {
+    const details = event.target.closest('details');
+    if (details) details.open = true;
+  }, true);
+  form.addEventListener('reset', () => {
+    find('submission').textContent = '';
+    queueMicrotask(updateSummary);
+  });
+}
+</script></body></html>

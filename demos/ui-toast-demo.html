@@ -1,0 +1,1976 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Telemetry Toast — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .size-row { margin:20px 0; } .size-row>span { display:block; margin-bottom:8px; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px 90px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
+@media(forced-colors:active) { .card,button,select { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- toast-module -->
+<script type="module">/**
+ * @file spatial-glass.js
+ * @description Unified core Spatial Glass WebGL Scissor Engine, shared OKLCH
+ * glass tokens, SSR-safe DOM/CSSOM helpers, and lifecycle utilities for every
+ * <ui-*> component.
+ *
+ * Components register their own element-specific GLSL fragment shaders,
+ * uniforms, and GSAP animations/effects onto this core engine rather than
+ * duplicating WebGLRenderer setup, theme observers, and render loops.
+ */
+
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import gsap from 'https://esm.sh/gsap@3.12.5';
+
+// ============================================================================
+// 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
+// ============================================================================
+
+export const HTMLElementBase = globalThis.HTMLElement ?? class {};
+export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+export const prefersReducedMotion = () =>
+  isBrowser &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+
+export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
+  if (!isBrowser) return defaultSpeed;
+  const attr = hostEl ? hostEl.getAttribute('speed') : '';
+  if (attr) {
+    if (attr === 'slow') return 0.4;
+    if (attr === 'normal') return 0.8;
+    if (attr === 'fast') return 1.2;
+    const parsed = parseFloat(attr);
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+  }
+  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--ui-motion-speed') : '';
+  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed');
+  const parsed = parseFloat(hostVal || rootVal);
+  return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
+};
+
+export const upgradeProperty = (el, prop) => {
+  if (Object.prototype.hasOwnProperty.call(el, prop)) {
+    const value = el[prop];
+    delete el[prop];
+    el[prop] = value;
+  }
+};
+
+// Stylesheets are parsed lazily, once per document; no top-level DOM/CSSOM access.
+export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
+
+export const applyStyles = (root, descriptor, cssText) => {
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
+  const doc = root.host.ownerDocument;
+  try {
+    if (!descriptor.documents.has(doc)) {
+      const sheet = new doc.defaultView.CSSStyleSheet();
+      sheet.replaceSync(cssText);
+      descriptor.documents.set(doc, sheet);
+    }
+    root.adoptedStyleSheets = [descriptor.documents.get(doc)];
+  } catch {
+    const style = doc.createElement('style');
+    style.setAttribute('data-spatial-glass', '');
+    style.textContent = cssText;
+    root.prepend(style);
+  }
+};
+
+export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => {
+  if (!isBrowser || !cssColor) return fallback;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return fallback;
+    ctx.fillStyle = cssColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
+  } catch {
+    return fallback;
+  }
+};
+
+// ============================================================================
+// 2. SHARED OPTICAL GLASS DESIGN TOKENS & GLSL PRIMITIVES
+// ============================================================================
+
+export const SPATIAL_GLASS_TOKENS = /* css */ `
+  :host {
+    --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+    --_glass-blur: blur(20px) saturate(175%);
+
+    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
+    --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
+
+    --g-text: oklch(0.185 0.020 260);
+    --g-muted: oklch(0.47 0.015 256);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.78) 0%,
+      oklch(0.968 0.004 250 / 0.66) 55%,
+      oklch(0.946 0.006 250 / 0.72) 100%
+    );
+    --g-border: oklch(0.185 0.020 260 / 0.13);
+    --g-divider: oklch(0.185 0.020 260 / 0.10);
+    --g-recess: oklch(0.185 0.020 260 / 0.045);
+    --g-shadow:
+      inset 0 1.5px 1px oklch(1 0 0 / 0.96),
+      inset 0 -1.5px 4px oklch(0.185 0.020 260 / 0.05),
+      0 2px 6px oklch(0.185 0.020 260 / 0.07),
+      0 12px 28px -8px oklch(0.185 0.020 260 / 0.16);
+    --g-shadow-hover:
+      inset 0 1.5px 1.5px oklch(1 0 0 / 0.98),
+      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
+    --g-hover: oklch(0.185 0.020 260 / 0.06);
+  }
+
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    --g-text: oklch(0.95 0.005 260);
+    --g-muted: oklch(0.65 0.012 260);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.21 0.008 260 / 0.78) 0%,
+      oklch(0.15 0.008 260 / 0.68) 55%,
+      oklch(0.17 0.008 260 / 0.74) 100%
+    );
+    --g-border: oklch(1 0 0 / 0.14);
+    --g-divider: oklch(1 0 0 / 0.11);
+    --g-recess: oklch(1 0 0 / 0.045);
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.24),
+      inset 0 -1px 0 oklch(0 0 0 / 0.42),
+      0 4px 10px oklch(0 0 0 / 0.36),
+      0 14px 34px -8px oklch(0 0 0 / 0.68);
+    --g-shadow-hover:
+      inset 0 1px 0 oklch(1 0 0 / 0.22),
+      0 16px 34px -12px oklch(0 0 0 / 0.76);
+    --g-hover: oklch(1 0 0 / 0.085);
+  }
+`;
+
+export const SPATIAL_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+export const SPATIAL_GLSL_SDF = /* glsl */ `
+  float sdRoundedBox(vec2 p, vec2 b, float r) {
+    float cr = min(r, min(b.x, b.y));
+    vec2 q = abs(p) - b + vec2(cr);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+`;
+
+// ============================================================================
+// 3. CORE SCISSOR-TESTED SPATIAL GLASS WEBGL ENGINE
+// ============================================================================
+
+const DEFAULT_ACCENT_PROPS = ['--c-tone', '--c-primary', '--accent-color', '--_primary', '--ui-primary'];
+
+export class SpatialGlassEngine {
+  constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
+    this.canvasId = id;
+    this.layer = layer;
+    this.zIndex = zIndex;
+    this._customCanvas = canvas;
+    this.ownsCanvas = ownsCanvas;
+    this.canvas = null;
+    this.renderer = null;
+    this.camera = null;
+    this.geometry = null;
+    this.entries = new Set();
+    this.available = false;
+    this.rafId = null;
+    this._syncPending = false;
+    this.isDark = false;
+    this.themeObserver = null;
+    this._ro = null;
+
+    this._onResize = this._onResize.bind(this);
+    this._render = this._render.bind(this);
+
+    this.schedule = () => {
+      if (this.renderer && this.entries.size && !this.rafId) {
+        this.rafId = requestAnimationFrame(this._render);
+      }
+    };
+
+    this.scheduleSync = () => {
+      if (this._syncPending || !this.renderer || !this.entries.size) return;
+      this._syncPending = true;
+      queueMicrotask(() => {
+        this._syncPending = false;
+        this._render();
+      });
+    };
+  }
+
+  init() {
+    if (!isBrowser || this.canvas) return this.available;
+
+    try {
+      let canvas = this._customCanvas || document.getElementById(this.canvasId);
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.id = this.canvasId;
+        canvas.dataset.uiGlassOverlay = this.layer;
+        canvas.setAttribute('aria-hidden', 'true');
+        Object.assign(canvas.style, {
+          position: 'fixed',
+          inset: '0',
+          width: '100vw',
+          height: '100vh',
+          pointerEvents: 'none',
+          zIndex: String(this.zIndex)
+        });
+        document.body.appendChild(canvas);
+      }
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setClearColor(0x000000, 0);
+      renderer.setScissorTest(true);
+
+      this.canvas = canvas;
+      this.renderer = renderer;
+      this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      this.geometry = new THREE.PlaneGeometry(2, 2);
+      this.available = true;
+
+      if (typeof ResizeObserver !== 'undefined') {
+        this._ro = new ResizeObserver(() => this.schedule());
+      }
+
+      window.addEventListener('resize', this._onResize, { passive: true });
+      window.addEventListener('scroll', this.schedule, true);
+      this._syncTheme();
+      this.themeObserver = new MutationObserver(() => this._syncTheme());
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'class', 'style']
+      });
+    } catch {
+      this.destroy();
+      this.available = false;
+    }
+
+    return this.available;
+  }
+
+  _syncTheme() {
+    if (!isBrowser) return;
+    const root = document.documentElement;
+    const explicit = root.getAttribute('data-theme');
+    if (explicit === 'dark' || root.classList.contains('dark')) {
+      this.isDark = true;
+    } else if (explicit === 'light') {
+      this.isDark = false;
+    } else {
+      this.isDark =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    const darkVal = this.isDark ? 1.0 : 0.0;
+    for (const entry of this.entries) {
+      entry.color = '';
+      const u = entry.material.uniforms;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+    }
+    this.schedule();
+  }
+
+  _onResize() {
+    if (!this.available || !this.renderer || !isBrowser) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.schedule();
+  }
+
+  register(element, config = {}) {
+    if (!this.init() || !this.available || !element) return null;
+
+    const {
+      host = element,
+      vertexShader = SPATIAL_VERTEX_SHADER,
+      fragmentShader,
+      uniforms: customUniforms = {},
+      defaultRadius = 11,
+      minSize = 2,
+      accentProps = DEFAULT_ACCENT_PROPS,
+      defaultAccent,
+      onBeforeRender = null
+    } = config;
+
+    if (!fragmentShader) {
+      throw new Error('[spatial-glass] register() requires a component fragmentShader.');
+    }
+
+    const baseUniforms = {
+      uResolution: { value: new THREE.Vector2(160, 44) },
+      uRadius: { value: defaultRadius },
+      uIsDark: { value: this.isDark ? 1.0 : 0.0 },
+      uOpacity: { value: 1.0 },
+      uAccent: { value: new THREE.Vector3(0.224, 0.286, 0.8) }
+    };
+
+    const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
+    const mergedUniforms = { ...baseUniforms, ...resolvedUniforms };
+
+    const scene = new THREE.Scene();
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      uniforms: mergedUniforms,
+      vertexShader,
+      fragmentShader
+    });
+
+    scene.add(new THREE.Mesh(this.geometry, material));
+
+    const entry = {
+      el: element,
+      host,
+      scene,
+      material,
+      engine: this,
+      defaultRadius,
+      minSize,
+      accentProps,
+      defaultAccent,
+      onBeforeRender,
+      color: '',
+      rgb: [0.224, 0.286, 0.8],
+      tweenTargets: new Set()
+    };
+
+    this.entries.add(entry);
+    this._ro?.observe(element);
+    this.schedule();
+
+    return entry;
+  }
+
+  unregister(entry, extraKillTargets = []) {
+    if (!entry) return;
+    for (const target of entry.tweenTargets) {
+      gsap.killTweensOf(target);
+    }
+    for (const target of extraKillTargets) {
+      if (target) gsap.killTweensOf(target);
+    }
+    this._ro?.unobserve(entry.el);
+    entry.material.dispose();
+    this.entries.delete(entry);
+
+    if (this.entries.size === 0) {
+      this.destroy();
+    } else {
+      this.schedule();
+    }
+  }
+
+  animate(entry, target, vars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.to(target, {
+      ...vars,
+      onUpdate: (...args) => {
+        vars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  fromTo(entry, target, fromVars, toVars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.fromTo(target, fromVars, {
+      ...toVars,
+      onUpdate: (...args) => {
+        toVars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  invalidateAccent(entry) {
+    if (!entry) return;
+    entry.color = '';
+    this.schedule();
+  }
+
+  destroy() {
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this._syncPending = false;
+    if (this._ro) {
+      this._ro.disconnect();
+      this._ro = null;
+    }
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    if (isBrowser) {
+      window.removeEventListener('resize', this._onResize);
+      window.removeEventListener('scroll', this.schedule, true);
+    }
+    if (this.geometry) {
+      this.geometry.dispose();
+      this.geometry = null;
+    }
+    if (this.renderer) {
+      this.renderer.setScissorTest(false);
+      this.renderer.clear();
+      this.renderer.dispose();
+      this.renderer = null;
+    }
+    if (this.ownsCanvas && this.canvas && this.canvas.parentNode) {
+      this.canvas.parentNode.removeChild(this.canvas);
+    }
+    this.canvas = null;
+    this.camera = null;
+    this.available = false;
+  }
+
+  _resolveAccent(entry, hostStyle) {
+    let accentCss = '';
+    for (const prop of entry.accentProps) {
+      const val = hostStyle.getPropertyValue(prop).trim();
+      if (val) {
+        accentCss = val;
+        break;
+      }
+    }
+    if (!accentCss) {
+      accentCss =
+        getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
+        entry.defaultAccent ||
+        (this.isDark ? 'oklch(0.668762 0.174564 266.802)' : 'oklch(0.479254 0.201039 271.0724)');
+    }
+    if (entry.color !== accentCss) {
+      entry.color = accentCss;
+      entry.rgb = parseCssColorToRGB(accentCss);
+    }
+    return entry.rgb;
+  }
+
+  _render() {
+    this.rafId = null;
+    if (!this.available || !this.renderer || this.entries.size === 0) {
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    this.renderer.setScissorTest(false);
+    this.renderer.clear();
+    this.renderer.setScissorTest(true);
+
+    if (prefersReducedMotion()) return;
+
+    for (const entry of this.entries) {
+      if (!entry.el || !entry.el.isConnected) continue;
+      const style = getComputedStyle(entry.el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+      const hostStyle = entry.host && entry.host !== entry.el ? getComputedStyle(entry.host) : style;
+      if (hostStyle.display === 'none' || hostStyle.visibility === 'hidden') continue;
+
+      const domOpacity = parseFloat(style.opacity) * parseFloat(hostStyle.opacity);
+      if (domOpacity <= 0.01) continue;
+
+      const rect = entry.el.getBoundingClientRect();
+      if (
+        rect.width < entry.minSize ||
+        rect.height < entry.minSize ||
+        rect.bottom < 0 ||
+        rect.top > vh ||
+        rect.right < 0 ||
+        rect.left > vw
+      ) {
+        continue;
+      }
+
+      const [r, g, b] = this._resolveAccent(entry, hostStyle);
+      const u = entry.material.uniforms;
+      const radius = parseFloat(style.borderRadius) || entry.defaultRadius;
+      const darkVal = this.isDark ? 1.0 : 0.0;
+
+      if (u.uResolution) u.uResolution.value.set(rect.width, rect.height);
+      if (u.uSize) u.uSize.value.set(rect.width, rect.height);
+      if (u.uRadius) u.uRadius.value = radius;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+      if (u.uOpacity) u.uOpacity.value = domOpacity;
+      if (u.uAccent) u.uAccent.value.set(r, g, b);
+
+      entry.onBeforeRender?.(entry, { rect, style, hostStyle, isDark: this.isDark });
+
+      const x = Math.floor(rect.left);
+      const y = Math.floor(vh - rect.bottom);
+      const w = Math.ceil(rect.width);
+      const h = Math.ceil(rect.height);
+
+      this.renderer.setViewport(x, y, w, h);
+      this.renderer.setScissor(x, y, w, h);
+      this.renderer.render(entry.scene, this.camera);
+    }
+  }
+}
+
+const LAYERS = {
+  surface: { id: 'ui-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'ui-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
+
+const engines = new Map();
+
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}
+
+// Shared sizing contract. Public tokens inherit from the consuming application.
+export const controlSizes = /* css */ `
+  :host {
+    --_ui-height: var(--ui-control-height-md, 46px);
+    --_ui-font-size: var(--ui-control-font-size-md, 0.9rem);
+    --_ui-radius: var(--ui-control-radius-md, 11px);
+  }
+  :host([size="sm"]) {
+    --_ui-height: var(--ui-control-height-sm, 38px);
+    --_ui-font-size: var(--ui-control-font-size-sm, 0.8rem);
+    --_ui-radius: var(--ui-control-radius-sm, 9px);
+  }
+  :host([size="lg"]) {
+    --_ui-height: var(--ui-control-height-lg, 54px);
+    --_ui-font-size: var(--ui-control-font-size-lg, 1rem);
+    --_ui-radius: var(--ui-control-radius-lg, 12px);
+  }
+`;
+
+/**
+ * @file notify-glass.js
+ * @description Shared optical glass telemetry styles, fragment shader, and
+ * notification-level WebGL effects (<ui-toast> and <ui-snackbar>), powered by
+ * the unified SpatialGlassEngine core in ./spatial-glass.js.
+ */
+
+// Shared Optical Glass Tokens & Semantic Accents (identical across Toast & Snackbar)
+export const NOTIFY_GLASS_TOKENS = /* css */ `
+  ${controlSizes}
+  ${SPATIAL_GLASS_TOKENS}
+
+  :host {
+    --_notify-font: var(--_ui-font);
+
+    --accent-color: var(--ui-info, var(--c-primary));
+    --accent-soft: var(--ui-info-soft, var(--ui-primary-soft, color-mix(in oklch, var(--accent-color) 12%, transparent)));
+    --accent-ring: var(--ui-info-ring, var(--ui-primary-ring, color-mix(in oklch, var(--accent-color) 34%, transparent)));
+  }
+
+  :host([variant="success"]) {
+    --accent-color: var(--ui-success, oklch(0.56 0.15 152));
+  }
+
+  :host([variant="warning"]) {
+    --accent-color: var(--ui-warning, oklch(0.68 0.16 68));
+  }
+
+  :host([variant="error"]) {
+    --accent-color: var(--ui-danger, oklch(0.58 0.21 25));
+  }
+
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --accent-color: var(--ui-info, var(--c-primary));
+  }
+
+  :host-context([data-theme="dark"]):host([variant="success"]),
+  :host-context(.dark):host([variant="success"]) {
+    --accent-color: var(--ui-success, oklch(0.75 0.15 158));
+  }
+
+  :host-context([data-theme="dark"]):host([variant="warning"]),
+  :host-context(.dark):host([variant="warning"]) {
+    --accent-color: var(--ui-warning, oklch(0.80 0.16 78));
+  }
+
+  :host-context([data-theme="dark"]):host([variant="error"]),
+  :host-context(.dark):host([variant="error"]) {
+    --accent-color: var(--ui-danger, oklch(0.70 0.19 25));
+  }
+`;
+
+// Notification-level WebGL Fragment Shader (shared identically by Toast & Snackbar)
+const NOTIFY_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uRadius;
+  uniform float uIsDark;
+  uniform float uOpacity;
+  uniform float uHover;
+  uniform float uSweep;
+  uniform float uSweepPos;
+  uniform vec2 uPointer;
+  uniform vec3 uAccent;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+
+    vec2 px = vUv * uResolution;
+    vec2 halfSize = uResolution * 0.5;
+    vec2 centered = px - halfSize;
+
+    float d = sdRoundedBox(centered, halfSize, uRadius);
+    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (mask <= 0.001) discard;
+
+    // Hardware-grade Fresnel edge bevel
+    float edgeRim = smoothstep(-2.2, -0.25, d);
+    float innerBevel = smoothstep(-8.0, -0.8, d);
+    float topMask = smoothstep(0.26, 1.0, vUv.y);
+    float bottomMask = smoothstep(0.42, 0.0, vUv.y);
+
+    // Curved upper-half studio gloss reflection on hover
+    float curveY = 0.54 + 0.06 * sin(vUv.x * 3.14159);
+    float glossBand = smoothstep(curveY - 0.04, curveY + 0.18, vUv.y);
+    float glossFadeTop = smoothstep(1.0, 0.72, vUv.y);
+    float glossCoat = glossBand * (0.55 + 0.45 * glossFadeTop) * uHover;
+
+    // Pointer-reactive internal specular sheen
+    float sheenDist = length((vUv - vec2(uPointer.x, 0.85)) * vec2(1.0, 2.2));
+    float internalSheen = exp(-sheenDist * 2.4) * uHover;
+
+    // Directional specular refraction sweep
+    float slant = (vUv.y - 0.5) * 0.14;
+    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 5.2, 2.0));
+    float sweepLight = scanBand * uSweep;
+    float rimBoost = edgeRim * uSweep * 0.35;
+
+    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 col = mix(baseCol, uAccent, 0.14 + sweepLight * 0.28 + internalSheen * 0.12);
+
+    float alpha = 0.0;
+    if (uIsDark > 0.5) {
+      alpha =
+        edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
+        innerBevel * (0.065 * topMask + 0.03 * bottomMask) +
+        glossCoat * 0.085 +
+        internalSheen * 0.07 +
+        sweepLight * 0.28 +
+        rimBoost * 0.45;
+    } else {
+      alpha =
+        edgeRim * (0.56 * topMask + 0.15 * bottomMask) +
+        innerBevel * (0.12 * topMask + 0.04 * bottomMask) +
+        glossCoat * 0.22 +
+        internalSheen * 0.13 +
+        sweepLight * 0.40 +
+        rimBoost * 0.55;
+    }
+
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.90) * mask * uOpacity);
+  }
+`;
+
+// Notification-level WebGL animation/effect adapter bound to core SpatialGlassEngine('overlay')
+export const glassEngine = {
+  _core() {
+    return getSpatialGlassEngine('overlay');
+  },
+
+  schedule: () => getSpatialGlassEngine('overlay')?.schedule(),
+
+  scheduleSync: () => getSpatialGlassEngine('overlay')?.scheduleSync(),
+
+  register(element, hostEl) {
+    const core = this._core();
+    if (!core || !element) return null;
+    return core.register(element, {
+      host: hostEl || element,
+      fragmentShader: NOTIFY_FRAGMENT_SHADER,
+      defaultRadius: 11,
+      minSize: 4,
+      accentProps: ['--accent-color', '--ui-primary'],
+      uniforms: () => ({
+        uResolution: { value: new THREE.Vector2(340, 46) },
+        uHover: { value: 0.0 },
+        uSweep: { value: 0.0 },
+        uSweepPos: { value: -0.2 },
+        uPointer: { value: new THREE.Vector2(0.5, 0.72) }
+      })
+    });
+  },
+
+  unregister(entry) {
+    if (!entry) return;
+    const u = entry.material.uniforms;
+    entry.engine.unregister(entry, [u.uHover, u.uSweep, u.uSweepPos, u.uPointer.value]);
+  },
+
+  setHover(entry, isHovered) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uHover, {
+      value: isHovered ? 1.0 : 0.0,
+      duration: 0.3,
+      ease: 'power2.out'
+    });
+  },
+
+  setPointer(entry, normX, normY) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
+      x: normX,
+      y: normY,
+      duration: 0.28,
+      ease: 'power2.out'
+    });
+  },
+
+  pulseSweep(entry, duration = 0.52) {
+    if (!entry || prefersReducedMotion()) return;
+    const u = entry.material.uniforms;
+    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
+    u.uSweepPos.value = -0.18;
+
+    entry.engine.animate(entry, u.uSweepPos, {
+      value: 1.18,
+      duration,
+      ease: 'power2.out'
+    });
+
+    entry.engine.fromTo(
+      entry,
+      u.uSweep,
+      { value: 0 },
+      {
+        value: 1,
+        duration: duration * 0.32,
+        ease: 'power2.out',
+        onComplete: () => {
+          entry.engine.animate(entry, u.uSweep, {
+            value: 0,
+            duration: duration * 0.68,
+            ease: 'power3.out'
+          });
+        }
+      }
+    );
+  }
+};
+
+/**
+ * @file ui-toast.js
+ * @description Standalone, repo-ready ES module for <ui-toast>, <ui-toast-stack>,
+ * and the zero-setup programmatic `Toast` facade.
+ *
+ * Dependencies: three, gsap (`npm i three gsap`)
+ * Font: 'Liter' (load via Google Fonts or self-host in your app)
+ */
+
+// ============================================================================
+// 1. <ui-toast> — KINETIC APERTURE SLIP
+// ============================================================================
+
+const TOAST_CSS = /* css */ `
+  ${NOTIFY_GLASS_TOKENS}
+
+  :host {
+    display: block;
+    pointer-events: auto;
+    box-sizing: border-box;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  .aperture-wrap {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    container-type: inline-size;
+    width: min(380px, calc(100vw - 24px));
+    min-width: 260px;
+    max-width: 420px;
+  }
+
+  :host([inline]) .aperture-wrap {
+    width: min(380px, 100%);
+  }
+
+  /* 2px Vertical Optical Edge Slit (flares on unzip/collapse) */
+  .edge-slit {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    right: -1px;
+    width: 2px;
+    background: var(--accent-color);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .toast-blade {
+    position: relative;
+    width: 100%;
+    min-height: calc(var(--_ui-height) + 6px);
+    padding: 10px 14px;
+    border-radius: var(--ui-toast-radius, var(--_ui-radius));
+    background: var(--g-bg);
+    border: 1px solid var(--g-border);
+    backdrop-filter: var(--_glass-blur);
+    -webkit-backdrop-filter: var(--_glass-blur);
+    box-shadow: var(--g-shadow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+    font-family: var(--_notify-font);
+    color: var(--g-text);
+    touch-action: pan-y;
+    user-select: none;
+    will-change: transform, opacity, clip-path;
+  }
+
+  .toast-blade:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  /* 1.5px Precision Perimeter Decay Filament along TOP edge */
+  .decay-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: var(--g-divider);
+    pointer-events: none;
+  }
+
+  .decay-filament {
+    width: 100%;
+    height: 100%;
+    background: var(--accent-color);
+    transform-origin: left center;
+    will-change: transform, opacity;
+  }
+
+  .decay-filament.is-pending {
+    animation: pendingPulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes pendingPulse {
+    0%, 100% { opacity: 0.25; transform: scaleX(0.35); transform-origin: left center; }
+    50% { opacity: 1; transform: scaleX(1); transform-origin: center center; }
+  }
+
+  .status-pin {
+    width: 2px;
+    align-self: stretch;
+    min-height: 24px;
+    border-radius: 1px;
+    background: var(--accent-color);
+    flex-shrink: 0;
+    transition: background-color 0.25s ease;
+  }
+
+  .body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .title {
+    font-size: var(--_ui-font-size);
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--g-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .desc {
+    font-size: calc(var(--_ui-font-size) * 0.86);
+    line-height: 1.38;
+    color: var(--g-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .desc:empty {
+    display: none;
+  }
+
+  .desc-text:not(:empty) + slot {
+    display: none;
+  }
+
+  .close-btn {
+    width: calc(var(--_ui-height) * 0.6);
+    height: calc(var(--_ui-height) * 0.6);
+    min-width: 24px;
+    min-height: 24px;
+    align-self: center;
+    border: none;
+    border-radius: calc(var(--_ui-radius) * 0.65);
+    background: transparent;
+    color: var(--g-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .close-btn:hover {
+    background: var(--g-hover);
+    color: var(--g-text);
+  }
+
+  .close-btn:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+  }
+
+  .close-btn[hidden] {
+    display: none;
+  }
+
+  @container (max-width: 320px) {
+    .title {
+      white-space: normal;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .decay-filament.is-pending {
+      animation: none;
+    }
+    .status-pin, .close-btn {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .toast-blade {
+      border: 1px solid CanvasText;
+    }
+    .toast-blade:focus-visible,
+    .close-btn:focus-visible {
+      outline: 2px solid Highlight;
+    }
+    .status-pin, .decay-filament {
+      background: Highlight;
+    }
+  }
+`;
+
+const toastSheet = createSheet(TOAST_CSS);
+
+/**
+ * @tag ui-toast
+ * @summary Kinetic Aperture Slip toast blade with 2px optical edge slit entrance,
+ * 1.5px top decay filament, swipe-to-dismiss, and in-place async promise morphing.
+ *
+ * @slot - Optional fallback body text when `description` is omitted.
+ * @slot action - Optional trailing action control placed before the dismiss button.
+ *
+ * @attr {'info'|'success'|'warning'|'error'|'pending'} variant - Semantic visual state (default: 'info').
+ * @attr {'sm'|'md'|'lg'} size - Shared size scale (default: 'md').
+ * @attr {string} title - Primary toast heading.
+ * @attr {string} description - Secondary two-line clamped message.
+ * @attr {number} duration - Auto-dismiss duration in ms; 0 disables auto-dismiss (default: 5200).
+ * @attr {boolean} dismissible - Whether the dismiss button is shown (default: true).
+ * @attr {boolean} inline - Renders statically inline for preview/documentation layouts.
+ *
+ * @prop {'info'|'success'|'warning'|'error'|'pending'} variant - Reflected semantic variant.
+ * @prop {'sm'|'md'|'lg'} size - Reflected size tier.
+ * @prop {string} title - Reflected toast heading.
+ * @prop {string} description - Reflected secondary message.
+ * @prop {number} duration - Auto-dismiss duration in milliseconds.
+ * @prop {boolean} dismissible - Whether the close button is enabled.
+ *
+ * @fires {CustomEvent<{id: string, variant: string, title: string, role: string, ariaLive: string}>} ui-toast-open - Fired when the toast blade mounts and opens.
+ * @fires {CustomEvent<{id: string, variant: string, title: string, ariaLive: string}>} ui-toast-morph - Fired when morph() updates an active toast in-place.
+ * @fires {CustomEvent<{id: string, variant: string, reason: string}>} ui-toast-dismiss - Fired when the toast begins dismissing.
+ *
+ * @csspart blade - Main optical glass toast container.
+ * @csspart timer - Top 1.5px decay filament track.
+ * @csspart pin - Left 2px vertical semantic status bar.
+ * @csspart body - Title and description stack.
+ * @csspart title - Primary toast heading.
+ * @csspart description - Secondary two-line clamped message.
+ * @csspart close - Centered minimalist close icon button.
+ *
+ * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Default info accent color (Iris/Sapphire).
+ * @cssprop [--ui-success] - Success accent color.
+ * @cssprop [--ui-warning] - Warning accent color.
+ * @cssprop [--ui-danger] - Error accent color.
+ * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--ui-control-height-sm=38px] - Shared small height base.
+ * @cssprop [--ui-control-height-md=46px] - Shared medium height base.
+ * @cssprop [--ui-control-height-lg=54px] - Shared large height base.
+ */
+export class UiToast extends HTMLElementBase {
+  static get observedAttributes() {
+    return ['variant', 'size', 'title', 'description', 'duration', 'dismissible'];
+  }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+
+    this._glassEntry = null;
+    this._timerTween = null;
+    this._entranceTl = null;
+    this._dismissed = false;
+    this._config = {};
+    this._dragStartX = null;
+    this._dragDx = 0;
+    this._domBuilt = false;
+    this._bound = false;
+    this._reflecting = false;
+  }
+
+  _upgradeProperty(prop) {
+    if (Object.prototype.hasOwnProperty.call(this, prop)) {
+      const value = this[prop];
+      delete this[prop];
+      this[prop] = value;
+    }
+  }
+
+  get variant() {
+    return this.getAttribute('variant') || 'info';
+  }
+  set variant(val) {
+    this.setAttribute('variant', String(val || 'info'));
+  }
+
+  get size() {
+    const s = this.getAttribute('size');
+    return s === 'sm' || s === 'lg' ? s : 'md';
+  }
+  set size(val) {
+    this.setAttribute('size', val === 'sm' || val === 'lg' ? val : 'md');
+  }
+
+  get title() {
+    return this._config.title ?? (this.getAttribute('title') || '');
+  }
+  set title(val) {
+    const next = String(val ?? '');
+    this._config.title = next;
+    this.setAttribute('title', next);
+    if (this._titleEl) this._titleEl.textContent = next;
+  }
+
+  get description() {
+    return this._config.description ?? (this.getAttribute('description') || '');
+  }
+  set description(val) {
+    const next = String(val ?? '');
+    this._config.description = next;
+    if (next) this.setAttribute('description', next);
+    else this.removeAttribute('description');
+    if (this._descTextEl) this._descTextEl.textContent = next;
+  }
+
+  get duration() {
+    if (this._config.duration !== undefined) return this._config.duration;
+    const attr = parseFloat(this.getAttribute('duration'));
+    return Number.isFinite(attr) ? attr : 5200;
+  }
+  set duration(val) {
+    const n = Number(val);
+    this._config.duration = Number.isFinite(n) ? n : 5200;
+    this.setAttribute('duration', String(this._config.duration));
+    if (this._domBuilt && this.isConnected) this._syncTimer();
+  }
+
+  get dismissible() {
+    if (this._config.dismissible !== undefined) return this._config.dismissible;
+    return this.getAttribute('dismissible') !== 'false';
+  }
+  set dismissible(val) {
+    const next = Boolean(val);
+    this._config.dismissible = next;
+    this.setAttribute('dismissible', String(next));
+    if (this._closeBtn) this._closeBtn.hidden = !next;
+  }
+
+  _buildDom() {
+    if (this._domBuilt) return;
+    applyStyles(this.shadowRoot, toastSheet, TOAST_CSS);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'aperture-wrap';
+    wrap.innerHTML = `
+      <span class="edge-slit" aria-hidden="true"></span>
+      <div class="toast-blade" part="blade" tabindex="0">
+        <div class="decay-track" part="timer" aria-hidden="true">
+          <div class="decay-filament"></div>
+        </div>
+        <span class="status-pin" part="pin" aria-hidden="true"></span>
+        <div class="body" part="body">
+          <span class="title" part="title"></span>
+          <span class="desc" part="description"><span class="desc-text"></span><slot></slot></span>
+        </div>
+        <slot name="action"></slot>
+        <button type="button" class="close-btn" part="close" aria-label="Dismiss notification">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    `;
+
+    this.shadowRoot.appendChild(wrap);
+    this._blade = this.shadowRoot.querySelector('.toast-blade');
+    this._slit = this.shadowRoot.querySelector('.edge-slit');
+    this._filament = this.shadowRoot.querySelector('.decay-filament');
+    this._decayTrack = this.shadowRoot.querySelector('.decay-track');
+    this._titleEl = this.shadowRoot.querySelector('.title');
+    this._descEl = this.shadowRoot.querySelector('.desc');
+    this._descTextEl = this.shadowRoot.querySelector('.desc-text');
+    this._closeBtn = this.shadowRoot.querySelector('.close-btn');
+    this._domBuilt = true;
+  }
+
+  _syncRole() {
+    if (!this._blade) return;
+    const isAlert = (this._config.variant || this.variant) === 'error';
+    this._blade.setAttribute('role', isAlert ? 'alert' : 'status');
+    this._blade.setAttribute('aria-live', isAlert ? 'assertive' : 'polite');
+  }
+
+  configure(opts = {}) {
+    this._buildDom();
+    const attrDur = parseFloat(this.getAttribute('duration'));
+    this._config = {
+      id: opts.id || this._config.id || `blade-${Math.random().toString(36).slice(2, 7)}`,
+      title: opts.title ?? (this.getAttribute('title') || 'System Telemetry'),
+      description: opts.description ?? (this.getAttribute('description') || ''),
+      variant: opts.variant || this.getAttribute('variant') || 'info',
+      duration: opts.duration ?? (Number.isFinite(attrDur) ? attrDur : 5200),
+      dismissible: opts.dismissible !== undefined ? Boolean(opts.dismissible) : this.getAttribute('dismissible') !== 'false'
+    };
+
+    this._reflecting = true;
+    this.setAttribute('variant', this._config.variant);
+    if (opts.size) this.setAttribute('size', opts.size);
+    this._reflecting = false;
+
+    this._syncRole();
+    this._titleEl.textContent = this._config.title;
+    this._descTextEl.textContent = this._config.description || '';
+    this._closeBtn.hidden = !this._config.dismissible;
+
+    this._syncTimer();
+    glassEngine.scheduleSync();
+  }
+
+  /** In-place Async Morph (Pending -> Resolved / Error) with WebGL Refraction Sweep */
+  morph(nextOpts = {}) {
+    this.configure({ ...this._config, ...nextOpts });
+    glassEngine.pulseSweep(this._glassEntry, 0.54 / getMotionSpeed(this));
+    this.dispatchEvent(
+      new CustomEvent('ui-toast-morph', {
+        bubbles: true,
+        composed: true,
+        detail: {
+          id: this._config.id,
+          variant: this._config.variant,
+          title: this._config.title,
+          ariaLive: this._blade.getAttribute('aria-live')
+        }
+      })
+    );
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal || this._reflecting || !this._domBuilt) return;
+    if (name === 'variant') {
+      this._config.variant = newVal || 'info';
+      this._syncRole();
+      this._syncTimer();
+      glassEngine.scheduleSync();
+    } else if (name === 'title') {
+      this._config.title = newVal || '';
+      this._titleEl.textContent = this._config.title;
+    } else if (name === 'description') {
+      this._config.description = newVal || '';
+      this._descTextEl.textContent = this._config.description;
+    } else if (name === 'duration') {
+      const parsed = parseFloat(newVal);
+      this._config.duration = Number.isFinite(parsed) ? parsed : 5200;
+      if (this.isConnected) this._syncTimer();
+    } else if (name === 'dismissible') {
+      this._config.dismissible = newVal !== 'false';
+      this._closeBtn.hidden = !this._config.dismissible;
+    } else if (name === 'size') {
+      glassEngine.scheduleSync();
+    }
+  }
+
+  _bindEvents() {
+    if (this._bound) return;
+    this._bound = true;
+
+    this._closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.dismiss('close');
+    });
+
+    this._blade.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this._config.dismissible !== false) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.dismiss('escape-key');
+      }
+    });
+
+    const pause = () => {
+      if (this._timerTween) this._timerTween.pause();
+      if (this._internals?.states) this._internals.states.add('paused');
+    };
+    const resume = () => {
+      if (this._timerTween && !this._dismissed) this._timerTween.resume();
+      if (this._internals?.states) this._internals.states.delete('paused');
+    };
+
+    this._blade.addEventListener('pointerenter', () => {
+      pause();
+      glassEngine.setHover(this._glassEntry, true);
+    });
+    this._blade.addEventListener('pointermove', (e) => {
+      const rect = this._blade.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const normX = (e.clientX - rect.left) / rect.width;
+      const normY = 1.0 - (e.clientY - rect.top) / rect.height;
+      glassEngine.setPointer(this._glassEntry, normX, normY);
+    });
+    this._blade.addEventListener('pointerleave', () => {
+      resume();
+      glassEngine.setHover(this._glassEntry, false);
+      glassEngine.setPointer(this._glassEntry, 0.5, 0.72);
+    });
+    this._blade.addEventListener('focusin', pause);
+    this._blade.addEventListener('focusout', resume);
+
+    // Spatial Swipe Dismissal with subtle magnetic resistance
+    this._blade.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      this._dragStartX = e.clientX;
+      this._dragDx = 0;
+      this._blade.setPointerCapture(e.pointerId);
+      pause();
+    });
+
+    this._blade.addEventListener('pointermove', (e) => {
+      if (this._dragStartX === null) return;
+      this._dragDx = (e.clientX - this._dragStartX) * 0.82;
+      const opacity = Math.max(0.28, 1 - Math.abs(this._dragDx) / 210);
+      gsap.set(this._blade, { x: this._dragDx, opacity });
+      glassEngine.scheduleSync();
+    });
+
+    const finishDrag = () => {
+      if (this._dragStartX === null) return;
+      this._dragStartX = null;
+      if (Math.abs(this._dragDx) > 84) {
+        this.dismiss('swipe', this._dragDx >= 0 ? 1 : -1);
+      } else {
+        gsap.to(this._blade, {
+          x: 0,
+          opacity: 1,
+          duration: prefersReducedMotion() ? 0 : 0.34 / getMotionSpeed(this),
+          ease: 'expo.out',
+          onUpdate: glassEngine.scheduleSync
+        });
+        resume();
+      }
+    };
+
+    this._blade.addEventListener('pointerup', finishDrag);
+    this._blade.addEventListener('pointercancel', finishDrag);
+  }
+
+  connectedCallback() {
+    this._buildDom();
+    for (const prop of ['variant', 'size', 'title', 'description', 'duration', 'dismissible']) {
+      this._upgradeProperty(prop);
+    }
+    if (!this.hasAttribute('size')) this.setAttribute('size', 'md');
+    if (!this._config.id) {
+      this.configure({ variant: this.getAttribute('variant') || 'info' });
+    }
+    this._bindEvents();
+
+    this._glassEntry = glassEngine.register(this._blade, this);
+    if (this._internals?.states) this._internals.states.add('open');
+
+    // Entrance: Unzip horizontally from the 2px vertical optical edge slit
+    const speed = getMotionSpeed(this);
+    if (!prefersReducedMotion() && !this.hasAttribute('inline')) {
+      if (this._entranceTl) this._entranceTl.kill();
+      const tl = gsap.timeline({ onUpdate: glassEngine.scheduleSync });
+      this._entranceTl = tl;
+      tl.fromTo(
+        this._slit,
+        { opacity: 0, scaleY: 0.2 },
+        { opacity: 1, scaleY: 1, duration: 0.14 / speed, ease: 'power2.out' },
+        0
+      );
+      tl.fromTo(
+        this._blade,
+        { clipPath: 'inset(0 0 0 98%)', opacity: 0.4, x: 8 },
+        {
+          clipPath: 'inset(0 0 0 0%)',
+          opacity: 1,
+          x: 0,
+          duration: 0.42 / speed,
+          ease: 'expo.out',
+          clearProps: 'clipPath'
+        },
+        0.05 / speed
+      );
+      tl.to(this._slit, { opacity: 0, duration: 0.22 / speed, ease: 'power2.out' }, 0.26 / speed);
+      glassEngine.pulseSweep(this._glassEntry, 0.56 / speed);
+    } else {
+      glassEngine.scheduleSync();
+    }
+
+    this.dispatchEvent(
+      new CustomEvent('ui-toast-open', {
+        bubbles: true,
+        composed: true,
+        detail: {
+          id: this._config.id,
+          variant: this._config.variant,
+          title: this._config.title,
+          role: this._blade.getAttribute('role'),
+          ariaLive: this._blade.getAttribute('aria-live')
+        }
+      })
+    );
+  }
+
+  disconnectedCallback() {
+    if (this._timerTween) {
+      this._timerTween.kill();
+      this._timerTween = null;
+    }
+    if (this._entranceTl) {
+      this._entranceTl.kill();
+      this._entranceTl = null;
+    }
+    gsap.killTweensOf([this._blade, this._slit, this._filament].filter(Boolean));
+    glassEngine.unregister(this._glassEntry);
+    this._glassEntry = null;
+  }
+
+  _syncTimer() {
+    if (this._timerTween) this._timerTween.kill();
+    const isPending = this._config.variant === 'pending';
+    this._filament.classList.toggle('is-pending', isPending);
+
+    if (isPending) {
+      this._decayTrack.style.display = 'block';
+      return;
+    }
+
+    const dur = this._config.duration;
+    if (!dur || dur <= 0) {
+      this._decayTrack.style.display = 'none';
+      return;
+    }
+
+    this._decayTrack.style.display = 'block';
+    gsap.set(this._filament, { scaleX: 1, opacity: 1 });
+    this._timerTween = gsap.to(this._filament, {
+      scaleX: 0,
+      duration: dur / 1000,
+      ease: 'none',
+      onComplete: () => this.dismiss('timeout')
+    });
+  }
+
+  dismiss(reason = 'programmatic', swipeDir = 1) {
+    if (this._dismissed) return;
+    this._dismissed = true;
+    if (this._timerTween) this._timerTween.kill();
+    if (this._entranceTl) this._entranceTl.kill();
+    if (this._internals?.states) this._internals.states.delete('open');
+
+    this.dispatchEvent(
+      new CustomEvent('ui-toast-dismiss', {
+        bubbles: true,
+        composed: true,
+        detail: { id: this._config.id, variant: this._config.variant, reason }
+      })
+    );
+
+    const finish = () => {
+      const stack = this.closest('ui-toast-stack');
+      this.remove();
+      if (stack && typeof stack.relayout === 'function') stack.relayout();
+    };
+
+    if (prefersReducedMotion()) {
+      finish();
+    } else {
+      const speed = getMotionSpeed(this);
+      gsap.to(this._slit, { opacity: 0.9, duration: 0.1 / speed });
+      gsap.to(this._blade, {
+        clipPath: swipeDir >= 0 ? 'inset(0 0 0 99%)' : 'inset(0 99% 0 0)',
+        x: reason === 'swipe' ? swipeDir * 90 : 12,
+        opacity: 0,
+        duration: 0.28 / speed,
+        ease: 'expo.out',
+        onUpdate: glassEngine.scheduleSync,
+        onComplete: finish
+      });
+    }
+  }
+}
+
+// ============================================================================
+// 2. <ui-toast-stack> — MAGNETIC OPTICAL CARD DECK
+// ============================================================================
+
+const STACK_CSS = /* css */ `
+  :host {
+    position: fixed;
+    z-index: 1050;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    width: min(390px, calc(100vw - 24px));
+  }
+
+  :host([position="top-right"]),
+  :host(:not([position])) {
+    top: 20px;
+    right: 16px;
+    align-items: flex-end;
+  }
+
+  :host([position="bottom-right"]) {
+    bottom: 18px;
+    right: 16px;
+    align-items: flex-end;
+  }
+
+  :host([position="top-center"]) {
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+  }
+
+  :host([position="bottom-left"]) {
+    bottom: 18px;
+    left: 16px;
+    align-items: flex-start;
+  }
+
+  .deck-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  :host([position="bottom-right"]) .deck-stage,
+  :host([position="bottom-left"]) .deck-stage {
+    flex-direction: column-reverse;
+  }
+`;
+
+const stackSheet = createSheet(STACK_CSS);
+
+/**
+ * @tag ui-toast-stack
+ * @summary Viewport-anchored container managing stacked <ui-toast> blades in a
+ * Magnetic 3D Card Deck (fans open on hover/focus) or Expanded list mode.
+ *
+ * @slot - Accepts <ui-toast> elements.
+ *
+ * @attr {'top-right'|'bottom-right'|'top-center'|'bottom-left'} position - Viewport anchor (default: 'top-right').
+ * @attr {'deck'|'expanded'} mode - Stacking layout mode (default: 'deck').
+ *
+ * @prop {'top-right'|'bottom-right'|'top-center'|'bottom-left'} position - Gets or sets viewport anchor.
+ * @prop {'deck'|'expanded'} mode - Gets or sets stacking mode.
+ *
+ * @csspart stage - Inner flex stack container hosting slotted <ui-toast> blades.
+ */
+export class UiToastStack extends HTMLElementBase {
+  static get observedAttributes() {
+    return ['position', 'mode'];
+  }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+    this._hovered = false;
+    this._domBuilt = false;
+    this._bound = false;
+  }
+
+  get position() {
+    return this.getAttribute('position') || 'top-right';
+  }
+  set position(val) {
+    this.setAttribute('position', String(val || 'top-right'));
+  }
+
+  get mode() {
+    return this.getAttribute('mode') || 'deck';
+  }
+  set mode(val) {
+    this.setAttribute('mode', val === 'expanded' ? 'expanded' : 'deck');
+  }
+
+  _upgradeProperty(prop) {
+    if (Object.prototype.hasOwnProperty.call(this, prop)) {
+      const value = this[prop];
+      delete this[prop];
+      this[prop] = value;
+    }
+  }
+
+  connectedCallback() {
+    if (!this._domBuilt) {
+      applyStyles(this.shadowRoot, stackSheet, STACK_CSS);
+      const stage = document.createElement('div');
+      stage.className = 'deck-stage';
+      stage.setAttribute('part', 'stage');
+      stage.setAttribute('role', 'region');
+      stage.setAttribute('aria-label', 'Notifications');
+      stage.appendChild(document.createElement('slot'));
+      this.shadowRoot.appendChild(stage);
+      this._domBuilt = true;
+    }
+
+    this._upgradeProperty('position');
+    this._upgradeProperty('mode');
+    if (!this.hasAttribute('position')) this.setAttribute('position', 'top-right');
+    if (!this.hasAttribute('mode')) this.setAttribute('mode', 'deck');
+
+    if (!this._bound) {
+      this._bound = true;
+      this._onEnter = () => {
+        this._hovered = true;
+        this.relayout();
+      };
+      this._onLeave = () => {
+        this._hovered = false;
+        this.relayout();
+      };
+      this.addEventListener('pointerenter', this._onEnter);
+      this.addEventListener('pointerleave', this._onLeave);
+      this.addEventListener('focusin', this._onEnter);
+      this.addEventListener('focusout', this._onLeave);
+    }
+  }
+
+  disconnectedCallback() {
+    if (this._bound) {
+      this.removeEventListener('pointerenter', this._onEnter);
+      this.removeEventListener('pointerleave', this._onLeave);
+      this.removeEventListener('focusin', this._onEnter);
+      this.removeEventListener('focusout', this._onLeave);
+      this._bound = false;
+    }
+    gsap.killTweensOf(Array.from(this.querySelectorAll('ui-toast')));
+  }
+
+  attributeChangedCallback() {
+    if (this.isConnected) this.relayout();
+  }
+
+  show(opts = {}) {
+    const toast = document.createElement('ui-toast');
+    toast.configure(opts);
+    this.prepend(toast);
+    this.relayout();
+    return toast;
+  }
+
+  dismissAll() {
+    Array.from(this.querySelectorAll('ui-toast')).forEach((t) => t.dismiss('clear-all'));
+  }
+
+  relayout() {
+    const toasts = Array.from(this.querySelectorAll('ui-toast'));
+    const isDeck = this.mode === 'deck' && !this._hovered;
+    if (this._internals?.states) {
+      if (isDeck) this._internals.states.delete('expanded');
+      else this._internals.states.add('expanded');
+    }
+    const isBottom = this.position.startsWith('bottom');
+    const speed = getMotionSpeed(this);
+
+    toasts.forEach((toast, idx) => {
+      toast.style.zIndex = String(100 - idx);
+
+      if (isDeck && idx > 0) {
+        const clamped = Math.min(idx, 3);
+        const scale = 1 - clamped * 0.048;
+        const yShift = (isBottom ? 1 : -1) * (clamped * 50);
+        const opacity = idx > 2 ? 0 : 1 - clamped * 0.24;
+        gsap.to(toast, {
+          y: yShift,
+          scale,
+          opacity,
+          duration: prefersReducedMotion() ? 0 : 0.36 / speed,
+          ease: 'expo.out',
+          overwrite: 'auto',
+          onUpdate: glassEngine.scheduleSync
+        });
+      } else {
+        gsap.to(toast, {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: prefersReducedMotion() ? 0 : 0.34 / speed,
+          ease: 'expo.out',
+          overwrite: 'auto',
+          onUpdate: glassEngine.scheduleSync
+        });
+      }
+    });
+  }
+}
+
+// ============================================================================
+// 3. SAFE CUSTOM ELEMENT REGISTRATION & `Toast` FACADE
+// ============================================================================
+
+if (isBrowser && 'customElements' in window) {
+  if (!customElements.get('ui-toast')) {
+    customElements.define('ui-toast', UiToast);
+  }
+  if (!customElements.get('ui-toast-stack')) {
+    customElements.define('ui-toast-stack', UiToastStack);
+  }
+}
+
+function ensureToastStack() {
+  if (!isBrowser) return null;
+  let stack = document.querySelector('ui-toast-stack');
+  if (!stack) {
+    stack = document.createElement('ui-toast-stack');
+    stack.setAttribute('position', 'top-right');
+    stack.setAttribute('mode', 'deck');
+    document.body.appendChild(stack);
+  }
+  return stack;
+}
+
+export const Toast = {
+  configure({ position, mode } = {}) {
+    const stack = ensureToastStack();
+    if (!stack) return;
+    if (position) stack.position = position;
+    if (mode) stack.mode = mode;
+  },
+  show(opts = {}) {
+    const stack = ensureToastStack();
+    return stack ? stack.show(opts) : null;
+  },
+  dismissAll() {
+    const stack = isBrowser ? document.querySelector('ui-toast-stack') : null;
+    if (stack) stack.dismissAll();
+  },
+  promise(asyncFn, { pending = {}, resolved = {}, error = {} } = {}) {
+    const stack = ensureToastStack();
+    if (!stack) return null;
+    const blade = stack.show({
+      title: pending.title || 'Executing...',
+      description: pending.description || '',
+      variant: 'pending',
+      duration: 0,
+      dismissible: false
+    });
+    Promise.resolve()
+      .then(() => (typeof asyncFn === 'function' ? asyncFn() : asyncFn))
+      .then((res) => {
+        const cfg = typeof resolved === 'function' ? resolved(res) : resolved;
+        blade.morph({ ...cfg, variant: 'success', duration: cfg.duration ?? 4500, dismissible: true });
+      })
+      .catch((err) => {
+        const cfg = typeof error === 'function' ? error(err) : error;
+        blade.morph({ ...cfg, variant: 'error', duration: cfg.duration ?? 5500, dismissible: true });
+      });
+    return blade;
+  }
+};
+</script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Optical Toast</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+
+<main>
+<div class="eyebrow">Telemetry &amp; feedback</div>
+<h1>Layered alerts, in focus.</h1>
+<p class="intro">A kinetic aperture toast blade and magnetic card deck with 1.5px top decay filament, swipe-to-dismiss, in-place async promise morphing, and identical spatial glass tokens.</p>
+
+<section class="card">
+  <h2>Toast stack &amp; async morphing</h2>
+  <p class="small">Hover or focus the stack to fan out stacked blades, swipe horizontally to dismiss, or morph a pending promise in-place.</p>
+  <div class="controls config">
+    <label>Position<select id="stack-position"><option value="top-right">Top right</option><option value="bottom-right">Bottom right</option><option value="top-center">Top center</option><option value="bottom-left">Bottom left</option></select></label>
+    <label>Mode<select id="stack-mode"><option value="deck">Deck (3D fan)</option><option value="expanded">Expanded</option></select></label>
+    <label>Size<select id="size"><option value="sm">Small</option><option value="md" selected>Medium</option><option value="lg">Large</option></select></label>
+  </div>
+  <div class="actions">
+    <button id="push-info" type="button" class="primary">Push info toast</button>
+    <button id="push-warn" type="button">Push warning</button>
+    <button id="run-promise" type="button">Run async Toast.promise()</button>
+    <button id="dismiss-all" type="button">Dismiss all</button>
+  </div>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Event inspector</h2>
+    <pre id="events" aria-live="polite">Push a toast to inspect ui-toast-open, ui-toast-morph, and ui-toast-dismiss.</pre>
+  </section>
+  <section class="card">
+    <h2>When to use Toast</h2>
+    <p>Use <strong>&lt;ui-toast&gt;</strong> and <strong>&lt;ui-toast-stack&gt;</strong> when multiple notifications can overlap or when an operation morphs from pending to resolved.</p>
+    <p class="small">Use <strong>&lt;ui-snackbar&gt;</strong> for brief, single-slot bottom status confirmations.</p>
+  </section>
+</div>
+
+<section class="card section">
+  <h2>Shared sizing</h2>
+  <p class="small">Toast blades scale alongside the shared control scale (<code>sm</code>, <code>md</code>, <code>lg</code>).</p>
+  <div id="sizes">
+    <div class="size-row"><span class="small">SM</span><ui-toast inline size="sm" duration="0" title="Edge sync" description="14 nodes ready"></ui-toast></div>
+    <div class="size-row"><span class="small">MD (default)</span><ui-toast inline size="md" duration="0" variant="success" title="Canary live" description="Traffic promoted to 100%"></ui-toast></div>
+    <div class="size-row"><span class="small">LG</span><ui-toast inline size="lg" duration="0" variant="warning" title="Quota notice" description="85% of monthly token budget used"></ui-toast></div>
+  </div>
+</section>
+
+<section class="card section">
+  <div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div>
+  <pre id="snippet"></pre>
+</section>
+
+<section class="card section">
+  <h2>API &amp; standards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Surface</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td>Elements &amp; facade</td><td><code>ui-toast</code>, <code>ui-toast-stack</code>, and programmatic <code>Toast</code> export (<code>spatial-glass-ui/toast</code>).</td></tr>
+        <tr><td>Attributes / properties</td><td>Toast: <code>variant</code> (<code>info</code>, <code>success</code>, <code>warning</code>, <code>error</code>, <code>pending</code>), <code>size</code> (<code>sm</code>, <code>md</code>, <code>lg</code>), <code>title</code>, <code>description</code>, <code>duration</code>, <code>dismissible</code>, <code>inline</code>. Stack: <code>position</code> (<code>top-right</code>, <code>bottom-right</code>, <code>top-center</code>, <code>bottom-left</code>), <code>mode</code> (<code>deck</code>, <code>expanded</code>).</td></tr>
+        <tr><td>Methods &amp; facade</td><td><code>toast.configure()</code>, <code>toast.morph()</code>, <code>toast.dismiss()</code>; <code>stack.show()</code>, <code>stack.dismissAll()</code>; <code>Toast.configure()</code>, <code>Toast.show()</code>, <code>Toast.promise(fn, states)</code>, <code>Toast.dismissAll()</code>.</td></tr>
+        <tr><td>Events</td><td><code>ui-toast-open</code>, <code>ui-toast-morph</code>, <code>ui-toast-dismiss</code>. All bubble and cross shadow boundaries.</td></tr>
+        <tr><td>Keyboard &amp; ARIA</td><td><code>role="status"</code> / <code>aria-live="polite"</code> (or <code>role="alert"</code> / <code>assertive</code> for <code>error</code>). Stack uses <code>role="region"</code>. Hover or focus pauses decay timers. <code>Escape</code> dismisses a focused toast.</td></tr>
+        <tr><td>Styling</td><td>Shares identical optical glass tokens with <code>ui-snackbar</code>. Parts: <code>blade</code>, <code>timer</code>, <code>pin</code>, <code>body</code>, <code>title</code>, <code>description</code>, <code>close</code>; stack <code>stage</code>.</td></tr>
+        <tr><td>Engineering</td><td>Lazy shared stylesheets with fallback, <code>delegatesFocus</code>, property upgrades, <code>ElementInternals</code> states (<code>:state(open)</code>, <code>:state(paused)</code>, <code>:state(expanded)</code>), CEM annotations, container wrapping, reduced motion, forced colors, and on-demand WebGL cleanup.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<ui-toast-stack id="toast-stack" position="top-right" mode="deck"></ui-toast-stack>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const params = new URLSearchParams(location.search);
+$('theme').value = params.get('theme') === 'dark' ? 'dark' : 'light';
+if (['0.4', '0.8', '1.2'].includes(params.get('speed'))) $('speed').value = params.get('speed');
+
+const colors = {
+  teal: ['#0d7a73', '#38e0ce'],
+  vermilion: ['#d94414', '#ff7a45'],
+  cobalt: ['#1b4dff', '#6e9bff'],
+  jade: ['#0f7b4b', '#34d399']
+};
+
+function palette() {
+  if ($('palette').value === 'iris') root.style.removeProperty('--ui-primary');
+  else root.style.setProperty('--ui-primary', colors[$('palette').value][root.dataset.theme === 'dark' ? 1 : 0]);
+}
+
+function theme() {
+  root.dataset.theme = $('theme').value;
+  palette();
+}
+theme();
+
+$('theme').addEventListener('change', theme);
+$('palette').addEventListener('change', palette);
+new MutationObserver(() => {
+  if ($('theme').value !== root.dataset.theme) {
+    $('theme').value = root.dataset.theme;
+    palette();
+  }
+}).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+root.style.setProperty('--ui-motion-speed', $('speed').value);
+$('speed').addEventListener('change', () => root.style.setProperty('--ui-motion-speed', $('speed').value));
+$('grid').addEventListener('change', event => root.classList.toggle('grid', event.target.checked));
+
+Promise.all([
+  customElements.whenDefined('ui-toast'),
+  customElements.whenDefined('ui-toast-stack')
+]).then(() => {
+  const stack = $('toast-stack');
+
+  function syncSnippet() {
+    $('snippet').textContent =
+`import { Toast } from 'spatial-glass-ui/toast';
+
+Toast.configure({ position: '${$('stack-position').value}', mode: '${$('stack-mode').value}' });
+Toast.show({
+  title: 'Telemetry synced',
+  description: '14 edge nodes verified without drift.',
+  variant: 'info',
+  size: '${$('size').value}'
+});`;
+  }
+
+  for (const id of ['stack-position', 'stack-mode', 'size']) {
+    $(id).addEventListener('change', () => {
+      stack.position = $('stack-position').value;
+      stack.mode = $('stack-mode').value;
+      syncSnippet();
+    });
+  }
+
+  $('push-info').addEventListener('click', () => {
+    stack.position = $('stack-position').value;
+    stack.mode = $('stack-mode').value;
+    stack.show({
+      title: 'Telemetry synced',
+      description: '14 edge nodes verified without drift.',
+      variant: 'info',
+      size: $('size').value
+    });
+  });
+
+  $('push-warn').addEventListener('click', () => {
+    stack.position = $('stack-position').value;
+    stack.mode = $('stack-mode').value;
+    stack.show({
+      title: 'Latency spike',
+      description: 'p99 rose above 240ms in us-east.',
+      variant: 'warning',
+      size: $('size').value
+    });
+  });
+
+  let toggleOutcome = false;
+  $('run-promise').addEventListener('click', () => {
+    stack.position = $('stack-position').value;
+    stack.mode = $('stack-mode').value;
+    toggleOutcome = !toggleOutcome;
+    const blade = stack.show({
+      title: 'Deploying canary...',
+      description: 'Verifying artifact signatures.',
+      variant: 'pending',
+      duration: 0,
+      dismissible: false,
+      size: $('size').value
+    });
+    setTimeout(() => {
+      if (!blade.isConnected) return;
+      if (toggleOutcome) {
+        blade.morph({ title: 'Canary promoted', description: 'All checks passed.', variant: 'success', duration: 4500, dismissible: true });
+      } else {
+        blade.morph({ title: 'Deploy aborted', description: 'Health probe timed out.', variant: 'error', duration: 5500, dismissible: true });
+      }
+    }, 900);
+  });
+
+  $('dismiss-all').addEventListener('click', () => stack.dismissAll());
+
+  for (const eventName of ['ui-toast-open', 'ui-toast-morph', 'ui-toast-dismiss']) {
+    stack.addEventListener(eventName, event => {
+      $('events').textContent = JSON.stringify({ event: eventName, ...event.detail }, null, 2);
+    });
+  }
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Select the example to copy';
+    }
+  });
+
+  syncSnippet();
+});
+</script>
+</body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spatial Glass UI — development</title>
+    <style>
+      :root { font-family: 'Liter', system-ui, sans-serif; color-scheme: light; }
+      html[data-theme="dark"] { color-scheme: dark; }
+      body { margin: 0; }
+      main { max-width: 960px; margin: auto; padding: 3rem 1.5rem; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+      section { padding: 1.5rem; border: 1px solid #8794a44d; border-radius: 16px; }
+      h2 { font-size: 1rem; } p { line-height: 1.5; }
+      button { font: inherit; cursor: pointer; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 8px; padding: 0.4rem 0.7rem; }
+    </style>
+    <script type="module" src="/src/index.js"></script>
+  </head>
+  <body>
+    <main>
+      <header><h1>Spatial Glass UI</h1><button id="theme" type="button">Switch theme</button></header>
+      <p>Browser regression fixture for the existing primitives.</p>
+      <div class="grid">
+        <section><h2>Button</h2><ui-button variant="accent">Continue</ui-button></section>
+        <section><h2>Dropdown</h2><ui-dropdown placeholder="Select an option"><option value="one">First option</option><option value="two">Second option</option></ui-dropdown></section>
+        <section><h2>Input</h2><ui-input label="Email" type="email" placeholder="you@example.com"></ui-input></section>
+        <section><h2>Tabs</h2><ui-tabs><ui-tab-panel value="one" label="Overview">Overview content</ui-tab-panel><ui-tab-panel value="two" label="Details">Details content</ui-tab-panel></ui-tabs></section>
+      </div>
+    </main>
+    <script>document.querySelector('#theme').addEventListener('click', () => { const root = document.documentElement; root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; });</script>
+  </body>
+</html>

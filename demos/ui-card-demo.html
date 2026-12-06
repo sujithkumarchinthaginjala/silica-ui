@@ -1,0 +1,1942 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Specular Slab Card — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin-top:16px; }
+.stage { padding:24px; border-radius:14px; background:radial-gradient(circle at 20% 20%, color-mix(in oklch, var(--ui-primary, #3949cc) 10%, transparent), transparent 65%); border:1px dashed var(--line); }
+.card-header-row { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px; color:var(--muted); }
+.pill { padding:2px 8px; border-radius:999px; border:1px solid var(--line); font-size:11px; }
+.media-art { display:block; width:100%; height:136px; object-fit:cover; }
+.narrow-frame { max-width:440px; }
+pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px 90px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
+@media(forced-colors:active) { .card,button,select { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- card-module -->
+<script type="module">/**
+ * @file spatial-glass.js
+ * @description Unified core Spatial Glass WebGL Scissor Engine, shared OKLCH
+ * glass tokens, SSR-safe DOM/CSSOM helpers, and lifecycle utilities for every
+ * <ui-*> component.
+ *
+ * Components register their own element-specific GLSL fragment shaders,
+ * uniforms, and GSAP animations/effects onto this core engine rather than
+ * duplicating WebGLRenderer setup, theme observers, and render loops.
+ */
+
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import gsap from 'https://esm.sh/gsap@3.12.5';
+
+// ============================================================================
+// 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
+// ============================================================================
+
+export const HTMLElementBase = globalThis.HTMLElement ?? class {};
+export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+export const prefersReducedMotion = () =>
+  isBrowser &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+
+export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
+  if (!isBrowser) return defaultSpeed;
+  const attr = hostEl ? hostEl.getAttribute('speed') : '';
+  if (attr) {
+    if (attr === 'slow') return 0.4;
+    if (attr === 'normal') return 0.8;
+    if (attr === 'fast') return 1.2;
+    const parsed = parseFloat(attr);
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+  }
+  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--ui-motion-speed') : '';
+  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed');
+  const parsed = parseFloat(hostVal || rootVal);
+  return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
+};
+
+export const upgradeProperty = (el, prop) => {
+  if (Object.prototype.hasOwnProperty.call(el, prop)) {
+    const value = el[prop];
+    delete el[prop];
+    el[prop] = value;
+  }
+};
+
+// Stylesheets are parsed lazily, once per document; no top-level DOM/CSSOM access.
+export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
+
+export const applyStyles = (root, descriptor, cssText) => {
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
+  const doc = root.host.ownerDocument;
+  try {
+    if (!descriptor.documents.has(doc)) {
+      const sheet = new doc.defaultView.CSSStyleSheet();
+      sheet.replaceSync(cssText);
+      descriptor.documents.set(doc, sheet);
+    }
+    root.adoptedStyleSheets = [descriptor.documents.get(doc)];
+  } catch {
+    const style = doc.createElement('style');
+    style.setAttribute('data-spatial-glass', '');
+    style.textContent = cssText;
+    root.prepend(style);
+  }
+};
+
+export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => {
+  if (!isBrowser || !cssColor) return fallback;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return fallback;
+    ctx.fillStyle = cssColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
+  } catch {
+    return fallback;
+  }
+};
+
+// ============================================================================
+// 2. SHARED OPTICAL GLASS DESIGN TOKENS & GLSL PRIMITIVES
+// ============================================================================
+
+export const SPATIAL_GLASS_TOKENS = /* css */ `
+  :host {
+    --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+    --_glass-blur: blur(20px) saturate(175%);
+
+    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
+    --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
+
+    --g-text: oklch(0.185 0.020 260);
+    --g-muted: oklch(0.47 0.015 256);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.78) 0%,
+      oklch(0.968 0.004 250 / 0.66) 55%,
+      oklch(0.946 0.006 250 / 0.72) 100%
+    );
+    --g-border: oklch(0.185 0.020 260 / 0.13);
+    --g-divider: oklch(0.185 0.020 260 / 0.10);
+    --g-recess: oklch(0.185 0.020 260 / 0.045);
+    --g-shadow:
+      inset 0 1.5px 1px oklch(1 0 0 / 0.96),
+      inset 0 -1.5px 4px oklch(0.185 0.020 260 / 0.05),
+      0 2px 6px oklch(0.185 0.020 260 / 0.07),
+      0 12px 28px -8px oklch(0.185 0.020 260 / 0.16);
+    --g-shadow-hover:
+      inset 0 1.5px 1.5px oklch(1 0 0 / 0.98),
+      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
+    --g-hover: oklch(0.185 0.020 260 / 0.06);
+  }
+
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    --g-text: oklch(0.95 0.005 260);
+    --g-muted: oklch(0.65 0.012 260);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.21 0.008 260 / 0.78) 0%,
+      oklch(0.15 0.008 260 / 0.68) 55%,
+      oklch(0.17 0.008 260 / 0.74) 100%
+    );
+    --g-border: oklch(1 0 0 / 0.14);
+    --g-divider: oklch(1 0 0 / 0.11);
+    --g-recess: oklch(1 0 0 / 0.045);
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.24),
+      inset 0 -1px 0 oklch(0 0 0 / 0.42),
+      0 4px 10px oklch(0 0 0 / 0.36),
+      0 14px 34px -8px oklch(0 0 0 / 0.68);
+    --g-shadow-hover:
+      inset 0 1px 0 oklch(1 0 0 / 0.22),
+      0 16px 34px -12px oklch(0 0 0 / 0.76);
+    --g-hover: oklch(1 0 0 / 0.085);
+  }
+`;
+
+export const SPATIAL_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+export const SPATIAL_GLSL_SDF = /* glsl */ `
+  float sdRoundedBox(vec2 p, vec2 b, float r) {
+    float cr = min(r, min(b.x, b.y));
+    vec2 q = abs(p) - b + vec2(cr);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+`;
+
+// ============================================================================
+// 3. CORE SCISSOR-TESTED SPATIAL GLASS WEBGL ENGINE
+// ============================================================================
+
+const DEFAULT_ACCENT_PROPS = ['--c-tone', '--c-primary', '--accent-color', '--_primary', '--ui-primary'];
+
+export class SpatialGlassEngine {
+  constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
+    this.canvasId = id;
+    this.layer = layer;
+    this.zIndex = zIndex;
+    this._customCanvas = canvas;
+    this.ownsCanvas = ownsCanvas;
+    this.canvas = null;
+    this.renderer = null;
+    this.camera = null;
+    this.geometry = null;
+    this.entries = new Set();
+    this.available = false;
+    this.rafId = null;
+    this._syncPending = false;
+    this.isDark = false;
+    this.themeObserver = null;
+    this._ro = null;
+
+    this._onResize = this._onResize.bind(this);
+    this._render = this._render.bind(this);
+
+    this.schedule = () => {
+      if (this.renderer && this.entries.size && !this.rafId) {
+        this.rafId = requestAnimationFrame(this._render);
+      }
+    };
+
+    this.scheduleSync = () => {
+      if (this._syncPending || !this.renderer || !this.entries.size) return;
+      this._syncPending = true;
+      queueMicrotask(() => {
+        this._syncPending = false;
+        this._render();
+      });
+    };
+  }
+
+  init() {
+    if (!isBrowser || this.canvas) return this.available;
+
+    try {
+      let canvas = this._customCanvas || document.getElementById(this.canvasId);
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.id = this.canvasId;
+        canvas.dataset.uiGlassOverlay = this.layer;
+        canvas.setAttribute('aria-hidden', 'true');
+        Object.assign(canvas.style, {
+          position: 'fixed',
+          inset: '0',
+          width: '100vw',
+          height: '100vh',
+          pointerEvents: 'none',
+          zIndex: String(this.zIndex)
+        });
+        document.body.appendChild(canvas);
+      }
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setClearColor(0x000000, 0);
+      renderer.setScissorTest(true);
+
+      this.canvas = canvas;
+      this.renderer = renderer;
+      this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      this.geometry = new THREE.PlaneGeometry(2, 2);
+      this.available = true;
+
+      if (typeof ResizeObserver !== 'undefined') {
+        this._ro = new ResizeObserver(() => this.schedule());
+      }
+
+      window.addEventListener('resize', this._onResize, { passive: true });
+      window.addEventListener('scroll', this.schedule, true);
+      this._syncTheme();
+      this.themeObserver = new MutationObserver(() => this._syncTheme());
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'class', 'style']
+      });
+    } catch {
+      this.destroy();
+      this.available = false;
+    }
+
+    return this.available;
+  }
+
+  _syncTheme() {
+    if (!isBrowser) return;
+    const root = document.documentElement;
+    const explicit = root.getAttribute('data-theme');
+    if (explicit === 'dark' || root.classList.contains('dark')) {
+      this.isDark = true;
+    } else if (explicit === 'light') {
+      this.isDark = false;
+    } else {
+      this.isDark =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    const darkVal = this.isDark ? 1.0 : 0.0;
+    for (const entry of this.entries) {
+      entry.color = '';
+      const u = entry.material.uniforms;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+    }
+    this.schedule();
+  }
+
+  _onResize() {
+    if (!this.available || !this.renderer || !isBrowser) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.schedule();
+  }
+
+  register(element, config = {}) {
+    if (!this.init() || !this.available || !element) return null;
+
+    const {
+      host = element,
+      vertexShader = SPATIAL_VERTEX_SHADER,
+      fragmentShader,
+      uniforms: customUniforms = {},
+      defaultRadius = 11,
+      minSize = 2,
+      accentProps = DEFAULT_ACCENT_PROPS,
+      defaultAccent,
+      onBeforeRender = null
+    } = config;
+
+    if (!fragmentShader) {
+      throw new Error('[spatial-glass] register() requires a component fragmentShader.');
+    }
+
+    const baseUniforms = {
+      uResolution: { value: new THREE.Vector2(160, 44) },
+      uRadius: { value: defaultRadius },
+      uIsDark: { value: this.isDark ? 1.0 : 0.0 },
+      uOpacity: { value: 1.0 },
+      uAccent: { value: new THREE.Vector3(0.224, 0.286, 0.8) }
+    };
+
+    const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
+    const mergedUniforms = { ...baseUniforms, ...resolvedUniforms };
+
+    const scene = new THREE.Scene();
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      uniforms: mergedUniforms,
+      vertexShader,
+      fragmentShader
+    });
+
+    scene.add(new THREE.Mesh(this.geometry, material));
+
+    const entry = {
+      el: element,
+      host,
+      scene,
+      material,
+      engine: this,
+      defaultRadius,
+      minSize,
+      accentProps,
+      defaultAccent,
+      onBeforeRender,
+      color: '',
+      rgb: [0.224, 0.286, 0.8],
+      tweenTargets: new Set()
+    };
+
+    this.entries.add(entry);
+    this._ro?.observe(element);
+    this.schedule();
+
+    return entry;
+  }
+
+  unregister(entry, extraKillTargets = []) {
+    if (!entry) return;
+    for (const target of entry.tweenTargets) {
+      gsap.killTweensOf(target);
+    }
+    for (const target of extraKillTargets) {
+      if (target) gsap.killTweensOf(target);
+    }
+    this._ro?.unobserve(entry.el);
+    entry.material.dispose();
+    this.entries.delete(entry);
+
+    if (this.entries.size === 0) {
+      this.destroy();
+    } else {
+      this.schedule();
+    }
+  }
+
+  animate(entry, target, vars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.to(target, {
+      ...vars,
+      onUpdate: (...args) => {
+        vars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  fromTo(entry, target, fromVars, toVars) {
+    if (!entry || !target) return null;
+    entry.tweenTargets.add(target);
+    return gsap.fromTo(target, fromVars, {
+      ...toVars,
+      onUpdate: (...args) => {
+        toVars.onUpdate?.(...args);
+        this.scheduleSync();
+      }
+    });
+  }
+
+  invalidateAccent(entry) {
+    if (!entry) return;
+    entry.color = '';
+    this.schedule();
+  }
+
+  destroy() {
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this._syncPending = false;
+    if (this._ro) {
+      this._ro.disconnect();
+      this._ro = null;
+    }
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    if (isBrowser) {
+      window.removeEventListener('resize', this._onResize);
+      window.removeEventListener('scroll', this.schedule, true);
+    }
+    if (this.geometry) {
+      this.geometry.dispose();
+      this.geometry = null;
+    }
+    if (this.renderer) {
+      this.renderer.setScissorTest(false);
+      this.renderer.clear();
+      this.renderer.dispose();
+      this.renderer = null;
+    }
+    if (this.ownsCanvas && this.canvas && this.canvas.parentNode) {
+      this.canvas.parentNode.removeChild(this.canvas);
+    }
+    this.canvas = null;
+    this.camera = null;
+    this.available = false;
+  }
+
+  _resolveAccent(entry, hostStyle) {
+    let accentCss = '';
+    for (const prop of entry.accentProps) {
+      const val = hostStyle.getPropertyValue(prop).trim();
+      if (val) {
+        accentCss = val;
+        break;
+      }
+    }
+    if (!accentCss) {
+      accentCss =
+        getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
+        entry.defaultAccent ||
+        (this.isDark ? 'oklch(0.668762 0.174564 266.802)' : 'oklch(0.479254 0.201039 271.0724)');
+    }
+    if (entry.color !== accentCss) {
+      entry.color = accentCss;
+      entry.rgb = parseCssColorToRGB(accentCss);
+    }
+    return entry.rgb;
+  }
+
+  _render() {
+    this.rafId = null;
+    if (!this.available || !this.renderer || this.entries.size === 0) {
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    this.renderer.setScissorTest(false);
+    this.renderer.clear();
+    this.renderer.setScissorTest(true);
+
+    if (prefersReducedMotion()) return;
+
+    for (const entry of this.entries) {
+      if (!entry.el || !entry.el.isConnected) continue;
+      const style = getComputedStyle(entry.el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+      const hostStyle = entry.host && entry.host !== entry.el ? getComputedStyle(entry.host) : style;
+      if (hostStyle.display === 'none' || hostStyle.visibility === 'hidden') continue;
+
+      const domOpacity = parseFloat(style.opacity) * parseFloat(hostStyle.opacity);
+      if (domOpacity <= 0.01) continue;
+
+      const rect = entry.el.getBoundingClientRect();
+      if (
+        rect.width < entry.minSize ||
+        rect.height < entry.minSize ||
+        rect.bottom < 0 ||
+        rect.top > vh ||
+        rect.right < 0 ||
+        rect.left > vw
+      ) {
+        continue;
+      }
+
+      const [r, g, b] = this._resolveAccent(entry, hostStyle);
+      const u = entry.material.uniforms;
+      const radius = parseFloat(style.borderRadius) || entry.defaultRadius;
+      const darkVal = this.isDark ? 1.0 : 0.0;
+
+      if (u.uResolution) u.uResolution.value.set(rect.width, rect.height);
+      if (u.uSize) u.uSize.value.set(rect.width, rect.height);
+      if (u.uRadius) u.uRadius.value = radius;
+      if (u.uIsDark) u.uIsDark.value = darkVal;
+      if (u.uDark) u.uDark.value = darkVal;
+      if (u.uOpacity) u.uOpacity.value = domOpacity;
+      if (u.uAccent) u.uAccent.value.set(r, g, b);
+
+      entry.onBeforeRender?.(entry, { rect, style, hostStyle, isDark: this.isDark });
+
+      const x = Math.floor(rect.left);
+      const y = Math.floor(vh - rect.bottom);
+      const w = Math.ceil(rect.width);
+      const h = Math.ceil(rect.height);
+
+      this.renderer.setViewport(x, y, w, h);
+      this.renderer.setScissor(x, y, w, h);
+      this.renderer.render(entry.scene, this.camera);
+    }
+  }
+}
+
+const LAYERS = {
+  surface: { id: 'ui-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'ui-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
+
+const engines = new Map();
+
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}
+
+/**
+ * @file ui-card.js
+ * @description Standalone, repo-ready ES module for the Optical Specular Slab
+ * <ui-card> Web Component—designed for both standard web applications (products,
+ * SaaS KPIs, pricing, editorial) and Agentic AI interfaces (approvals,
+ * streaming reasoning, citations, model routing).
+ *
+ * Dependencies: three, gsap (`npm i three gsap`)
+ * Font: 'Liter' (load via Google Fonts or self-host in your app)
+ *
+ * Standards:
+ * - W3C Custom Elements v1 + Open Shadow DOM (`delegatesFocus: true`) + lazy per-document adoptedStyleSheets
+ * - ElementInternals & CustomStateSet (:state(interactive), :state(selected), :state(loading), :state(disabled))
+ * - Public ::part() & --ui-* Iris/Sapphire OKLCH Design Token Surface
+ * - SSR-safe lifecycle (zero top-level DOM/CSSStyleSheet/WebGL access)
+ * - Lazy property upgrade guards (React 19, Angular 21, Vue 3 interop)
+ * - On-demand Three.js Scissor-Tested Optical Specular Slab Engine (with CSS glass fallback)
+ * - GSAP damped 3D micro-tilt & directional refraction sweeps (with prefers-reduced-motion support)
+ */
+
+// ============================================================================
+// 1. COMPONENT-LEVEL WEBGL SPECULAR SLAB SHADER & ANIMATIONS
+//    (Renders through the unified core SpatialGlassEngine in ./spatial-glass.js)
+// ============================================================================
+
+const CARD_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uRadius;
+  uniform float uIsDark;
+  uniform float uHover;
+  uniform float uSelected;
+  uniform float uVariant; // 0 = glass, 1 = elevated, 2 = recessed, 3 = accent
+  uniform float uOpacity;
+  uniform float uSweep;
+  uniform float uSweepPos;
+  uniform vec2 uPointer;
+  uniform vec3 uAccent;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+
+    vec2 px = vUv * uResolution;
+    vec2 halfSize = uResolution * 0.5;
+    vec2 centered = px - halfSize;
+
+    float d = sdRoundedBox(centered, halfSize, uRadius);
+    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (mask <= 0.001) discard;
+
+    // Fresnel edge rim & smooth inner bevel
+    float edgeRim = smoothstep(-2.2, -0.25, d);
+    float innerBevel = smoothstep(-9.0, -0.8, d);
+    float topMask = smoothstep(0.32, 1.0, vUv.y);
+    float bottomMask = smoothstep(0.36, 0.0, vUv.y);
+
+    // Pointer-tracked Fresnel rim illumination
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    float ptrDist = length((vUv - uPointer) * aspect);
+    float ptrRim = edgeRim * exp(-ptrDist * 2.4) * uHover;
+    float ptrCaustic = exp(-ptrDist * 3.1) * uHover * 0.14;
+
+    // Directional specular refraction sweep on click / selection
+    float slant = (vUv.y - 0.5) * 0.18;
+    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 4.4, 2.0));
+    float sweepLight = scanBand * uSweep;
+
+    // Variant intensity calibration (recessed is quieter, elevated is crisper)
+    float isElevated = step(0.5, uVariant) * step(uVariant, 1.5);
+    float isRecessed = step(1.5, uVariant) * step(uVariant, 2.5);
+    float isAccent = step(2.5, uVariant);
+    float intensity = mix(1.0, 1.24, isElevated) * mix(1.0, 0.52, isRecessed);
+
+    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    float tintMix = clamp(uSelected * 0.42 + isAccent * 0.36 + sweepLight * 0.28 + ptrRim * 0.25, 0.0, 0.75);
+    vec3 col = mix(baseCol, uAccent, tintMix);
+
+    float alpha = 0.0;
+    if (uIsDark > 0.5) {
+      alpha = (
+        edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
+        innerBevel * (0.06 * topMask + 0.02 * bottomMask)
+      ) * intensity +
+        ptrRim * 0.44 +
+        ptrCaustic * 0.52 +
+        sweepLight * 0.24 +
+        edgeRim * uSelected * 0.26;
+    } else {
+      alpha = (
+        edgeRim * (0.52 * topMask + 0.12 * bottomMask) +
+        innerBevel * (0.11 * topMask + 0.03 * bottomMask)
+      ) * intensity +
+        ptrRim * 0.52 +
+        ptrCaustic * 0.65 +
+        sweepLight * 0.38 +
+        edgeRim * uSelected * 0.28;
+    }
+
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.88) * mask * uOpacity);
+  }
+`;
+
+const cardGlass = {
+  _core() {
+    return getSpatialGlassEngine('surface');
+  },
+
+  schedule() {
+    this._core()?.schedule();
+  },
+
+  scheduleSync() {
+    this._core()?.scheduleSync();
+  },
+
+  register(element, hostEl) {
+    const core = this._core();
+    if (!core || !element) return null;
+    return core.register(element, {
+      host: hostEl || element,
+      fragmentShader: CARD_FRAGMENT_SHADER,
+      defaultRadius: 14,
+      minSize: 8,
+      accentProps: ['--c-tone', '--c-primary', '--ui-primary'],
+      uniforms: () => ({
+        uResolution: { value: new THREE.Vector2(360, 200) },
+        uHover: { value: 0.0 },
+        uSelected: { value: 0.0 },
+        uVariant: { value: 0.0 },
+        uSweep: { value: 0.0 },
+        uSweepPos: { value: -0.2 },
+        uPointer: { value: new THREE.Vector2(0.5, 0.72) }
+      })
+    });
+  },
+
+  unregister(entry) {
+    if (!entry) return;
+    const u = entry.material.uniforms;
+    entry.engine.unregister(entry, [u.uHover, u.uSelected, u.uSweep, u.uSweepPos, u.uPointer.value]);
+  },
+
+  setHover(entry, hovered) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uHover, {
+      value: hovered ? 1.0 : 0.0,
+      duration: 0.3,
+      ease: 'power2.out'
+    });
+  },
+
+  setPointer(entry, nx, ny) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
+      x: nx,
+      y: ny,
+      duration: 0.22,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  },
+
+  setSelected(entry, selected) {
+    if (!entry) return;
+    if (prefersReducedMotion()) {
+      entry.material.uniforms.uSelected.value = selected ? 1.0 : 0.0;
+      entry.engine.schedule();
+      return;
+    }
+    entry.engine.animate(entry, entry.material.uniforms.uSelected, {
+      value: selected ? 1.0 : 0.0,
+      duration: 0.28,
+      ease: 'power2.out'
+    });
+  },
+
+  setVariant(entry, variantName) {
+    if (!entry) return;
+    const map = { glass: 0, elevated: 1, recessed: 2, accent: 3 };
+    entry.material.uniforms.uVariant.value = map[variantName] ?? 0;
+    entry.engine.schedule();
+  },
+
+  pulseSweep(entry, duration = 0.54) {
+    if (!entry || prefersReducedMotion()) return;
+    const u = entry.material.uniforms;
+    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
+    u.uSweepPos.value = -0.2;
+
+    entry.engine.animate(entry, u.uSweepPos, {
+      value: 1.2,
+      duration,
+      ease: 'power2.out'
+    });
+
+    entry.engine.fromTo(
+      entry,
+      u.uSweep,
+      { value: 0 },
+      {
+        value: 1,
+        duration: duration * 0.32,
+        ease: 'power2.out',
+        onComplete: () => {
+          entry.engine.animate(entry, u.uSweep, {
+            value: 0,
+            duration: duration * 0.68,
+            ease: 'power3.out'
+          });
+        }
+      }
+    );
+  }
+};
+
+// ============================================================================
+// 3. <ui-card> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
+// ============================================================================
+
+const CARD_CSS = /* css */ `
+  :host {
+    display: block;
+    box-sizing: border-box;
+    container-type: inline-size;
+
+    --c-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
+    --c-radius: var(--ui-card-radius, 14px);
+    --c-pad: 20px;
+
+    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 11%, transparent));
+    --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
+
+    /* Light Mode Optical Glass Tokens */
+    --g-text: oklch(0.185 0.020 260);
+    --g-border: oklch(0.185 0.020 260 / 0.12);
+    --g-divider: oklch(0.185 0.020 260 / 0.09);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.78) 0%,
+      oklch(0.972 0.004 250 / 0.64) 100%
+    );
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.94),
+      0 4px 16px -6px oklch(0.185 0.020 260 / 0.09);
+    --g-shadow-hover:
+      inset 0 1px 0 oklch(1 0 0 / 0.98),
+      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
+  }
+
+  :host([padding="none"]) { --c-pad: 0px; }
+  :host([padding="sm"])   { --c-pad: 16px; }
+  :host([padding="md"])   { --c-pad: 20px; }
+  :host([padding="lg"])   { --c-pad: 24px; }
+
+  /* Elevated Variant (Light) */
+  :host([variant="elevated"]) {
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.90) 0%,
+      oklch(0.98 0.003 250 / 0.78) 100%
+    );
+    --g-shadow:
+      inset 0 1.5px 0 oklch(1 0 0 / 1),
+      0 10px 26px -10px oklch(0.185 0.020 260 / 0.14),
+      0 2px 6px oklch(0.185 0.020 260 / 0.05);
+  }
+
+  /* Recessed Variant (Light) */
+  :host([variant="recessed"]) {
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.935 0.006 250 / 0.56) 0%,
+      oklch(0.96 0.004 250 / 0.44) 100%
+    );
+    --g-shadow:
+      inset 0 1.5px 5px oklch(0.185 0.020 260 / 0.07),
+      inset 0 -1px 0 oklch(1 0 0 / 0.85);
+  }
+
+  /* Accent Variant (Light) */
+  :host([variant="accent"]) {
+    --g-border: var(--c-primary-ring);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.82) 0%,
+      var(--c-primary-soft) 100%
+    );
+  }
+
+  /* Semantic Tones */
+  :host([tone="primary"]) {
+    --c-tone: var(--c-primary);
+    --c-tone-ring: var(--c-primary-ring);
+  }
+
+  :host([tone="success"]) {
+    --c-tone: var(--ui-success, oklch(0.56 0.15 152));
+    --c-tone-ring: var(--ui-success-ring, color-mix(in oklch, var(--c-tone) 34%, transparent));
+  }
+
+  :host([tone="warning"]) {
+    --c-tone: var(--ui-warning, oklch(0.68 0.16 68));
+    --c-tone-ring: var(--ui-warning-ring, color-mix(in oklch, var(--c-tone) 38%, transparent));
+  }
+
+  :host([tone="danger"]) {
+    --c-tone: var(--ui-danger, oklch(0.58 0.21 25));
+    --c-tone-ring: var(--ui-danger-ring, color-mix(in oklch, var(--c-tone) 36%, transparent));
+  }
+
+  :host([tone]) .card-shell {
+    border-color: var(--c-tone-ring, var(--g-border));
+  }
+
+  /* Dark Mode Optical Glass Tokens */
+  :host-context([data-theme="dark"]),
+  :host-context(.dark) {
+    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    --g-text: oklch(0.95 0.005 260);
+    --g-border: oklch(1 0 0 / 0.12);
+    --g-divider: oklch(1 0 0 / 0.09);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.19 0.008 260 / 0.74) 0%,
+      oklch(0.14 0.008 260 / 0.66) 100%
+    );
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.15),
+      0 8px 24px -10px oklch(0 0 0 / 0.56);
+    --g-shadow-hover:
+      inset 0 1px 0 oklch(1 0 0 / 0.22),
+      0 16px 34px -12px oklch(0 0 0 / 0.76);
+  }
+
+  :host-context([data-theme="dark"]):host([tone="success"]),
+  :host-context(.dark):host([tone="success"]) {
+    --c-tone: var(--ui-success, oklch(0.75 0.15 158));
+  }
+
+  :host-context([data-theme="dark"]):host([tone="warning"]),
+  :host-context(.dark):host([tone="warning"]) {
+    --c-tone: var(--ui-warning, oklch(0.80 0.16 78));
+  }
+
+  :host-context([data-theme="dark"]):host([tone="danger"]),
+  :host-context(.dark):host([tone="danger"]) {
+    --c-tone: var(--ui-danger, oklch(0.70 0.19 25));
+  }
+
+  :host-context([data-theme="dark"]):host([variant="elevated"]),
+  :host-context(.dark):host([variant="elevated"]) {
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.22 0.01 260 / 0.80) 0%,
+      oklch(0.15 0.008 260 / 0.74) 100%
+    );
+    --g-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.20),
+      0 14px 32px -10px oklch(0 0 0 / 0.72);
+  }
+
+  :host-context([data-theme="dark"]):host([variant="recessed"]),
+  :host-context(.dark):host([variant="recessed"]) {
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.10 0.006 260 / 0.62) 0%,
+      oklch(0.13 0.006 260 / 0.50) 100%
+    );
+    --g-shadow:
+      inset 0 2px 6px oklch(0 0 0 / 0.55),
+      inset 0 -1px 0 oklch(1 0 0 / 0.06);
+  }
+
+  :host-context([data-theme="dark"]):host([variant="accent"]),
+  :host-context(.dark):host([variant="accent"]) {
+    --g-border: var(--c-primary-ring);
+    --g-bg: linear-gradient(
+      180deg,
+      oklch(0.19 0.01 260 / 0.78) 0%,
+      var(--c-primary-soft) 100%
+    );
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  .card-shell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--c-radius);
+    background: var(--g-bg);
+    border: 1px solid var(--g-border);
+    backdrop-filter: blur(20px) saturate(175%);
+    -webkit-backdrop-filter: blur(20px) saturate(175%);
+    box-shadow: var(--g-shadow);
+    color: var(--g-text);
+    font-family: var(--c-font);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform, box-shadow;
+    transition: border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.22s ease;
+  }
+
+  :host([interactive]) .card-shell,
+  :host([selectable]) .card-shell,
+  :host(:state(interactive)) .card-shell {
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :host([interactive]) .card-shell:hover,
+  :host([selectable]) .card-shell:hover,
+  :host(:state(interactive)) .card-shell:hover {
+    box-shadow: var(--g-shadow-hover);
+  }
+
+  .card-shell:focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 3px;
+  }
+
+  :host([selected]) .card-shell,
+  :host(:state(selected)) .card-shell {
+    border-color: var(--c-primary-ring);
+    box-shadow:
+      var(--g-shadow-hover),
+      0 0 0 1px var(--c-primary-ring);
+  }
+
+  :host([disabled]) .card-shell,
+  :host(:state(disabled)) .card-shell {
+    opacity: 0.50;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Subtle Optical Light Scan for Loading / Streaming State */
+  .loading-scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    display: none;
+    background: linear-gradient(
+      105deg,
+      transparent 28%,
+      var(--c-primary-soft) 50%,
+      transparent 72%
+    );
+    transform: translateX(-100%);
+  }
+
+  :host([loading]) .loading-scan,
+  :host(:state(loading)) .loading-scan {
+    display: block;
+    animation: opticalScan 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  @keyframes opticalScan {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* Horizontal Split Orientation + @container Query Collapse */
+  :host([orientation="horizontal"]) .card-shell {
+    display: grid;
+    grid-template-columns: minmax(180px, 38%) minmax(0, 1fr);
+  }
+
+  @container (max-width: 520px) {
+    :host([orientation="horizontal"]) .card-shell {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .media-wrap {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    color: var(--c-primary);
+    border-bottom: 1px solid var(--g-divider);
+  }
+
+  .media-wrap.has-content {
+    display: block;
+  }
+
+  :host([orientation="horizontal"]) .media-wrap {
+    border-bottom: none;
+    border-right: 1px solid var(--g-divider);
+  }
+
+  @container (max-width: 520px) {
+    :host([orientation="horizontal"]) .media-wrap {
+      border-right: none;
+      border-bottom: 1px solid var(--g-divider);
+    }
+  }
+
+  .content-col {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .header-wrap {
+    display: none;
+    padding: var(--c-pad) var(--c-pad) 0;
+  }
+
+  .header-wrap.has-content {
+    display: block;
+  }
+
+  .body-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    padding: var(--c-pad);
+    max-width: 65ch;
+  }
+
+  .header-wrap.has-content + .body-wrap {
+    padding-top: 12px;
+  }
+
+  .footer-wrap {
+    display: none;
+    padding: 12px var(--c-pad);
+    border-top: 1px solid var(--g-divider);
+  }
+
+  .footer-wrap.has-content {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-shell {
+      transition: none;
+    }
+    :host([loading]) .loading-scan,
+    :host(:state(loading)) .loading-scan {
+      animation: none;
+      opacity: 0.4;
+      transform: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .card-shell {
+      border: 1px solid CanvasText;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    :host([loading]) .loading-scan,
+    :host(:state(loading)) .loading-scan {
+      display: none;
+    }
+  }
+`;
+
+const cardSheet = createSheet(CARD_CSS);
+
+// ============================================================================
+// 4. <ui-card> CUSTOM ELEMENT
+// ============================================================================
+
+/**
+ * @tag ui-card
+ * @summary Optical Specular Slab card with pointer-tracked Three.js Fresnel bevels,
+ * damped GSAP 3D micro-tilt, semantic tone borders, and @container-responsive layouts.
+ *
+ * @slot - Main body content (clamped to 65ch prose limit).
+ * @slot media - Optional full-bleed top or horizontal-left artwork / media slot.
+ * @slot header - Optional top header row (eyebrows, status pills, timestamps).
+ * @slot footer - Optional bottom metadata/link bar separated by a hairline divider.
+ *
+ * @attr {'glass'|'elevated'|'recessed'|'accent'} variant - Architectural surface finish (default: 'glass').
+ * @attr {'primary'|'success'|'warning'|'danger'} tone - Optional semantic border ring & optical edge tint.
+ * @attr {'vertical'|'horizontal'} orientation - Card layout orientation (default: 'vertical').
+ * @attr {'none'|'sm'|'md'|'lg'} padding - Internal padding scale: 0 / 16 / 20 / 24px (default: 'md').
+ * @attr {boolean} interactive - Enables hover elevation, 3D micro-tilt, keyboard activation, and `ui-card-click`.
+ * @attr {boolean} selectable - Enables toggleable selection state and `ui-card-select` events.
+ * @attr {boolean} selected - Reflects active selection state on selectable cards.
+ * @attr {boolean} disabled - Disables hover tilt, refraction, and interaction.
+ * @attr {boolean} loading - Displays a quiet optical light scan across the glass surface.
+ * @attr {'on'|'off'} tilt - Per-card 3D micro-tilt override (default: 'on').
+ * @attr {string} card-id - Identifier included in emitted event payloads.
+ * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--ui-motion-speed` or 0.8).
+ *
+ * @prop {string} variant - Gets or sets the surface variant.
+ * @prop {string} tone - Gets or sets the semantic tone.
+ * @prop {string} orientation - Gets or sets the card orientation ('vertical' | 'horizontal').
+ * @prop {string} padding - Gets or sets the internal padding scale ('none' | 'sm' | 'md' | 'lg').
+ * @prop {boolean} interactive - Gets or sets whether hover/click activation is enabled.
+ * @prop {boolean} selectable - Gets or sets whether toggle selection is enabled.
+ * @prop {boolean} selected - Gets or sets the selected state.
+ * @prop {boolean} disabled - Gets or sets the disabled state.
+ * @prop {boolean} loading - Gets or sets the loading state.
+ * @prop {string} tilt - Gets or sets the micro-tilt setting ('on' | 'off').
+ * @prop {string} cardId - Gets or sets the `card-id` identifier.
+ * @prop {string} speed - Gets or sets the `speed` attribute override.
+ *
+ * @fires {CustomEvent<{cardId: string, variant: string}>} ui-card-click - Fired when an interactive card is activated.
+ * @fires {CustomEvent<{cardId: string, selected: boolean}>} ui-card-select - Fired when a selectable card toggles selection.
+ *
+ * @csspart base - Main optical glass card shell.
+ * @csspart media - Media slot container.
+ * @csspart header - Header slot container.
+ * @csspart body - Default body slot container.
+ * @csspart footer - Footer slot container.
+ *
+ * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
+ * @cssprop [--ui-primary-soft] - Soft primary highlight tint.
+ * @cssprop [--ui-primary-ring] - Primary border ring tint.
+ * @cssprop [--ui-success=oklch(0.56 0.15 152)] - Success semantic tone token.
+ * @cssprop [--ui-warning=oklch(0.68 0.16 68)] - Warning semantic tone token.
+ * @cssprop [--ui-danger=oklch(0.58 0.21 25)] - Danger semantic tone token.
+ * @cssprop [--ui-card-radius=14px] - Outer card corner radius.
+ * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--ui-font-sans='Liter', system-ui, -apple-system, sans-serif] - Typography font family.
+ */
+export class UiCard extends HTMLElementBase {
+  static get observedAttributes() {
+    return [
+      'variant',
+      'tone',
+      'orientation',
+      'padding',
+      'interactive',
+      'selectable',
+      'selected',
+      'disabled',
+      'loading',
+      'tilt',
+      'card-id',
+      'speed'
+    ];
+  }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+    this._glassEntry = null;
+    this._domBuilt = false;
+    this._bound = false;
+  }
+
+  get variant() {
+    return this.getAttribute('variant') || 'glass';
+  }
+  set variant(val) {
+    if (val) this.setAttribute('variant', String(val));
+    else this.removeAttribute('variant');
+  }
+
+  get tone() {
+    return this.getAttribute('tone') || '';
+  }
+  set tone(val) {
+    if (val) this.setAttribute('tone', String(val));
+    else this.removeAttribute('tone');
+  }
+
+  get orientation() {
+    return this.getAttribute('orientation') || 'vertical';
+  }
+  set orientation(val) {
+    if (val) this.setAttribute('orientation', String(val));
+    else this.removeAttribute('orientation');
+  }
+
+  get padding() {
+    return this.getAttribute('padding') || 'md';
+  }
+  set padding(val) {
+    if (val) this.setAttribute('padding', String(val));
+    else this.removeAttribute('padding');
+  }
+
+  get interactive() {
+    return this.hasAttribute('interactive');
+  }
+  set interactive(val) {
+    this.toggleAttribute('interactive', Boolean(val));
+  }
+
+  get selectable() {
+    return this.hasAttribute('selectable');
+  }
+  set selectable(val) {
+    this.toggleAttribute('selectable', Boolean(val));
+  }
+
+  get selected() {
+    return this.hasAttribute('selected');
+  }
+  set selected(val) {
+    this.toggleAttribute('selected', Boolean(val));
+  }
+
+  get disabled() {
+    return this.hasAttribute('disabled');
+  }
+  set disabled(val) {
+    this.toggleAttribute('disabled', Boolean(val));
+  }
+
+  get loading() {
+    return this.hasAttribute('loading');
+  }
+  set loading(val) {
+    this.toggleAttribute('loading', Boolean(val));
+  }
+
+  get tilt() {
+    return this.getAttribute('tilt') || 'on';
+  }
+  set tilt(val) {
+    if (val) this.setAttribute('tilt', String(val));
+    else this.removeAttribute('tilt');
+  }
+
+  get cardId() {
+    return this.getAttribute('card-id') || '';
+  }
+  set cardId(val) {
+    if (val !== null && val !== undefined && val !== '') this.setAttribute('card-id', String(val));
+    else this.removeAttribute('card-id');
+  }
+
+  get speed() {
+    return this.getAttribute('speed') || '';
+  }
+  set speed(val) {
+    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
+    else this.removeAttribute('speed');
+  }
+
+  _upgradeProperty(prop) {
+    if (Object.prototype.hasOwnProperty.call(this, prop)) {
+      const value = this[prop];
+      delete this[prop];
+      this[prop] = value;
+    }
+  }
+
+  _buildDom() {
+    if (this._domBuilt) return;
+    applyStyles(this.shadowRoot, cardSheet, CARD_CSS);
+
+    const shell = document.createElement('div');
+    shell.className = 'card-shell';
+    shell.setAttribute('part', 'base');
+    shell.innerHTML = `
+      <div class="loading-scan" aria-hidden="true"></div>
+
+      <div class="media-wrap" part="media">
+        <slot name="media"></slot>
+      </div>
+
+      <div class="content-col">
+        <div class="header-wrap" part="header">
+          <slot name="header"></slot>
+        </div>
+        <div class="body-wrap" part="body">
+          <slot></slot>
+        </div>
+        <div class="footer-wrap" part="footer">
+          <slot name="footer"></slot>
+        </div>
+      </div>
+    `;
+
+    this.shadowRoot.appendChild(shell);
+
+    this._shell = shell;
+    this._mediaWrap = shell.querySelector('.media-wrap');
+    this._headerWrap = shell.querySelector('.header-wrap');
+    this._footerWrap = shell.querySelector('.footer-wrap');
+
+    this._mediaSlot = shell.querySelector('slot[name="media"]');
+    this._headerSlot = shell.querySelector('slot[name="header"]');
+    this._footerSlot = shell.querySelector('slot[name="footer"]');
+    this._domBuilt = true;
+  }
+
+  connectedCallback() {
+    this._buildDom();
+
+    for (const prop of [
+      'variant',
+      'tone',
+      'orientation',
+      'padding',
+      'interactive',
+      'selectable',
+      'selected',
+      'disabled',
+      'loading',
+      'tilt',
+      'cardId',
+      'speed'
+    ]) {
+      this._upgradeProperty(prop);
+    }
+
+    this._glassEntry = cardGlass.register(this._shell, this);
+    this._syncSlots();
+    this._syncAttributes();
+
+    if (!this._bound) {
+      this._mediaSlot.addEventListener('slotchange', () => this._syncSlots());
+      this._headerSlot.addEventListener('slotchange', () => this._syncSlots());
+      this._footerSlot.addEventListener('slotchange', () => this._syncSlots());
+      this._bindPointerPhysics();
+      this._bound = true;
+    }
+  }
+
+  disconnectedCallback() {
+    if (this._shell) {
+      gsap.killTweensOf(this._shell);
+    }
+    cardGlass.unregister(this._glassEntry);
+    this._glassEntry = null;
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal || !this._domBuilt) return;
+    this._syncAttributes();
+
+    if (name === 'selected' && this.isConnected && !prefersReducedMotion() && this.selected) {
+      cardGlass.pulseSweep(this._glassEntry, 0.54 / getMotionSpeed(this));
+    }
+  }
+
+  /** Programmatically trigger a directional optical specular sweep across the card. */
+  pulseSweep() {
+    cardGlass.pulseSweep(this._glassEntry, 0.54 / getMotionSpeed(this));
+  }
+
+  _syncSlots() {
+    const hasNodes = (slot) =>
+      slot.assignedNodes({ flatten: true }).some((n) => n.nodeType === 1 || n.textContent.trim().length > 0);
+    this._mediaWrap.classList.toggle('has-content', hasNodes(this._mediaSlot));
+    this._headerWrap.classList.toggle('has-content', hasNodes(this._headerSlot));
+    this._footerWrap.classList.toggle('has-content', hasNodes(this._footerSlot));
+    cardGlass.schedule();
+  }
+
+  _syncAttributes() {
+    const isInteractive = this.interactive || this.selectable;
+    const isDisabled = this.disabled;
+
+    if (isInteractive && !isDisabled) {
+      this._shell.tabIndex = 0;
+      this._shell.setAttribute('role', this.selectable ? 'option' : 'button');
+      this._shell.removeAttribute('aria-disabled');
+      if (this.selectable) {
+        this._shell.setAttribute('aria-selected', String(this.selected));
+      } else {
+        this._shell.removeAttribute('aria-selected');
+      }
+    } else if (isInteractive && isDisabled) {
+      this._shell.removeAttribute('tabindex');
+      this._shell.setAttribute('role', this.selectable ? 'option' : 'button');
+      this._shell.setAttribute('aria-disabled', 'true');
+      if (this.selectable) {
+        this._shell.setAttribute('aria-selected', String(this.selected));
+      } else {
+        this._shell.removeAttribute('aria-selected');
+      }
+    } else {
+      this._shell.removeAttribute('tabindex');
+      this._shell.removeAttribute('role');
+      this._shell.removeAttribute('aria-disabled');
+      this._shell.removeAttribute('aria-selected');
+    }
+
+    this._shell.setAttribute('aria-busy', this.loading ? 'true' : 'false');
+
+    if (this._internals?.states) {
+      const st = this._internals.states;
+      const set = (k, on) => (on ? st.add(k) : st.delete(k));
+      set('interactive', isInteractive);
+      set('selected', this.selected);
+      set('loading', this.loading);
+      set('disabled', isDisabled);
+    }
+
+    if (this._glassEntry) {
+      this._glassEntry.color = '';
+      cardGlass.setVariant(this._glassEntry, this.variant);
+      cardGlass.setSelected(this._glassEntry, this.selected);
+    }
+  }
+
+  _isTiltEnabled() {
+    if (this.tilt === 'off') return false;
+    if (isBrowser && document.documentElement.getAttribute('data-tilt') === 'off') return false;
+    return true;
+  }
+
+  _bindPointerPhysics() {
+    const isActionable = () => !this.disabled && (this.interactive || this.selectable);
+
+    this._shell.addEventListener('pointerenter', () => {
+      if (this.disabled) return;
+      cardGlass.setHover(this._glassEntry, true);
+    });
+
+    this._shell.addEventListener('pointermove', (e) => {
+      if (this.disabled) return;
+      const rect = this._shell.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (e.clientY - rect.top) / rect.height;
+      cardGlass.setPointer(this._glassEntry, nx, ny);
+
+      if (isActionable() && this._isTiltEnabled() && !prefersReducedMotion()) {
+        const rotY = (nx - 0.5) * 3.8;
+        const rotX = (ny - 0.5) * 3.8;
+        gsap.to(this._shell, {
+          rotateX: rotX,
+          rotateY: rotY,
+          y: -2,
+          transformPerspective: 900,
+          duration: 0.32 / getMotionSpeed(this),
+          ease: 'power2.out',
+          overwrite: 'auto',
+          onUpdate: () => cardGlass.scheduleSync()
+        });
+      }
+    });
+
+    this._shell.addEventListener('pointerleave', () => {
+      cardGlass.setHover(this._glassEntry, false);
+      cardGlass.setPointer(this._glassEntry, 0.5, 0.72);
+      if (!prefersReducedMotion()) {
+        gsap.to(this._shell, {
+          rotateX: 0,
+          rotateY: 0,
+          y: 0,
+          scale: 1,
+          duration: 0.42 / getMotionSpeed(this),
+          ease: 'expo.out',
+          overwrite: 'auto',
+          onUpdate: () => cardGlass.scheduleSync()
+        });
+      }
+    });
+
+    this._shell.addEventListener('pointerdown', () => {
+      if (!isActionable() || prefersReducedMotion()) return;
+      gsap.to(this._shell, {
+        scale: 0.992,
+        duration: 0.12 / getMotionSpeed(this),
+        ease: 'power2.out',
+        onUpdate: () => cardGlass.scheduleSync()
+      });
+    });
+
+    this._shell.addEventListener('pointerup', () => {
+      if (!isActionable() || prefersReducedMotion()) return;
+      gsap.to(this._shell, {
+        scale: 1,
+        duration: 0.3 / getMotionSpeed(this),
+        ease: 'expo.out',
+        onUpdate: () => cardGlass.scheduleSync()
+      });
+    });
+
+    const triggerActivate = () => {
+      if (!isActionable()) return;
+      const cardId = this.cardId;
+
+      if (this.selectable) {
+        const prev = this.selected;
+        this.selected = !prev;
+        const allowed = this.dispatchEvent(
+          new CustomEvent('ui-card-select', {
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+            detail: { cardId, selected: this.selected }
+          })
+        );
+        if (!allowed) {
+          this.selected = prev;
+        }
+      } else {
+        cardGlass.pulseSweep(this._glassEntry, 0.52 / getMotionSpeed(this));
+        this.dispatchEvent(
+          new CustomEvent('ui-card-click', {
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+            detail: { cardId, variant: this.variant }
+          })
+        );
+      }
+    };
+
+    // Guard nested controls (native + Spatial Glass custom elements) so card click won't hijack them
+    const nestedSelector =
+      'button, a, input, select, textarea, ui-button, ui-dropdown, ui-input, ui-tabs, ui-stepper, ui-snackbar, ui-toast, [role="button"], [role="tab"], [data-card-ignore]';
+
+    this._shell.addEventListener('click', (e) => {
+      const path = e.composedPath ? e.composedPath() : [];
+      const hitInnerControl = path.some(
+        (node) =>
+          typeof HTMLElement !== 'undefined' &&
+          node instanceof HTMLElement &&
+          node !== this._shell &&
+          node !== this &&
+          typeof node.matches === 'function' &&
+          node.matches(nestedSelector)
+      );
+      if (hitInnerControl) return;
+      triggerActivate();
+    });
+
+    this._shell.addEventListener('keydown', (e) => {
+      if (e.target !== this._shell) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerActivate();
+      }
+    });
+  }
+}
+
+// ============================================================================
+// 5. SAFE CUSTOM ELEMENT REGISTRATION
+// ============================================================================
+
+if (isBrowser && 'customElements' in window && !customElements.get('ui-card')) {
+  customElements.define('ui-card', UiCard);
+}
+</script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Optical Specular Slab</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+
+<main>
+<div class="eyebrow">Surface containers</div>
+<h1>Tactile slabs, refracted.</h1>
+<p class="intro">Optical Specular Slab cards combine pointer-tracked Three.js Fresnel bevels, damped GSAP 3D micro-tilt, semantic tone rings, and <code>@container</code>-responsive horizontal split layouts.</p>
+
+<section class="card">
+  <h2>Live playground</h2>
+  <p class="small">Move your pointer over the card, toggle selection/loading states, or click the nested action button to verify nested-control isolation.</p>
+  <div class="controls config">
+    <label>Variant<select id="variant"><option value="glass">Glass</option><option value="elevated" selected>Elevated</option><option value="recessed">Recessed</option><option value="accent">Accent</option></select></label>
+    <label>Tone<select id="tone"><option value="">None</option><option value="primary">Primary</option><option value="success">Success</option><option value="warning">Warning</option><option value="danger">Danger</option></select></label>
+    <label>Orientation<select id="orientation"><option value="vertical" selected>Vertical</option><option value="horizontal">Horizontal</option></select></label>
+    <label>Padding<select id="padding"><option value="none">None (0)</option><option value="sm">Small (16px)</option><option value="md" selected>Medium (20px)</option><option value="lg">Large (24px)</option></select></label>
+    <label><input type="checkbox" id="interactive" checked> Interactive</label>
+    <label><input type="checkbox" id="selectable"> Selectable</label>
+    <label><input type="checkbox" id="loading"> Loading scan</label>
+    <label><input type="checkbox" id="disabled"> Disabled</label>
+    <label><input type="checkbox" id="tilt" checked> 3D tilt</label>
+  </div>
+  <div class="stage">
+    <ui-card id="playground" card-id="release-gate" variant="elevated" interactive>
+      <svg slot="media" class="media-art" viewBox="0 0 420 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="slabGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.03" />
+          </linearGradient>
+        </defs>
+        <rect width="420" height="140" fill="url(#slabGrad)" />
+        <path d="M0 98 Q105 42 210 82 T420 56" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.72" />
+        <path d="M0 118 Q130 74 260 100 T420 84" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.38" />
+        <circle cx="292" cy="68" r="5" fill="currentColor" />
+      </svg>
+      <div slot="header" class="card-header-row">
+        <span class="eyebrow">Deployment artifact</span>
+        <span class="pill">Region: us-east</span>
+      </div>
+      <h3>Production release gate</h3>
+      <p>Verify canary metrics, database migrations, and edge certificates before promoting workspace traffic.</p>
+      <div>
+        <button id="nested-action" type="button" class="primary">Inspect diff</button>
+      </div>
+      <div slot="footer" class="card-header-row">
+        <span>Zero lock window</span>
+        <span>Updated 2m ago</span>
+      </div>
+    </ui-card>
+  </div>
+  <div class="actions">
+    <button id="pulse" type="button" class="primary">Pulse specular sweep</button>
+    <button id="reset-card" type="button">Reset state</button>
+  </div>
+  <p id="card-status" class="small" role="status">Card ready</p>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Event inspector</h2>
+    <pre id="events" aria-live="polite">Activate or select the playground card to inspect ui-card-click and ui-card-select.</pre>
+  </section>
+  <section class="card">
+    <h2>When to use Card</h2>
+    <p>Use <strong>&lt;ui-card&gt;</strong> for structured content slabs, selectable workspace options, media previews, and streaming status blocks.</p>
+    <p class="small">Clicks on slotted controls (<code>button</code>, <code>a</code>, <code>input</code>, <code>ui-button</code>, or <code>[data-card-ignore]</code>) are automatically isolated from card activation.</p>
+  </section>
+</div>
+
+<section class="card section">
+  <h2>Variants &amp; semantic tones</h2>
+  <p class="small">Four architectural glass surfaces (<code>glass</code>, <code>elevated</code>, <code>recessed</code>, <code>accent</code>) and selectable option cards.</p>
+  <div class="cards-grid">
+    <ui-card variant="glass" card-id="v-glass" interactive>
+      <div slot="header" class="small">variant="glass"</div>
+      <h3>Default optical slab</h3>
+      <p>Balanced frosted translucency for primary dashboard cards.</p>
+    </ui-card>
+    <ui-card variant="elevated" card-id="v-elevated" interactive>
+      <div slot="header" class="small">variant="elevated"</div>
+      <h3>Higher lift</h3>
+      <p>Stronger upper highlight and deeper specular shadow.</p>
+    </ui-card>
+    <ui-card variant="recessed" card-id="v-recessed">
+      <div slot="header" class="small">variant="recessed"</div>
+      <h3>Inset plane</h3>
+      <p>Quieter background trough for secondary telemetry notes.</p>
+    </ui-card>
+    <ui-card variant="accent" tone="primary" card-id="v-accent" selectable selected>
+      <div slot="header" class="small">selectable + selected</div>
+      <h3>Iris focus slab</h3>
+      <p>Click or press Space/Enter to toggle selection and sweep.</p>
+    </ui-card>
+  </div>
+
+  <div class="cards-grid">
+    <ui-card tone="success" card-id="t-success">
+      <div slot="header" class="small">tone="success"</div>
+      <h3>All checks passed</h3>
+      <p>14 edge nodes synchronized cleanly.</p>
+    </ui-card>
+    <ui-card tone="warning" card-id="t-warning">
+      <div slot="header" class="small">tone="warning"</div>
+      <h3>Review threshold</h3>
+      <p>Token throughput reached 84% capacity.</p>
+    </ui-card>
+    <ui-card tone="danger" loading card-id="t-danger">
+      <div slot="header" class="small">tone="danger" + loading</div>
+      <h3>Incident recovery</h3>
+      <p>Streaming fallback telemetry from replica.</p>
+    </ui-card>
+  </div>
+</section>
+
+<section class="card section">
+  <h2>@container responsive orientation</h2>
+  <p class="small">Horizontal split cards collapse automatically to vertical stacks below <code>520px</code> container width.</p>
+  <div class="controls" style="margin-bottom:16px">
+    <button id="toggle-width" type="button">Toggle 440px narrow container</button>
+  </div>
+  <div id="responsive-wrap">
+    <ui-card orientation="horizontal" variant="glass" card-id="split-example">
+      <svg slot="media" class="media-art" viewBox="0 0 240 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="240" height="160" fill="currentColor" fill-opacity="0.12" />
+        <circle cx="120" cy="80" r="46" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.7" />
+        <circle cx="120" cy="80" r="22" fill="currentColor" fill-opacity="0.35" />
+      </svg>
+      <div slot="header" class="small">orientation="horizontal"</div>
+      <h3>Adaptive container split</h3>
+      <p>When this card's container shrinks below 520px, the left media pane shifts above the body cleanly.</p>
+    </ui-card>
+  </div>
+</section>
+
+<section class="card section">
+  <div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div>
+  <pre id="snippet"></pre>
+</section>
+
+<section class="card section">
+  <h2>API &amp; standards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Surface</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td>Element</td><td><code>ui-card</code> custom element (<code>spatial-glass-ui/card</code>).</td></tr>
+        <tr><td>Slots</td><td>Default body (65ch prose measure), <code>media</code>, <code>header</code>, and <code>footer</code>. Empty optional slots stay hidden automatically.</td></tr>
+        <tr><td>Attributes / properties</td><td><code>variant</code> (<code>glass</code>, <code>elevated</code>, <code>recessed</code>, <code>accent</code>), <code>tone</code> (<code>primary</code>, <code>success</code>, <code>warning</code>, <code>danger</code>), <code>orientation</code> (<code>vertical</code>, <code>horizontal</code>), <code>padding</code> (<code>none</code>, <code>sm</code>, <code>md</code>, <code>lg</code>), <code>interactive</code>, <code>selectable</code>, <code>selected</code>, <code>disabled</code>, <code>loading</code>, <code>tilt</code> (<code>on</code>, <code>off</code>), <code>card-id</code> / <code>cardId</code>, <code>speed</code>.</td></tr>
+        <tr><td>Methods &amp; events</td><td><code>card.pulseSweep()</code> triggers an optical refraction sweep. Cancelable bubbling/composed events: <code>ui-card-click</code> and <code>ui-card-select</code>.</td></tr>
+        <tr><td>Keyboard &amp; ARIA</td><td>Interactive/selectable cards get <code>tabindex="0"</code>, <code>role="button"</code> or <code>role="option"</code>, <code>aria-selected</code>, <code>aria-busy</code>, and <code>Enter</code> / <code>Space</code> activation. Disabled cards clear tabindex and set <code>aria-disabled="true"</code>.</td></tr>
+        <tr><td>Styling &amp; parts</td><td>Inherits <code>--ui-primary</code>, <code>--ui-success</code>, <code>--ui-warning</code>, <code>--ui-danger</code>, <code>--ui-card-radius</code>, <code>--ui-font-sans</code>, and <code>--ui-motion-speed</code>. Parts: <code>base</code>, <code>media</code>, <code>header</code>, <code>body</code>, <code>footer</code>.</td></tr>
+        <tr><td>Engineering</td><td>Lazy per-document <code>adoptedStyleSheets</code> with <code>&lt;style&gt;</code> fallback, SSR-safe base class, <code>delegatesFocus</code>, property upgrade guards, <code>ElementInternals</code> custom states (<code>interactive</code>, <code>selected</code>, <code>loading</code>, <code>disabled</code>), <code>@container</code> collapse, reduced-motion, forced-colors, and on-demand WebGL rendering with full cleanup.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<script type="module">
+customElements.whenDefined('ui-card').then(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const card = $('playground');
+  const params = new URLSearchParams(location.search);
+  $('theme').value = params.get('theme') === 'dark' ? 'dark' : 'light';
+  if (['0.4', '0.8', '1.2'].includes(params.get('speed'))) $('speed').value = params.get('speed');
+
+  const colors = {
+    teal: ['#0d7a73', '#38e0ce'],
+    vermilion: ['#d94414', '#ff7a45'],
+    cobalt: ['#1b4dff', '#6e9bff'],
+    jade: ['#0f7b4b', '#34d399']
+  };
+
+  function palette() {
+    if ($('palette').value === 'iris') root.style.removeProperty('--ui-primary');
+    else root.style.setProperty('--ui-primary', colors[$('palette').value][root.dataset.theme === 'dark' ? 1 : 0]);
+  }
+
+  function theme() {
+    root.dataset.theme = $('theme').value;
+    palette();
+  }
+  theme();
+
+  $('theme').addEventListener('change', theme);
+  $('palette').addEventListener('change', palette);
+  new MutationObserver(() => {
+    if ($('theme').value !== root.dataset.theme) {
+      $('theme').value = root.dataset.theme;
+      palette();
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  root.style.setProperty('--ui-motion-speed', $('speed').value);
+  $('speed').addEventListener('change', () => root.style.setProperty('--ui-motion-speed', $('speed').value));
+  $('grid').addEventListener('change', e => root.classList.toggle('grid', e.target.checked));
+
+  function syncSnippet() {
+    const attrs = [
+      `variant="${card.variant}"`,
+      card.tone ? `tone="${card.tone}"` : '',
+      card.orientation !== 'vertical' ? `orientation="${card.orientation}"` : '',
+      card.padding !== 'md' ? `padding="${card.padding}"` : '',
+      card.interactive ? 'interactive' : '',
+      card.selectable ? 'selectable' : '',
+      card.selected ? 'selected' : '',
+      card.loading ? 'loading' : '',
+      card.disabled ? 'disabled' : '',
+      card.tilt === 'off' ? 'tilt="off"' : '',
+      'card-id="release-gate"'
+    ].filter(Boolean).join(' ');
+
+    $('snippet').textContent = `import 'spatial-glass-ui/card';\n\n<ui-card ${attrs}>\n  <div slot="header">Deployment artifact</div>\n  <h3>Production release gate</h3>\n  <p>Verify canary metrics and migrations before promoting traffic.</p>\n  <div slot="footer">Updated 2m ago</div>\n</ui-card>`;
+  }
+
+  for (const prop of ['variant', 'tone', 'orientation', 'padding']) {
+    $(prop).addEventListener('change', e => {
+      card[prop] = e.target.value;
+      syncSnippet();
+    });
+  }
+
+  for (const prop of ['interactive', 'selectable', 'loading', 'disabled']) {
+    $(prop).addEventListener('change', e => {
+      card[prop] = e.target.checked;
+      syncSnippet();
+    });
+  }
+
+  $('tilt').addEventListener('change', e => {
+    card.tilt = e.target.checked ? 'on' : 'off';
+    syncSnippet();
+  });
+
+  $('pulse').addEventListener('click', () => {
+    card.pulseSweep();
+    $('card-status').textContent = 'Triggered optical specular sweep';
+  });
+
+  $('nested-action').addEventListener('click', () => {
+    $('card-status').textContent = 'Nested button clicked (card click stayed isolated)';
+  });
+
+  $('reset-card').addEventListener('click', () => {
+    card.variant = 'elevated';
+    card.tone = '';
+    card.orientation = 'vertical';
+    card.padding = 'md';
+    card.interactive = true;
+    card.selectable = false;
+    card.selected = false;
+    card.loading = false;
+    card.disabled = false;
+    card.tilt = 'on';
+
+    $('variant').value = 'elevated';
+    $('tone').value = '';
+    $('orientation').value = 'vertical';
+    $('padding').value = 'md';
+    $('interactive').checked = true;
+    $('selectable').checked = false;
+    $('loading').checked = false;
+    $('disabled').checked = false;
+    $('tilt').checked = true;
+    $('card-status').textContent = 'Card reset to default configuration';
+    syncSnippet();
+  });
+
+  for (const eventName of ['ui-card-click', 'ui-card-select']) {
+    document.addEventListener(eventName, e => {
+      $('events').textContent = JSON.stringify({ event: eventName, ...e.detail }, null, 2);
+      if (e.target === card) {
+        $('card-status').textContent = eventName === 'ui-card-select'
+          ? `Playground card ${e.detail.selected ? 'selected' : 'deselected'}`
+          : 'Playground card activated';
+      }
+      syncSnippet();
+    });
+  }
+
+  $('toggle-width').addEventListener('click', () => {
+    const wrap = $('responsive-wrap');
+    wrap.classList.toggle('narrow-frame');
+    $('toggle-width').textContent = wrap.classList.contains('narrow-frame')
+      ? 'Restore full container width'
+      : 'Toggle 440px narrow container';
+  });
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Select the example to copy';
+    }
+  });
+
+  syncSnippet();
+});
+</script>
+</body>
+</html>

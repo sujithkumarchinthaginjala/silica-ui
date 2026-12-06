@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release overview — Atlas</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./settings.js"></script>
+  <script type="module" src="../src/components/ui-tabs.js"></script>
+</head>
+<body>
+  <main class="product">
+    <header class="product-heading">
+      <p class="breadcrumb">Atlas / Release Operations</p>
+      <h1>Release overview</h1>
+      <p>Atlas 2.4 · Production release</p>
+    </header>
+    <section class="product-card">
+      <ui-tabs value="overview">
+        <ui-tab-panel value="overview" label="Overview"><div class="panel-body"><h2>Release readiness</h2><dl class="metrics"><div><dt>Checks passed</dt><dd>12 / 12</dd></div><div><dt>First wave</dt><dd>10%</dd></div><div><dt>Environment</dt><dd>Production</dd></div></dl><p class="muted">The first rollout wave covers 120 workspaces.</p></div></ui-tab-panel>
+        <ui-tab-panel value="activity" label="Activity"><div class="panel-body"><h2>Release activity</h2><ul class="detail-list"><li><span>Preflight passed</span><strong>10:42 UTC</strong></li><li><span>Rollout set to 10%</span><strong>10:31 UTC</strong></li><li><span>Release created</span><strong>10:04 UTC</strong></li></ul></div></ui-tab-panel>
+        <ui-tab-panel value="rollout" label="Rollout"><div class="panel-body"><h2>Rollout plan</h2><ui-tabs size="sm" value="first"><ui-tab-panel value="first" label="First wave">10% of production workspaces.</ui-tab-panel><ui-tab-panel value="second" label="Expansion">50% after one hour of healthy telemetry.</ui-tab-panel><ui-tab-panel value="full" label="Full release">100% after review by the release owner.</ui-tab-panel></ui-tabs></div></ui-tab-panel>
+        <ui-tab-panel value="audit" label="Audit log" disabled></ui-tab-panel>
+      </ui-tabs>
+    </section>
+    <section class="product-card secondary-card">
+      <h2>Ownership</h2>
+      <ui-tabs size="lg" orientation="vertical" value="owner">
+        <ui-tab-panel value="owner" label="Release owner">Maya Chen coordinates the launch and approves the next rollout wave.</ui-tab-panel>
+        <ui-tab-panel value="support" label="On call">Jules Rivera monitors production health during the rollout.</ui-tab-panel>
+      </ui-tabs>
+    </section>
+  </main>
+</body>
+</html>

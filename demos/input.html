@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schedule a release — Atlas</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./settings.js"></script>
+  <script type="module" src="../src/components/ui-input.js"></script>
+  <script type="module" src="./release-demo.js"></script>
+</head>
+<body>
+  <main class="product input-demo">
+    <header class="product-heading">
+      <p class="breadcrumb">Atlas / Release Operations</p>
+      <h1>Schedule a release</h1>
+      <p>Set the launch window, assign an owner, and prepare the release notes.</p>
+    </header>
+    <div class="product-layout">
+      <form id="release-form" class="product-card">
+        <div class="form-section"><h2>Release details</h2><div class="examples"><ui-input label="Release name" type="text" name="release" placeholder="e.g. Atlas 2.4" required clearable></ui-input>
+          <ui-input label="Release notes URL" type="url" name="url" placeholder="https://example.com/releases/atlas-2-4" ></ui-input>
+          <ui-input label="Release summary" type="textarea" name="summary" placeholder="Describe what will change for customers" class="full-field" rows="3" maxlength="160" show-count></ui-input></div></div>
+        <div class="form-section"><h2>Launch window</h2><div class="examples"><ui-input label="Launch date" type="date" name="date" placeholder="Select a date" required clearable></ui-input>
+          <ui-input label="Launch time (UTC)" type="time" name="time" placeholder="Select a time" required clearable></ui-input>
+          <ui-input label="Rollout percentage" type="number" name="rollout" placeholder="e.g. 10" min="1" max="100" step="1" value="10" helper="Percentage of workspaces in the first wave."></ui-input>
+          <ui-input label="Environment" type="text" size="sm" value="Production" readonly></ui-input></div></div>
+        <div class="form-section"><h2>Release owner</h2><div class="examples"><ui-input label="Owner email" type="email" name="email" placeholder="name@example.com" required></ui-input>
+          <ui-input label="On-call phone" type="tel" name="phone" placeholder="415 555 0132" dial-code="+1" clearable></ui-input></div></div>
+        <details class="form-section">
+          <summary>Preview access</summary>
+          <div class="examples">
+            <ui-input label="Preview password" type="password" name="password" placeholder="Create a preview password" minlength="8" require-upper require-number show-strength></ui-input>
+            <ui-input label="Search reviewers" type="search" placeholder="Search by name" id="reviewer-search" clearable></ui-input>
+            <ul class="reviewers full-field" id="reviewers"><li>Maya Chen</li><li>Jules Rivera</li><li>Sam Okafor</li></ul>
+            <p class="feedback full-field" id="no-reviewers" hidden>No reviewers match that name.</p>
+          </div>
+        </details>
+        <div class="actions"><button class="product-action primary-action" type="submit">Schedule release</button><button class="product-action" type="reset">Reset</button></div>
+        <output class="feedback" id="submission" aria-live="polite"></output>
+      </form>
+      <aside class="product-card side-card">
+        <h2>Launch summary</h2>
+        <ul class="detail-list"><li><span>Release</span><strong id="summary-release">Untitled release</strong></li><li><span>Window (UTC)</span><strong id="summary-window">Unscheduled</strong></li><li><span>First wave</span><strong id="summary-rollout">10%</strong></li></ul>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

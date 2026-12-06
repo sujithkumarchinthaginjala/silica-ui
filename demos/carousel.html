@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Depth Carousel — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+.slide-inner { height:100%; padding:28px 34px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
+.slide-kpis { display:flex; flex-wrap:wrap; gap:28px; border-top:1px solid var(--line); padding-top:14px; }
+.slide-kpis span { display:grid; gap:2px; font-size:12px; color:var(--muted); }
+.slide-kpis strong { font-weight:400; font-size:18px; color:var(--ink); }
+pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px 90px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } .slide-inner { padding:20px; } }
+@media(forced-colors:active) { .card,button,select { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- carousel-module -->
+<script type="module" src="../src/components/ui-carousel.js"></script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Optical Depth Carousel</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+
+<main>
+<div class="eyebrow">Perspective showcase</div>
+<h1>Layered depth, scrubbed smoothly.</h1>
+<p class="intro">3D perspective carousel stage with background peeking cards, pointer/drag kinematics, and a Three.js-tracked Liquid-Crystal Glass Scrub Lens powered by the unified SpatialGlassEngine.</p>
+
+<section class="card">
+  <h2>Carousel playground</h2>
+  <p class="small">Drag slides, click peeking cards, scrub along the bottom rail, or use Left/Right/Home/End keys.</p>
+  <div class="controls config">
+    <label>Size<select id="size"><option value="sm">Small (256px)</option><option value="md" selected>Medium (360px)</option><option value="lg">Large (452px)</option></select></label>
+    <label><input type="checkbox" id="loop" checked> Circular loop</label>
+    <label><input type="checkbox" id="autoplay"> Autoplay</label>
+    <label>Interval<select id="interval"><option value="2500">2.5s</option><option value="4500" selected>4.5s</option><option value="6500">6.5s</option></select></label>
+  </div>
+
+  <ui-carousel id="playground" size="md" loop label="Platform telemetry highlights">
+    <ui-carousel-slide>
+      <div class="slide-inner">
+        <div>
+          <div class="eyebrow">01 / Edge Routing</div>
+          <h3>Zero-cold-start global edge mesh</h3>
+          <p>Requests terminate at the nearest optical POP with automatic canary fallback and streaming TLS telemetry.</p>
+        </div>
+        <div class="slide-kpis">
+          <span>Median TTFB<strong>18 ms</strong></span>
+          <span>Active POPs<strong>42</strong></span>
+          <span>Availability<strong>99.99%</strong></span>
+        </div>
+      </div>
+    </ui-carousel-slide>
+    <ui-carousel-slide>
+      <div class="slide-inner">
+        <div>
+          <div class="eyebrow">02 / Schema Safety</div>
+          <h3>Lock-free migration verifier</h3>
+          <p>Inspect query plans and lock queues on ephemeral database branches before promoting production traffic.</p>
+        </div>
+        <div class="slide-kpis">
+          <span>Table lock<strong>0 ms</strong></span>
+          <span>Checks passed<strong>14 / 14</strong></span>
+          <span>Rollback window<strong>Instant</strong></span>
+        </div>
+      </div>
+    </ui-carousel-slide>
+    <ui-carousel-slide>
+      <div class="slide-inner">
+        <div>
+          <div class="eyebrow">03 / Optical Telemetry</div>
+          <h3>Synchronized Fresnel glass surfaces</h3>
+          <p>Shared SpatialGlassEngine coordinates scissor-tested WebGL highlights across cards, carousels, tabs, and overlays.</p>
+        </div>
+        <div class="slide-kpis">
+          <span>Idle GPU load<strong>0%</strong></span>
+          <span>Active contexts<strong>Shared</strong></span>
+          <span>Reduced motion<strong>Supported</strong></span>
+        </div>
+      </div>
+    </ui-carousel-slide>
+    <ui-carousel-slide>
+      <div class="slide-inner">
+        <div>
+          <div class="eyebrow">04 / Release Gate</div>
+          <h3>Deterministic promotion pipeline</h3>
+          <p>Signed provenance artifacts move cleanly from preview verification to full multi-region rollout.</p>
+        </div>
+        <div class="slide-kpis">
+          <span>Canary weight<strong>100%</strong></span>
+          <span>Error budget<strong>99.4%</strong></span>
+          <span>Deploy cycle<strong>1m 42s</strong></span>
+        </div>
+      </div>
+    </ui-carousel-slide>
+  </ui-carousel>
+
+  <div class="actions">
+    <button id="prev-slide" type="button">Previous</button>
+    <button id="next-slide" type="button" class="primary">Next slide</button>
+    <button id="jump-2" type="button">Jump to slide 3</button>
+  </div>
+  <p id="carousel-status" class="small" role="status">Slide 1 of 4</p>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Event inspector</h2>
+    <pre id="events" aria-live="polite">Navigate slides to inspect ui-carousel-change events.</pre>
+  </section>
+  <section class="card">
+    <h2>Interactions &amp; responsiveness</h2>
+    <p>Hovering or focusing pauses autoplay cleanly. Keyboard <code>ArrowLeft</code> / <code>ArrowRight</code> adapt automatically in <code>dir="rtl"</code> mode.</p>
+    <p class="small"><code>@container (max-width: 760px)</code> adjusts stage height and card width proportionally to the parent container.</p>
+  </section>
+</div>
+
+<section class="card section">
+  <div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div>
+  <pre id="snippet"></pre>
+</section>
+
+<section class="card section">
+  <h2>API &amp; standards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Surface</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td>Elements</td><td><code>ui-carousel</code> and child <code>ui-carousel-slide</code> items (<code>spatial-glass-ui/carousel</code>).</td></tr>
+        <tr><td>Attributes / properties</td><td><code>index</code> (zero-based), <code>size</code> (<code>sm</code>, <code>md</code>, <code>lg</code>), <code>loop</code>, <code>autoplay</code>, <code>interval</code>, <code>speed</code>, <code>label</code>.</td></tr>
+        <tr><td>Methods &amp; events</td><td><code>goTo(index)</code>, <code>next()</code>, <code>prev()</code>; emits bubbling composed <code>ui-carousel-change</code> with <code>{ index, previousIndex, total }</code>.</td></tr>
+        <tr><td>Keyboard &amp; ARIA</td><td><code>role="region"</code> / <code>aria-roledescription="carousel"</code>; slides get <code>role="group"</code> / <code>aria-roledescription="slide"</code>; <code>ArrowLeft</code> / <code>ArrowRight</code> (RTL-aware), <code>Home</code>, <code>End</code>.</td></tr>
+        <tr><td>Styling &amp; parts</td><td>Inherits <code>--ui-primary</code>, <code>--ui-carousel-height</code>, <code>--ui-carousel-card-width</code>, <code>--ui-carousel-radius</code>, <code>--ui-motion-speed</code>. Parts: <code>root</code>, <code>stage</code>, <code>slide</code>, <code>prev</code>, <code>next</code>, <code>scrubber</code>, <code>scrub-lens</code>.</td></tr>
+        <tr><td>Engineering</td><td>Lazy shared stylesheets with fallback, <code>delegatesFocus</code>, property upgrades, <code>ElementInternals</code> states (<code>autoplay</code>, <code>dragging</code>), SSR-safe base class, <code>@container</code> responsiveness, reduced motion, and on-demand WebGL cleanup.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<script type="module">
+customElements.whenDefined('ui-carousel').then(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const carousel = $('playground');
+  const params = new URLSearchParams(location.search);
+  $('theme').value = params.get('theme') === 'dark' ? 'dark' : 'light';
+  if (['0.4', '0.8', '1.2'].includes(params.get('speed'))) $('speed').value = params.get('speed');
+
+  const colors = {
+    teal: ['#0d7a73', '#38e0ce'],
+    vermilion: ['#d94414', '#ff7a45'],
+    cobalt: ['#1b4dff', '#6e9bff'],
+    jade: ['#0f7b4b', '#34d399']
+  };
+
+  function palette() {
+    if ($('palette').value === 'iris') root.style.removeProperty('--ui-primary');
+    else root.style.setProperty('--ui-primary', colors[$('palette').value][root.dataset.theme === 'dark' ? 1 : 0]);
+  }
+
+  function theme() {
+    root.dataset.theme = $('theme').value;
+    palette();
+  }
+  theme();
+
+  $('theme').addEventListener('change', theme);
+  $('palette').addEventListener('change', palette);
+  new MutationObserver(() => {
+    if ($('theme').value !== root.dataset.theme) {
+      $('theme').value = root.dataset.theme;
+      palette();
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  root.style.setProperty('--ui-motion-speed', $('speed').value);
+  $('speed').addEventListener('change', () => root.style.setProperty('--ui-motion-speed', $('speed').value));
+  $('grid').addEventListener('change', e => root.classList.toggle('grid', e.target.checked));
+
+  function syncSnippet() {
+    const attrs = [
+      `size="${carousel.size}"`,
+      `index="${carousel.index}"`,
+      carousel.loop ? 'loop' : '',
+      carousel.autoplay ? 'autoplay' : '',
+      carousel.interval !== 4500 ? `interval="${carousel.interval}"` : ''
+    ].filter(Boolean).join(' ');
+
+    $('snippet').textContent = `import 'spatial-glass-ui/carousel';\n\n<ui-carousel ${attrs} label="Highlights">\n  <ui-carousel-slide>Slide 1</ui-carousel-slide>\n  <ui-carousel-slide>Slide 2</ui-carousel-slide>\n  <ui-carousel-slide>Slide 3</ui-carousel-slide>\n</ui-carousel>`;
+  }
+
+  $('size').addEventListener('change', e => {
+    carousel.size = e.target.value;
+    syncSnippet();
+  });
+
+  $('loop').addEventListener('change', e => {
+    carousel.loop = e.target.checked;
+    syncSnippet();
+  });
+
+  $('autoplay').addEventListener('change', e => {
+    carousel.autoplay = e.target.checked;
+    syncSnippet();
+  });
+
+  $('interval').addEventListener('change', e => {
+    carousel.interval = e.target.value;
+    syncSnippet();
+  });
+
+  $('prev-slide').addEventListener('click', () => carousel.prev());
+  $('next-slide').addEventListener('click', () => carousel.next());
+  $('jump-2').addEventListener('click', () => carousel.goTo(2));
+
+  carousel.addEventListener('ui-carousel-change', e => {
+    $('events').textContent = JSON.stringify({ event: 'ui-carousel-change', ...e.detail }, null, 2);
+    $('carousel-status').textContent = `Slide ${e.detail.index + 1} of ${e.detail.total}`;
+    syncSnippet();
+  });
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Select the example to copy';
+    }
+  });
+
+  syncSnippet();
+});
+</script>
+</body>
+</html>

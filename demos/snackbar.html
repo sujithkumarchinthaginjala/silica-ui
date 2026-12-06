@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Telemetry Snackbar — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select,input[type="text"] { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select,input[type="text"] { margin-left:6px; } input[type="text"] { min-width:220px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 120px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .size-row { margin:20px 0; } .size-row>span { display:block; margin-bottom:8px; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px 110px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
+@media(forced-colors:active) { .card,button,select,input { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- snackbar-module -->
+<script type="module" src="../src/components/ui-snackbar.js"></script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Optical Snackbar</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+
+<main>
+<div class="eyebrow">Telemetry &amp; feedback</div>
+<h1>Quiet confirmation, anchored.</h1>
+<p class="intro">A monolithic split-chassis bottom snackbar with Mechanical Shutter Replace, 1.5px decay filament, Three.js hover specular glass, and the library’s Iris Blue and Sapphire palette.</p>
+
+<section class="card">
+  <h2>Snackbar dock playground</h2>
+  <p class="small">Single-slot bottom telemetry bar with in-place shutter replacement and Escape dismissal.</p>
+  <div class="controls config">
+    <label>Variant<select id="variant"><option value="info">Info</option><option value="success">Success</option><option value="warning">Warning</option><option value="error">Error</option></select></label>
+    <label>Position<select id="position"><option value="bottom-center">Bottom center</option><option value="bottom-left">Bottom left</option></select></label>
+    <label>Size<select id="size"><option value="sm">Small (38px)</option><option value="md" selected>Medium (46px)</option><option value="lg">Large (54px)</option></select></label>
+    <label>Duration<select id="duration"><option value="5000" selected>5000 ms</option><option value="3000">3000 ms</option><option value="0">Persistent (0)</option></select></label>
+    <label>Message<input id="message" type="text" value="Archived 3 workspace threads"></label>
+  </div>
+  <div class="actions">
+    <button id="show-snack" type="button" class="primary">Show snackbar</button>
+    <button id="replace-snack" type="button">Replace in-place</button>
+    <button id="dismiss-snack" type="button">Dismiss</button>
+  </div>
+  <p id="snack-status" class="small" role="status">Snackbar idle</p>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Event inspector</h2>
+    <pre id="events" aria-live="polite">Trigger the snackbar to inspect ui-snackbar-open, ui-snackbar-replace, and ui-snackbar-dismiss.</pre>
+  </section>
+  <section class="card">
+    <h2>When to use Snackbar</h2>
+    <p>Use <strong>&lt;ui-snackbar&gt;</strong> for brief, single-slot status confirmations at the bottom edge with smooth in-place shutter replacement.</p>
+    <p class="small">Use <strong>&lt;ui-toast&gt;</strong> when multiple notifications can stack or when an async task morphs from pending to resolved.</p>
+  </section>
+</div>
+
+<section class="card section">
+  <h2>Shared sizing</h2>
+  <p class="small">Snackbar chassis use 38 / 46 / 54px minimum heights from the shared control scale.</p>
+  <div id="sizes">
+    <div class="size-row"><span class="small">SM (38px)</span><ui-snackbar inline open size="sm" duration="0" message="Snapshot saved"></ui-snackbar></div>
+    <div class="size-row"><span class="small">MD (46px — default)</span><ui-snackbar inline open size="md" duration="0" variant="success" message="Canary deployment verified"></ui-snackbar></div>
+    <div class="size-row"><span class="small">LG (54px)</span><ui-snackbar inline open size="lg" duration="0" variant="warning" message="Rate limit approaching threshold"></ui-snackbar></div>
+  </div>
+</section>
+
+<section class="card section">
+  <div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div>
+  <pre id="snippet"></pre>
+</section>
+
+<section class="card section">
+  <h2>API &amp; standards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Surface</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td>Element &amp; facade</td><td><code>ui-snackbar</code> custom element and programmatic <code>Snackbar</code> export (<code>spatial-glass-ui/snackbar</code>).</td></tr>
+        <tr><td>Attributes / properties</td><td><code>position</code> (<code>bottom-center</code>, <code>bottom-left</code>), <code>variant</code> (<code>info</code>, <code>success</code>, <code>warning</code>, <code>error</code>), <code>size</code> (<code>sm</code>, <code>md</code>, <code>lg</code>), <code>message</code>, <code>duration</code>, <code>open</code>, <code>inline</code>.</td></tr>
+        <tr><td>Methods &amp; facade</td><td><code>snackbar.show({ message, variant, duration, size })</code>, <code>snackbar.dismiss()</code>; <code>Snackbar.configure()</code>, <code>Snackbar.show()</code>, <code>Snackbar.dismiss()</code>.</td></tr>
+        <tr><td>Events</td><td><code>ui-snackbar-open</code>, <code>ui-snackbar-replace</code>, <code>ui-snackbar-dismiss</code>. All bubble and cross shadow boundaries.</td></tr>
+        <tr><td>Keyboard &amp; ARIA</td><td><code>role="status"</code> / <code>aria-live="polite"</code> (or <code>role="alert"</code> / <code>assertive</code> for <code>error</code>). Hover or focus pauses the timer. <code>Escape</code> dismisses an open snackbar.</td></tr>
+        <tr><td>Styling</td><td>Inherits <code>--ui-primary</code>, <code>--ui-success</code>, <code>--ui-warning</code>, <code>--ui-danger</code>, <code>--ui-font-sans</code>, <code>--ui-motion-speed</code>, and shared <code>--ui-control-*</code> tokens. Parts: <code>chassis</code>, <code>left</code>, <code>filament</code>, <code>message</code>, <code>right</code>, <code>close</code>, <code>timer</code>.</td></tr>
+        <tr><td>Engineering</td><td>Lazy shared stylesheets with fallback, <code>delegatesFocus</code>, property upgrades, <code>ElementInternals</code> states (<code>:state(open)</code>, <code>:state(paused)</code>), CEM annotations, reduced motion, forced colors, and on-demand WebGL cleanup.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">Viewport-docked notifications are telemetry overlays rather than form controls or trigger-anchored popovers. Live-region screen-reader and cross-browser checks remain open before claiming WCAG conformance.</p>
+</section>
+</main>
+
+<ui-snackbar id="playground" position="bottom-center" size="md"></ui-snackbar>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const params = new URLSearchParams(location.search);
+$('theme').value = params.get('theme') === 'dark' ? 'dark' : 'light';
+if (['0.4', '0.8', '1.2'].includes(params.get('speed'))) $('speed').value = params.get('speed');
+
+const colors = {
+  teal: ['#0d7a73', '#38e0ce'],
+  vermilion: ['#d94414', '#ff7a45'],
+  cobalt: ['#1b4dff', '#6e9bff'],
+  jade: ['#0f7b4b', '#34d399']
+};
+
+function palette() {
+  if ($('palette').value === 'iris') root.style.removeProperty('--ui-primary');
+  else root.style.setProperty('--ui-primary', colors[$('palette').value][root.dataset.theme === 'dark' ? 1 : 0]);
+}
+
+function theme() {
+  root.dataset.theme = $('theme').value;
+  palette();
+}
+theme();
+
+$('theme').addEventListener('change', theme);
+$('palette').addEventListener('change', palette);
+new MutationObserver(() => {
+  if ($('theme').value !== root.dataset.theme) {
+    $('theme').value = root.dataset.theme;
+    palette();
+  }
+}).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+root.style.setProperty('--ui-motion-speed', $('speed').value);
+$('speed').addEventListener('change', () => root.style.setProperty('--ui-motion-speed', $('speed').value));
+$('grid').addEventListener('change', event => root.classList.toggle('grid', event.target.checked));
+
+customElements.whenDefined('ui-snackbar').then(() => {
+  const snackbar = $('playground');
+  const replaceSamples = [
+    ['Rollback guard armed across 14 regions', 'info'],
+    ['Release checksum verified and signed', 'success'],
+    ['Edge cache warm-up delayed in eu-west', 'warning'],
+    ['Artifact signature mismatch detected', 'error']
+  ];
+  let replaceIdx = 0;
+
+  function syncSnippet() {
+    $('snippet').textContent =
+`import { Snackbar } from 'spatial-glass-ui/snackbar';
+
+Snackbar.configure({ position: '${$('position').value}', size: '${$('size').value}' });
+Snackbar.show({
+  message: ${JSON.stringify($('message').value)},
+  variant: '${$('variant').value}',
+  duration: ${Number($('duration').value)}
+});`;
+  }
+
+  for (const id of ['variant', 'position', 'size', 'duration', 'message']) {
+    $(id).addEventListener('input', syncSnippet);
+    $(id).addEventListener('change', () => {
+      snackbar.position = $('position').value;
+      snackbar.size = $('size').value;
+      syncSnippet();
+    });
+  }
+
+  $('show-snack').addEventListener('click', () => {
+    snackbar.position = $('position').value;
+    snackbar.size = $('size').value;
+    snackbar.show({
+      message: $('message').value || 'Workspace updated',
+      variant: $('variant').value,
+      duration: Number($('duration').value),
+      size: $('size').value
+    });
+  });
+
+  $('replace-snack').addEventListener('click', () => {
+    const [msg, variant] = replaceSamples[replaceIdx % replaceSamples.length];
+    replaceIdx++;
+    $('message').value = msg;
+    $('variant').value = variant;
+    snackbar.position = $('position').value;
+    snackbar.size = $('size').value;
+    snackbar.show({
+      message: msg,
+      variant,
+      duration: Number($('duration').value),
+      size: $('size').value
+    });
+    syncSnippet();
+  });
+
+  $('dismiss-snack').addEventListener('click', () => snackbar.dismiss('button'));
+
+  for (const eventName of ['ui-snackbar-open', 'ui-snackbar-replace', 'ui-snackbar-dismiss']) {
+    snackbar.addEventListener(eventName, event => {
+      $('events').textContent = JSON.stringify({ event: eventName, ...event.detail }, null, 2);
+      $('snack-status').textContent = eventName === 'ui-snackbar-dismiss'
+        ? `Dismissed (${event.detail.reason})`
+        : `Active (${event.detail.variant}): ${event.detail.message}`;
+    });
+  }
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Select the example to copy';
+    }
+  });
+
+  syncSnippet();
+});
+</script>
+</body></html>

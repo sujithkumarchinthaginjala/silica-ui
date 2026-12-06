@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morphing Optical Glass Modal — Spatial Glass UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
+button,select,input[type="email"] { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+.modal-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.modal-list { display:grid; gap:10px; margin-top:14px; }
+.modal-option { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; }
+.field-stack { display:grid; gap:10px; margin-top:14px; }
+.field-stack input { width:100%; }
+pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
+@media(max-width:720px) { main { padding:32px 18px 90px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
+@media(forced-colors:active) { .card,button,select,input { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+</style>
+<!-- modal-module -->
+<script type="module" src="../src/components/ui-modal.js"></script>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true"></div>
+<header><span class="brand">Spatial / Morphing Glass Modal</span><div class="controls">
+<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
+
+<main>
+<div class="eyebrow">Top-layer dialogs</div>
+<h1>Origin morph, fluid height.</h1>
+<p class="intro">Native Top-Layer <code>&lt;dialog&gt;</code> modals with 1:1 trigger-to-surface geometry morphing, multi-view fluid height transitions, pull-to-rewind dismissal, and in-layer Fresnel WebGL highlights.</p>
+
+<section class="card">
+  <h2>Modal playground</h2>
+  <p class="small">Open from a trigger button to morph from its exact geometry, switch views to morph height, or drag the top handle to rewind.</p>
+  <div class="controls config">
+    <label>Size<select id="size"><option value="sm">Small (390px)</option><option value="md" selected>Medium (480px)</option><option value="lg">Large (660px)</option></select></label>
+    <label>Placement<select id="placement"><option value="center" selected>Centered dialog</option><option value="sheet">Right floating sheet</option></select></label>
+    <label>Tone<select id="tone"><option value="">Default</option><option value="success">Success</option><option value="warning">Warning</option><option value="danger">Danger</option></select></label>
+    <label><input type="checkbox" id="persistent"> Persistent (blocks Esc &amp; backdrop)</label>
+  </div>
+  <div class="actions">
+    <button id="open-morph" type="button" class="primary">Open from trigger morph</button>
+    <button id="open-programmatic" type="button">Open programmatically</button>
+    <button id="open-sheet" type="button">Open as side sheet</button>
+  </div>
+  <p id="modal-status" class="small" role="status">Modal closed</p>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Event inspector</h2>
+    <pre id="events" aria-live="polite">Open, switch views, or close the modal to inspect ui-modal-open, ui-modal-view, ui-modal-blocked, and ui-modal-close.</pre>
+  </section>
+  <section class="card">
+    <h2>Interactions</h2>
+    <p><strong>1:1 Origin Morph:</strong> Pass any clickable trigger to <code>modal.show(triggerEl)</code>; closing smoothly rewinds back into that element and restores focus.</p>
+    <p class="small"><strong>Multi-View Height:</strong> Add <code>&lt;ui-modal-view name="..."&gt;</code> panels and decorate triggers with <code>data-modal-view="..."</code> or <code>data-modal-close="..."</code>.</p>
+  </section>
+</div>
+
+<section class="card section">
+  <div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div>
+  <pre id="snippet"></pre>
+</section>
+
+<section class="card section">
+  <h2>API &amp; standards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Surface</th><th>Contract</th></tr></thead>
+      <tbody>
+        <tr><td>Elements</td><td><code>ui-modal</code> and declarative sub-panel <code>ui-modal-view</code> (<code>spatial-glass-ui/modal</code>).</td></tr>
+        <tr><td>Attributes / properties</td><td><code>open</code>, <code>size</code> (<code>sm</code>, <code>md</code>, <code>lg</code>), <code>placement</code> (<code>center</code>, <code>sheet</code>), <code>tone</code> (<code>success</code>, <code>warning</code>, <code>danger</code>), <code>view</code>, <code>persistent</code>, <code>speed</code>.</td></tr>
+        <tr><td>Methods &amp; declarative triggers</td><td><code>modal.show(sourceEl?)</code>, <code>modal.close(reason?)</code>, <code>modal.setView(name)</code>; light-DOM <code>[data-modal-view]</code> and <code>[data-modal-close]</code> delegation.</td></tr>
+        <tr><td>Events</td><td><code>ui-modal-open</code>, <code>ui-modal-view</code>, <code>ui-modal-close</code>, <code>ui-modal-blocked</code>. All bubble and cross shadow boundaries.</td></tr>
+        <tr><td>Top-Layer &amp; WebGL</td><td>Renders inside native Top-Layer <code>&lt;dialog&gt;</code> with an in-layer <code>SpatialGlassEngine</code> WebGL context that starts on open and disposes completely when closed.</td></tr>
+        <tr><td>Engineering</td><td>Lazy shared stylesheets with fallback, <code>delegatesFocus</code>, property upgrades, <code>ElementInternals</code> states (<code>open</code>, <code>persistent</code>, <code>dragging</code>), SSR-safe base class, reduced motion, and forced colors.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<ui-modal id="playground" size="md" placement="center" view="menu">
+  <ui-modal-view name="menu">
+    <div class="eyebrow">Workspace security</div>
+    <h2>Manage release access</h2>
+    <p>Choose an action below to see fluid multi-view optical glass height morphing.</p>
+    <div class="modal-list">
+      <button type="button" class="modal-option" data-modal-view="invite">
+        <span>Invite collaborator</span>
+        <span class="small">Expand form view →</span>
+      </button>
+      <button type="button" class="modal-option" data-modal-view="confirm">
+        <span>Revoke staging token</span>
+        <span class="small">Compact confirm →</span>
+      </button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="primary" data-modal-close="done">Done</button>
+    </div>
+  </ui-modal-view>
+
+  <ui-modal-view name="invite">
+    <div class="eyebrow">Team invitation</div>
+    <h2>Add workspace member</h2>
+    <p>Send a scoped production release role invite. The modal height morphs fluidly to accommodate taller forms.</p>
+    <div class="field-stack">
+      <label>Collaborator email
+        <input type="email" placeholder="alex@atlas.dev" autocomplete="off">
+      </label>
+      <label>Role scope
+        <select>
+          <option>Release Reviewer</option>
+          <option>Environment Admin</option>
+        </select>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button type="button" data-modal-view="menu">← Back</button>
+      <button type="button" class="primary" data-modal-close="invited">Send invite</button>
+    </div>
+  </ui-modal-view>
+
+  <ui-modal-view name="confirm">
+    <div class="eyebrow">Confirmation</div>
+    <h2>Revoke staging token?</h2>
+    <p>Active CLI deploys using this token will stop immediately.</p>
+    <div class="modal-actions">
+      <button type="button" data-modal-view="menu">← Back</button>
+      <button type="button" class="primary" data-modal-close="revoked">Confirm revoke</button>
+    </div>
+  </ui-modal-view>
+</ui-modal>
+
+<script type="module">
+customElements.whenDefined('ui-modal').then(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const modal = $('playground');
+  const params = new URLSearchParams(location.search);
+  $('theme').value = params.get('theme') === 'dark' ? 'dark' : 'light';
+  if (['0.4', '0.8', '1.2'].includes(params.get('speed'))) $('speed').value = params.get('speed');
+
+  const colors = {
+    teal: ['#0d7a73', '#38e0ce'],
+    vermilion: ['#d94414', '#ff7a45'],
+    cobalt: ['#1b4dff', '#6e9bff'],
+    jade: ['#0f7b4b', '#34d399']
+  };
+
+  function palette() {
+    if ($('palette').value === 'iris') root.style.removeProperty('--ui-primary');
+    else root.style.setProperty('--ui-primary', colors[$('palette').value][root.dataset.theme === 'dark' ? 1 : 0]);
+  }
+
+  function theme() {
+    root.dataset.theme = $('theme').value;
+    palette();
+  }
+  theme();
+
+  $('theme').addEventListener('change', theme);
+  $('palette').addEventListener('change', palette);
+  new MutationObserver(() => {
+    if ($('theme').value !== root.dataset.theme) {
+      $('theme').value = root.dataset.theme;
+      palette();
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  root.style.setProperty('--ui-motion-speed', $('speed').value);
+  $('speed').addEventListener('change', () => root.style.setProperty('--ui-motion-speed', $('speed').value));
+  $('grid').addEventListener('change', e => root.classList.toggle('grid', e.target.checked));
+
+  function syncSnippet() {
+    const attrs = [
+      `size="${modal.size}"`,
+      `placement="${modal.placement}"`,
+      modal.tone ? `tone="${modal.tone}"` : '',
+      modal.persistent ? 'persistent' : '',
+      `view="${modal.view || 'menu'}"`
+    ].filter(Boolean).join(' ');
+
+    $('snippet').textContent = `import 'spatial-glass-ui/modal';\n\n<ui-modal id="access-modal" ${attrs}>\n  <ui-modal-view name="menu">\n    <h2>Manage Access</h2>\n    <button data-modal-view="invite">Invite Collaborator</button>\n    <button data-modal-close="done">Done</button>\n  </ui-modal-view>\n</ui-modal>\n\nmodal.show(triggerButton);`;
+  }
+
+  for (const prop of ['size', 'placement', 'tone']) {
+    $(prop).addEventListener('change', e => {
+      modal[prop] = e.target.value;
+      syncSnippet();
+    });
+  }
+
+  $('persistent').addEventListener('change', e => {
+    modal.persistent = e.target.checked;
+    syncSnippet();
+  });
+
+  $('open-morph').addEventListener('click', e => {
+    modal.placement = $('placement').value;
+    modal.view = 'menu';
+    modal.show(e.currentTarget);
+  });
+
+  $('open-programmatic').addEventListener('click', () => {
+    modal.placement = $('placement').value;
+    modal.view = 'menu';
+    modal.show();
+  });
+
+  $('open-sheet').addEventListener('click', e => {
+    modal.placement = 'sheet';
+    $('placement').value = 'sheet';
+    modal.view = 'menu';
+    modal.show(e.currentTarget);
+    syncSnippet();
+  });
+
+  for (const eventName of ['ui-modal-open', 'ui-modal-view', 'ui-modal-close', 'ui-modal-blocked']) {
+    modal.addEventListener(eventName, e => {
+      $('events').textContent = JSON.stringify({ event: eventName, ...e.detail }, null, 2);
+      if (eventName === 'ui-modal-open') $('modal-status').textContent = `Modal open (${e.detail.placement})`;
+      if (eventName === 'ui-modal-view') $('modal-status').textContent = `Active view: ${e.detail.view}`;
+      if (eventName === 'ui-modal-close') $('modal-status').textContent = `Modal closed (${e.detail.reason})`;
+      if (eventName === 'ui-modal-blocked') $('modal-status').textContent = `Dismiss blocked by persistent mode (${e.detail.trigger})`;
+      syncSnippet();
+    });
+  }
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Select the example to copy';
+    }
+  });
+
+  syncSnippet();
+});
+</script>
+</body>
+</html>
