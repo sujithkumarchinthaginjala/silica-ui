@@ -69,3 +69,21 @@ Import `spatial-glass-ui/snackbar` (or `src/components/ui-snackbar.js`), which r
 Import `spatial-glass-ui/toast` (or `src/components/ui-toast.js`), which registers `ui-toast` and `ui-toast-stack` and exports the `Toast` programmatic facade.
 
 `ui-toast` and `ui-toast-stack` manage stacked telemetry cards (`position`: `top-right`, `bottom-right`, `top-center`, `bottom-left`; `mode`: `deck`, `expanded`). `Toast.promise(asyncFn, { pending, resolved, error })` morphs a pending toast blade in-place via `toast.morph()`. Toast blades support swipe dismissal, `Escape` dismissal when focused, and emit `ui-toast-open`, `ui-toast-morph`, and `ui-toast-dismiss`.
+
+## Checkbox
+
+Import `spatial-glass-ui/checkbox` (or `src/components/ui-checkbox.js`), which registers `ui-checkbox` and exports `UiCheckbox`.
+
+`ui-checkbox` is form-associated (`static formAssociated = true`) and observes `name`, `value`, `label`, `badge`, `description`, `checked`, `indeterminate`, `disabled`, `required`, `variant` (`default`, `card`, or `.card` class), `size` (`sm`, `md`, `lg`), and `speed`. Exposes `validity`, `validationMessage`, `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `formResetCallback()`, and `formDisabledCallback()`, updates `:state(checked)`, `:state(indeterminate)`, `:state(disabled)`, and `:state(invalid)`, and emits `ui-checkbox-change` plus native bubbling `change`. Demo: `demos/checkbox.html`.
+
+## Radio & Radio Group
+
+Import `spatial-glass-ui/radio` (or `src/components/ui-radio.js`), which registers `ui-radio-group` and `ui-radio` and exports `UiRadioGroup` and `UiRadio`.
+
+`ui-radio-group` is form-associated (`static formAssociated = true`) and observes `name`, `value`, `label`, `hint`, `error`, `required`, `disabled`, `orientation` (`vertical`, `horizontal`), `size` (`sm`, `md`, `lg`), `variant` (`default`, `cards` / `.cards`), and `speed`. `<ui-radio>` supports `variant="default"|"card"` (or `.card`) and optional nested child `<ui-checkbox>` options (auto-unlocked while their parent radio is checked, locked and excluded from `FormData` when deselected; add `collapsible` to hide unselected children). Manages roving `tabindex`, RTL-aware arrow-key wraparound, `Home`/`End` selection, native `required` validation, and emits `ui-radio-change` plus `change`. Demo: `demos/radio.html`.
+
+## Toggle
+
+Import `spatial-glass-ui/toggle` (or `src/components/ui-toggle.js`), which registers `ui-toggle` and exports `UiToggle`.
+
+`ui-toggle` is form-associated (`static formAssociated = true`) and observes `checked`, `disabled`, `required`, `size` (`sm`, `md`, `lg`), `shape` (`capsule`, `rail`), `label-position` (`right`, `left`), `name`, `value`, `aria-label`, and `speed`. Supports click, keyboard `Space`/`Enter`, direct drag-to-toggle physics, chromatic refraction transit sweep on `getSpatialGlassEngine('surface')`, `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `:state(checked)`, `:state(disabled)`, `:state(dragging)`, `:state(invalid)`, and emits `ui-toggle-change` plus `change`. Demo: `demos/toggle.html`.

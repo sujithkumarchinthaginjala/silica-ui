@@ -25,6 +25,7 @@ import gsap from 'gsap';
 import { controlSizes } from './control-sizes.js';
 import { irisLight, irisDark } from './iris-palette.js';
 import {
+  HTMLElementBase,
   SPATIAL_GLSL_SDF,
   prefersReducedMotion,
   getSpatialGlassEngine
@@ -301,8 +302,7 @@ export function getGlassEngine() {
 // 2. <ui-button> Custom Element
 // ============================================================================
 
-const BUTTON_TEMPLATE = document.createElement('template');
-BUTTON_TEMPLATE.innerHTML = `
+const BUTTON_TEMPLATE_HTML = `
   <style>
     ${controlSizes}
     :host {
@@ -476,7 +476,16 @@ BUTTON_TEMPLATE.innerHTML = `
   </button>
 `;
 
-export class UiButton extends HTMLElement {
+let _buttonTemplate = null;
+function getButtonTemplate() {
+  if (!_buttonTemplate) {
+    _buttonTemplate = document.createElement('template');
+    _buttonTemplate.innerHTML = BUTTON_TEMPLATE_HTML;
+  }
+  return _buttonTemplate;
+}
+
+export class UiButton extends HTMLElementBase {
   static get observedAttributes() {
     return ['size', 'variant', 'loading', 'disabled', 'type'];
   }
@@ -484,14 +493,28 @@ export class UiButton extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    this.shadowRoot.appendChild(BUTTON_TEMPLATE.content.cloneNode(true));
+    this.shadowRoot.appendChild(getButtonTemplate().content.cloneNode(true));
     this._btn = this.shadowRoot.querySelector('button');
     this._entry = null;
     this._engine = null;
     this._bound = false;
   }
 
+  get size() { return this.getAttribute('size') || 'md'; }
+  set size(value) { this.setAttribute('size', String(value ?? 'md')); }
+  get variant() { return this.getAttribute('variant') || 'default'; }
+  set variant(value) { this.setAttribute('variant', String(value ?? 'default')); }
+  get type() { return this.getAttribute('type') || 'button'; }
+  set type(value) { this.setAttribute('type', String(value ?? 'button')); }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
+  get loading() { return this.hasAttribute('loading'); }
+  set loading(value) { this.toggleAttribute('loading', Boolean(value)); }
+
   connectedCallback() {
+    for (const prop of ['size', 'variant', 'type', 'disabled', 'loading']) {
+      if (Object.hasOwn(this, prop)) { const value = this[prop]; delete this[prop]; this[prop] = value; }
+    }
     this._engine = buttonGlass;
     const isAccent = this.getAttribute('variant') === 'accent';
     this._entry = buttonGlass.register(this._btn, isAccent);

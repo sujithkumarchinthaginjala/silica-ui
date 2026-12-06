@@ -3,13 +3,16 @@ const routes = new Map([
   ['button', 'Button'],
   ['card', 'Card'],
   ['carousel', 'Carousel'],
+  ['checkbox', 'Checkbox'],
   ['dropdown', 'Dropdown'],
   ['input', 'Input'],
   ['modal', 'Modal'],
+  ['radio', 'Radio'],
   ['tabs', 'Tabs'],
   ['stepper', 'Stepper'],
   ['snackbar', 'Snackbar'],
-  ['toast', 'Toast']
+  ['toast', 'Toast'],
+  ['toggle', 'Toggle']
 ]);
 
 const frame = document.querySelector('#demo');
@@ -26,7 +29,7 @@ function applySettings() {
     root.style.setProperty('--ui-motion-speed', speed.value);
   }
   const settings = new URLSearchParams({ theme: theme.value, speed: speed.value });
-  const mode = ['stepper', 'snackbar', 'toast', 'card', 'carousel', 'modal', 'accordion'].includes(current) ? 'demo' : 'docs';
+  const mode = ['stepper', 'snackbar', 'toast', 'card', 'carousel', 'modal', 'accordion', 'checkbox', 'radio', 'toggle'].includes(current) ? 'demo' : 'docs';
   standalone.href = `./demos/ui-${current}-${mode}.html?${settings}`;
 }
 

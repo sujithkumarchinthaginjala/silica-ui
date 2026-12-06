@@ -5,6 +5,7 @@ playwright-report/
 test-results/
 .vite/
 *.log
+*.tgz
 .env
 .env.*
 !.env.example

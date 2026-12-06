@@ -115,3 +115,19 @@ writeFileSync(new URL('../demos/ui-modal-demo.html',import.meta.url), modalDemo)
 const accordionSource = spatialGlass + '\n' + controlSizes + '\n' + stripCdnAndCoreImports(read('src/components/ui-accordion.js'));
 const accordionDemo = read('demos/accordion.html').replace('<script type="module" src="../src/components/ui-accordion.js"></script>', moduleTag(accordionSource));
 writeFileSync(new URL('../demos/ui-accordion-demo.html',import.meta.url), accordionDemo);
+
+const checkboxBody = stripCdnAndCoreImports(read('src/components/ui-checkbox.js'));
+const checkboxSource = spatialGlass + '\n' + controlSizes + '\n' + checkboxBody;
+const checkboxDemo = read('demos/checkbox.html').replace('<script type="module" src="../src/components/ui-checkbox.js"></script>', moduleTag(checkboxSource));
+writeFileSync(new URL('../demos/ui-checkbox-demo.html',import.meta.url), checkboxDemo);
+
+const radioSource = spatialGlass + '\n' + controlSizes + '\n' + checkboxBody + '\n' + stripCdnAndCoreImports(read('src/components/ui-radio.js'));
+const radioDemo = read('demos/radio.html')
+  .replace('<script type="module" src="../src/components/ui-checkbox.js"></script>\n  ', '')
+  .replace('<script type="module" src="../src/components/ui-checkbox.js"></script>', '')
+  .replace('<script type="module" src="../src/components/ui-radio.js"></script>', moduleTag(radioSource));
+writeFileSync(new URL('../demos/ui-radio-demo.html',import.meta.url), radioDemo);
+
+const toggleSource = spatialGlass + '\n' + controlSizes + '\n' + stripCdnAndCoreImports(read('src/components/ui-toggle.js'));
+const toggleDemo = read('demos/toggle.html').replace('<script type="module" src="../src/components/ui-toggle.js"></script>', moduleTag(toggleSource));
+writeFileSync(new URL('../demos/ui-toggle-demo.html',import.meta.url), toggleDemo);

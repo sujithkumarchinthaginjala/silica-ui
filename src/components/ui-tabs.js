@@ -45,6 +45,7 @@ import gsap from 'gsap';
 import { controlSizes } from './control-sizes.js';
 import { irisLight, irisDark } from './iris-palette.js';
 import {
+  HTMLElementBase,
   SPATIAL_GLSL_SDF,
   prefersReducedMotion,
   getSpatialGlassEngine
@@ -230,7 +231,7 @@ export function getTabsGlassEngine() {
 // 2. <ui-tab-panel> Light-DOM Panel Container
 // ============================================================================
 
-export class UiTabPanel extends HTMLElement {
+export class UiTabPanel extends HTMLElementBase {
   connectedCallback() {
     this.setAttribute('role', 'tabpanel');
   }
@@ -240,8 +241,7 @@ export class UiTabPanel extends HTMLElement {
 // 3. <ui-tabs> Custom Element (Optical Liquid-Crystal Lens + GSAP Motion)
 // ============================================================================
 
-const TABS_TEMPLATE = document.createElement('template');
-TABS_TEMPLATE.innerHTML = `
+const TABS_TEMPLATE_HTML = `
   <style>
     ${controlSizes}
     :host {
@@ -530,7 +530,16 @@ TABS_TEMPLATE.innerHTML = `
   </div>
 `;
 
-export class UiTabs extends HTMLElement {
+let _tabsTemplate = null;
+function getTabsTemplate() {
+  if (!_tabsTemplate) {
+    _tabsTemplate = document.createElement('template');
+    _tabsTemplate.innerHTML = TABS_TEMPLATE_HTML;
+  }
+  return _tabsTemplate;
+}
+
+export class UiTabs extends HTMLElementBase {
   static get observedAttributes() {
     return ['value', 'size', 'orientation', 'speed'];
   }
@@ -538,7 +547,7 @@ export class UiTabs extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    this.shadowRoot.appendChild(TABS_TEMPLATE.content.cloneNode(true));
+    this.shadowRoot.appendChild(getTabsTemplate().content.cloneNode(true));
 
     this._tablist = this.shadowRoot.querySelector('.tablist');
     this._lens = this.shadowRoot.querySelector('.lens');

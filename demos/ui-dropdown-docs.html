@@ -1083,8 +1083,7 @@ export function getDropdownGlassEngine() {
 // 2. <ui-dropdown> Custom Element
 // ============================================================================
 
-const DROPDOWN_TEMPLATE = document.createElement('template');
-DROPDOWN_TEMPLATE.innerHTML = `
+const DROPDOWN_TEMPLATE_HTML = `
   <style>
     ${controlSizes}
     :host {
@@ -1507,7 +1506,16 @@ DROPDOWN_TEMPLATE.innerHTML = `
   <div class="source-slot"><slot></slot></div>
 `;
 
-export class UiDropdown extends HTMLElement {
+let _dropdownTemplate = null;
+function getDropdownTemplate() {
+  if (!_dropdownTemplate) {
+    _dropdownTemplate = document.createElement('template');
+    _dropdownTemplate.innerHTML = DROPDOWN_TEMPLATE_HTML;
+  }
+  return _dropdownTemplate;
+}
+
+export class UiDropdown extends HTMLElementBase {
   static get observedAttributes() {
     return ['size', 'variant', 'placeholder', 'value', 'disabled', 'speed', 'fill-direction', 'stamp'];
   }
@@ -1515,7 +1523,7 @@ export class UiDropdown extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    this.shadowRoot.appendChild(DROPDOWN_TEMPLATE.content.cloneNode(true));
+    this.shadowRoot.appendChild(getDropdownTemplate().content.cloneNode(true));
 
     this._trigger = this.shadowRoot.querySelector('.trigger');
     this._labelEl = this.shadowRoot.querySelector('.trigger-label');
@@ -1552,7 +1560,25 @@ export class UiDropdown extends HTMLElement {
     }
   }
 
+  get size() { return this.getAttribute('size') || 'md'; }
+  set size(value) { this.setAttribute('size', String(value ?? 'md')); }
+  get variant() { return this.getAttribute('variant') || 'default'; }
+  set variant(value) { this.setAttribute('variant', String(value ?? 'default')); }
+  get placeholder() { return this.getAttribute('placeholder') || ''; }
+  set placeholder(value) { this.setAttribute('placeholder', String(value ?? '')); }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
+  get speed() { return this.getAttribute('speed') || ''; }
+  set speed(value) { if (value == null) this.removeAttribute('speed'); else this.setAttribute('speed', String(value)); }
+  get fillDirection() { return this.getAttribute('fill-direction') || 'vertical'; }
+  set fillDirection(value) { this.setAttribute('fill-direction', String(value ?? 'vertical')); }
+  get stamp() { return this.getAttribute('stamp') || 'on'; }
+  set stamp(value) { this.setAttribute('stamp', String(value ?? 'on')); }
+
   connectedCallback() {
+    for (const prop of ['value', 'size', 'variant', 'placeholder', 'disabled', 'speed', 'fillDirection', 'stamp']) {
+      if (Object.hasOwn(this, prop)) { const value = this[prop]; delete this[prop]; this[prop] = value; }
+    }
     this._engine = dropdownGlass;
     const isAccent = this.getAttribute('variant') === 'accent';
 

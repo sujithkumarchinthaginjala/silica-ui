@@ -90,6 +90,7 @@ import gsap from 'gsap';
 import { controlSizes } from './control-sizes.js';
 import { irisLight, irisDark } from './iris-palette.js';
 import {
+  HTMLElementBase,
   SPATIAL_GLSL_SDF,
   prefersReducedMotion,
   getSpatialGlassEngine
@@ -376,8 +377,7 @@ const ICONS = {
 // 3. <ui-input> Custom Element Template & Class
 // ============================================================================
 
-const INPUT_TEMPLATE = document.createElement('template');
-INPUT_TEMPLATE.innerHTML = `
+const INPUT_TEMPLATE_HTML = `
   <style>
     ${controlSizes}
     :host {
@@ -1281,7 +1281,16 @@ INPUT_TEMPLATE.innerHTML = `
   </div>
 `;
 
-export class UiInput extends HTMLElement {
+let _inputTemplate = null;
+function getInputTemplate() {
+  if (!_inputTemplate) {
+    _inputTemplate = document.createElement('template');
+    _inputTemplate.innerHTML = INPUT_TEMPLATE_HTML;
+  }
+  return _inputTemplate;
+}
+
+export class UiInput extends HTMLElementBase {
   static formAssociated = true;
 
   static get observedAttributes() {
@@ -1304,7 +1313,7 @@ export class UiInput extends HTMLElement {
     this._formDisabled = false;
     this._pendingValue = undefined;
     this.attachShadow({ mode: 'open' });
-    this.shadowRoot.appendChild(INPUT_TEMPLATE.content.cloneNode(true));
+    this.shadowRoot.appendChild(getInputTemplate().content.cloneNode(true));
 
     this._shell = this.shadowRoot.querySelector('.input-shell');
     this._labelText = this.shadowRoot.querySelector('.label-text');
