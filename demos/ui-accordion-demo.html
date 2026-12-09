@@ -1,18 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Optical Split-Deck &amp; Flush Accordion — Spatial Glass UI</title>
 <link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme:light; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#202b41; --muted:#647084; --line:#b0bacb66; --paper:#f3f5f8; --glass:#ffffff66; }
-:root[data-theme="dark"] { color-scheme:dark; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
+:root { color-scheme:dark; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
 * { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
-.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#3949cc0b,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
+.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#ffffff0a,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
 header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
-button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #648dff; outline-offset:4px; }
-main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#3949cc; } [data-theme="dark"] .eyebrow { color:#648dff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
-.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#3949cc; border-color:#3949cc55; background:#3949cc0a; } [data-theme="dark"] .primary { color:#648dff; border-color:#648dff66; background:#648dff0a; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
+button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #ffffff; outline-offset:4px; }
+main { max-width:1120px; padding:52px 40px 100px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#ffffff; } [data-theme="dark"] .eyebrow { color:#ffffff; } .intro { max-width:640px; font-size:16px; margin-bottom:32px; }
+.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:24px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .primary { color:#ffffff; border-color:#ffffff44; background:#ffffff0f; } [data-theme="dark"] .primary { color:#ffffff; border-color:#ffffff44; background:#ffffff0f; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
 .size-row { margin:20px 0; } .size-row>span { display:block; margin-bottom:8px; }
 pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:110px; } #snippet { max-height:370px; overflow:auto; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
 @media(max-width:720px) { main { padding:32px 18px 90px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
@@ -37,7 +36,7 @@ import gsap from 'https://esm.sh/gsap@3.12.5';
 // 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
 // ============================================================================
 
-export const HTMLElementBase = globalThis.HTMLElement ?? class {};
+export const HTMLElementBase = globalThis.HTMLElement ?? class { };
 export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
 
 export const prefersReducedMotion = () =>
@@ -113,56 +112,35 @@ export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => 
 
 export const SPATIAL_GLASS_TOKENS = /* css */ `
   :host {
+    color-scheme: dark;
     --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
     --_glass-blur: blur(20px) saturate(175%);
 
-    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --c-primary: var(--ui-primary, oklch(1 0 0));
     --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
     --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
 
-    --g-text: oklch(0.185 0.020 260);
-    --g-muted: oklch(0.47 0.015 256);
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.78) 0%,
-      oklch(0.968 0.004 250 / 0.66) 55%,
-      oklch(0.946 0.006 250 / 0.72) 100%
-    );
-    --g-border: oklch(0.185 0.020 260 / 0.13);
-    --g-divider: oklch(0.185 0.020 260 / 0.10);
-    --g-recess: oklch(0.185 0.020 260 / 0.045);
-    --g-shadow:
-      inset 0 1.5px 1px oklch(1 0 0 / 0.96),
-      inset 0 -1.5px 4px oklch(0.185 0.020 260 / 0.05),
-      0 2px 6px oklch(0.185 0.020 260 / 0.07),
-      0 12px 28px -8px oklch(0.185 0.020 260 / 0.16);
-    --g-shadow-hover:
-      inset 0 1.5px 1.5px oklch(1 0 0 / 0.98),
-      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
-    --g-hover: oklch(0.185 0.020 260 / 0.06);
-  }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
     --g-text: oklch(0.95 0.005 260);
     --g-muted: oklch(0.65 0.012 260);
     --g-bg: linear-gradient(
-      180deg,
-      oklch(0.21 0.008 260 / 0.78) 0%,
-      oklch(0.15 0.008 260 / 0.68) 55%,
-      oklch(0.17 0.008 260 / 0.74) 100%
+      145deg,
+      oklch(0.22 0.010 265 / 0.80) 0%,
+      oklch(0.14 0.008 265 / 0.72) 55%,
+      oklch(0.18 0.012 268 / 0.78) 100%
     );
     --g-border: oklch(1 0 0 / 0.14);
     --g-divider: oklch(1 0 0 / 0.11);
     --g-recess: oklch(1 0 0 / 0.045);
     --g-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.24),
+      inset 1.25px 1.25px 1px oklch(0.98 0.01 265 / 0.36),
+      inset -1.5px -1.5px 14px rgba(122, 110, 255, 0.30),
       inset 0 -1px 0 oklch(0 0 0 / 0.42),
       0 4px 10px oklch(0 0 0 / 0.36),
       0 14px 34px -8px oklch(0 0 0 / 0.68);
     --g-shadow-hover:
-      inset 0 1px 0 oklch(1 0 0 / 0.22),
+      inset 1.5px 1.5px 1.5px oklch(1 0 0 / 0.48),
+      inset 0 2px 10px rgba(255, 255, 255, 0.06),
+      inset -2px -2px 18px rgba(132, 118, 255, 0.42),
       0 16px 34px -12px oklch(0 0 0 / 0.76);
     --g-hover: oklch(1 0 0 / 0.085);
   }
@@ -181,6 +159,107 @@ export const SPATIAL_GLSL_SDF = /* glsl */ `
     float cr = min(r, min(b.x, b.y));
     vec2 q = abs(p) - b + vec2(cr);
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+
+  // Diagonal Dark-Theme Glass Contour Glow:
+  // Crisp white specular rim + soft misty inner halo on Top-Left,
+  // Chromatic iris-violet/periwinkle glow + bright rim on Bottom-Right.
+  vec4 spatialContourGlow(
+    vec2 px,
+    vec2 resolution,
+    float radius,
+    float isDark,
+    float hover,
+    vec3 accent
+  ) {
+    vec2 halfSize = resolution * 0.5;
+    vec2 centered = px - halfSize;
+    float d = sdRoundedBox(centered, halfSize, radius);
+    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (mask <= 0.001) return vec4(0.0);
+
+    float minDim = max(min(resolution.x, resolution.y), 1.0);
+    float sharpRim = smoothstep(-2.0 - hover * 0.55, -0.16, d);
+    float haloWidth = clamp(minDim * (0.28 + hover * 0.12), 7.0, 36.0);
+    float innerNorm = clamp(1.0 + d / haloWidth, 0.0, 1.0);
+    float innerHalo = pow(innerNorm, mix(2.8, 2.35, hover)) * (1.0 - smoothstep(-0.4, 0.75, d));
+
+    // Top-left and bottom-right corner arc weighting (GL Y-up: TL=(0,H), BR=(W,0))
+    float cornerSpan = clamp(minDim * (0.78 + hover * 0.14), 20.0, 170.0);
+    vec2 tlPos = vec2(px.x, resolution.y - px.y) / cornerSpan;
+    vec2 brPos = vec2(resolution.x - px.x, px.y) / cornerSpan;
+    float tlArc = exp(-dot(tlPos, tlPos) * mix(1.55, 1.32, hover));
+    float brArc = exp(-dot(brPos, brPos) * mix(1.45, 1.25, hover));
+
+    vec2 edgeDir = normalize(centered / max(halfSize, vec2(1.0)) + vec2(1e-5));
+    float tlAlign = pow(clamp(dot(edgeDir, normalize(vec2(-1.0, 1.0))), 0.0, 1.0), 1.5);
+    float brAlign = pow(clamp(dot(edgeDir, normalize(vec2(1.0, -1.0))), 0.0, 1.0), 1.5);
+
+    float tlWeight = clamp(max(tlArc, tlAlign * mix(0.34, 0.44, hover)), 0.0, 1.0);
+    float brWeight = clamp(max(brArc, brAlign * mix(0.36, 0.46, hover)), 0.0, 1.0);
+
+    // Fixed Optical Contour Palette matching Obsidian Slab reference:
+    // TL: crisp icy white rim + silvery-white inner mist
+    vec3 tlRimCol = vec3(1.0, 1.0, 1.0);
+    vec3 tlMistCol = vec3(0.88, 0.93, 1.0);
+
+    // BR: bright lavender-white core + chromatic periwinkle/iris-violet bloom
+    vec3 irisCore = vec3(0.56, 0.50, 1.0);
+    vec3 irisOuter = vec3(0.42, 0.40, 0.98);
+    vec3 brRimCol = mix(vec3(0.96, 0.94, 1.0), irisCore, 0.40);
+    vec3 brMistCol = mix(irisCore, irisOuter, 0.45);
+
+    float rimGain = 1.0 + hover * 0.32;
+    float mistGain = 1.0 + hover * 0.62;
+    float totalDiagonal = max(tlWeight + brWeight, 0.001);
+    float brMix = brWeight / totalDiagonal;
+
+    vec3 rimCol = mix(tlRimCol, brRimCol, brMix);
+    vec3 mistCol = mix(tlMistCol, brMistCol, brMix);
+
+    float rimAlpha = sharpRim * (0.04 + tlWeight * 0.84 + brWeight * 0.80 + hover * 0.06) * rimGain;
+    float mistAlpha = innerHalo * (tlWeight * 0.25 + brWeight * 0.36) * mistGain;
+
+    // Subtle interior glass illumination wash when hovered
+    float surfaceIllum = hover * 0.065 * (0.28 + 0.72 * max(tlWeight, brWeight * 0.90)) * (1.0 - smoothstep(-0.4, 0.75, d));
+    vec3 surfaceCol = mix(vec3(0.94, 0.97, 1.0), irisCore, brMix * 0.42);
+
+    float sumAlpha = rimAlpha + mistAlpha + surfaceIllum;
+    float totalAlpha = clamp(sumAlpha, 0.0, mix(0.90, 0.94, hover)) * mask;
+    vec3 outCol = (
+      rimCol * rimAlpha +
+      mistCol * mistAlpha +
+      surfaceCol * surfaceIllum
+    ) / max(sumAlpha, 0.001);
+    return vec4(outCol, totalAlpha);
+  }
+`;
+
+export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uRadius;
+  uniform float uIsDark;
+  uniform float uHover;
+  uniform float uOpacity;
+  uniform vec3 uAccent;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+    vec4 contour = spatialContourGlow(
+      vUv * uResolution,
+      uResolution,
+      uRadius,
+      1.0,
+      uHover,
+      uAccent
+    );
+    if (contour.a <= 0.002) discard;
+    gl_FragColor = vec4(contour.rgb, contour.a * uOpacity);
   }
 `;
 
@@ -201,11 +280,14 @@ export class SpatialGlassEngine {
     this.renderer = null;
     this.camera = null;
     this.geometry = null;
+    this._contourScene = null;
+    this._contourMaterial = null;
+    this._contourUniforms = null;
     this.entries = new Set();
     this.available = false;
     this.rafId = null;
     this._syncPending = false;
-    this.isDark = false;
+    this.isDark = true;
     this.themeObserver = null;
     this._ro = null;
 
@@ -259,11 +341,30 @@ export class SpatialGlassEngine {
       renderer.setSize(window.innerWidth, window.innerHeight, false);
       renderer.setClearColor(0x000000, 0);
       renderer.setScissorTest(true);
+      renderer.autoClear = false;
 
       this.canvas = canvas;
       this.renderer = renderer;
       this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       this.geometry = new THREE.PlaneGeometry(2, 2);
+      this._contourUniforms = {
+        uResolution: { value: new THREE.Vector2(160, 44) },
+        uRadius: { value: 11 },
+        uIsDark: { value: this.isDark ? 1.0 : 0.0 },
+        uHover: { value: 0.0 },
+        uOpacity: { value: 1.0 },
+        uAccent: { value: new THREE.Vector3(1.0, 1.0, 1.0) }
+      };
+      this._contourMaterial = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        uniforms: this._contourUniforms,
+        vertexShader: SPATIAL_VERTEX_SHADER,
+        fragmentShader: SPATIAL_CONTOUR_FRAGMENT_SHADER
+      });
+      this._contourScene = new THREE.Scene();
+      this._contourScene.add(new THREE.Mesh(this.geometry, this._contourMaterial));
       this.available = true;
 
       if (typeof ResizeObserver !== 'undefined') {
@@ -288,18 +389,8 @@ export class SpatialGlassEngine {
 
   _syncTheme() {
     if (!isBrowser) return;
-    const root = document.documentElement;
-    const explicit = root.getAttribute('data-theme');
-    if (explicit === 'dark' || root.classList.contains('dark')) {
-      this.isDark = true;
-    } else if (explicit === 'light') {
-      this.isDark = false;
-    } else {
-      this.isDark =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    const darkVal = this.isDark ? 1.0 : 0.0;
+    this.isDark = true;
+    const darkVal = 1.0;
     for (const entry of this.entries) {
       entry.color = '';
       const u = entry.material.uniforms;
@@ -328,6 +419,7 @@ export class SpatialGlassEngine {
       minSize = 2,
       accentProps = DEFAULT_ACCENT_PROPS,
       defaultAccent,
+      contourGlow = true,
       onBeforeRender = null
     } = config;
 
@@ -340,7 +432,7 @@ export class SpatialGlassEngine {
       uRadius: { value: defaultRadius },
       uIsDark: { value: this.isDark ? 1.0 : 0.0 },
       uOpacity: { value: 1.0 },
-      uAccent: { value: new THREE.Vector3(0.224, 0.286, 0.8) }
+      uAccent: { value: new THREE.Vector3(1.0, 1.0, 1.0) }
     };
 
     const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
@@ -368,11 +460,36 @@ export class SpatialGlassEngine {
       minSize,
       accentProps,
       defaultAccent,
+      contourGlow,
       onBeforeRender,
       color: '',
-      rgb: [0.224, 0.286, 0.8],
-      tweenTargets: new Set()
+      rgb: [1.0, 1.0, 1.0],
+      hoverFallback: mergedUniforms.uHover ? null : { value: 0.0 },
+      tweenTargets: new Set(),
+      cleanupHover: null
     };
+
+    if (entry.hoverFallback) {
+      const targetEl = element;
+      const isElDisabled = () =>
+        targetEl.hasAttribute('disabled') ||
+        targetEl.getAttribute('aria-disabled') === 'true' ||
+        host?.hasAttribute('disabled');
+      const onEnter = () => {
+        if (isElDisabled() || prefersReducedMotion()) return;
+        this.animate(entry, entry.hoverFallback, { value: 1.0, duration: 0.28, ease: 'power2.out' });
+      };
+      const onLeave = () => {
+        if (prefersReducedMotion()) return;
+        this.animate(entry, entry.hoverFallback, { value: 0.0, duration: 0.34, ease: 'power2.out' });
+      };
+      targetEl.addEventListener('pointerenter', onEnter);
+      targetEl.addEventListener('pointerleave', onLeave);
+      entry.cleanupHover = () => {
+        targetEl.removeEventListener('pointerenter', onEnter);
+        targetEl.removeEventListener('pointerleave', onLeave);
+      };
+    }
 
     this.entries.add(entry);
     this._ro?.observe(element);
@@ -390,6 +507,7 @@ export class SpatialGlassEngine {
       if (target) gsap.killTweensOf(target);
     }
     this._ro?.unobserve(entry.el);
+    entry.cleanupHover?.();
     entry.material.dispose();
     this.entries.delete(entry);
 
@@ -448,6 +566,12 @@ export class SpatialGlassEngine {
       window.removeEventListener('resize', this._onResize);
       window.removeEventListener('scroll', this.schedule, true);
     }
+    if (this._contourMaterial) {
+      this._contourMaterial.dispose();
+      this._contourMaterial = null;
+      this._contourScene = null;
+      this._contourUniforms = null;
+    }
     if (this.geometry) {
       this.geometry.dispose();
       this.geometry = null;
@@ -479,7 +603,7 @@ export class SpatialGlassEngine {
       accentCss =
         getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
         entry.defaultAccent ||
-        (this.isDark ? 'oklch(0.668762 0.174564 266.802)' : 'oklch(0.479254 0.201039 271.0724)');
+        'oklch(1 0 0)';
     }
     if (entry.color !== accentCss) {
       entry.color = accentCss;
@@ -549,6 +673,17 @@ export class SpatialGlassEngine {
       this.renderer.setViewport(x, y, w, h);
       this.renderer.setScissor(x, y, w, h);
       this.renderer.render(entry.scene, this.camera);
+
+      if (entry.contourGlow && this._contourScene && this._contourUniforms && Math.min(rect.width, rect.height) >= 14) {
+        const cu = this._contourUniforms;
+        cu.uResolution.value.set(rect.width, rect.height);
+        cu.uRadius.value = radius;
+        cu.uIsDark.value = 1.0;
+        cu.uHover.value = u.uHover ? u.uHover.value : (entry.hoverFallback ? entry.hoverFallback.value : 0.0);
+        cu.uOpacity.value = domOpacity;
+        cu.uAccent.value.set(r, g, b);
+        this.renderer.render(this._contourScene, this.camera);
+      }
     }
   }
 }
@@ -667,7 +802,7 @@ const ACCORDION_FRAGMENT_SHADER = /* glsl */ `
 
     float stateBoost = mix(0.68, 1.18, uOpen);
 
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
     float tintAmt = clamp(
       uOpen * 0.30 +
       sweepLight * 0.34 +
@@ -678,28 +813,15 @@ const ACCORDION_FRAGMENT_SHADER = /* glsl */ `
     );
     vec3 col = mix(baseCol, uAccent, tintAmt);
 
-    float alpha = 0.0;
-    if (uIsDark > 0.5) {
-      alpha = (
-        edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
-        innerBevel * (0.06 * topMask + 0.02 * bottomMask)
-      ) * stateBoost +
-        ptrRim * 0.42 +
-        ptrCaustic * 0.42 +
-        sweepLight * 0.32 +
-        edgeRim * uSweep * 0.26 +
-        edgeRim * uOpen * 0.18;
-    } else {
-      alpha = (
-        edgeRim * (0.52 * topMask + 0.12 * bottomMask) +
-        innerBevel * (0.11 * topMask + 0.03 * bottomMask)
-      ) * stateBoost +
-        ptrRim * 0.48 +
-        ptrCaustic * 0.52 +
-        sweepLight * 0.46 +
-        edgeRim * uSweep * 0.30 +
-        edgeRim * uOpen * 0.20;
-    }
+    float alpha = (
+      edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
+      innerBevel * (0.06 * topMask + 0.02 * bottomMask)
+    ) * stateBoost +
+      ptrRim * 0.42 +
+      ptrCaustic * 0.42 +
+      sweepLight * 0.32 +
+      edgeRim * uSweep * 0.26 +
+      edgeRim * uOpen * 0.18;
 
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.90) * mask * uOpacity);
   }
@@ -820,37 +942,11 @@ const ITEM_CSS = /* css */ `
     --a-pad-x: var(--ui-accordion-pad-x, var(--_acc-pad-x, 18px));
     --a-title-size: var(--ui-accordion-title-size, var(--_acc-title-size, 0.9rem));
 
-    --a-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --a-primary: var(--ui-primary, oklch(1 0 0));
     --a-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--a-primary) 12%, transparent));
     --a-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--a-primary) 34%, transparent));
 
-    /* Light Mode Optical Glass Tokens */
-    --g-text: oklch(0.185 0.020 260);
-    --g-muted: oklch(0.48 0.016 256);
-    --g-border: oklch(0.185 0.020 260 / 0.11);
-    --g-divider: oklch(0.185 0.020 260 / 0.09);
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.72) 0%,
-      oklch(0.974 0.004 250 / 0.56) 100%
-    );
-    --g-bg-open: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.92) 0%,
-      oklch(0.978 0.004 250 / 0.78) 100%
-    );
-    --g-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.92),
-      0 2px 10px -4px oklch(0.185 0.020 260 / 0.07);
-    --g-shadow-open:
-      inset 0 1.5px 0 oklch(1 0 0 / 1),
-      0 14px 32px -14px oklch(0.185 0.020 260 / 0.16),
-      0 3px 8px -3px oklch(0.185 0.020 260 / 0.06);
-  }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --a-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    /* Dark Obsidian Optical Glass Tokens */
     --g-text: oklch(0.95 0.005 260);
     --g-muted: oklch(0.64 0.013 260);
     --g-border: oklch(1 0 0 / 0.11);
@@ -1537,27 +1633,9 @@ const ACCORDION_CSS = /* css */ `
     --_acc-pad-x: var(--ui-accordion-pad-x, 18px);
     --_acc-title-size: var(--ui-accordion-title-size, var(--_ui-font-size));
 
-    --_acc-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --_acc-primary: var(--ui-primary, oklch(1 0 0));
     --_acc-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--_acc-primary) 12%, transparent));
 
-    --g-flush-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.78) 0%,
-      oklch(0.972 0.004 250 / 0.64) 100%
-    );
-    --g-flush-border: oklch(0.185 0.020 260 / 0.11);
-    --g-flush-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.94),
-      0 10px 28px -12px oklch(0.185 0.020 260 / 0.12);
-  }
-
-  :host([size="sm"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 14px); }
-  :host([size="md"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 18px); }
-  :host([size="lg"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 22px); }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --_acc-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
     --g-flush-bg: linear-gradient(
       180deg,
       oklch(0.18 0.008 260 / 0.76) 0%,
@@ -1568,6 +1646,10 @@ const ACCORDION_CSS = /* css */ `
       inset 0 1px 0 oklch(1 0 0 / 0.14),
       0 14px 34px -12px oklch(0 0 0 / 0.65);
   }
+
+  :host([size="sm"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 14px); }
+  :host([size="md"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 18px); }
+  :host([size="lg"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 22px); }
 
   .stack {
     position: relative;
@@ -1910,9 +1992,9 @@ if (isBrowser && 'customElements' in window) {
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
 <header><span class="brand">Spatial / Optical Accordion</span><div class="controls">
-<label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Theme<select id="theme"><option value="dark" selected>Dark</option></select></label>
 <label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
-<label>Accent<select id="palette"><option value="iris">Iris / Sapphire</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
+<label>Accent<select id="palette"><option value="iris">Crystal White</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
 <label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
 
 <main>

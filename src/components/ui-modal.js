@@ -83,25 +83,15 @@ const MODAL_FRAGMENT_SHADER = /* glsl */ `
     float band = exp(-pow((vUv.x + slant - uSweepPos) * 4.6, 2.0));
     float sweepLight = band * uSweep;
 
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
     vec3 col = mix(baseCol, uAccent, clamp(sweepLight * 0.36 + ptrRim * 0.28, 0.0, 0.75));
 
-    float alpha = 0.0;
-    if (uIsDark > 0.5) {
-      alpha =
-        edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
-        innerBevel * (0.06 * topMask + 0.02 * bottomMask) +
-        ptrRim * 0.42 +
-        ptrCaustic * 0.40 +
-        sweepLight * 0.24;
-    } else {
-      alpha =
-        edgeRim * (0.56 * topMask + 0.14 * bottomMask) +
-        innerBevel * (0.11 * topMask + 0.03 * bottomMask) +
-        ptrRim * 0.48 +
-        ptrCaustic * 0.48 +
-        sweepLight * 0.36;
-    }
+    float alpha =
+      edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
+      innerBevel * (0.06 * topMask + 0.02 * bottomMask) +
+      ptrRim * 0.42 +
+      ptrCaustic * 0.40 +
+      sweepLight * 0.24;
 
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.90) * mask * uOpacity);
   }
@@ -243,50 +233,11 @@ const MODAL_CSS = /* css */ `
     --m-radius: var(--ui-modal-radius, 20px);
     --m-w: 480px;
 
-    --m-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --m-primary: var(--ui-primary, oklch(1 0 0));
     --m-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--m-primary) 12%, transparent));
     --m-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--m-primary) 34%, transparent));
 
-    /* Light Mode Optical Glass Tokens */
-    --g-text: oklch(0.185 0.020 260);
-    --g-muted: oklch(0.48 0.016 256);
-    --g-border: oklch(0.185 0.020 260 / 0.12);
-    --g-hover: oklch(0.185 0.020 260 / 0.06);
-    --g-handle: oklch(0.185 0.020 260 / 0.16);
-    --g-backdrop: oklch(0.16 0.015 260 / 0.22);
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.94) 0%,
-      oklch(0.972 0.004 250 / 0.84) 100%
-    );
-    --g-shadow:
-      inset 0 1.5px 0 oklch(1 0 0 / 0.98),
-      0 24px 60px -18px oklch(0.185 0.020 260 / 0.24),
-      0 6px 18px -6px oklch(0.185 0.020 260 / 0.10);
-  }
-
-  :host([size="sm"]) { --m-w: 390px; --m-radius: 18px; }
-  :host([size="md"]) { --m-w: 480px; --m-radius: 20px; }
-  :host([size="lg"]) { --m-w: 660px; --m-radius: 22px; }
-
-  :host([tone="danger"]) {
-    --m-tone: var(--ui-danger, oklch(0.58 0.21 25));
-    --m-tone-ring: var(--ui-danger-ring, color-mix(in oklch, var(--m-tone) 36%, transparent));
-  }
-
-  :host([tone="warning"]) {
-    --m-tone: var(--ui-warning, oklch(0.68 0.16 68));
-    --m-tone-ring: var(--ui-warning-ring, color-mix(in oklch, var(--m-tone) 38%, transparent));
-  }
-
-  :host([tone="success"]) {
-    --m-tone: var(--ui-success, oklch(0.56 0.15 152));
-    --m-tone-ring: var(--ui-success-ring, color-mix(in oklch, var(--m-tone) 34%, transparent));
-  }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --m-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    /* Dark Obsidian Optical Glass Tokens */
     --g-text: oklch(0.95 0.005 260);
     --g-muted: oklch(0.64 0.013 260);
     --g-border: oklch(1 0 0 / 0.13);
@@ -304,19 +255,23 @@ const MODAL_CSS = /* css */ `
       0 6px 20px -4px oklch(0 0 0 / 0.55);
   }
 
-  :host-context([data-theme="dark"]):host([tone="success"]),
-  :host-context(.dark):host([tone="success"]) {
-    --m-tone: var(--ui-success, oklch(0.75 0.15 158));
-  }
+  :host([size="sm"]) { --m-w: 390px; --m-radius: 18px; }
+  :host([size="md"]) { --m-w: 480px; --m-radius: 20px; }
+  :host([size="lg"]) { --m-w: 660px; --m-radius: 22px; }
 
-  :host-context([data-theme="dark"]):host([tone="warning"]),
-  :host-context(.dark):host([tone="warning"]) {
-    --m-tone: var(--ui-warning, oklch(0.80 0.16 78));
-  }
-
-  :host-context([data-theme="dark"]):host([tone="danger"]),
-  :host-context(.dark):host([tone="danger"]) {
+  :host([tone="danger"]) {
     --m-tone: var(--ui-danger, oklch(0.70 0.19 25));
+    --m-tone-ring: var(--ui-danger-ring, color-mix(in oklch, var(--m-tone) 36%, transparent));
+  }
+
+  :host([tone="warning"]) {
+    --m-tone: var(--ui-warning, oklch(0.80 0.16 78));
+    --m-tone-ring: var(--ui-warning-ring, color-mix(in oklch, var(--m-tone) 38%, transparent));
+  }
+
+  :host([tone="success"]) {
+    --m-tone: var(--ui-success, oklch(0.75 0.15 158));
+    --m-tone-ring: var(--ui-success-ring, color-mix(in oklch, var(--m-tone) 34%, transparent));
   }
 
   *, *::before, *::after {

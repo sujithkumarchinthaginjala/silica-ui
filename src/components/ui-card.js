@@ -88,30 +88,18 @@ const CARD_FRAGMENT_SHADER = /* glsl */ `
     float isAccent = step(2.5, uVariant);
     float intensity = mix(1.0, 1.24, isElevated) * mix(1.0, 0.52, isRecessed);
 
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
     float tintMix = clamp(uSelected * 0.42 + isAccent * 0.36 + sweepLight * 0.28 + ptrRim * 0.25, 0.0, 0.75);
     vec3 col = mix(baseCol, uAccent, tintMix);
 
-    float alpha = 0.0;
-    if (uIsDark > 0.5) {
-      alpha = (
-        edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
-        innerBevel * (0.06 * topMask + 0.02 * bottomMask)
-      ) * intensity +
-        ptrRim * 0.44 +
-        ptrCaustic * 0.52 +
-        sweepLight * 0.24 +
-        edgeRim * uSelected * 0.26;
-    } else {
-      alpha = (
-        edgeRim * (0.52 * topMask + 0.12 * bottomMask) +
-        innerBevel * (0.11 * topMask + 0.03 * bottomMask)
-      ) * intensity +
-        ptrRim * 0.52 +
-        ptrCaustic * 0.65 +
-        sweepLight * 0.38 +
-        edgeRim * uSelected * 0.28;
-    }
+    float alpha = (
+      edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
+      innerBevel * (0.06 * topMask + 0.02 * bottomMask)
+    ) * intensity +
+      ptrRim * 0.44 +
+      ptrCaustic * 0.52 +
+      sweepLight * 0.24 +
+      edgeRim * uSelected * 0.26;
 
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.88) * mask * uOpacity);
   }
@@ -244,96 +232,11 @@ const CARD_CSS = /* css */ `
     --c-radius: var(--ui-card-radius, 14px);
     --c-pad: 20px;
 
-    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
-    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 11%, transparent));
+    --c-primary: var(--ui-primary, oklch(1 0 0));
+    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
     --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
 
-    /* Light Mode Optical Glass Tokens */
-    --g-text: oklch(0.185 0.020 260);
-    --g-border: oklch(0.185 0.020 260 / 0.12);
-    --g-divider: oklch(0.185 0.020 260 / 0.09);
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.78) 0%,
-      oklch(0.972 0.004 250 / 0.64) 100%
-    );
-    --g-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.94),
-      0 4px 16px -6px oklch(0.185 0.020 260 / 0.09);
-    --g-shadow-hover:
-      inset 0 1px 0 oklch(1 0 0 / 0.98),
-      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
-  }
-
-  :host([padding="none"]) { --c-pad: 0px; }
-  :host([padding="sm"])   { --c-pad: 16px; }
-  :host([padding="md"])   { --c-pad: 20px; }
-  :host([padding="lg"])   { --c-pad: 24px; }
-
-  /* Elevated Variant (Light) */
-  :host([variant="elevated"]) {
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.90) 0%,
-      oklch(0.98 0.003 250 / 0.78) 100%
-    );
-    --g-shadow:
-      inset 0 1.5px 0 oklch(1 0 0 / 1),
-      0 10px 26px -10px oklch(0.185 0.020 260 / 0.14),
-      0 2px 6px oklch(0.185 0.020 260 / 0.05);
-  }
-
-  /* Recessed Variant (Light) */
-  :host([variant="recessed"]) {
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(0.935 0.006 250 / 0.56) 0%,
-      oklch(0.96 0.004 250 / 0.44) 100%
-    );
-    --g-shadow:
-      inset 0 1.5px 5px oklch(0.185 0.020 260 / 0.07),
-      inset 0 -1px 0 oklch(1 0 0 / 0.85);
-  }
-
-  /* Accent Variant (Light) */
-  :host([variant="accent"]) {
-    --g-border: var(--c-primary-ring);
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.82) 0%,
-      var(--c-primary-soft) 100%
-    );
-  }
-
-  /* Semantic Tones */
-  :host([tone="primary"]) {
-    --c-tone: var(--c-primary);
-    --c-tone-ring: var(--c-primary-ring);
-  }
-
-  :host([tone="success"]) {
-    --c-tone: var(--ui-success, oklch(0.56 0.15 152));
-    --c-tone-ring: var(--ui-success-ring, color-mix(in oklch, var(--c-tone) 34%, transparent));
-  }
-
-  :host([tone="warning"]) {
-    --c-tone: var(--ui-warning, oklch(0.68 0.16 68));
-    --c-tone-ring: var(--ui-warning-ring, color-mix(in oklch, var(--c-tone) 38%, transparent));
-  }
-
-  :host([tone="danger"]) {
-    --c-tone: var(--ui-danger, oklch(0.58 0.21 25));
-    --c-tone-ring: var(--ui-danger-ring, color-mix(in oklch, var(--c-tone) 36%, transparent));
-  }
-
-  :host([tone]) .card-shell {
-    border-color: var(--c-tone-ring, var(--g-border));
-  }
-
-  /* Dark Mode Optical Glass Tokens */
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    /* Dark Obsidian Optical Glass Tokens */
     --g-text: oklch(0.95 0.005 260);
     --g-border: oklch(1 0 0 / 0.12);
     --g-divider: oklch(1 0 0 / 0.09);
@@ -350,23 +253,12 @@ const CARD_CSS = /* css */ `
       0 16px 34px -12px oklch(0 0 0 / 0.76);
   }
 
-  :host-context([data-theme="dark"]):host([tone="success"]),
-  :host-context(.dark):host([tone="success"]) {
-    --c-tone: var(--ui-success, oklch(0.75 0.15 158));
-  }
+  :host([padding="none"]) { --c-pad: 0px; }
+  :host([padding="sm"])   { --c-pad: 16px; }
+  :host([padding="md"])   { --c-pad: 20px; }
+  :host([padding="lg"])   { --c-pad: 24px; }
 
-  :host-context([data-theme="dark"]):host([tone="warning"]),
-  :host-context(.dark):host([tone="warning"]) {
-    --c-tone: var(--ui-warning, oklch(0.80 0.16 78));
-  }
-
-  :host-context([data-theme="dark"]):host([tone="danger"]),
-  :host-context(.dark):host([tone="danger"]) {
-    --c-tone: var(--ui-danger, oklch(0.70 0.19 25));
-  }
-
-  :host-context([data-theme="dark"]):host([variant="elevated"]),
-  :host-context(.dark):host([variant="elevated"]) {
+  :host([variant="elevated"]) {
     --g-bg: linear-gradient(
       180deg,
       oklch(0.22 0.01 260 / 0.80) 0%,
@@ -377,8 +269,7 @@ const CARD_CSS = /* css */ `
       0 14px 32px -10px oklch(0 0 0 / 0.72);
   }
 
-  :host-context([data-theme="dark"]):host([variant="recessed"]),
-  :host-context(.dark):host([variant="recessed"]) {
+  :host([variant="recessed"]) {
     --g-bg: linear-gradient(
       180deg,
       oklch(0.10 0.006 260 / 0.62) 0%,
@@ -389,14 +280,38 @@ const CARD_CSS = /* css */ `
       inset 0 -1px 0 oklch(1 0 0 / 0.06);
   }
 
-  :host-context([data-theme="dark"]):host([variant="accent"]),
-  :host-context(.dark):host([variant="accent"]) {
+  :host([variant="accent"]) {
     --g-border: var(--c-primary-ring);
     --g-bg: linear-gradient(
       180deg,
       oklch(0.19 0.01 260 / 0.78) 0%,
       var(--c-primary-soft) 100%
     );
+  }
+
+  /* Semantic Tones */
+  :host([tone="primary"]) {
+    --c-tone: var(--c-primary);
+    --c-tone-ring: var(--c-primary-ring);
+  }
+
+  :host([tone="success"]) {
+    --c-tone: var(--ui-success, oklch(0.75 0.15 158));
+    --c-tone-ring: var(--ui-success-ring, color-mix(in oklch, var(--c-tone) 34%, transparent));
+  }
+
+  :host([tone="warning"]) {
+    --c-tone: var(--ui-warning, oklch(0.80 0.16 78));
+    --c-tone-ring: var(--ui-warning-ring, color-mix(in oklch, var(--c-tone) 38%, transparent));
+  }
+
+  :host([tone="danger"]) {
+    --c-tone: var(--ui-danger, oklch(0.70 0.19 25));
+    --c-tone-ring: var(--ui-danger-ring, color-mix(in oklch, var(--c-tone) 36%, transparent));
+  }
+
+  :host([tone]) .card-shell {
+    border-color: var(--c-tone-ring, var(--g-border));
   }
 
   *, *::before, *::after {

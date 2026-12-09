@@ -1,8 +1,7 @@
-:root { --page: #f3f5f8; --line: color-mix(in srgb, currentColor 18%, transparent); }
+:root { color-scheme: dark; --page: #0a0a0c; --line: color-mix(in srgb, currentColor 18%, transparent); }
 .swatches { display:inline-flex; align-items:center; gap:.35rem; }
 .swatches button { width:1.5rem; height:1.5rem; padding:0; border-radius:50%; background:var(--sample); border:3px solid var(--page); cursor:pointer; }
 .swatches button[aria-pressed=true] { outline:1px solid currentColor; }
-:root[data-theme='dark'] { --page: #0a0a0c; }
 body.ambient-bg { background: radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--studio-accent) 6%,transparent),transparent 42rem),var(--page); }
 .refraction-grid body { background-image: linear-gradient(var(--studio-line) 1px,transparent 1px),linear-gradient(90deg,var(--studio-line) 1px,transparent 1px); background-size: 28px 28px; }
 .showcase { max-width: 1040px; margin: auto; padding: clamp(1rem,4vw,2.5rem); }

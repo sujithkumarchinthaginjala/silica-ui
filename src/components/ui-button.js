@@ -143,50 +143,27 @@ const FRAGMENT_SHADER = /* glsl */ `
     float crestLight = max(litSlope, 0.0) * 0.85 + waveSpec * 1.45 + totalImpact * 0.65;
     float troughShade = max(-litSlope, 0.0) * 0.95;
 
-    vec3 col = vec3(0.0);
-    float outAlpha = 0.0;
+    // Dark Theme: studio gloss + luminous liquid crests + water-pond ripples
+    float glassAlpha =
+      edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
+      innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
+      glossCoat * 0.085 +
+      internalSheen * 0.07;
 
-    if (uIsDark > 0.5) {
-      // Dark Mode: studio gloss + luminous liquid crests + subtle chromatic edge
-      float glassAlpha =
-        edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
-        innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
-        glossCoat * 0.085 +
-        internalSheen * 0.07;
+    vec3 glassCol = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, uIsAccent * 0.35);
+    vec3 rippleCrestCol = mix(
+      vec3(0.92, 0.97, 1.0),
+      ${irisDark.glsl},
+      clamp(uIsAccent * 0.55 + waveEnergy * 0.25, 0.0, 1.0)
+    );
+    vec3 rippleTroughCol = vec3(0.01, 0.03, 0.08);
 
-      vec3 glassCol = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, uIsAccent * 0.35);
-      vec3 rippleCrestCol = mix(
-        vec3(0.92, 0.97, 1.0),
-        ${irisDark.glsl},
-        clamp(uIsAccent * 0.55 + waveEnergy * 0.25, 0.0, 1.0)
-      );
-      vec3 rippleTroughCol = vec3(0.01, 0.03, 0.08);
+    float cAmt = clamp(crestLight * 0.62, 0.0, 0.88);
+    float tAmt = clamp(troughShade * 0.42, 0.0, 0.55);
 
-      float cAmt = clamp(crestLight * 0.62, 0.0, 0.88);
-      float tAmt = clamp(troughShade * 0.42, 0.0, 0.55);
-
-      float totalW = glassAlpha + cAmt + tAmt + 0.0001;
-      col = (glassCol * glassAlpha + rippleCrestCol * cAmt + rippleTroughCol * tAmt) / totalW;
-      outAlpha = clamp(glassAlpha + cAmt + tAmt, 0.0, 0.92);
-    } else {
-      // Light Mode: high-clarity specular gloss + sculpted cool-slate troughs & crisp white crests
-      float glassAlpha =
-        edgeRim * (0.58 * topMask + 0.16 * bottomMask) +
-        innerBevel * (0.14 * topMask + 0.05 * bottomMask) +
-        glossCoat * 0.24 +
-        internalSheen * 0.14;
-
-      vec3 glassCol = vec3(1.0, 1.0, 1.0);
-      vec3 rippleCrestCol = vec3(1.0, 1.0, 1.0);
-      vec3 rippleTroughCol = mix(vec3(0.16, 0.24, 0.38), ${irisLight.glsl}, uIsAccent);
-
-      float cAmt = clamp(crestLight * 0.72, 0.0, 0.9);
-      float tAmt = clamp(troughShade * 0.34, 0.0, 0.48);
-
-      float totalW = glassAlpha + cAmt + tAmt + 0.0001;
-      col = (glassCol * glassAlpha + rippleCrestCol * cAmt + rippleTroughCol * tAmt) / totalW;
-      outAlpha = clamp(glassAlpha + cAmt + tAmt, 0.0, 0.92);
-    }
+    float totalW = glassAlpha + cAmt + tAmt + 0.0001;
+    vec3 col = (glassCol * glassAlpha + rippleCrestCol * cAmt + rippleTroughCol * tAmt) / totalW;
+    float outAlpha = clamp(glassAlpha + cAmt + tAmt, 0.0, 0.92);
 
     gl_FragColor = vec4(col, outAlpha * alphaMask);
   }
@@ -309,39 +286,7 @@ const BUTTON_TEMPLATE_HTML = `
       display: inline-block;
       --btn-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
 
-      /* Light Mode Optical Glass Tokens (Default) */
-      --g-text: #0f172a;
-      --g-bg: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.68) 0%,
-        rgba(241, 245, 249, 0.42) 48%,
-        rgba(226, 232, 240, 0.54) 100%
-      );
-      --g-border: rgba(15, 23, 42, 0.13);
-      --g-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -2px 5px rgba(15, 23, 42, 0.06),
-        0 1px 2px rgba(15, 23, 42, 0.06),
-        0 8px 18px -6px rgba(15, 23, 42, 0.12);
-      --g-shadow-hover:
-        inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
-        inset 0 -2px 6px rgba(15, 23, 42, 0.08),
-        0 2px 5px rgba(15, 23, 42, 0.08),
-        0 12px 24px -8px rgba(15, 23, 42, 0.16);
-
-      /* Accent Variant (Light) */
-      --g-accent-text: var(--ui-primary, ${irisLight.hex});
-      --g-accent-bg: linear-gradient(
-        180deg,
-        rgba(239, 246, 255, 0.78) 0%,
-        rgba(219, 234, 254, 0.48) 50%,
-        rgba(191, 219, 254, 0.58) 100%
-      );
-      --g-accent-border: var(--ui-primary-ring, rgba(${irisLight.rgb}, 0.28));
-    }
-
-    /* Dark Mode Optical Glass Tokens */
-    :host-context(html[data-theme="dark"]) {
+      /* Dark Obsidian Spatial Glass Tokens */
       --g-text: #f4f4f6;
       --g-bg: linear-gradient(
         180deg,
@@ -361,12 +306,12 @@ const BUTTON_TEMPLATE_HTML = `
         0 4px 10px rgba(0, 0, 0, 0.4),
         0 12px 26px -8px rgba(0, 0, 0, 0.65);
 
-      /* Accent Variant (Dark) */
+      /* Accent Variant */
       --g-accent-text: var(--ui-primary, ${irisDark.hex});
       --g-accent-bg: linear-gradient(
         180deg,
-        rgba(56, 189, 248, 0.18) 0%,
-        rgba(56, 189, 248, 0.08) 100%
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.07) 100%
       );
       --g-accent-border: var(--ui-primary-ring, rgba(${irisDark.rgb}, 0.32));
     }

@@ -32,7 +32,7 @@ const SNACKBAR_CSS = /* css */ `
     z-index: 1100;
     pointer-events: none;
     box-sizing: border-box;
-    --accent-color: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --accent-color: var(--ui-primary, oklch(1 0 0));
   }
 
   :host([inline]) {
@@ -54,11 +54,6 @@ const SNACKBAR_CSS = /* css */ `
   :host([position="bottom-left"]) {
     left: 20px;
     transform: none;
-  }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --accent-color: var(--ui-primary, oklch(0.668762 0.174564 266.802));
   }
 
   *, *::before, *::after {

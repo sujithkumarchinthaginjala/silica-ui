@@ -72,79 +72,75 @@ const FRAGMENT_SHADER = /* glsl */ `
     float sweepPos = mix(-0.25, 1.25, uSweep);
     float sweepBand = exp(-pow((sweepCoord - sweepPos) * 5.2, 2.0)) * sin(uSweep * 3.14159265);
 
-    // Base glass tint (Light vs Dark)
-    vec3 lightGlass = vec3(1.0, 1.0, 1.0);
-    vec3 darkGlass  = vec3(0.14, 0.16, 0.20);
-    vec3 baseCol = mix(lightGlass, darkGlass, uDark);
+    vec3 baseCol = vec3(0.14, 0.16, 0.20);
 
     // Accent chromatic rim scatter
     vec3 rimCol = mix(vec3(1.0), uAccent, 0.28);
     vec3 sweepCol = mix(vec3(1.0), uAccent, 0.35);
 
     vec3 col = baseCol;
-    col += rimCol * bevel * mix(0.24, 0.18, uDark);
-    col += vec3(1.0) * caustic * mix(0.45, 0.18, uDark);
-    col += sweepCol * sweepBand * mix(0.42, 0.32, uDark);
-    col = mix(col, rimCol, rimLine * mix(0.62, 0.48, uDark));
+    col += rimCol * bevel * 0.18;
+    col += vec3(1.0) * caustic * 0.18;
+    col += sweepCol * sweepBand * 0.32;
+    col = mix(col, rimCol, rimLine * 0.48);
 
-    float baseAlpha = mix(0.08, 0.12, uDark);
-    float finalAlpha = clamp((baseAlpha + bevel * 0.22 + rimLine * 0.38 + sweepBand * 0.26) * alphaMask * uOpacity, 0.0, 0.92);
+    float finalAlpha = clamp((0.12 + bevel * 0.22 + rimLine * 0.38 + sweepBand * 0.26) * alphaMask * uOpacity, 0.0, 0.92);
 
     gl_FragColor = vec4(col, finalAlpha);
   }
 `;
 
-  const stepperItems = new Map();
+const stepperItems = new Map();
 
-    const glassEngine = {
-      schedule() {
-        getSpatialGlassEngine('surface')?.schedule();
-      },
+const glassEngine = {
+  schedule() {
+    getSpatialGlassEngine('surface')?.schedule();
+  },
 
-        scheduleSync() {
-          getSpatialGlassEngine('surface')?.scheduleSync();
-        },
+  scheduleSync() {
+    getSpatialGlassEngine('surface')?.scheduleSync();
+  },
 
-    register(id, element, host) {
-      if (stepperItems.has(id)) return stepperItems.get(id);
-      const core = getSpatialGlassEngine('surface');
-      if (!core || !element) return null;
+  register(id, element, host) {
+    if (stepperItems.has(id)) return stepperItems.get(id);
+    const core = getSpatialGlassEngine('surface');
+    if (!core || !element) return null;
 
-        const entry = core.register(element, {
-          host,
-          fragmentShader: FRAGMENT_SHADER,
-          defaultRadius: 8,
-          minSize: 2,
-          accentProps: ['--_primary', '--ui-primary'],
-          defaultAccent: 'oklch(0.479254 0.201039 271.0724)',
-          uniforms: () => ({
-            uSize: { value: new THREE.Vector2(100, 44) },
-            uDark: { value: core.isDark ? 1.0 : 0.0 },
-            uSweep: { value: 0.0 },
-            uDir: { value: 1.0 },
-            uVert: { value: 0.0 }
-          })
-        });
+    const entry = core.register(element, {
+      host,
+      fragmentShader: FRAGMENT_SHADER,
+      defaultRadius: 8,
+      minSize: 2,
+      accentProps: ['--_primary', '--ui-primary'],
+      defaultAccent: 'oklch(1 0 0)',
+      uniforms: () => ({
+        uSize: { value: new THREE.Vector2(100, 44) },
+        uDark: { value: core.isDark ? 1.0 : 0.0 },
+        uSweep: { value: 0.0 },
+        uDir: { value: 1.0 },
+        uVert: { value: 0.0 }
+      })
+    });
 
-      if (entry) {
-        stepperItems.set(id, entry);
-      }
-      return entry;
+    if (entry) {
+      stepperItems.set(id, entry);
+    }
+    return entry;
   },
 
   triggerSweep(id, direction = 1, duration = 0.46, isVert = false) {
     const entry = stepperItems.get(id);
     if (!entry || prefersReducedMotion()) return;
-      const u = entry.material.uniforms;
-      gsap.killTweensOf(u.uSweep);
-      u.uDir.value = direction >= 0 ? 1.0 : -1.0;
-      u.uVert.value = isVert ? 1.0 : 0.0;
-      u.uSweep.value = 0.0;
-      entry.engine.animate(entry, u.uSweep, {
-        value: 1.0,
-        duration,
-        ease: 'power2.out'
-      });
+    const u = entry.material.uniforms;
+    gsap.killTweensOf(u.uSweep);
+    u.uDir.value = direction >= 0 ? 1.0 : -1.0;
+    u.uVert.value = isVert ? 1.0 : 0.0;
+    u.uSweep.value = 0.0;
+    entry.engine.animate(entry, u.uSweep, {
+      value: 1.0,
+      duration,
+      ease: 'power2.out'
+    });
   },
 
   unregister(id) {
@@ -285,7 +281,7 @@ const PANEL_STYLES = /* css */ `
     display: block;
     box-sizing: border-box;
     font-family: var(--ui-font-sans, 'Liter', system-ui, sans-serif);
-    color: var(--_text, var(--ui-text, oklch(0.18 0.01 250)));
+    color: var(--_text, var(--ui-text, oklch(0.95 0.005 250)));
   }
 
   :host([hidden]) {
@@ -358,19 +354,19 @@ const STEPPER_STYLES = /* css */ `
     --_font-family: var(--ui-font-sans, var(--ui-font-family, 'Liter', system-ui, sans-serif));
     --_font-mono: var(--ui-font-mono, ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace);
 
-    --_primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --_primary: var(--ui-primary, oklch(1 0 0));
     --_primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--_primary) 14%, transparent));
-    --_danger: var(--ui-danger, oklch(0.60 0.20 25));
+    --_danger: var(--ui-danger, oklch(0.68 0.20 25));
     --_danger-soft: var(--ui-danger-soft, color-mix(in oklch, var(--_danger) 14%, transparent));
 
-    --_surface-rail: var(--ui-surface-rail, oklch(0.96 0.004 250 / 0.72));
-    --_surface-stage: var(--ui-surface-stage, oklch(0.99 0.002 250 / 0.78));
-    --_surface-lens: var(--ui-surface-lens, oklch(1 0 0 / 0.72));
-    --_border: var(--ui-border, oklch(0.20 0.01 250 / 0.10));
-    --_border-strong: var(--ui-border-strong, oklch(0.20 0.01 250 / 0.18));
-    --_text: var(--ui-text, oklch(0.18 0.01 250));
-    --_text-muted: var(--ui-text-muted, oklch(0.46 0.01 250));
-    --_text-subtle: var(--ui-text-subtle, oklch(0.48 0.01 250));
+    --_surface-rail: var(--ui-surface-rail, oklch(0.16 0.008 250 / 0.72));
+    --_surface-stage: var(--ui-surface-stage, oklch(0.14 0.008 250 / 0.78));
+    --_surface-lens: var(--ui-surface-lens, oklch(0.24 0.01 250 / 0.68));
+    --_border: var(--ui-border, oklch(0.96 0.004 250 / 0.10));
+    --_border-strong: var(--ui-border-strong, oklch(0.96 0.004 250 / 0.18));
+    --_text: var(--ui-text, oklch(0.95 0.005 250));
+    --_text-muted: var(--ui-text-muted, oklch(0.70 0.01 250));
+    --_text-subtle: var(--ui-text-subtle, oklch(0.70 0.01 250));
 
     --_stepper-radius: var(--ui-stepper-radius, var(--ui-control-radius-md,11px));
     --_plate-radius: var(--ui-plate-radius, calc(var(--_stepper-radius) - 2px));
@@ -399,20 +395,6 @@ const STEPPER_STYLES = /* css */ `
     --_font-size:var(--ui-control-font-size-lg,1rem);
     --_stepper-radius:var(--ui-stepper-radius,var(--ui-control-radius-lg,12px));
     --_plate-height: var(--ui-plate-height, var(--ui-control-height-lg, 54px));
-  }
-
-  /* Automatic Dark Mode via ancestor [data-theme="dark"] or media query */
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --_primary:var(--ui-primary,oklch(0.668762 0.174564 266.802));
-    --_surface-rail: var(--ui-surface-rail, oklch(0.16 0.008 250 / 0.72));
-    --_surface-stage: var(--ui-surface-stage, oklch(0.14 0.008 250 / 0.78));
-    --_surface-lens: var(--ui-surface-lens, oklch(0.24 0.01 250 / 0.68));
-    --_border: var(--ui-border, oklch(0.96 0.004 250 / 0.10));
-    --_border-strong: var(--ui-border-strong, oklch(0.96 0.004 250 / 0.18));
-    --_text: var(--ui-text, oklch(0.95 0.005 250));
-    --_text-muted: var(--ui-text-muted, oklch(0.70 0.01 250));
-    --_text-subtle: var(--ui-text-subtle, oklch(0.70 0.01 250));
   }
 
   *, *::before, *::after {

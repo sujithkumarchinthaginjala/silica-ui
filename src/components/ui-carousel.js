@@ -93,33 +93,20 @@ const CAROUSEL_FRAGMENT_SHADER = /* glsl */ `
     float sweepLight = coreBand * uSweep;
     float rimBoost = edgeRim * uSweep * mix(0.26, 0.52, uKind);
 
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
     vec3 prismCol = mix(baseCol, uAccent, clamp(leadBand * 0.55 + uKind * 0.28, 0.0, 0.78));
     vec3 col = mix(baseCol, prismCol, clamp(sweepLight * 0.85 + trailBand * uSweep * 0.4 + ptrRim * 0.3, 0.0, 0.85));
 
     float lensBoost = mix(1.0, 1.28, uKind);
-    float alpha = 0.0;
-    if (uIsDark > 0.5) {
-      alpha = (
-        edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
-        innerBevel * (0.07 * topMask + 0.03 * bottomMask) +
-        glossCoat * 0.11
-      ) * lensBoost +
-        ptrRim * 0.40 +
-        ptrCaustic * 0.42 +
-        sweepLight * mix(0.24, 0.42, uKind) +
-        rimBoost * 0.55;
-    } else {
-      alpha = (
-        edgeRim * (0.56 * topMask + 0.15 * bottomMask) +
-        innerBevel * (0.13 * topMask + 0.04 * bottomMask) +
-        glossCoat * 0.26
-      ) * lensBoost +
-        ptrRim * 0.46 +
-        ptrCaustic * 0.50 +
-        sweepLight * mix(0.36, 0.56, uKind) +
-        rimBoost * 0.65;
-    }
+    float alpha = (
+      edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
+      innerBevel * (0.07 * topMask + 0.03 * bottomMask) +
+      glossCoat * 0.11
+    ) * lensBoost +
+      ptrRim * 0.40 +
+      ptrCaustic * 0.42 +
+      sweepLight * mix(0.24, 0.42, uKind) +
+      rimBoost * 0.55;
 
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.94) * mask * uOpacity);
   }
@@ -262,83 +249,11 @@ const CAROUSEL_CSS = /* css */ `
     --cr-scrub-h: 32px;
     --cr-stop-w: 36px;
 
-    --cr-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --cr-primary: var(--ui-primary, oklch(1 0 0));
     --cr-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--cr-primary) 12%, transparent));
     --cr-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--cr-primary) 34%, transparent));
 
-    /* Light Mode Optical Glass Tokens */
-    --g-text: oklch(0.185 0.020 260);
-    --g-muted: oklch(0.48 0.016 256);
-    --g-border: oklch(0.185 0.020 260 / 0.12);
-    --g-card-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.86) 0%,
-      oklch(0.972 0.004 250 / 0.70) 100%
-    );
-    --g-card-inactive-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.64) 0%,
-      oklch(0.96 0.004 250 / 0.48) 100%
-    );
-    --g-card-shadow:
-      inset 0 1.5px 0 oklch(1 0 0 / 0.96),
-      0 20px 44px -18px oklch(0.185 0.020 260 / 0.18),
-      0 4px 12px -4px oklch(0.185 0.020 260 / 0.08);
-    --g-card-inactive-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.75),
-      0 10px 26px -14px oklch(0.185 0.020 260 / 0.12);
-
-    /* Recessed Scrub Rail & Gliding Glass Lens */
-    --g-rail-bg: linear-gradient(
-      180deg,
-      oklch(0.915 0.006 250 / 0.74) 0%,
-      oklch(0.955 0.004 250 / 0.58) 100%
-    );
-    --g-rail-shadow:
-      inset 0 1.5px 4px oklch(0.185 0.020 260 / 0.08),
-      inset 0 -1px 0 oklch(1 0 0 / 0.88);
-    --g-lens-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.94) 0%,
-      oklch(0.97 0.004 250 / 0.78) 55%,
-      oklch(0.945 0.006 250 / 0.86) 100%
-    );
-    --g-lens-shadow:
-      inset 0 1.5px 1px oklch(1 0 0 / 1),
-      0 3px 10px -2px oklch(0.185 0.020 260 / 0.16),
-      0 8px 18px -6px oklch(0.185 0.020 260 / 0.14);
-    --g-nav-bg: oklch(1 0 0 / 0.78);
-  }
-
-  /* Size Tiers: sm | md (default) | lg */
-  :host([size="sm"]) {
-    --cr-radius: 14px;
-    --cr-height: 256px;
-    --cr-card-w: min(68%, 560px);
-    --cr-scrub-h: 26px;
-    --cr-stop-w: 28px;
-  }
-
-  :host([size="md"]) {
-    --cr-radius: 18px;
-    --cr-height: 360px;
-    --cr-card-w: min(74%, 720px);
-    --cr-scrub-h: 32px;
-    --cr-stop-w: 36px;
-  }
-
-  :host([size="lg"]) {
-    --cr-radius: 22px;
-    --cr-height: 452px;
-    --cr-card-w: min(80%, 840px);
-    --cr-scrub-h: 36px;
-    --cr-stop-w: 42px;
-  }
-
-  /* Dark Mode Optical Glass Tokens */
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --cr-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    /* Dark Obsidian Optical Glass Tokens */
     --g-text: oklch(0.95 0.005 260);
     --g-muted: oklch(0.64 0.013 260);
     --g-border: oklch(1 0 0 / 0.12);
@@ -379,6 +294,31 @@ const CAROUSEL_CSS = /* css */ `
       0 4px 14px oklch(0 0 0 / 0.55),
       0 10px 22px -6px oklch(0 0 0 / 0.70);
     --g-nav-bg: oklch(0.18 0.008 260 / 0.78);
+  }
+
+  /* Size Tiers: sm | md (default) | lg */
+  :host([size="sm"]) {
+    --cr-radius: 14px;
+    --cr-height: 256px;
+    --cr-card-w: min(68%, 560px);
+    --cr-scrub-h: 26px;
+    --cr-stop-w: 28px;
+  }
+
+  :host([size="md"]) {
+    --cr-radius: 18px;
+    --cr-height: 360px;
+    --cr-card-w: min(74%, 720px);
+    --cr-scrub-h: 32px;
+    --cr-stop-w: 36px;
+  }
+
+  :host([size="lg"]) {
+    --cr-radius: 22px;
+    --cr-height: 452px;
+    --cr-card-w: min(80%, 840px);
+    --cr-scrub-h: 36px;
+    --cr-stop-w: 42px;
   }
 
   *, *::before, *::after {

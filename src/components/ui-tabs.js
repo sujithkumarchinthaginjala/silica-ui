@@ -112,23 +112,13 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 col = vec3(1.0);
     float glassAlpha = 0.0;
 
-    if (uIsDark > 0.5) {
-      glassAlpha = (
-        edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
-        innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
-        glossCoat * 0.09 +
-        internalSheen * 0.07
-      ) * intensity + refractionSweep * 0.26 + rimBoost * 0.55;
-      col = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, refractionSweep * 0.45);
-    } else {
-      glassAlpha = (
-        edgeRim * (0.56 * topMask + 0.15 * bottomMask) +
-        innerBevel * (0.14 * topMask + 0.05 * bottomMask) +
-        glossCoat * 0.23 +
-        internalSheen * 0.13
-      ) * intensity + refractionSweep * 0.42 + rimBoost * 0.65;
-      col = mix(vec3(1.0), ${irisLight.glsl}, refractionSweep * 0.35);
-    }
+    glassAlpha = (
+      edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
+      innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
+      glossCoat * 0.09 +
+      internalSheen * 0.07
+    ) * intensity + refractionSweep * 0.26 + rimBoost * 0.55;
+    col = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, refractionSweep * 0.45);
 
     gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.94) * alphaMask * uOpacity);
   }
@@ -249,38 +239,7 @@ const TABS_TEMPLATE_HTML = `
       width: 100%;
       --tabs-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
 
-      /* Light Mode Optical Glass Tokens */
-      --g-text: #0f172a;
-      --g-muted: #64748b;
-      --g-rail-bg: linear-gradient(
-        180deg,
-        rgba(226, 232, 240, 0.56) 0%,
-        rgba(241, 245, 249, 0.44) 100%
-      );
-      --g-rail-border: rgba(15, 23, 42, 0.10);
-      --g-rail-shadow:
-        inset 0 1.5px 4px rgba(15, 23, 42, 0.06),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.85),
-        0 1px 2px rgba(15, 23, 42, 0.04);
-
-      --g-lens-bg: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.86) 0%,
-        rgba(246, 249, 252, 0.64) 55%,
-        rgba(236, 241, 247, 0.72) 100%
-      );
-      --g-lens-border: var(--ui-primary-ring, rgba(${irisLight.rgb}, 0.24));
-      --g-lens-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-        inset 0 -1.5px 4px rgba(15, 23, 42, 0.05),
-        0 2px 6px rgba(15, 23, 42, 0.08),
-        0 8px 18px -6px rgba(15, 23, 42, 0.14);
-
-      --tab-active-color: var(--ui-primary, ${irisLight.hex});
-    }
-
-    /* Dark Mode Optical Glass Tokens */
-    :host-context(html[data-theme="dark"]) {
+      /* Dark Obsidian Optical Glass Tokens */
       --g-text: #f4f4f6;
       --g-muted: #949aa4;
       --g-rail-bg: linear-gradient(

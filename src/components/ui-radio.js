@@ -67,8 +67,8 @@ const RADIO_FRAGMENT_SHADER = /* glsl */ `
     float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 3.8, 2.0));
     float sweepLight = scanBand * uSweep;
 
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
-    vec3 errCol = uIsDark > 0.5 ? vec3(1.0, 0.55, 0.55) : vec3(0.90, 0.25, 0.25);
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
+    vec3 errCol = vec3(1.0, 0.55, 0.55);
     vec3 activeTint = mix(uAccent, errCol, uInvalid);
     vec3 col = mix(
       baseCol,
@@ -76,24 +76,13 @@ const RADIO_FRAGMENT_SHADER = /* glsl */ `
       clamp(uChecked * 0.48 + uInvalid * 0.45 + sweepLight * 0.35 + ptrRim * 0.25, 0.0, 0.82)
     );
 
-    float alpha = 0.0;
-    if (uIsDark > 0.5) {
-      alpha =
-        edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
-        innerBevel * (0.08 * topMask + 0.03 * bottomMask) +
-        ptrRim * 0.42 +
-        ptrSheen * 0.45 +
-        sweepLight * 0.38 +
-        edgeRim * uChecked * 0.26;
-    } else {
-      alpha =
-        edgeRim * (0.58 * topMask + 0.15 * bottomMask) +
-        innerBevel * (0.14 * topMask + 0.04 * bottomMask) +
-        ptrRim * 0.48 +
-        ptrSheen * 0.52 +
-        sweepLight * 0.48 +
-        edgeRim * uChecked * 0.24;
-    }
+    float alpha =
+      edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
+      innerBevel * (0.08 * topMask + 0.03 * bottomMask) +
+      ptrRim * 0.42 +
+      ptrSheen * 0.45 +
+      sweepLight * 0.38 +
+      edgeRim * uChecked * 0.26;
 
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92) * mask * uOpacity);
   }
@@ -998,7 +987,7 @@ export class UiRadio extends HTMLElementBase {
       try {
         this._internals.ariaChecked = isChecked ? 'true' : 'false';
         this._internals.ariaDisabled = isDisabled ? 'true' : 'false';
-      } catch (_) {}
+      } catch (_) { }
     }
 
     if (this._glassEntry) {

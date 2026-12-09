@@ -16,7 +16,7 @@ import gsap from 'gsap';
 // 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
 // ============================================================================
 
-export const HTMLElementBase = globalThis.HTMLElement ?? class {};
+export const HTMLElementBase = globalThis.HTMLElement ?? class { };
 export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
 
 export const prefersReducedMotion = () =>
@@ -92,56 +92,35 @@ export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => 
 
 export const SPATIAL_GLASS_TOKENS = /* css */ `
   :host {
+    color-scheme: dark;
     --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
     --_glass-blur: blur(20px) saturate(175%);
 
-    --c-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --c-primary: var(--ui-primary, oklch(1 0 0));
     --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
     --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
 
-    --g-text: oklch(0.185 0.020 260);
-    --g-muted: oklch(0.47 0.015 256);
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.78) 0%,
-      oklch(0.968 0.004 250 / 0.66) 55%,
-      oklch(0.946 0.006 250 / 0.72) 100%
-    );
-    --g-border: oklch(0.185 0.020 260 / 0.13);
-    --g-divider: oklch(0.185 0.020 260 / 0.10);
-    --g-recess: oklch(0.185 0.020 260 / 0.045);
-    --g-shadow:
-      inset 0 1.5px 1px oklch(1 0 0 / 0.96),
-      inset 0 -1.5px 4px oklch(0.185 0.020 260 / 0.05),
-      0 2px 6px oklch(0.185 0.020 260 / 0.07),
-      0 12px 28px -8px oklch(0.185 0.020 260 / 0.16);
-    --g-shadow-hover:
-      inset 0 1.5px 1.5px oklch(1 0 0 / 0.98),
-      0 12px 28px -10px oklch(0.185 0.020 260 / 0.16);
-    --g-hover: oklch(0.185 0.020 260 / 0.06);
-  }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --c-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
     --g-text: oklch(0.95 0.005 260);
     --g-muted: oklch(0.65 0.012 260);
     --g-bg: linear-gradient(
-      180deg,
-      oklch(0.21 0.008 260 / 0.78) 0%,
-      oklch(0.15 0.008 260 / 0.68) 55%,
-      oklch(0.17 0.008 260 / 0.74) 100%
+      145deg,
+      oklch(0.22 0.010 265 / 0.80) 0%,
+      oklch(0.14 0.008 265 / 0.72) 55%,
+      oklch(0.18 0.012 268 / 0.78) 100%
     );
     --g-border: oklch(1 0 0 / 0.14);
     --g-divider: oklch(1 0 0 / 0.11);
     --g-recess: oklch(1 0 0 / 0.045);
     --g-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.24),
+      inset 1.25px 1.25px 1px oklch(0.98 0.01 265 / 0.36),
+      inset -1.5px -1.5px 14px rgba(122, 110, 255, 0.30),
       inset 0 -1px 0 oklch(0 0 0 / 0.42),
       0 4px 10px oklch(0 0 0 / 0.36),
       0 14px 34px -8px oklch(0 0 0 / 0.68);
     --g-shadow-hover:
-      inset 0 1px 0 oklch(1 0 0 / 0.22),
+      inset 1.5px 1.5px 1.5px oklch(1 0 0 / 0.48),
+      inset 0 2px 10px rgba(255, 255, 255, 0.06),
+      inset -2px -2px 18px rgba(132, 118, 255, 0.42),
       0 16px 34px -12px oklch(0 0 0 / 0.76);
     --g-hover: oklch(1 0 0 / 0.085);
   }
@@ -160,6 +139,107 @@ export const SPATIAL_GLSL_SDF = /* glsl */ `
     float cr = min(r, min(b.x, b.y));
     vec2 q = abs(p) - b + vec2(cr);
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+
+  // Diagonal Dark-Theme Glass Contour Glow:
+  // Crisp white specular rim + soft misty inner halo on Top-Left,
+  // Chromatic iris-violet/periwinkle glow + bright rim on Bottom-Right.
+  vec4 spatialContourGlow(
+    vec2 px,
+    vec2 resolution,
+    float radius,
+    float isDark,
+    float hover,
+    vec3 accent
+  ) {
+    vec2 halfSize = resolution * 0.5;
+    vec2 centered = px - halfSize;
+    float d = sdRoundedBox(centered, halfSize, radius);
+    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (mask <= 0.001) return vec4(0.0);
+
+    float minDim = max(min(resolution.x, resolution.y), 1.0);
+    float sharpRim = smoothstep(-2.0 - hover * 0.55, -0.16, d);
+    float haloWidth = clamp(minDim * (0.28 + hover * 0.12), 7.0, 36.0);
+    float innerNorm = clamp(1.0 + d / haloWidth, 0.0, 1.0);
+    float innerHalo = pow(innerNorm, mix(2.8, 2.35, hover)) * (1.0 - smoothstep(-0.4, 0.75, d));
+
+    // Top-left and bottom-right corner arc weighting (GL Y-up: TL=(0,H), BR=(W,0))
+    float cornerSpan = clamp(minDim * (0.78 + hover * 0.14), 20.0, 170.0);
+    vec2 tlPos = vec2(px.x, resolution.y - px.y) / cornerSpan;
+    vec2 brPos = vec2(resolution.x - px.x, px.y) / cornerSpan;
+    float tlArc = exp(-dot(tlPos, tlPos) * mix(1.55, 1.32, hover));
+    float brArc = exp(-dot(brPos, brPos) * mix(1.45, 1.25, hover));
+
+    vec2 edgeDir = normalize(centered / max(halfSize, vec2(1.0)) + vec2(1e-5));
+    float tlAlign = pow(clamp(dot(edgeDir, normalize(vec2(-1.0, 1.0))), 0.0, 1.0), 1.5);
+    float brAlign = pow(clamp(dot(edgeDir, normalize(vec2(1.0, -1.0))), 0.0, 1.0), 1.5);
+
+    float tlWeight = clamp(max(tlArc, tlAlign * mix(0.34, 0.44, hover)), 0.0, 1.0);
+    float brWeight = clamp(max(brArc, brAlign * mix(0.36, 0.46, hover)), 0.0, 1.0);
+
+    // Fixed Optical Contour Palette matching Obsidian Slab reference:
+    // TL: crisp icy white rim + silvery-white inner mist
+    vec3 tlRimCol = vec3(1.0, 1.0, 1.0);
+    vec3 tlMistCol = vec3(0.88, 0.93, 1.0);
+
+    // BR: bright lavender-white core + chromatic periwinkle/iris-violet bloom
+    vec3 irisCore = vec3(0.56, 0.50, 1.0);
+    vec3 irisOuter = vec3(0.42, 0.40, 0.98);
+    vec3 brRimCol = mix(vec3(0.96, 0.94, 1.0), irisCore, 0.40);
+    vec3 brMistCol = mix(irisCore, irisOuter, 0.45);
+
+    float rimGain = 1.0 + hover * 0.32;
+    float mistGain = 1.0 + hover * 0.62;
+    float totalDiagonal = max(tlWeight + brWeight, 0.001);
+    float brMix = brWeight / totalDiagonal;
+
+    vec3 rimCol = mix(tlRimCol, brRimCol, brMix);
+    vec3 mistCol = mix(tlMistCol, brMistCol, brMix);
+
+    float rimAlpha = sharpRim * (0.04 + tlWeight * 0.84 + brWeight * 0.80 + hover * 0.06) * rimGain;
+    float mistAlpha = innerHalo * (tlWeight * 0.25 + brWeight * 0.36) * mistGain;
+
+    // Subtle interior glass illumination wash when hovered
+    float surfaceIllum = hover * 0.065 * (0.28 + 0.72 * max(tlWeight, brWeight * 0.90)) * (1.0 - smoothstep(-0.4, 0.75, d));
+    vec3 surfaceCol = mix(vec3(0.94, 0.97, 1.0), irisCore, brMix * 0.42);
+
+    float sumAlpha = rimAlpha + mistAlpha + surfaceIllum;
+    float totalAlpha = clamp(sumAlpha, 0.0, mix(0.90, 0.94, hover)) * mask;
+    vec3 outCol = (
+      rimCol * rimAlpha +
+      mistCol * mistAlpha +
+      surfaceCol * surfaceIllum
+    ) / max(sumAlpha, 0.001);
+    return vec4(outCol, totalAlpha);
+  }
+`;
+
+export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uRadius;
+  uniform float uIsDark;
+  uniform float uHover;
+  uniform float uOpacity;
+  uniform vec3 uAccent;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+    vec4 contour = spatialContourGlow(
+      vUv * uResolution,
+      uResolution,
+      uRadius,
+      1.0,
+      uHover,
+      uAccent
+    );
+    if (contour.a <= 0.002) discard;
+    gl_FragColor = vec4(contour.rgb, contour.a * uOpacity);
   }
 `;
 
@@ -180,11 +260,14 @@ export class SpatialGlassEngine {
     this.renderer = null;
     this.camera = null;
     this.geometry = null;
+    this._contourScene = null;
+    this._contourMaterial = null;
+    this._contourUniforms = null;
     this.entries = new Set();
     this.available = false;
     this.rafId = null;
     this._syncPending = false;
-    this.isDark = false;
+    this.isDark = true;
     this.themeObserver = null;
     this._ro = null;
 
@@ -238,11 +321,30 @@ export class SpatialGlassEngine {
       renderer.setSize(window.innerWidth, window.innerHeight, false);
       renderer.setClearColor(0x000000, 0);
       renderer.setScissorTest(true);
+      renderer.autoClear = false;
 
       this.canvas = canvas;
       this.renderer = renderer;
       this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       this.geometry = new THREE.PlaneGeometry(2, 2);
+      this._contourUniforms = {
+        uResolution: { value: new THREE.Vector2(160, 44) },
+        uRadius: { value: 11 },
+        uIsDark: { value: this.isDark ? 1.0 : 0.0 },
+        uHover: { value: 0.0 },
+        uOpacity: { value: 1.0 },
+        uAccent: { value: new THREE.Vector3(1.0, 1.0, 1.0) }
+      };
+      this._contourMaterial = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        uniforms: this._contourUniforms,
+        vertexShader: SPATIAL_VERTEX_SHADER,
+        fragmentShader: SPATIAL_CONTOUR_FRAGMENT_SHADER
+      });
+      this._contourScene = new THREE.Scene();
+      this._contourScene.add(new THREE.Mesh(this.geometry, this._contourMaterial));
       this.available = true;
 
       if (typeof ResizeObserver !== 'undefined') {
@@ -267,18 +369,8 @@ export class SpatialGlassEngine {
 
   _syncTheme() {
     if (!isBrowser) return;
-    const root = document.documentElement;
-    const explicit = root.getAttribute('data-theme');
-    if (explicit === 'dark' || root.classList.contains('dark')) {
-      this.isDark = true;
-    } else if (explicit === 'light') {
-      this.isDark = false;
-    } else {
-      this.isDark =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    const darkVal = this.isDark ? 1.0 : 0.0;
+    this.isDark = true;
+    const darkVal = 1.0;
     for (const entry of this.entries) {
       entry.color = '';
       const u = entry.material.uniforms;
@@ -307,6 +399,7 @@ export class SpatialGlassEngine {
       minSize = 2,
       accentProps = DEFAULT_ACCENT_PROPS,
       defaultAccent,
+      contourGlow = true,
       onBeforeRender = null
     } = config;
 
@@ -319,7 +412,7 @@ export class SpatialGlassEngine {
       uRadius: { value: defaultRadius },
       uIsDark: { value: this.isDark ? 1.0 : 0.0 },
       uOpacity: { value: 1.0 },
-      uAccent: { value: new THREE.Vector3(0.224, 0.286, 0.8) }
+      uAccent: { value: new THREE.Vector3(1.0, 1.0, 1.0) }
     };
 
     const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
@@ -347,11 +440,36 @@ export class SpatialGlassEngine {
       minSize,
       accentProps,
       defaultAccent,
+      contourGlow,
       onBeforeRender,
       color: '',
-      rgb: [0.224, 0.286, 0.8],
-      tweenTargets: new Set()
+      rgb: [1.0, 1.0, 1.0],
+      hoverFallback: mergedUniforms.uHover ? null : { value: 0.0 },
+      tweenTargets: new Set(),
+      cleanupHover: null
     };
+
+    if (entry.hoverFallback) {
+      const targetEl = element;
+      const isElDisabled = () =>
+        targetEl.hasAttribute('disabled') ||
+        targetEl.getAttribute('aria-disabled') === 'true' ||
+        host?.hasAttribute('disabled');
+      const onEnter = () => {
+        if (isElDisabled() || prefersReducedMotion()) return;
+        this.animate(entry, entry.hoverFallback, { value: 1.0, duration: 0.28, ease: 'power2.out' });
+      };
+      const onLeave = () => {
+        if (prefersReducedMotion()) return;
+        this.animate(entry, entry.hoverFallback, { value: 0.0, duration: 0.34, ease: 'power2.out' });
+      };
+      targetEl.addEventListener('pointerenter', onEnter);
+      targetEl.addEventListener('pointerleave', onLeave);
+      entry.cleanupHover = () => {
+        targetEl.removeEventListener('pointerenter', onEnter);
+        targetEl.removeEventListener('pointerleave', onLeave);
+      };
+    }
 
     this.entries.add(entry);
     this._ro?.observe(element);
@@ -369,6 +487,7 @@ export class SpatialGlassEngine {
       if (target) gsap.killTweensOf(target);
     }
     this._ro?.unobserve(entry.el);
+    entry.cleanupHover?.();
     entry.material.dispose();
     this.entries.delete(entry);
 
@@ -427,6 +546,12 @@ export class SpatialGlassEngine {
       window.removeEventListener('resize', this._onResize);
       window.removeEventListener('scroll', this.schedule, true);
     }
+    if (this._contourMaterial) {
+      this._contourMaterial.dispose();
+      this._contourMaterial = null;
+      this._contourScene = null;
+      this._contourUniforms = null;
+    }
     if (this.geometry) {
       this.geometry.dispose();
       this.geometry = null;
@@ -458,7 +583,7 @@ export class SpatialGlassEngine {
       accentCss =
         getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
         entry.defaultAccent ||
-        (this.isDark ? 'oklch(0.668762 0.174564 266.802)' : 'oklch(0.479254 0.201039 271.0724)');
+        'oklch(1 0 0)';
     }
     if (entry.color !== accentCss) {
       entry.color = accentCss;
@@ -528,6 +653,17 @@ export class SpatialGlassEngine {
       this.renderer.setViewport(x, y, w, h);
       this.renderer.setScissor(x, y, w, h);
       this.renderer.render(entry.scene, this.camera);
+
+      if (entry.contourGlow && this._contourScene && this._contourUniforms && Math.min(rect.width, rect.height) >= 14) {
+        const cu = this._contourUniforms;
+        cu.uResolution.value.set(rect.width, rect.height);
+        cu.uRadius.value = radius;
+        cu.uIsDark.value = 1.0;
+        cu.uHover.value = u.uHover ? u.uHover.value : (entry.hoverFallback ? entry.hoverFallback.value : 0.0);
+        cu.uOpacity.value = domOpacity;
+        cu.uAccent.value.set(r, g, b);
+        this.renderer.render(this._contourScene, this.camera);
+      }
     }
   }
 }

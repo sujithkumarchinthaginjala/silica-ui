@@ -43,34 +43,14 @@ export const NOTIFY_GLASS_TOKENS = /* css */ `
   }
 
   :host([variant="success"]) {
-    --accent-color: var(--ui-success, oklch(0.56 0.15 152));
-  }
-
-  :host([variant="warning"]) {
-    --accent-color: var(--ui-warning, oklch(0.68 0.16 68));
-  }
-
-  :host([variant="error"]) {
-    --accent-color: var(--ui-danger, oklch(0.58 0.21 25));
-  }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --accent-color: var(--ui-info, var(--c-primary));
-  }
-
-  :host-context([data-theme="dark"]):host([variant="success"]),
-  :host-context(.dark):host([variant="success"]) {
     --accent-color: var(--ui-success, oklch(0.75 0.15 158));
   }
 
-  :host-context([data-theme="dark"]):host([variant="warning"]),
-  :host-context(.dark):host([variant="warning"]) {
+  :host([variant="warning"]) {
     --accent-color: var(--ui-warning, oklch(0.80 0.16 78));
   }
 
-  :host-context([data-theme="dark"]):host([variant="error"]),
-  :host-context(.dark):host([variant="error"]) {
+  :host([variant="error"]) {
     --accent-color: var(--ui-danger, oklch(0.70 0.19 25));
   }
 `;
@@ -125,27 +105,16 @@ const NOTIFY_FRAGMENT_SHADER = /* glsl */ `
     float sweepLight = scanBand * uSweep;
     float rimBoost = edgeRim * uSweep * 0.35;
 
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
     vec3 col = mix(baseCol, uAccent, 0.14 + sweepLight * 0.28 + internalSheen * 0.12);
 
-    float alpha = 0.0;
-    if (uIsDark > 0.5) {
-      alpha =
-        edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
-        innerBevel * (0.065 * topMask + 0.03 * bottomMask) +
-        glossCoat * 0.085 +
-        internalSheen * 0.07 +
-        sweepLight * 0.28 +
-        rimBoost * 0.45;
-    } else {
-      alpha =
-        edgeRim * (0.56 * topMask + 0.15 * bottomMask) +
-        innerBevel * (0.12 * topMask + 0.04 * bottomMask) +
-        glossCoat * 0.22 +
-        internalSheen * 0.13 +
-        sweepLight * 0.40 +
-        rimBoost * 0.55;
-    }
+    float alpha =
+      edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
+      innerBevel * (0.065 * topMask + 0.03 * bottomMask) +
+      glossCoat * 0.085 +
+      internalSheen * 0.07 +
+      sweepLight * 0.28 +
+      rimBoost * 0.45;
 
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.90) * mask * uOpacity);
   }

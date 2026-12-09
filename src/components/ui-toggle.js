@@ -90,7 +90,7 @@ void main() {
     float rimBoost = edgeRim * uTravel * uIsThumb * 0.36;
 
     float intensity = mix(0.62, 1.20, uIsThumb);
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
     float tintAmt = clamp(
     uChecked * edgeRim * 0.34 +
     leadDispersion * uTravel * uIsThumb * 0.52 +
@@ -100,22 +100,12 @@ void main() {
   );
     vec3 col = mix(baseCol, uAccent, tintAmt);
 
-    float glassAlpha = 0.0;
-  if (uIsDark > 0.5) {
-    glassAlpha = (
+    float glassAlpha = (
       edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
       innerBevel * (0.08 * topMask + 0.04 * bottomMask) +
       glossCoat * 0.10 +
       internalSheen * 0.07
     ) * intensity + refractionSweep * 0.30 + rimBoost * 0.54;
-  } else {
-    glassAlpha = (
-      edgeRim * (0.58 * topMask + 0.16 * bottomMask) +
-      innerBevel * (0.14 * topMask + 0.05 * bottomMask) +
-      glossCoat * 0.24 +
-      internalSheen * 0.14
-    ) * intensity + refractionSweep * 0.46 + rimBoost * 0.62;
-  }
 
   gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.94) * alphaMask * uOpacity);
 }
@@ -242,33 +232,32 @@ const TOGGLE_CSS = /* css */ `
 
     --g-track-bg: linear-gradient(
       180deg,
-      oklch(0.89 0.007 250 / 0.74) 0%,
-      oklch(0.95 0.005 250 / 0.58) 100%
+      oklch(1 0 0 / 0.055) 0%,
+      oklch(1 0 0 / 0.025) 100%
     );
     --g-track-border: var(--g-border);
     --g-track-shadow:
-      inset 0 1.5px 4px oklch(0.185 0.020 260 / 0.08),
-      inset 0 -1px 0 oklch(1 0 0 / 0.88),
-      0 1px 2px oklch(0.185 0.020 260 / 0.04);
+      inset 0 1.5px 5px oklch(0 0 0 / 0.5),
+      inset 0 -1px 0 oklch(1 0 0 / 0.08);
 
     --g-thumb-bg: linear-gradient(
       180deg,
-      oklch(1 0 0 / 0.96) 0%,
-      oklch(0.965 0.004 250 / 0.82) 55%,
-      oklch(0.935 0.006 250 / 0.88) 100%
+      oklch(0.28 0.016 260 / 0.90) 0%,
+      oklch(0.16 0.014 260 / 0.88) 55%,
+      oklch(0.20 0.016 260 / 0.92) 100%
     );
-    --g-thumb-border: oklch(0.185 0.020 260 / 0.14);
+    --g-thumb-border: oklch(1 0 0 / 0.28);
     --g-thumb-shadow:
-      inset 0 1.5px 1px oklch(1 0 0 / 1),
-      inset 0 -1.5px 3px oklch(0.185 0.020 260 / 0.06),
-      0 2px 6px oklch(0.185 0.020 260 / 0.14),
-      0 6px 14px -4px oklch(0.185 0.020 260 / 0.18);
+      inset 0 1px 0 oklch(1 0 0 / 0.48),
+      inset 0 -1px 0 oklch(0 0 0 / 0.50),
+      0 3px 10px oklch(0 0 0 / 0.56),
+      0 8px 18px -6px oklch(0 0 0 / 0.72);
 
     --t-primary: var(--c-primary);
     --t-primary-soft: var(--c-primary-soft);
     --t-primary-ring: var(--c-primary-ring);
-    --t-danger: var(--ui-danger, oklch(0.58 0.21 25));
-    --g-track-tint-opacity: 0.24;
+    --t-danger: var(--ui-danger, oklch(0.70 0.19 25));
+    --g-track-tint-opacity: 0.40;
   }
 
   :host([size="sm"]) {
@@ -290,33 +279,6 @@ const TOGGLE_CSS = /* css */ `
   :host-context([data-shape="rail"]),
   :host([shape="rail"]) {
     --t-pad: 1px;
-  }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --g-track-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.055) 0%,
-      oklch(1 0 0 / 0.025) 100%
-    );
-    --g-track-shadow:
-      inset 0 1.5px 5px oklch(0 0 0 / 0.5),
-      inset 0 -1px 0 oklch(1 0 0 / 0.08);
-
-    --g-thumb-bg: linear-gradient(
-      180deg,
-      oklch(0.28 0.016 260 / 0.90) 0%,
-      oklch(0.16 0.014 260 / 0.88) 55%,
-      oklch(0.20 0.016 260 / 0.92) 100%
-    );
-    --g-thumb-border: oklch(1 0 0 / 0.28);
-    --g-thumb-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.48),
-      inset 0 -1px 0 oklch(0 0 0 / 0.50),
-      0 3px 10px oklch(0 0 0 / 0.56),
-      0 8px 18px -6px oklch(0 0 0 / 0.72);
-
-    --g-track-tint-opacity: 0.40;
   }
 
   *, *::before, *::after {

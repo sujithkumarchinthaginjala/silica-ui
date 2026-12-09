@@ -6,8 +6,8 @@ const root = document.documentElement;
 const byId = id => document.getElementById(id);
 const form = byId('controls');
 const palettes = {
-  Iris: ['#3949CC','#648DFF'], Teal: ['#0d7a73','#38e0ce'],
-  Vermilion: ['#d94414','#ff7a45'], Cobalt: ['#1b4dff','#6e9bff'], Jade: ['#0f7b4b','#34d399']
+  Iris: ['#ffffff','#ffffff'], Teal: ['#38e0ce','#38e0ce'],
+  Vermilion: ['#ff7a45','#ff7a45'], Cobalt: ['#6e9bff','#6e9bff'], Jade: ['#34d399','#34d399']
 };
 let language = 'HTML';
 let markup = '';
@@ -19,19 +19,19 @@ const applicableTypes = {
 };
 
 function applyPalette() {
-  const dark = root.dataset.theme === 'dark';
-  const accent = palettes[byId('palette').value][Number(dark)];
+  const accent = palettes[byId('palette').value][1];
   root.style.setProperty('--studio-accent', accent);
   root.style.setProperty('--ui-primary', accent);
   root.style.setProperty('--ui-primary-soft', `color-mix(in srgb, ${accent} 13%, transparent)`);
   root.style.setProperty('--ui-primary-ring', `color-mix(in srgb, ${accent} 32%, transparent)`);
 }
 const params = new URLSearchParams(location.search);
-root.dataset.theme = params.get('theme') === 'dark' ? 'dark' : 'light';
-byId('doc-theme').value = root.dataset.theme;
+root.dataset.theme = 'dark';
+byId('doc-theme').value = 'dark';
 byId('doc-speed').value = ['0.4','1.2'].includes(params.get('speed')) ? params.get('speed') : '0.8';
 root.style.setProperty('--ui-motion-speed', byId('doc-speed').value);
-byId('doc-theme').onchange = event => { root.dataset.theme = event.target.value; };
+applyPalette();
+byId('doc-theme').onchange = () => { root.dataset.theme = 'dark'; byId('doc-theme').value = 'dark'; };
 byId('doc-speed').onchange = event => root.style.setProperty('--ui-motion-speed', event.target.value);
 if (key === 'button') {
   // This page contains only button animations. Its isolated timeline lets

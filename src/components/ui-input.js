@@ -150,29 +150,18 @@ const FRAGMENT_SHADER = /* glsl */ `
     float refractionSweep = scanBand * uSweep;
     float rimBoost = edgeRim * (uFocus * 0.24 + uSweep * 0.28);
 
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
-    vec3 errCol = uIsDark > 0.5 ? vec3(1.0, 0.55, 0.55) : vec3(0.92, 0.28, 0.28);
-    vec3 iris = uIsDark > 0.5 ? ${irisDark.glsl} : ${irisLight.glsl};
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
+    vec3 errCol = vec3(1.0, 0.55, 0.55);
+    vec3 iris = ${irisDark.glsl};
     vec3 col = mix(mix(baseCol, iris, refractionSweep * 0.35), errCol, uError * 0.55);
 
-    float glassAlpha = 0.0;
-    if (uIsDark > 0.5) {
-      glassAlpha =
-        edgeRim * (0.26 * topMask + 0.07 * bottomMask) +
-        innerBevel * (0.06 * topMask + 0.03 * bottomMask) +
-        glossCoat * 0.075 +
-        internalSheen * 0.065 +
-        refractionSweep * 0.22 +
-        rimBoost * 0.48;
-    } else {
-      glassAlpha =
-        edgeRim * (0.54 * topMask + 0.14 * bottomMask) +
-        innerBevel * (0.12 * topMask + 0.04 * bottomMask) +
-        glossCoat * 0.20 +
-        internalSheen * 0.12 +
-        refractionSweep * 0.36 +
-        rimBoost * 0.52;
-    }
+    float glassAlpha =
+      edgeRim * (0.26 * topMask + 0.07 * bottomMask) +
+      innerBevel * (0.06 * topMask + 0.03 * bottomMask) +
+      glossCoat * 0.075 +
+      internalSheen * 0.065 +
+      refractionSweep * 0.22 +
+      rimBoost * 0.48;
 
     gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.90) * alphaMask * uOpacity);
   }
@@ -386,58 +375,7 @@ const INPUT_TEMPLATE_HTML = `
       position: relative;
       --input-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
 
-      /* Light Mode Optical Glass Tokens */
-      --g-text: #0f172a;
-      --g-muted: #64748b;
-      --g-placeholder: rgba(100, 116, 139, 0.72);
-      --g-bg: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.74) 0%,
-        rgba(244, 247, 251, 0.50) 52%,
-        rgba(232, 238, 245, 0.60) 100%
-      );
-      --g-popover-bg: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.92) 0%,
-        rgba(246, 249, 252, 0.86) 60%,
-        rgba(238, 243, 249, 0.90) 100%
-      );
-      --g-border: rgba(15, 23, 42, 0.13);
-      --g-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -1.5px 4px rgba(15, 23, 42, 0.05),
-        0 1px 2px rgba(15, 23, 42, 0.05),
-        0 6px 14px -6px rgba(15, 23, 42, 0.10);
-      --g-shadow-focus:
-        inset 0 1.5px 1px rgba(255, 255, 255, 1),
-        inset 0 -1.5px 4px rgba(15, 23, 42, 0.04),
-        0 0 0 3px var(--i-primary-soft),
-        0 8px 20px -8px rgba(15, 23, 42, 0.16);
-      --g-popover-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-        inset 0 -1.5px 4px rgba(15, 23, 42, 0.05),
-        0 8px 24px -6px rgba(15, 23, 42, 0.14),
-        0 22px 46px -14px rgba(15, 23, 42, 0.22);
-
-      --i-primary: var(--ui-primary, ${irisLight.hex});
-      --i-primary-soft: var(--ui-primary-soft, rgba(${irisLight.rgb}, 0.12));
-      --i-primary-ring: var(--ui-primary-ring, rgba(${irisLight.rgb}, 0.30));
-
-      --i-danger: var(--ui-danger, #cf2e2e);
-      --i-danger-soft: var(--ui-danger-soft, rgba(207, 46, 46, 0.10));
-      --i-danger-ring: var(--ui-danger-ring, rgba(207, 46, 46, 0.34));
-
-      --i-success: var(--ui-success, #0f7b4b);
-      --i-warning: var(--ui-warning, #b45309);
-      --i-icon-hover: rgba(15, 23, 42, 0.06);
-      --i-divider: rgba(15, 23, 42, 0.10);
-    }
-
-    :host(.has-popover-open) {
-      z-index: 150;
-    }
-
-    :host-context(html[data-theme="dark"]) {
+      /* Dark Obsidian Optical Glass Tokens */
       --g-text: #f4f4f6;
       --g-muted: #949aa4;
       --g-placeholder: rgba(148, 154, 164, 0.58);
@@ -482,6 +420,10 @@ const INPUT_TEMPLATE_HTML = `
       --i-warning: var(--ui-warning, #fbbf24);
       --i-icon-hover: rgba(255, 255, 255, 0.08);
       --i-divider: rgba(255, 255, 255, 0.12);
+    }
+
+    :host(.has-popover-open) {
+      z-index: 150;
     }
 
     .field-root {
@@ -1163,10 +1105,6 @@ const INPUT_TEMPLATE_HTML = `
 
     .rule-pill.is-met {
       color: var(--i-success);
-      border-color: rgba(15, 123, 75, 0.32);
-    }
-
-    :host-context(html[data-theme="dark"]) .rule-pill.is-met {
       border-color: rgba(52, 211, 153, 0.35);
     }
 
@@ -1838,9 +1776,8 @@ export class UiInput extends HTMLElementBase {
     filtered.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `dial-option ${
-        item.code === this._dialCode && item.iso === this._dialIso ? 'is-selected' : ''
-      }`;
+      btn.className = `dial-option ${item.code === this._dialCode && item.iso === this._dialIso ? 'is-selected' : ''
+        }`;
       btn.innerHTML = `
         <span class="dial-opt-left">
           <span class="dial-opt-iso"></span>

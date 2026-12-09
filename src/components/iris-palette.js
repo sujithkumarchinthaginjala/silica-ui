@@ -7,5 +7,5 @@ function irisColor(hex) {
   };
 }
 
-export const irisLight = irisColor('#3949CC');
-export const irisDark = irisColor('#648DFF');
+export const irisLight = irisColor('#FFFFFF');
+export const irisDark = irisColor('#FFFFFF');

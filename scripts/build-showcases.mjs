@@ -60,13 +60,13 @@ for (const [key, config] of Object.entries(catalog)) {
   rows.push(...config.attributes);
   const title = key[0].toUpperCase() + key.slice(1);
   const html = `<!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · Spatial Glass UI</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Liter&display=swap" media="print" onload="this.media='all'"><style>${styles}</style>
 <script type="importmap">{"imports":{"three":"https://esm.sh/three@0.160.0","gsap":"https://esm.sh/gsap@3.12.5"}}</script>
 </head><body class="ambient-bg"><main class="showcase">
-<header class="doc-toolbar" aria-label="Studio controls"><label class="outer-control">Theme <select id="doc-theme"><option>light</option><option>dark</option></select></label>
+<header class="doc-toolbar" aria-label="Studio controls"><label class="outer-control">Theme <select id="doc-theme"><option value="dark" selected>dark</option></select></label>
 <label class="outer-control">Motion <select id="doc-speed"><option>0.4</option><option selected>0.8</option><option>1.2</option></select></label>
-<label><input type="checkbox" id="grid"> Refraction grid</label><label>Primary palette <select id="palette"><option value="Iris">Iris / Sapphire</option><option value="Teal">Mineral Teal</option><option value="Vermilion">Signal Vermilion</option><option value="Cobalt">Optical Cobalt</option><option value="Jade">Botanical Jade</option></select></label></header>
+<label><input type="checkbox" id="grid"> Refraction grid</label><label>Primary palette <select id="palette"><option value="Iris">Crystal White</option><option value="Teal">Mineral Teal</option><option value="Vermilion">Signal Vermilion</option><option value="Cobalt">Optical Cobalt</option><option value="Jade">Botanical Jade</option></select></label></header>
 <section class="doc-hero"><p>Spatial Glass UI / Components</p><h1>&lt;${tag}&gt;</h1><p>${config.lead}</p><div class="badges"><span>Web Component</span><span>Three.js + GSAP</span></div></section>
 <div class="doc-grid"><article class="doc-box"><h2>When to use</h2><p>${config.use}</p></article><article class="doc-box"><h2>When to use an alternative</h2><p>${config.avoid}</p></article></div>
 <section class="doc-section"><h2>Live playground</h2><div class="doc-grid"><div class="doc-box"><form class="config" id="controls" aria-label="Component configuration"></form><div class="preview" id="preview"></div>${config.note ? '<p>'+config.note+'</p>' : ''}<h3>Event inspector</h3><pre id="events"></pre></div>

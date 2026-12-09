@@ -92,7 +92,7 @@ const ACCORDION_FRAGMENT_SHADER = /* glsl */ `
 
     float stateBoost = mix(0.68, 1.18, uOpen);
 
-    vec3 baseCol = uIsDark > 0.5 ? vec3(0.96, 0.98, 1.0) : vec3(1.0, 1.0, 1.0);
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
     float tintAmt = clamp(
       uOpen * 0.30 +
       sweepLight * 0.34 +
@@ -103,28 +103,15 @@ const ACCORDION_FRAGMENT_SHADER = /* glsl */ `
     );
     vec3 col = mix(baseCol, uAccent, tintAmt);
 
-    float alpha = 0.0;
-    if (uIsDark > 0.5) {
-      alpha = (
-        edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
-        innerBevel * (0.06 * topMask + 0.02 * bottomMask)
-      ) * stateBoost +
-        ptrRim * 0.42 +
-        ptrCaustic * 0.42 +
-        sweepLight * 0.32 +
-        edgeRim * uSweep * 0.26 +
-        edgeRim * uOpen * 0.18;
-    } else {
-      alpha = (
-        edgeRim * (0.52 * topMask + 0.12 * bottomMask) +
-        innerBevel * (0.11 * topMask + 0.03 * bottomMask)
-      ) * stateBoost +
-        ptrRim * 0.48 +
-        ptrCaustic * 0.52 +
-        sweepLight * 0.46 +
-        edgeRim * uSweep * 0.30 +
-        edgeRim * uOpen * 0.20;
-    }
+    float alpha = (
+      edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
+      innerBevel * (0.06 * topMask + 0.02 * bottomMask)
+    ) * stateBoost +
+      ptrRim * 0.42 +
+      ptrCaustic * 0.42 +
+      sweepLight * 0.32 +
+      edgeRim * uSweep * 0.26 +
+      edgeRim * uOpen * 0.18;
 
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.90) * mask * uOpacity);
   }
@@ -245,37 +232,11 @@ const ITEM_CSS = /* css */ `
     --a-pad-x: var(--ui-accordion-pad-x, var(--_acc-pad-x, 18px));
     --a-title-size: var(--ui-accordion-title-size, var(--_acc-title-size, 0.9rem));
 
-    --a-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --a-primary: var(--ui-primary, oklch(1 0 0));
     --a-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--a-primary) 12%, transparent));
     --a-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--a-primary) 34%, transparent));
 
-    /* Light Mode Optical Glass Tokens */
-    --g-text: oklch(0.185 0.020 260);
-    --g-muted: oklch(0.48 0.016 256);
-    --g-border: oklch(0.185 0.020 260 / 0.11);
-    --g-divider: oklch(0.185 0.020 260 / 0.09);
-    --g-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.72) 0%,
-      oklch(0.974 0.004 250 / 0.56) 100%
-    );
-    --g-bg-open: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.92) 0%,
-      oklch(0.978 0.004 250 / 0.78) 100%
-    );
-    --g-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.92),
-      0 2px 10px -4px oklch(0.185 0.020 260 / 0.07);
-    --g-shadow-open:
-      inset 0 1.5px 0 oklch(1 0 0 / 1),
-      0 14px 32px -14px oklch(0.185 0.020 260 / 0.16),
-      0 3px 8px -3px oklch(0.185 0.020 260 / 0.06);
-  }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --a-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
+    /* Dark Obsidian Optical Glass Tokens */
     --g-text: oklch(0.95 0.005 260);
     --g-muted: oklch(0.64 0.013 260);
     --g-border: oklch(1 0 0 / 0.11);
@@ -962,27 +923,9 @@ const ACCORDION_CSS = /* css */ `
     --_acc-pad-x: var(--ui-accordion-pad-x, 18px);
     --_acc-title-size: var(--ui-accordion-title-size, var(--_ui-font-size));
 
-    --_acc-primary: var(--ui-primary, oklch(0.479254 0.201039 271.0724));
+    --_acc-primary: var(--ui-primary, oklch(1 0 0));
     --_acc-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--_acc-primary) 12%, transparent));
 
-    --g-flush-bg: linear-gradient(
-      180deg,
-      oklch(1 0 0 / 0.78) 0%,
-      oklch(0.972 0.004 250 / 0.64) 100%
-    );
-    --g-flush-border: oklch(0.185 0.020 260 / 0.11);
-    --g-flush-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.94),
-      0 10px 28px -12px oklch(0.185 0.020 260 / 0.12);
-  }
-
-  :host([size="sm"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 14px); }
-  :host([size="md"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 18px); }
-  :host([size="lg"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 22px); }
-
-  :host-context([data-theme="dark"]),
-  :host-context(.dark) {
-    --_acc-primary: var(--ui-primary, oklch(0.668762 0.174564 266.802));
     --g-flush-bg: linear-gradient(
       180deg,
       oklch(0.18 0.008 260 / 0.76) 0%,
@@ -993,6 +936,10 @@ const ACCORDION_CSS = /* css */ `
       inset 0 1px 0 oklch(1 0 0 / 0.14),
       0 14px 34px -12px oklch(0 0 0 / 0.65);
   }
+
+  :host([size="sm"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 14px); }
+  :host([size="md"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 18px); }
+  :host([size="lg"]) { --_acc-pad-x: var(--ui-accordion-pad-x, 22px); }
 
   .stack {
     position: relative;

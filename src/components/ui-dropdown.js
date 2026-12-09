@@ -101,21 +101,12 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 col = vec3(1.0);
     float glassAlpha = 0.0;
 
-    if (uIsDark > 0.5) {
-      glassAlpha =
-        edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
-        innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
-        glossCoat * 0.085 +
-        internalSheen * 0.07;
-      col = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, uHover * uIsAccent * 0.35);
-    } else {
-      glassAlpha =
-        edgeRim * (0.58 * topMask + 0.16 * bottomMask) +
-        innerBevel * (0.14 * topMask + 0.05 * bottomMask) +
-        glossCoat * 0.24 +
-        internalSheen * 0.14;
-      col = mix(vec3(1.0), ${irisLight.glsl}, uHover * uIsAccent * 0.16);
-    }
+    glassAlpha =
+      edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
+      innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
+      glossCoat * 0.085 +
+      internalSheen * 0.07;
+    col = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, uHover * uIsAccent * 0.35);
 
     gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.92) * alphaMask * uOpacity);
   }
@@ -193,65 +184,7 @@ const DROPDOWN_TEMPLATE_HTML = `
       min-width: 224px;
       --dd-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
 
-      /* Light Mode Optical Glass Tokens */
-      --g-text: #0f172a;
-      --g-muted: #64748b;
-      --g-bg: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.68) 0%,
-        rgba(241, 245, 249, 0.42) 48%,
-        rgba(226, 232, 240, 0.54) 100%
-      );
-      --g-menu-bg: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.84) 0%,
-        rgba(244, 247, 251, 0.72) 55%,
-        rgba(235, 240, 246, 0.78) 100%
-      );
-      --g-border: rgba(15, 23, 42, 0.13);
-      --g-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -2px 5px rgba(15, 23, 42, 0.06),
-        0 1px 2px rgba(15, 23, 42, 0.06),
-        0 8px 18px -6px rgba(15, 23, 42, 0.12);
-      --g-shadow-hover:
-        inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
-        inset 0 -2px 6px rgba(15, 23, 42, 0.08),
-        0 2px 5px rgba(15, 23, 42, 0.08),
-        0 12px 24px -8px rgba(15, 23, 42, 0.16);
-      --g-menu-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -2px 6px rgba(15, 23, 42, 0.05),
-        0 4px 12px rgba(15, 23, 42, 0.08),
-        0 20px 42px -12px rgba(15, 23, 42, 0.18);
-
-      --item-hover: rgba(15, 23, 42, 0.055);
-      --item-selected-bg: var(--ui-primary-soft, rgba(${irisLight.rgb}, 0.11));
-      --item-selected-ring: var(--ui-primary-ring, rgba(${irisLight.rgb}, 0.24));
-      --item-indicator: var(--ui-primary, ${irisLight.hex});
-
-      /* Accent Variant (Light) */
-      --g-accent-text: var(--ui-primary, ${irisLight.hex});
-      --g-accent-bg: linear-gradient(
-        180deg,
-        rgba(239, 246, 255, 0.78) 0%,
-        rgba(219, 234, 254, 0.48) 50%,
-        rgba(191, 219, 254, 0.58) 100%
-      );
-      --g-accent-border: var(--ui-primary-ring, rgba(${irisLight.rgb}, 0.28));
-      --g-accent-check: var(--item-indicator);
-    }
-
-    :host([size="sm"]) {
-      min-width: 172px;
-    }
-
-    :host([size="lg"]) {
-      min-width: 264px;
-    }
-
-    /* Dark Mode Optical Glass Tokens */
-    :host-context(html[data-theme="dark"]) {
+      /* Dark Obsidian Optical Glass Tokens */
       --g-text: #f4f4f6;
       --g-muted: #949aa4;
       --g-bg: linear-gradient(
@@ -288,16 +221,24 @@ const DROPDOWN_TEMPLATE_HTML = `
       --item-selected-ring: var(--ui-primary-ring, rgba(${irisDark.rgb}, 0.28));
       --item-indicator: var(--ui-primary, ${irisDark.hex});
 
-      /* Accent Variant (Dark) */
+      /* Accent Variant */
       --g-accent-text: var(--ui-primary, ${irisDark.hex});
       --g-accent-bg: linear-gradient(
         180deg,
-        rgba(56, 189, 248, 0.20) 0%,
-        rgba(56, 189, 248, 0.08) 50%,
-        rgba(56, 189, 248, 0.13) 100%
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.08) 50%,
+        rgba(255, 255, 255, 0.13) 100%
       );
       --g-accent-border: var(--ui-primary-ring, rgba(${irisDark.rgb}, 0.34));
       --g-accent-check: var(--item-indicator);
+    }
+
+    :host([size="sm"]) {
+      min-width: 172px;
+    }
+
+    :host([size="lg"]) {
+      min-width: 264px;
     }
 
     .trigger {

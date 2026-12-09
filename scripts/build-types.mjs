@@ -17,6 +17,7 @@ export declare const isBrowser: boolean;
 export declare const SPATIAL_GLASS_TOKENS: string;
 export declare const SPATIAL_VERTEX_SHADER: string;
 export declare const SPATIAL_GLSL_SDF: string;
+export declare const SPATIAL_CONTOUR_FRAGMENT_SHADER: string;
 export declare const controlSizes: string;
 export declare const NOTIFY_GLASS_TOKENS: string;
 export declare const irisLight: { primary: string; soft: string; ring: string };
