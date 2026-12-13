@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Silica UI · Kitchen Sink Integration</title>
+    <link rel="stylesheet" href="../src/tokens/styles.css" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background: var(--color-surface-canvas);
+        color: var(--color-text-primary);
+        font-family: var(--font-family-sans);
+        padding: var(--space-md);
+      }
+      main {
+        max-width: 1120px;
+        margin-inline: auto;
+        display: grid;
+        gap: var(--space-md);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-md);
+      }
+    </style>
+    <script type="module">
+      import '../src/register.js';
+    </script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Silica UI Kitchen Sink</h1>
+          <p>Silica / Contour · Matte Rest Surfaces &amp; Raised Contour Layers · Full RTL Verification</p>
+        </div>
+        <div class="row">
+          <ui-button id="toggle-dir" variant="secondary" size="sm">Toggle RTL / LTR</ui-button>
+          <ui-button id="open-modal-btn" variant="primary" size="md">Open Modal</ui-button>
+          <ui-button id="notify-toast-btn" variant="ghost" size="sm">Trigger Toast</ui-button>
+          <ui-button id="notify-snack-btn" variant="danger" size="sm">Trigger Snackbar</ui-button>
+        </div>
+      </header>
+
+      <section aria-label="Buttons and cards">
+        <div class="grid">
+          <ui-card size="md">
+            <div slot="header">Workspace Controls</div>
+            <div class="row">
+              <ui-button variant="primary" size="sm">Primary SM</ui-button>
+              <ui-button variant="secondary" size="md">Secondary MD</ui-button>
+              <ui-button variant="ghost" size="md">Ghost MD</ui-button>
+              <ui-button variant="danger" size="lg">Danger LG</ui-button>
+            </div>
+            <div slot="footer">Composable card slots + standardized variants</div>
+          </ui-card>
+
+          <ui-card size="md" interactive>
+            <div slot="header">Interactive Surface</div>
+            <p style="margin:0;">Selectable dark obsidian card without nested interactive focusable children.</p>
+            <div slot="footer">Click or press Space / Enter</div>
+          </ui-card>
+
+          <ui-card size="md">
+            <div slot="header">Form Inputs</div>
+            <div style="display:grid; gap:var(--space-sm);">
+              <ui-input id="ks-email" type="email" label="Work Email" placeholder="alex@silica.dev" required clearable helper="Must be a valid email address."></ui-input>
+              <ui-dropdown id="ks-model" placeholder="Choose runtime" value="v2">
+                <option value="v1">Runtime v1</option>
+                <option value="v2" data-meta="Default">Runtime v2</option>
+              </ui-dropdown>
+            </div>
+          </ui-card>
+        </div>
+      </section>
+
+      <section aria-label="Selection controls">
+        <div class="grid">
+          <ui-card size="md">
+            <div slot="header">Checkboxes, Radios &amp; Toggle</div>
+            <div style="display:grid; gap:var(--space-sm);">
+              <ui-checkbox id="ks-check" checked label="Enable telemetry stream" badge="Live"></ui-checkbox>
+              <ui-toggle id="ks-toggle" checked>Hardware acceleration</ui-toggle>
+              <ui-radio-group id="ks-radio" label="Deployment strategy" value="canary">
+                <ui-radio value="canary" label="Canary rollout"></ui-radio>
+                <ui-radio value="blue-green" label="Blue-Green cutover"></ui-radio>
+              </ui-radio-group>
+            </div>
+          </ui-card>
+
+          <ui-card size="md">
+            <div slot="header">Tabs &amp; Accordion</div>
+            <ui-tabs id="ks-tabs" value="overview">
+              <ui-tab-panel value="overview" label="Overview">Primary obsidian glass layer active.</ui-tab-panel>
+              <ui-tab-panel value="audit" label="Audit">WCAG AA &amp; 8px grid verified.</ui-tab-panel>
+            </ui-tabs>
+            <ui-accordion id="ks-acc" style="margin-top:var(--space-sm);">
+              <ui-accordion-item value="one" heading="Composited animations" open>
+                <p>Runs strictly via transform, opacity, and grid tracks.</p>
+              </ui-accordion-item>
+              <ui-accordion-item value="two" heading="RTL Logical Styles">
+                <p>Adapts seamlessly to dir="rtl".</p>
+              </ui-accordion-item>
+            </ui-accordion>
+          </ui-card>
+        </div>
+      </section>
+
+      <section aria-label="Stepper and Carousel">
+        <ui-stepper id="ks-stepper" active="0" label="Release workflow">
+          <ui-step step-id="build" label="Build" completed></ui-step>
+          <ui-step step-id="verify" label="Verify"></ui-step>
+          <ui-step-panel step-id="build">Dual ESM &amp; CJS artifacts ready.</ui-step-panel>
+          <ui-step-panel step-id="verify">Automated axe-core checks pass.</ui-step-panel>
+        </ui-stepper>
+
+        <ui-carousel id="ks-carousel" size="sm" label="Optical gallery" style="margin-top:var(--space-md);">
+          <ui-carousel-slide style="padding:var(--space-md);"><h3>Slide 01</h3><p>Spatial Crystal Obsidian</p></ui-carousel-slide>
+          <ui-carousel-slide style="padding:var(--space-md);"><h3>Slide 02</h3><p>Iris-Violet &amp; White Contour</p></ui-carousel-slide>
+        </ui-carousel>
+      </section>
+
+      <ui-modal id="ks-modal" size="md">
+        <h2>Confirm Promotion</h2>
+        <p>Promote verified artifacts to production edge nodes?</p>
+        <div class="row" style="margin-top:var(--space-sm);">
+          <ui-button variant="primary" data-modal-close="confirm">Confirm</ui-button>
+          <ui-button variant="ghost" data-modal-close="cancel">Cancel</ui-button>
+        </div>
+      </ui-modal>
+
+      <ui-snackbar id="ks-snackbar" position="bottom-center" duration="6000"></ui-snackbar>
+      <ui-toast-stack id="ks-toasts" position="top-right"></ui-toast-stack>
+    </main>
+
+    <script type="module">
+      document.getElementById('toggle-dir').addEventListener('click', () => {
+        const html = document.documentElement;
+        html.dir = html.dir === 'rtl' ? 'ltr' : 'rtl';
+      });
+      document.getElementById('open-modal-btn').addEventListener('click', (e) => {
+        document.getElementById('ks-modal').show(e.currentTarget);
+      });
+      document.getElementById('notify-toast-btn').addEventListener('click', () => {
+        document.getElementById('ks-toasts').show({
+          title: 'Build Verified',
+          description: 'Dual ESM and CJS bundles compiled cleanly.',
+          variant: 'success'
+        });
+      });
+      document.getElementById('notify-snack-btn').addEventListener('click', () => {
+        document.getElementById('ks-snackbar').show({
+          message: 'Deployment rolled back cleanly.',
+          variant: 'error'
+        });
+      });
+    </script>
+  </body>
+</html>

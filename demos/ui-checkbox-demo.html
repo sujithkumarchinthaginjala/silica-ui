@@ -1,29 +1,1428 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checkbox · Spatial Glass UI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script type="module">/**
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkbox · Silica UI</title>
+  <style>*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #eeecf1;
+  color: #252936;
+  -webkit-font-smoothing: antialiased;
+}
+
+.silica-board {
+  min-height: 100vh;
+  background: #eeecf1;
+  color: #252936;
+}
+
+.silica-board h1,
+.silica-board h2,
+.silica-board h3,
+.silica-board h4,
+.silica-board p {
+  margin: 0;
+}
+
+/* Header & Toolbar */
+.board-head {
+  padding: 36px 40px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.board-brand {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -1px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.board-brand:focus-visible {
+  outline: 2px solid #5854b4;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.board-brand i {
+  font-size: 30px;
+  font-style: italic;
+  font-family: Georgia, serif;
+  border: 1px solid #8991a3;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  border-radius: 12px 3px 12px 3px;
+}
+
+.board-head h1 {
+  font-size: 32px;
+  letter-spacing: -1.5px;
+  font-weight: 500;
+  margin: 10px 0 6px;
+}
+
+.board-head p {
+  font-size: 12px;
+  color: #555e70;
+}
+
+.board-id {
+  font: 10px/1.7 ui-monospace, monospace;
+  letter-spacing: 1px;
+  text-align: right;
+  color: #555e70;
+}
+
+.board-tools {
+  display: flex;
+  gap: 8px;
+  padding: 0 40px 24px;
+  flex-wrap: wrap;
+}
+
+.board-tools button {
+  border: 1px solid #bbc1cc;
+  background: #f6f7f9;
+  color: #252936;
+  border-radius: 9px 3px 9px 3px;
+  padding: 8px 13px;
+  font: 11px/1.2 inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.board-tools button:hover {
+  border-color: #828b9e;
+}
+
+.board-tools button[aria-pressed="true"] {
+  background: #252936;
+  color: #ffffff;
+  border-color: #252936;
+}
+
+.board-tools button:focus-visible {
+  outline: 2px solid #5854b4;
+  outline-offset: 2px;
+}
+
+/* Dual-Theme Board Columns */
+.board-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #bfc5d0;
+}
+
+.board-columns.only-light {
+  grid-template-columns: 1fr;
+  background: #f2f3f5;
+}
+
+.board-columns.only-light > .dark-board {
+  display: none;
+}
+
+.board-columns.only-dark {
+  grid-template-columns: 1fr;
+  background: #19191e;
+}
+
+.board-columns.only-dark > .light-board {
+  display: none;
+}
+
+.board-columns.only-light > .sb,
+.board-columns.only-dark > .sb {
+  max-width: 840px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Scoped Light (Chalk) & Dark (Graphite) Panels */
+.sb {
+  --canvas: #f2f3f5;
+  --surface: #fcfcfd;
+  --raised: #ffffff;
+  --paper: #e9e6ef;
+  --line: #cdd1d9;
+  --edge-solid: #c8cdd9;
+  --text: #252936;
+  --muted: #646c7d;
+  --accent: #5854b4;
+  --accent-hover: #474395;
+  --accent-soft: #eeecf8;
+  --on-accent: #ffffff;
+  --focus: #6469df;
+  --index: #827bbd;
+  --sleeve: rgba(193, 198, 213, 0.45);
+  --membrane: rgba(152, 145, 182, 0.22);
+  --scrim: rgba(31, 36, 55, 0.18);
+  --contour-a: rgba(133, 117, 196, 0.72);
+  --contour-b: rgba(103, 143, 163, 0.52);
+  --contour-soft: rgba(142, 128, 194, 0.36);
+  --success: #26745a;
+  --warning: #886418;
+  --danger: #9e3446;
+  --shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+  min-width: 0;
+  padding: 28px 32px 44px;
+  background: var(--canvas);
+  color: var(--text);
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.sb[data-theme="dark"] {
+  --canvas: #19191e;
+  --surface: #24242b;
+  --raised: #2d2c35;
+  --paper: #34303e;
+  --line: #4b4857;
+  --edge-solid: #596176;
+  --text: #eef0f6;
+  --muted: #a4acbd;
+  --accent: #c7bdf2;
+  --accent-hover: #dacffb;
+  --accent-soft: #373140;
+  --on-accent: #242143;
+  --focus: #b8b7ff;
+  --index: #b6a7cf;
+  --sleeve: rgba(162, 174, 206, 0.23);
+  --membrane: rgba(180, 162, 207, 0.18);
+  --scrim: rgba(0, 0, 0, 0.23);
+  --contour-a: rgba(207, 187, 255, 0.75);
+  --contour-b: rgba(158, 205, 213, 0.52);
+  --contour-soft: rgba(179, 153, 229, 0.38);
+  --success: #8cd1b3;
+  --warning: #e7c77f;
+  --danger: #f3a4b1;
+  --shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+  color-scheme: dark;
+}
+
+.solid-edges .sb {
+  --membrane: var(--edge-solid);
+  --sleeve: var(--edge-solid);
+  --glass-backdrop-filter: none;
+}
+
+.contour-off .sb {
+  --contour-a: transparent;
+  --contour-b: transparent;
+  --contour-soft: transparent;
+  --ui-contour-a: transparent;
+  --ui-contour-b: transparent;
+}
+
+.theme-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.theme-heading h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.theme-heading span,
+.spec-code {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+/* Signature Section */
+.signature {
+  padding: 28px 0 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.signature-kicker {
+  font: 9px ui-monospace, monospace;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.signature-kicker::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--index);
+}
+
+.signature h3 {
+  font-weight: 450;
+  font-size: 29px;
+  letter-spacing: -1.1px;
+  line-height: 1.16;
+  margin: 13px 0 10px;
+}
+
+.signature > p {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 410px;
+  line-height: 1.8;
+}
+
+.signature-demo {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.signature-action {
+  min-height: 52px;
+  min-width: 214px;
+  border: 1px solid var(--line);
+  border-radius: 15px 5px 15px 5px;
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 7px 8px 7px 15px;
+  position: relative;
+  font: 550 13px/1.2 inherit;
+  cursor: pointer;
+}
+
+.signature-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.signature-action .word {
+  flex: 1;
+  text-align: left;
+}
+
+.status-window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px 3px 10px 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.status-window svg,
+.sb svg.spec-svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.signature-action:hover .status-window svg {
+  transform: translateX(2px);
+}
+
+.signature-action[aria-busy="true"] .status-window svg {
+  display: none;
+}
+
+.signature-action[aria-busy="true"] .status-window::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sbspin 0.7s linear infinite;
+}
+
+@keyframes sbspin {
+  to { transform: rotate(360deg); }
+}
+
+.signature-action[data-state="saved"] .status-window {
+  background: var(--success);
+  color: var(--surface);
+  border-color: var(--success);
+}
+
+.signature-action[data-state="saved"] {
+  border-color: var(--success);
+}
+
+.signature-demo > small {
+  font: 9px/1.7 ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.signature-note {
+  display: flex;
+  gap: 16px;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.signature-note span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signature-note i {
+  display: inline-block;
+  width: 16px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px 1px;
+}
+
+.signature-note span:nth-child(2) i {
+  border-bottom: 1.5px solid var(--index);
+}
+
+/* Numbered Component Specimen Sections */
+.spec {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.spec-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.spec-heading .num {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.spec-heading h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+
+.spec-code {
+  margin-left: auto;
+  font-size: 10px;
+}
+
+/* 01 Button Specimens */
+.variants {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.btn-icon::part(button) {
+  padding: 0;
+  width: 44px;
+}
+
+.states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+
+.state {
+  min-width: 0;
+}
+
+.state ui-button {
+  width: 100%;
+}
+
+.state ui-button::part(button) {
+  width: 100%;
+}
+
+ui-button.spec-hover::part(button) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+ui-button.spec-pressed::part(button) {
+  transform: translateY(1px);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+ui-button.spec-focus::part(button) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.state-tag {
+  display: block;
+  margin-top: 9px;
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+  letter-spacing: 0.2px;
+}
+
+.sizing {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.sizes-note {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+  margin-top: 14px !important;
+}
+
+/* 02 Input Specimens */
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 16px;
+}
+
+.fields ui-input {
+  min-width: 0;
+  width: 100%;
+}
+
+ui-input.spec-focus::part(shell) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--focus);
+}
+
+/* 03 Card Specimens */
+.card-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.card-pair ui-card {
+  min-width: 0;
+  --ui-card-padding: 22px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px 3px 10px 3px;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 9px;
+  font-family: ui-monospace, monospace;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--muted);
+}
+
+.selection-mark {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+}
+
+.card-body-copy h4 {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.3px;
+}
+
+.card-body-copy p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.spec-note {
+  font-size: 10px !important;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 16px !important;
+  max-width: 480px;
+}
+
+/* Elevation Stages (04 Dropdown & 05 Modal) */
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stage-controls > span {
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+  margin-right: auto;
+}
+
+.sb .stage-controls button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+  border-radius: 6px 2px 6px 2px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.sb .stage-controls button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sb .stage-controls button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.elevation-stage {
+  position: relative;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 12px 5px 12px 5px;
+  min-height: 290px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 24px 52px;
+  overflow: visible;
+}
+
+.elevation-stage.tinted {
+  background: var(--accent-soft);
+}
+
+.elevation-stage.split {
+  background: linear-gradient(90deg, var(--canvas) 50%, var(--accent-soft) 50%);
+}
+
+.popover-layout {
+  width: 260px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popover-layout ui-dropdown {
+  width: 100%;
+}
+
+.edge-caption {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.dialog-stage {
+  align-items: center;
+  min-height: 320px;
+  padding: 28px;
+  background: var(--scrim);
+}
+
+/* Raised Dialog Specimen Preview matching RAISED_CONTOUR_CSS */
+.raised {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: 17px 7px 17px 7px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  --contour-paint: conic-gradient(from 0deg, transparent 0deg 96deg, var(--contour-b) 126deg, transparent 158deg 268deg, var(--contour-a) 307deg, transparent 342deg);
+}
+
+.raised::before {
+  content: "";
+  position: absolute;
+  inset: -3px -4px -7px -3px;
+  border-radius: 20px 10px 21px 10px;
+  padding: 3px 4px 7px 3px;
+  background: var(--membrane);
+  backdrop-filter: blur(8px);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.raised::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 19px 9px 19px 9px;
+  padding: 1px;
+  background: var(--contour-paint);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.95;
+}
+
+.contour-light {
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  border-radius: 20px 10px 20px 10px;
+  z-index: 1;
+  filter: blur(1.2px);
+  opacity: 0.32;
+}
+
+.contour-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: var(--contour-paint);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.solid-edges .contour-light,
+.contour-off .contour-light {
+  display: none;
+}
+
+.solid-edges .raised::before {
+  background: var(--edge-solid);
+  backdrop-filter: none;
+}
+
+.solid-edges .raised::after {
+  background: none;
+  border: 1px solid var(--edge-solid);
+  padding: 0;
+  -webkit-mask: none;
+  mask: none;
+  opacity: 1;
+}
+
+.contour-off .raised::after {
+  opacity: 0;
+}
+
+.dialog-sample {
+  width: 100%;
+  max-width: 356px;
+}
+
+.dialog-inner {
+  padding: 26px;
+}
+
+.dialog-symbol {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px 3px 11px 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+
+.dialog-sample h4 {
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  font-weight: 550;
+}
+
+.dialog-sample p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+.dialog-foot {
+  padding: 16px 26px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.live-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.modal-copy p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Choices & Toggles */
+.choice-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.choice-group legend {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.toggle-stack {
+  display: grid;
+  gap: 6px;
+  max-width: 390px;
+}
+
+/* Carousel Slide Copy matching Silica-Component-System.html */
+.slide-box {
+  padding: 26px;
+  min-height: 190px;
+}
+
+.slide-index {
+  font: 10px ui-monospace, monospace;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 24px;
+}
+
+.slide-box h4 {
+  font-size: 22px;
+  font-weight: 450;
+  letter-spacing: -0.7px;
+}
+
+.slide-box p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 310px;
+  margin-top: 10px;
+}
+
+/* Stepper & Actions */
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+/* Snackbar / Toast Notice Stages */
+.notice-stage {
+  padding: 28px 16px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  border-radius: 12px 5px 12px 5px;
+  min-height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notice-stage ui-snackbar,
+.notice-stage ui-toast {
+  width: 100%;
+  max-width: 430px;
+}
+
+.notice-demo-actions {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-result {
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 18px;
+  margin-top: 10px !important;
+}
+
+/* Foundation / Shared Roles */
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.token {
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.swatch {
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 6px 2px 6px 2px;
+  display: block;
+  margin-bottom: 7px;
+}
+
+.rule-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rule-strip b {
+  color: var(--text);
+  font-weight: 550;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.board-status {
+  font-size: 11px;
+  color: var(--success);
+  min-height: 18px;
+  margin-top: 16px !important;
+}
+
+.board-bottom {
+  padding: 24px 40px 36px;
+  color: #555e70;
+  font: 10px/1.7 ui-monospace, monospace;
+}
+
+.board-bottom strong {
+  color: #252936;
+}
+
+@media (max-width: 1050px) {
+  .board-columns > .sb {
+    padding: 24px 20px;
+  }
+  .states {
+    gap: 14px 8px;
+  }
+  .card-pair {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 820px) {
+  .board-head {
+    padding: 24px;
+    align-items: flex-start;
+  }
+  .board-head h1 {
+    font-size: 25px;
+  }
+  .board-id {
+    display: none;
+  }
+  .board-tools {
+    padding: 0 24px 20px;
+  }
+  .board-columns {
+    grid-template-columns: 1fr;
+  }
+  .board-columns > .sb {
+    padding: 24px;
+  }
+  .board-columns > .dark-board {
+    border-top: 1px solid var(--line);
+  }
+  .board-bottom {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 500px) {
+  .board-columns > .sb {
+    padding: 22px 18px;
+  }
+  .signature h3 {
+    font-size: 25px;
+  }
+  .fields,
+  .card-pair {
+    grid-template-columns: 1fr;
+  }
+  .elevation-stage {
+    padding: 22px 16px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-action *,
+  .signature-action .status-window::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+  <!-- checkbox-module -->
+  <script type="module">// Canonical Two-Tier Design Token Definitions (Silica / Contour System)
+// Default Theme: 01 / Chalk (Light) · Secondary Theme: 02 / Graphite (Dark)
+// Works natively in Node SSR, browser ESM, Vite, and standalone showcase bundles.
+
+export const PRIMITIVES_TOKEN_BODY = `
+  /* 01 / Chalk (Light) Surface & Chromatic Scale */
+  --raw-chalk-canvas: #f2f3f5;
+  --raw-chalk-surface: #fcfcfd;
+  --raw-chalk-raised: #ffffff;
+  --raw-chalk-paper: #e9e6ef;
+  --raw-chalk-line: #cdd1d9;
+  --raw-chalk-edge-solid: #c8cdd9;
+  --raw-chalk-text: #252936;
+  --raw-chalk-muted: #646c7d;
+  --raw-chalk-accent: #5854b4;
+  --raw-chalk-accent-hover: #474395;
+  --raw-chalk-accent-soft: #eeecf8;
+  --raw-chalk-on-accent: #ffffff;
+  --raw-chalk-focus: #6469df;
+  --raw-chalk-index: #827bbd;
+
+  --raw-chalk-sleeve: rgba(193, 198, 213, 0.45);
+  --raw-chalk-membrane: rgba(152, 145, 182, 0.22);
+  --raw-chalk-scrim: rgba(31, 36, 55, 0.18);
+  --raw-chalk-backdrop: rgba(15, 19, 30, 0.48);
+
+  --raw-chalk-contour-a: rgba(133, 117, 196, 0.72);
+  --raw-chalk-contour-b: rgba(103, 143, 163, 0.52);
+  --raw-chalk-contour-soft: rgba(142, 128, 194, 0.36);
+  --raw-chalk-shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+
+  --raw-chalk-success: #26745a;
+  --raw-chalk-success-soft: rgba(38, 116, 90, 0.12);
+  --raw-chalk-success-ring: rgba(38, 116, 90, 0.38);
+  --raw-chalk-warning: #886418;
+  --raw-chalk-warning-soft: rgba(136, 100, 24, 0.12);
+  --raw-chalk-warning-ring: rgba(136, 100, 24, 0.38);
+  --raw-chalk-danger: #9e3446;
+  --raw-chalk-danger-soft: rgba(158, 52, 70, 0.10);
+  --raw-chalk-danger-ring: rgba(158, 52, 70, 0.42);
+
+  /* 02 / Graphite (Dark) Surface & Chromatic Scale */
+  --raw-graphite-canvas: #19191e;
+  --raw-graphite-surface: #24242b;
+  --raw-graphite-raised: #2d2c35;
+  --raw-graphite-paper: #34303e;
+  --raw-graphite-line: #4b4857;
+  --raw-graphite-edge-solid: #596176;
+  --raw-graphite-text: #eef0f6;
+  --raw-graphite-muted: #a4acbd;
+  --raw-graphite-accent: #c7bdf2;
+  --raw-graphite-accent-hover: #dacffb;
+  --raw-graphite-accent-soft: #373140;
+  --raw-graphite-on-accent: #242143;
+  --raw-graphite-focus: #b8b7ff;
+  --raw-graphite-index: #b6a7cf;
+
+  --raw-graphite-sleeve: rgba(162, 174, 206, 0.23);
+  --raw-graphite-membrane: rgba(180, 162, 207, 0.18);
+  --raw-graphite-scrim: rgba(0, 0, 0, 0.23);
+  --raw-graphite-backdrop: rgba(10, 12, 18, 0.56);
+
+  --raw-graphite-contour-a: rgba(207, 187, 255, 0.75);
+  --raw-graphite-contour-b: rgba(158, 205, 213, 0.52);
+  --raw-graphite-contour-soft: rgba(179, 153, 229, 0.38);
+  --raw-graphite-shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+
+  --raw-graphite-success: #8cd1b3;
+  --raw-graphite-success-soft: rgba(140, 209, 179, 0.14);
+  --raw-graphite-success-ring: rgba(140, 209, 179, 0.40);
+  --raw-graphite-warning: #e7c77f;
+  --raw-graphite-warning-soft: rgba(231, 199, 127, 0.14);
+  --raw-graphite-warning-ring: rgba(231, 199, 127, 0.40);
+  --raw-graphite-danger: #f3a4b1;
+  --raw-graphite-danger-soft: rgba(243, 164, 177, 0.14);
+  --raw-graphite-danger-ring: rgba(243, 164, 177, 0.42);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --raw-space-0: 0px;
+  --raw-space-1: 4px;
+  --raw-space-2: 8px;
+  --raw-space-3: 12px;
+  --raw-space-4: 16px;
+  --raw-space-6: 24px;
+  --raw-space-8: 32px;
+  --raw-space-10: 40px;
+  --raw-space-12: 48px;
+  --raw-space-16: 64px;
+
+  /* Asymmetric Corner Geometry & Control Heights (36 / 44 / 52) */
+  --raw-radius-sm: 10px 4px 10px 4px;
+  --raw-radius-md: 12px 5px 12px 5px;
+  --raw-radius-lg: 15px 6px 15px 6px;
+  --raw-radius-card: 18px 6px 18px 6px;
+  --raw-radius-raised: 17px 7px 17px 7px;
+  --raw-radius-raised-outer: 20px 10px 21px 10px;
+  --raw-radius-contour: 19px 9px 19px 9px;
+  --raw-radius-item: 9px 3px 9px 3px;
+  --raw-radius-icon: 10px 3px 10px 3px;
+  --raw-radius-xl: 17px 7px 17px 7px;
+  --raw-radius-pill: 9999px;
+
+  --raw-height-sm: 36px;
+  --raw-height-md: 44px;
+  --raw-height-lg: 52px;
+
+  /* Icon Scale */
+  --raw-icon-sm: 14px;
+  --raw-icon-md: 16px;
+  --raw-icon-lg: 18px;
+
+  /* Typography */
+  --raw-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --raw-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --raw-font-size-xs: 0.6875rem;   /* 11px */
+  --raw-font-size-sm: 0.6875rem;   /* 11px small control */
+  --raw-font-size-md: 0.75rem;     /* 12px default control */
+  --raw-font-size-lg: 0.875rem;    /* 14px large control & body */
+  --raw-font-size-body: 0.875rem;  /* 14px body */
+  --raw-font-size-dialog: 1.1875rem; /* 19px dialog heading */
+  --raw-font-weight-regular: 400;
+  --raw-font-weight-medium: 550;
+  --raw-font-weight-semibold: 600;
+`;
+
+export const LIGHT_THEME_VARS_CSS = `
+  color-scheme: light;
+
+  --_sc-color-scheme: light;
+  --_sc-canvas: var(--raw-chalk-canvas);
+  --_sc-surface: var(--raw-chalk-surface);
+  --_sc-raised: var(--raw-chalk-raised);
+  --_sc-paper: var(--raw-chalk-paper);
+  --_sc-line: var(--raw-chalk-line);
+  --_sc-edge-solid: var(--raw-chalk-edge-solid);
+
+  --_sc-text: var(--raw-chalk-text);
+  --_sc-muted: var(--raw-chalk-muted);
+  --_sc-accent: var(--raw-chalk-accent);
+  --_sc-accent-hover: var(--raw-chalk-accent-hover);
+  --_sc-accent-soft: var(--raw-chalk-accent-soft);
+  --_sc-on-accent: var(--raw-chalk-on-accent);
+  --_sc-focus: var(--raw-chalk-focus);
+  --_sc-index: var(--raw-chalk-index);
+
+  --_sc-sleeve: var(--raw-chalk-sleeve);
+  --_sc-membrane: var(--raw-chalk-membrane);
+  --_sc-scrim: var(--raw-chalk-scrim);
+  --_sc-backdrop: var(--raw-chalk-backdrop);
+  --_sc-shadow: var(--raw-chalk-shadow);
+
+  --_sc-contour-a: var(--raw-chalk-contour-a);
+  --_sc-contour-b: var(--raw-chalk-contour-b);
+  --_sc-contour-soft: var(--raw-chalk-contour-soft);
+
+  --_sc-success: var(--raw-chalk-success);
+  --_sc-success-soft: var(--raw-chalk-success-soft);
+  --_sc-success-ring: var(--raw-chalk-success-ring);
+  --_sc-warning: var(--raw-chalk-warning);
+  --_sc-warning-soft: var(--raw-chalk-warning-soft);
+  --_sc-warning-ring: var(--raw-chalk-warning-ring);
+  --_sc-danger: var(--raw-chalk-danger);
+  --_sc-danger-soft: var(--raw-chalk-danger-soft);
+  --_sc-danger-ring: var(--raw-chalk-danger-ring);
+`;
+
+export const DARK_THEME_VARS_CSS = `
+  color-scheme: dark;
+
+  --_sc-color-scheme: dark;
+  --_sc-canvas: var(--raw-graphite-canvas);
+  --_sc-surface: var(--raw-graphite-surface);
+  --_sc-raised: var(--raw-graphite-raised);
+  --_sc-paper: var(--raw-graphite-paper);
+  --_sc-line: var(--raw-graphite-line);
+  --_sc-edge-solid: var(--raw-graphite-edge-solid);
+
+  --_sc-text: var(--raw-graphite-text);
+  --_sc-muted: var(--raw-graphite-muted);
+  --_sc-accent: var(--raw-graphite-accent);
+  --_sc-accent-hover: var(--raw-graphite-accent-hover);
+  --_sc-accent-soft: var(--raw-graphite-accent-soft);
+  --_sc-on-accent: var(--raw-graphite-on-accent);
+  --_sc-focus: var(--raw-graphite-focus);
+  --_sc-index: var(--raw-graphite-index);
+
+  --_sc-sleeve: var(--raw-graphite-sleeve);
+  --_sc-membrane: var(--raw-graphite-membrane);
+  --_sc-scrim: var(--raw-graphite-scrim);
+  --_sc-backdrop: var(--raw-graphite-backdrop);
+  --_sc-shadow: var(--raw-graphite-shadow);
+
+  --_sc-contour-a: var(--raw-graphite-contour-a);
+  --_sc-contour-b: var(--raw-graphite-contour-b);
+  --_sc-contour-soft: var(--raw-graphite-contour-soft);
+
+  --_sc-success: var(--raw-graphite-success);
+  --_sc-success-soft: var(--raw-graphite-success-soft);
+  --_sc-success-ring: var(--raw-graphite-success-ring);
+  --_sc-warning: var(--raw-graphite-warning);
+  --_sc-warning-soft: var(--raw-graphite-warning-soft);
+  --_sc-warning-ring: var(--raw-graphite-warning-ring);
+  --_sc-danger: var(--raw-graphite-danger);
+  --_sc-danger-soft: var(--raw-graphite-danger-soft);
+  --_sc-danger-ring: var(--raw-graphite-danger-ring);
+`;
+
+export const SEMANTIC_TOKEN_BODY = `
+  color-scheme: var(--_sc-color-scheme, light);
+
+  /* Typography */
+  --font-family-sans: var(--ui-font-sans, var(--raw-font-sans));
+  --font-family-mono: var(--ui-font-mono, var(--raw-font-mono));
+  --font-size-xs: var(--raw-font-size-xs);
+  --font-size-sm: var(--ui-control-font-size-sm, var(--raw-font-size-sm));
+  --font-size-md: var(--ui-control-font-size-md, var(--raw-font-size-md));
+  --font-size-lg: var(--ui-control-font-size-lg, var(--raw-font-size-lg));
+  --font-size-body: var(--raw-font-size-body);
+  --font-size-dialog: var(--raw-font-size-dialog);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --space-none: var(--raw-space-0);
+  --space-micro: var(--raw-space-1);  /* 4px */
+  --space-xs: var(--raw-space-2);     /* 8px */
+  --space-3: var(--raw-space-3);      /* 12px */
+  --space-sm: var(--raw-space-4);     /* 16px */
+  --space-md: var(--raw-space-6);     /* 24px */
+  --space-lg: var(--raw-space-8);     /* 32px */
+  --space-xl: var(--raw-space-12);    /* 48px */
+
+  /* Radii & Control Dimensions */
+  --radius-sm: var(--ui-control-radius-sm, var(--raw-radius-sm));
+  --radius-md: var(--ui-control-radius-md, var(--raw-radius-md));
+  --radius-lg: var(--ui-control-radius-lg, var(--raw-radius-lg));
+  --radius-card: var(--ui-card-radius, var(--raw-radius-card));
+  --radius-raised: var(--raw-radius-raised);
+  --radius-raised-outer: var(--raw-radius-raised-outer);
+  --radius-contour: var(--raw-radius-contour);
+  --radius-item: var(--raw-radius-item);
+  --radius-icon: var(--raw-radius-icon);
+  --radius-xl: var(--raw-radius-xl);
+  --radius-pill: var(--raw-radius-pill);
+
+  --control-height-sm: var(--ui-control-height-sm, var(--raw-height-sm));
+  --control-height-md: var(--ui-control-height-md, var(--raw-height-md));
+  --control-height-lg: var(--ui-control-height-lg, var(--raw-height-lg));
+  --icon-size-sm: var(--raw-icon-sm);
+  --icon-size-md: var(--raw-icon-md);
+  --icon-size-lg: var(--raw-icon-lg);
+  --touch-target-min: 44px;
+
+  /* Silica Core Roles (Canvas / Surface / Raised) */
+  --canvas: var(--ui-canvas-bg, var(--_sc-canvas, var(--raw-chalk-canvas)));
+  --surface: var(--_sc-surface, var(--raw-chalk-surface));
+  --raised: var(--_sc-raised, var(--raw-chalk-raised));
+  --paper: var(--_sc-paper, var(--raw-chalk-paper));
+  --line: var(--ui-border, var(--_sc-line, var(--raw-chalk-line)));
+  --edge-solid: var(--_sc-edge-solid, var(--raw-chalk-edge-solid));
+
+  --text: var(--ui-text, var(--_sc-text, var(--raw-chalk-text)));
+  --muted: var(--ui-text-muted, var(--_sc-muted, var(--raw-chalk-muted)));
+  --accent: var(--ui-primary, var(--_sc-accent, var(--raw-chalk-accent)));
+  --accent-hover: var(--_sc-accent-hover, var(--raw-chalk-accent-hover));
+  --accent-soft: var(--ui-primary-soft, var(--_sc-accent-soft, var(--raw-chalk-accent-soft)));
+  --on-accent: var(--_sc-on-accent, var(--raw-chalk-on-accent));
+  --focus: var(--ui-focus-ring, var(--_sc-focus, var(--raw-chalk-focus)));
+  --index: var(--_sc-index, var(--raw-chalk-index));
+
+  --sleeve: var(--_sc-sleeve, var(--raw-chalk-sleeve));
+  --membrane: var(--_sc-membrane, var(--raw-chalk-membrane));
+  --scrim: var(--_sc-scrim, var(--raw-chalk-scrim));
+
+  --contour-a: var(--_sc-contour-a, var(--raw-chalk-contour-a));
+  --contour-b: var(--_sc-contour-b, var(--raw-chalk-contour-b));
+  --contour-soft: var(--_sc-contour-soft, var(--raw-chalk-contour-soft));
+
+  /* Semantic Mapped Surface Tokens */
+  --color-surface-canvas: var(--canvas);
+  --color-surface-solid: var(--surface);
+  --color-surface-glass: var(--surface);
+  --color-surface-elevated: var(--raised);
+  --color-surface-recessed: var(--canvas);
+  --color-surface-overlay: var(--raised);
+  --color-surface-rail: var(--canvas);
+  --color-surface-lens: var(--surface);
+  --color-surface-control: var(--surface);
+  --color-surface-control-hover: var(--accent-soft);
+  --color-surface-overlay-control: var(--raised);
+  --color-backdrop: var(--_sc-backdrop, var(--raw-chalk-backdrop));
+
+  /* Colors — Text & Foreground */
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--ui-text-secondary, var(--muted));
+  --color-text-muted: var(--muted);
+  --color-text-on-primary: var(--on-accent);
+
+  /* Colors — Actions */
+  --color-action-primary: var(--accent);
+  --color-action-primary-hover: var(--accent-hover);
+  --color-action-primary-soft: var(--accent-soft);
+  --color-action-primary-ring: var(--ui-primary-ring, var(--accent));
+  --color-action-primary-text: var(--on-accent);
+  --color-action-primary-fill: var(--accent);
+  --color-action-primary-bg: var(--accent);
+  --color-action-secondary-bg: var(--surface);
+  --color-action-ghost-bg: transparent;
+  --color-action-hover: var(--accent-soft);
+
+  /* Colors — Borders, Dividers & Focus */
+  --color-border-subtle: var(--line);
+  --color-border-strong: var(--ui-border-strong, var(--muted));
+  --color-divider: var(--line);
+  --color-focus-ring: var(--focus);
+
+  /* Colors — Semantic Feedback */
+  --color-status-success: var(--ui-success, var(--_sc-success, var(--raw-chalk-success)));
+  --color-status-success-soft: var(--ui-success-soft, var(--_sc-success-soft, var(--raw-chalk-success-soft)));
+  --color-status-success-ring: var(--ui-success-ring, var(--_sc-success-ring, var(--raw-chalk-success-ring)));
+
+  --color-status-warning: var(--ui-warning, var(--_sc-warning, var(--raw-chalk-warning)));
+  --color-status-warning-soft: var(--ui-warning-soft, var(--_sc-warning-soft, var(--raw-chalk-warning-soft)));
+  --color-status-warning-ring: var(--ui-warning-ring, var(--_sc-warning-ring, var(--raw-chalk-warning-ring)));
+
+  --color-status-danger: var(--ui-danger, var(--_sc-danger, var(--raw-chalk-danger)));
+  --color-status-danger-soft: var(--ui-danger-soft, var(--_sc-danger-soft, var(--raw-chalk-danger-soft)));
+  --color-status-danger-ring: var(--ui-danger-ring, var(--_sc-danger-ring, var(--raw-chalk-danger-ring)));
+
+  /* Elevation: Flat matte rest surfaces; single restrained shadow on raised overlays */
+  --glass-backdrop-filter: blur(8px);
+  --shadow-raised: var(--_sc-shadow, var(--raw-chalk-shadow));
+  --shadow-glass: none;
+  --shadow-glass-hover: none;
+  --shadow-glass-recessed: none;
+  --shadow-glass-overlay: var(--shadow-raised);
+
+  /* Motion */
+  --motion-speed: var(--ui-motion-speed, 0.8);
+`;
+
+export const SHADOW_TOKENS_CSS = /* css */ `
+  :host {
+    ${PRIMITIVES_TOKEN_BODY}
+    ${SEMANTIC_TOKEN_BODY}
+  }
+  :host([data-theme="light"]) {
+    ${LIGHT_THEME_VARS_CSS}
+  }
+  :host([data-theme="dark"]) {
+    ${DARK_THEME_VARS_CSS}
+  }
+  :host-context([data-theme="dark"]) {
+    ${DARK_THEME_VARS_CSS}
+  }
+`;
+
+export const ROOT_TOKENS_CSS = /* css */ `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n${SEMANTIC_TOKEN_BODY}\n}\n\nhtml[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}\n\nhtml[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}\n`;
+
+/**
  * @file spatial-glass.js
- * @description Unified core Spatial Glass WebGL Scissor Engine, shared OKLCH
- * glass tokens, SSR-safe DOM/CSSOM helpers, and lifecycle utilities for every
- * <ui-*> component.
- *
- * Components register their own element-specific GLSL fragment shaders,
- * uniforms, and GSAP animations/effects onto this core engine rather than
- * duplicating WebGLRenderer setup, theme observers, and render loops.
+ * @description Core Silica / Contour design system utilities, CSS tokens,
+ * raised-layer translucent perimeter membrane & contour-light primitives,
+ * SSR-safe DOM/CSSOM helpers, and non-breaking SpatialGlassEngine adapter.
  */
 
-import * as THREE from 'https://esm.sh/three@0.160.0';
 import gsap from 'https://esm.sh/gsap@3.12.5';
-
 // ============================================================================
 // 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
 // ============================================================================
+
+export const vec2 = (x = 0, y = 0) => ({
+  x,
+  y,
+  set(nx, ny) { this.x = nx; this.y = ny; return this; }
+});
+
+export const vec4 = (x = 0, y = 0, z = 0, w = 0) => ({
+  x,
+  y,
+  z,
+  w,
+  set(nx, ny, nz, nw) { this.x = nx; this.y = ny; this.z = nz; this.w = nw; return this; }
+});
 
 export const HTMLElementBase = globalThis.HTMLElement ?? class { };
 export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -57,12 +1456,30 @@ export const upgradeProperty = (el, prop) => {
   }
 };
 
-// Stylesheets are parsed lazily, once per document; no top-level DOM/CSSOM access.
+const themedDocs = new WeakSet();
+export const ensureThemeTokens = (doc) => {
+  if (!isBrowser || !doc || themedDocs.has(doc)) return;
+  if (doc.querySelector?.('style[data-spatial-glass-theme]')) {
+    themedDocs.add(doc);
+    return;
+  }
+  const style = doc.createElement('style');
+  style.setAttribute('data-spatial-glass-theme', '');
+  style.textContent = [
+    `:root {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`
+  ].join('\n');
+  (doc.head || doc.documentElement)?.appendChild(style);
+  themedDocs.add(doc);
+};
+
 export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
 
 export const applyStyles = (root, descriptor, cssText) => {
-  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
   const doc = root.host.ownerDocument;
+  ensureThemeTokens(doc);
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
   try {
     if (!descriptor.documents.has(doc)) {
       const sheet = new doc.defaultView.CSSStyleSheet();
@@ -78,7 +1495,7 @@ export const applyStyles = (root, descriptor, cssText) => {
   }
 };
 
-export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => {
+export const parseCssColorToRGB = (cssColor, fallback = [0.345, 0.329, 0.706]) => {
   if (!isBrowser || !cssColor) return fallback;
   try {
     const c = document.createElement('canvas');
@@ -96,42 +1513,177 @@ export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => 
 };
 
 // ============================================================================
-// 2. SHARED OPTICAL GLASS DESIGN TOKENS & GLSL PRIMITIVES
+// 2. SHARED SILICA DESIGN TOKENS, RAISED CONTOUR CSS & LEGACY GLSL EXPORTS
 // ============================================================================
 
 export const SPATIAL_GLASS_TOKENS = /* css */ `
+  ${SHADOW_TOKENS_CSS}
   :host {
-    color-scheme: dark;
-    --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
-    --_glass-blur: blur(20px) saturate(175%);
+    --_ui-font: var(--font-family-sans);
+    --_glass-blur: var(--glass-backdrop-filter);
 
-    --c-primary: var(--ui-primary, oklch(1 0 0));
-    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
-    --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
+    --c-primary: var(--color-action-primary);
+    --c-primary-soft: var(--color-action-primary-soft);
+    --c-primary-ring: var(--color-action-primary-ring);
 
-    --g-text: oklch(0.95 0.005 260);
-    --g-muted: oklch(0.65 0.012 260);
-    --g-bg: linear-gradient(
-      145deg,
-      oklch(0.22 0.010 265 / 0.80) 0%,
-      oklch(0.14 0.008 265 / 0.72) 55%,
-      oklch(0.18 0.012 268 / 0.78) 100%
+    --g-text: var(--color-text-primary);
+    --g-muted: var(--color-text-muted);
+    --g-bg: var(--color-surface-glass);
+    --g-border: var(--color-border-subtle);
+    --g-divider: var(--color-divider);
+    --g-recess: var(--color-surface-recessed);
+    --g-shadow: var(--shadow-glass);
+    --g-shadow-hover: var(--shadow-glass-hover);
+    --g-hover: var(--color-action-hover);
+  }
+`;
+
+/**
+ * Raised-layer perimeter membrane + stationary 1px interrupted contour light.
+ * Applied strictly to floating/temporary layers (Dropdown menus, Modals, Toasts, Snackbars).
+ * Matte controls on the workspace plane stay flat without glow or shine tracking.
+ */
+export const RAISED_CONTOUR_CSS = /* css */ `
+  .raised-layer {
+    position: relative;
+    isolation: isolate;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-raised);
+    box-shadow: var(--shadow-raised);
+    overflow: visible;
+    --contour-paint: conic-gradient(
+      from 0deg,
+      transparent 0deg 96deg,
+      var(--contour-b) 126deg,
+      transparent 158deg 268deg,
+      var(--contour-a) 307deg,
+      transparent 342deg
     );
-    --g-border: oklch(1 0 0 / 0.14);
-    --g-divider: oklch(1 0 0 / 0.11);
-    --g-recess: oklch(1 0 0 / 0.045);
-    --g-shadow:
-      inset 1.25px 1.25px 1px oklch(0.98 0.01 265 / 0.36),
-      inset -1.5px -1.5px 14px rgba(122, 110, 255, 0.30),
-      inset 0 -1px 0 oklch(0 0 0 / 0.42),
-      0 4px 10px oklch(0 0 0 / 0.36),
-      0 14px 34px -8px oklch(0 0 0 / 0.68);
-    --g-shadow-hover:
-      inset 1.5px 1.5px 1.5px oklch(1 0 0 / 0.48),
-      inset 0 2px 10px rgba(255, 255, 255, 0.06),
-      inset -2px -2px 18px rgba(132, 118, 255, 0.42),
-      0 16px 34px -12px oklch(0 0 0 / 0.76);
-    --g-hover: oklch(1 0 0 / 0.085);
+  }
+
+  .raised-layer::before {
+    content: "";
+    position: absolute;
+    inset: -3px -4px -7px -3px;
+    border-radius: var(--radius-raised-outer);
+    padding: 3px 4px 7px 3px;
+    background: var(--edge-solid);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .raised-layer::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    padding: 1px;
+    border-radius: var(--radius-contour);
+    background: var(--contour-paint);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.95;
+  }
+
+  .contour-light {
+    position: absolute;
+    inset: -3px;
+    pointer-events: none;
+    border-radius: var(--radius-raised-outer);
+    z-index: 1;
+    filter: blur(1.2px);
+    opacity: 0.32;
+  }
+
+  .contour-light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: var(--contour-paint);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  @supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .raised-layer::before {
+      background: var(--membrane);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .contour-light {
+      display: none;
+    }
+    .raised-layer::after {
+      background: none;
+      border: 1px solid var(--edge-solid);
+      padding: 0;
+      -webkit-mask: none;
+      mask: none;
+    }
+  }
+
+  :host([solid-edges]) .contour-light,
+  :host-context(.solid-edges) .contour-light {
+    display: none;
+  }
+
+  :host([solid-edges]) .raised-layer::before,
+  :host-context(.solid-edges) .raised-layer::before {
+    background: var(--edge-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :host([solid-edges]) .raised-layer::after,
+  :host-context(.solid-edges) .raised-layer::after {
+    background: none;
+    border: 1px solid var(--edge-solid);
+    padding: 0;
+    -webkit-mask: none;
+    mask: none;
+    opacity: 1;
+  }
+
+  :host([contour="off"]) .contour-light,
+  :host-context(.contour-off) .contour-light {
+    display: none;
+  }
+
+  :host([contour="off"]) .raised-layer::after,
+  :host-context(.contour-off) .raised-layer::after {
+    opacity: 0;
+  }
+
+  @media (forced-colors: active) {
+    .contour-light {
+      display: none;
+    }
+    .raised-layer::before,
+    .raised-layer::after {
+      background: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      -webkit-mask: none;
+      mask: none;
+    }
+    .raised-layer {
+      border: 1px solid CanvasText;
+    }
   }
 `;
 
@@ -150,9 +1702,6 @@ export const SPATIAL_GLSL_SDF = /* glsl */ `
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
   }
 
-  // Diagonal Dark-Theme Glass Contour Glow:
-  // Crisp white specular rim + soft misty inner halo on Top-Left,
-  // Chromatic iris-violet/periwinkle glow + bright rim on Bottom-Right.
   vec4 spatialContourGlow(
     vec2 px,
     vec2 resolution,
@@ -161,102 +1710,21 @@ export const SPATIAL_GLSL_SDF = /* glsl */ `
     float hover,
     vec3 accent
   ) {
-    vec2 halfSize = resolution * 0.5;
-    vec2 centered = px - halfSize;
-    float d = sdRoundedBox(centered, halfSize, radius);
-    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (mask <= 0.001) return vec4(0.0);
-
-    float minDim = max(min(resolution.x, resolution.y), 1.0);
-    float sharpRim = smoothstep(-2.0 - hover * 0.55, -0.16, d);
-    float haloWidth = clamp(minDim * (0.28 + hover * 0.12), 7.0, 36.0);
-    float innerNorm = clamp(1.0 + d / haloWidth, 0.0, 1.0);
-    float innerHalo = pow(innerNorm, mix(2.8, 2.35, hover)) * (1.0 - smoothstep(-0.4, 0.75, d));
-
-    // Top-left and bottom-right corner arc weighting (GL Y-up: TL=(0,H), BR=(W,0))
-    float cornerSpan = clamp(minDim * (0.78 + hover * 0.14), 20.0, 170.0);
-    vec2 tlPos = vec2(px.x, resolution.y - px.y) / cornerSpan;
-    vec2 brPos = vec2(resolution.x - px.x, px.y) / cornerSpan;
-    float tlArc = exp(-dot(tlPos, tlPos) * mix(1.55, 1.32, hover));
-    float brArc = exp(-dot(brPos, brPos) * mix(1.45, 1.25, hover));
-
-    vec2 edgeDir = normalize(centered / max(halfSize, vec2(1.0)) + vec2(1e-5));
-    float tlAlign = pow(clamp(dot(edgeDir, normalize(vec2(-1.0, 1.0))), 0.0, 1.0), 1.5);
-    float brAlign = pow(clamp(dot(edgeDir, normalize(vec2(1.0, -1.0))), 0.0, 1.0), 1.5);
-
-    float tlWeight = clamp(max(tlArc, tlAlign * mix(0.34, 0.44, hover)), 0.0, 1.0);
-    float brWeight = clamp(max(brArc, brAlign * mix(0.36, 0.46, hover)), 0.0, 1.0);
-
-    // Fixed Optical Contour Palette matching Obsidian Slab reference:
-    // TL: crisp icy white rim + silvery-white inner mist
-    vec3 tlRimCol = vec3(1.0, 1.0, 1.0);
-    vec3 tlMistCol = vec3(0.88, 0.93, 1.0);
-
-    // BR: bright lavender-white core + chromatic periwinkle/iris-violet bloom
-    vec3 irisCore = vec3(0.56, 0.50, 1.0);
-    vec3 irisOuter = vec3(0.42, 0.40, 0.98);
-    vec3 brRimCol = mix(vec3(0.96, 0.94, 1.0), irisCore, 0.40);
-    vec3 brMistCol = mix(irisCore, irisOuter, 0.45);
-
-    float rimGain = 1.0 + hover * 0.32;
-    float mistGain = 1.0 + hover * 0.62;
-    float totalDiagonal = max(tlWeight + brWeight, 0.001);
-    float brMix = brWeight / totalDiagonal;
-
-    vec3 rimCol = mix(tlRimCol, brRimCol, brMix);
-    vec3 mistCol = mix(tlMistCol, brMistCol, brMix);
-
-    float rimAlpha = sharpRim * (0.04 + tlWeight * 0.84 + brWeight * 0.80 + hover * 0.06) * rimGain;
-    float mistAlpha = innerHalo * (tlWeight * 0.25 + brWeight * 0.36) * mistGain;
-
-    // Subtle interior glass illumination wash when hovered
-    float surfaceIllum = hover * 0.065 * (0.28 + 0.72 * max(tlWeight, brWeight * 0.90)) * (1.0 - smoothstep(-0.4, 0.75, d));
-    vec3 surfaceCol = mix(vec3(0.94, 0.97, 1.0), irisCore, brMix * 0.42);
-
-    float sumAlpha = rimAlpha + mistAlpha + surfaceIllum;
-    float totalAlpha = clamp(sumAlpha, 0.0, mix(0.90, 0.94, hover)) * mask;
-    vec3 outCol = (
-      rimCol * rimAlpha +
-      mistCol * mistAlpha +
-      surfaceCol * surfaceIllum
-    ) / max(sumAlpha, 0.001);
-    return vec4(outCol, totalAlpha);
+    return vec4(0.0);
   }
 `;
 
 export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
-
   varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uHover;
-  uniform float uOpacity;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-
   void main() {
-    if (uOpacity <= 0.005) discard;
-    vec4 contour = spatialContourGlow(
-      vUv * uResolution,
-      uResolution,
-      uRadius,
-      1.0,
-      uHover,
-      uAccent
-    );
-    if (contour.a <= 0.002) discard;
-    gl_FragColor = vec4(contour.rgb, contour.a * uOpacity);
+    discard;
   }
 `;
 
 // ============================================================================
-// 3. CORE SCISSOR-TESTED SPATIAL GLASS WEBGL ENGINE
+// 3. NON-BREAKING ENGINE ADAPTER (MATTE CSS ARCHITECTURE — NO SHINE OVERLAYS)
 // ============================================================================
-
-const DEFAULT_ACCENT_PROPS = ['--c-tone', '--c-primary', '--accent-color', '--_primary', '--ui-primary'];
 
 export class SpatialGlassEngine {
   constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
@@ -269,412 +1737,79 @@ export class SpatialGlassEngine {
     this.renderer = null;
     this.camera = null;
     this.geometry = null;
-    this._contourScene = null;
-    this._contourMaterial = null;
-    this._contourUniforms = null;
     this.entries = new Set();
     this.available = false;
-    this.rafId = null;
-    this._syncPending = false;
-    this.isDark = true;
+    this.isDark = false;
     this.themeObserver = null;
-    this._ro = null;
 
-    this._onResize = this._onResize.bind(this);
-    this._render = this._render.bind(this);
-
-    this.schedule = () => {
-      if (this.renderer && this.entries.size && !this.rafId) {
-        this.rafId = requestAnimationFrame(this._render);
-      }
-    };
-
-    this.scheduleSync = () => {
-      if (this._syncPending || !this.renderer || !this.entries.size) return;
-      this._syncPending = true;
-      queueMicrotask(() => {
-        this._syncPending = false;
-        this._render();
-      });
-    };
+    this.schedule = () => {};
+    this.scheduleSync = () => {};
   }
 
   init() {
-    if (!isBrowser || this.canvas) return this.available;
-
-    try {
-      let canvas = this._customCanvas || document.getElementById(this.canvasId);
-      if (!canvas) {
-        canvas = document.createElement('canvas');
-        canvas.id = this.canvasId;
-        canvas.dataset.uiGlassOverlay = this.layer;
-        canvas.setAttribute('aria-hidden', 'true');
-        Object.assign(canvas.style, {
-          position: 'fixed',
-          inset: '0',
-          width: '100vw',
-          height: '100vh',
-          pointerEvents: 'none',
-          zIndex: String(this.zIndex)
-        });
-        document.body.appendChild(canvas);
-      }
-
-      const renderer = new THREE.WebGLRenderer({
-        canvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance'
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-      renderer.setClearColor(0x000000, 0);
-      renderer.setScissorTest(true);
-      renderer.autoClear = false;
-
-      this.canvas = canvas;
-      this.renderer = renderer;
-      this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-      this.geometry = new THREE.PlaneGeometry(2, 2);
-      this._contourUniforms = {
-        uResolution: { value: new THREE.Vector2(160, 44) },
-        uRadius: { value: 11 },
-        uIsDark: { value: this.isDark ? 1.0 : 0.0 },
-        uHover: { value: 0.0 },
-        uOpacity: { value: 1.0 },
-        uAccent: { value: new THREE.Vector3(1.0, 1.0, 1.0) }
-      };
-      this._contourMaterial = new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-        uniforms: this._contourUniforms,
-        vertexShader: SPATIAL_VERTEX_SHADER,
-        fragmentShader: SPATIAL_CONTOUR_FRAGMENT_SHADER
-      });
-      this._contourScene = new THREE.Scene();
-      this._contourScene.add(new THREE.Mesh(this.geometry, this._contourMaterial));
-      this.available = true;
-
-      if (typeof ResizeObserver !== 'undefined') {
-        this._ro = new ResizeObserver(() => this.schedule());
-      }
-
-      window.addEventListener('resize', this._onResize, { passive: true });
-      window.addEventListener('scroll', this.schedule, true);
-      this._syncTheme();
+    if (!isBrowser) return false;
+    ensureThemeTokens(document);
+    this._syncTheme();
+    if (!this.themeObserver) {
       this.themeObserver = new MutationObserver(() => this._syncTheme());
       this.themeObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['data-theme', 'class', 'style']
+        attributeFilter: ['data-theme']
       });
-    } catch {
-      this.destroy();
-      this.available = false;
+      if (document.body) {
+        this.themeObserver.observe(document.body, {
+          attributes: true,
+          attributeFilter: ['data-theme']
+        });
+      }
     }
-
-    return this.available;
+    this.available = false;
+    return false;
   }
 
   _syncTheme() {
     if (!isBrowser) return;
-    this.isDark = true;
-    const darkVal = 1.0;
-    for (const entry of this.entries) {
-      entry.color = '';
-      const u = entry.material.uniforms;
-      if (u.uIsDark) u.uIsDark.value = darkVal;
-      if (u.uDark) u.uDark.value = darkVal;
-    }
-    this.schedule();
+    this.isDark =
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      document.body?.getAttribute('data-theme') === 'dark';
   }
 
-  _onResize() {
-    if (!this.available || !this.renderer || !isBrowser) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
-    this.schedule();
-  }
-
-  register(element, config = {}) {
-    if (!this.init() || !this.available || !element) return null;
-
-    const {
-      host = element,
-      vertexShader = SPATIAL_VERTEX_SHADER,
-      fragmentShader,
-      uniforms: customUniforms = {},
-      defaultRadius = 11,
-      minSize = 2,
-      accentProps = DEFAULT_ACCENT_PROPS,
-      defaultAccent,
-      contourGlow = true,
-      onBeforeRender = null
-    } = config;
-
-    if (!fragmentShader) {
-      throw new Error('[spatial-glass] register() requires a component fragmentShader.');
-    }
-
-    const baseUniforms = {
-      uResolution: { value: new THREE.Vector2(160, 44) },
-      uRadius: { value: defaultRadius },
-      uIsDark: { value: this.isDark ? 1.0 : 0.0 },
-      uOpacity: { value: 1.0 },
-      uAccent: { value: new THREE.Vector3(1.0, 1.0, 1.0) }
-    };
-
-    const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
-    const mergedUniforms = { ...baseUniforms, ...resolvedUniforms };
-
-    const scene = new THREE.Scene();
-    const material = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-      uniforms: mergedUniforms,
-      vertexShader,
-      fragmentShader
-    });
-
-    scene.add(new THREE.Mesh(this.geometry, material));
-
-    const entry = {
-      el: element,
-      host,
-      scene,
-      material,
-      engine: this,
-      defaultRadius,
-      minSize,
-      accentProps,
-      defaultAccent,
-      contourGlow,
-      onBeforeRender,
-      color: '',
-      rgb: [1.0, 1.0, 1.0],
-      hoverFallback: mergedUniforms.uHover ? null : { value: 0.0 },
-      tweenTargets: new Set(),
-      cleanupHover: null
-    };
-
-    if (entry.hoverFallback) {
-      const targetEl = element;
-      const isElDisabled = () =>
-        targetEl.hasAttribute('disabled') ||
-        targetEl.getAttribute('aria-disabled') === 'true' ||
-        host?.hasAttribute('disabled');
-      const onEnter = () => {
-        if (isElDisabled() || prefersReducedMotion()) return;
-        this.animate(entry, entry.hoverFallback, { value: 1.0, duration: 0.28, ease: 'power2.out' });
-      };
-      const onLeave = () => {
-        if (prefersReducedMotion()) return;
-        this.animate(entry, entry.hoverFallback, { value: 0.0, duration: 0.34, ease: 'power2.out' });
-      };
-      targetEl.addEventListener('pointerenter', onEnter);
-      targetEl.addEventListener('pointerleave', onLeave);
-      entry.cleanupHover = () => {
-        targetEl.removeEventListener('pointerenter', onEnter);
-        targetEl.removeEventListener('pointerleave', onLeave);
-      };
-    }
-
-    this.entries.add(entry);
-    this._ro?.observe(element);
-    this.schedule();
-
-    return entry;
+  register() {
+    this.init();
+    return null;
   }
 
   unregister(entry, extraKillTargets = []) {
-    if (!entry) return;
-    for (const target of entry.tweenTargets) {
-      gsap.killTweensOf(target);
-    }
-    for (const target of extraKillTargets) {
-      if (target) gsap.killTweensOf(target);
-    }
-    this._ro?.unobserve(entry.el);
-    entry.cleanupHover?.();
-    entry.material.dispose();
-    this.entries.delete(entry);
-
-    if (this.entries.size === 0) {
-      this.destroy();
-    } else {
-      this.schedule();
+    if (entry) {
+      for (const target of extraKillTargets) {
+        if (target) gsap.killTweensOf(target);
+      }
+      this.entries.delete(entry);
     }
   }
 
   animate(entry, target, vars) {
-    if (!entry || !target) return null;
-    entry.tweenTargets.add(target);
-    return gsap.to(target, {
-      ...vars,
-      onUpdate: (...args) => {
-        vars.onUpdate?.(...args);
-        this.scheduleSync();
-      }
-    });
+    if (!target) return null;
+    return gsap.to(target, vars);
   }
 
   fromTo(entry, target, fromVars, toVars) {
-    if (!entry || !target) return null;
-    entry.tweenTargets.add(target);
-    return gsap.fromTo(target, fromVars, {
-      ...toVars,
-      onUpdate: (...args) => {
-        toVars.onUpdate?.(...args);
-        this.scheduleSync();
-      }
-    });
+    if (!target) return null;
+    return gsap.fromTo(target, fromVars, toVars);
   }
 
-  invalidateAccent(entry) {
-    if (!entry) return;
-    entry.color = '';
-    this.schedule();
-  }
+  invalidateAccent() {}
 
   destroy() {
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
-    this._syncPending = false;
-    if (this._ro) {
-      this._ro.disconnect();
-      this._ro = null;
-    }
     if (this.themeObserver) {
       this.themeObserver.disconnect();
       this.themeObserver = null;
     }
-    if (isBrowser) {
-      window.removeEventListener('resize', this._onResize);
-      window.removeEventListener('scroll', this.schedule, true);
-    }
-    if (this._contourMaterial) {
-      this._contourMaterial.dispose();
-      this._contourMaterial = null;
-      this._contourScene = null;
-      this._contourUniforms = null;
-    }
-    if (this.geometry) {
-      this.geometry.dispose();
-      this.geometry = null;
-    }
-    if (this.renderer) {
-      this.renderer.setScissorTest(false);
-      this.renderer.clear();
-      this.renderer.dispose();
-      this.renderer = null;
-    }
-    if (this.ownsCanvas && this.canvas && this.canvas.parentNode) {
-      this.canvas.parentNode.removeChild(this.canvas);
-    }
-    this.canvas = null;
-    this.camera = null;
+    this.entries.clear();
     this.available = false;
   }
 
-  _resolveAccent(entry, hostStyle) {
-    let accentCss = '';
-    for (const prop of entry.accentProps) {
-      const val = hostStyle.getPropertyValue(prop).trim();
-      if (val) {
-        accentCss = val;
-        break;
-      }
-    }
-    if (!accentCss) {
-      accentCss =
-        getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
-        entry.defaultAccent ||
-        'oklch(1 0 0)';
-    }
-    if (entry.color !== accentCss) {
-      entry.color = accentCss;
-      entry.rgb = parseCssColorToRGB(accentCss);
-    }
-    return entry.rgb;
-  }
-
-  _render() {
-    this.rafId = null;
-    if (!this.available || !this.renderer || this.entries.size === 0) {
-      return;
-    }
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    this.renderer.setScissorTest(false);
-    this.renderer.clear();
-    this.renderer.setScissorTest(true);
-
-    if (prefersReducedMotion()) return;
-
-    for (const entry of this.entries) {
-      if (!entry.el || !entry.el.isConnected) continue;
-      const style = getComputedStyle(entry.el);
-      if (style.display === 'none' || style.visibility === 'hidden') continue;
-
-      const hostStyle = entry.host && entry.host !== entry.el ? getComputedStyle(entry.host) : style;
-      if (hostStyle.display === 'none' || hostStyle.visibility === 'hidden') continue;
-
-      const domOpacity = parseFloat(style.opacity) * parseFloat(hostStyle.opacity);
-      if (domOpacity <= 0.01) continue;
-
-      const rect = entry.el.getBoundingClientRect();
-      if (
-        rect.width < entry.minSize ||
-        rect.height < entry.minSize ||
-        rect.bottom < 0 ||
-        rect.top > vh ||
-        rect.right < 0 ||
-        rect.left > vw
-      ) {
-        continue;
-      }
-
-      const [r, g, b] = this._resolveAccent(entry, hostStyle);
-      const u = entry.material.uniforms;
-      const radius = parseFloat(style.borderRadius) || entry.defaultRadius;
-      const darkVal = this.isDark ? 1.0 : 0.0;
-
-      if (u.uResolution) u.uResolution.value.set(rect.width, rect.height);
-      if (u.uSize) u.uSize.value.set(rect.width, rect.height);
-      if (u.uRadius) u.uRadius.value = radius;
-      if (u.uIsDark) u.uIsDark.value = darkVal;
-      if (u.uDark) u.uDark.value = darkVal;
-      if (u.uOpacity) u.uOpacity.value = domOpacity;
-      if (u.uAccent) u.uAccent.value.set(r, g, b);
-
-      entry.onBeforeRender?.(entry, { rect, style, hostStyle, isDark: this.isDark });
-
-      const x = Math.floor(rect.left);
-      const y = Math.floor(vh - rect.bottom);
-      const w = Math.ceil(rect.width);
-      const h = Math.ceil(rect.height);
-
-      this.renderer.setViewport(x, y, w, h);
-      this.renderer.setScissor(x, y, w, h);
-      this.renderer.render(entry.scene, this.camera);
-
-      if (entry.contourGlow && this._contourScene && this._contourUniforms && Math.min(rect.width, rect.height) >= 14) {
-        const cu = this._contourUniforms;
-        cu.uResolution.value.set(rect.width, rect.height);
-        cu.uRadius.value = radius;
-        cu.uIsDark.value = 1.0;
-        cu.uHover.value = u.uHover ? u.uHover.value : (entry.hoverFallback ? entry.hoverFallback.value : 0.0);
-        cu.uOpacity.value = domOpacity;
-        cu.uAccent.value.set(r, g, b);
-        this.renderer.render(this._contourScene, this.camera);
-      }
-    }
-  }
+  _render() {}
 }
 
 const LAYERS = {
@@ -693,22 +1828,43 @@ export function getSpatialGlassEngine(layer = 'surface') {
   return engines.get(key);
 }
 
-// Shared sizing contract. Public tokens inherit from the consuming application.
+function irisColor(hex) {
+  const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  return {
+    hex,
+    rgb: channels.join(', '),
+    glsl: `vec3(${channels.map(channel => (channel / 255).toFixed(6)).join(', ')})`
+  };
+}
+
+export const irisLight = irisColor('#5854B4');
+export const irisDark = irisColor('#C7BDF2');
+
+// Shared sizing contract consuming Tier 2 semantic tokens (Silica / Contour scale: 36 / 44 / 52 px).
 export const controlSizes = /* css */ `
   :host {
-    --_ui-height: var(--ui-control-height-md, 46px);
-    --_ui-font-size: var(--ui-control-font-size-md, 0.9rem);
-    --_ui-radius: var(--ui-control-radius-md, 11px);
+    --_ui-height: var(--control-height-md);
+    --_ui-font-size: var(--font-size-md);
+    --_ui-radius: var(--radius-md);
+    --_ui-pad-x: var(--space-sm);
+    --_ui-field-pad-x: var(--space-3);
+    --_ui-icon-size: var(--icon-size-md);
   }
   :host([size="sm"]) {
-    --_ui-height: var(--ui-control-height-sm, 38px);
-    --_ui-font-size: var(--ui-control-font-size-sm, 0.8rem);
-    --_ui-radius: var(--ui-control-radius-sm, 9px);
+    --_ui-height: var(--control-height-sm);
+    --_ui-font-size: var(--font-size-sm);
+    --_ui-radius: var(--radius-sm);
+    --_ui-pad-x: var(--space-3);
+    --_ui-field-pad-x: var(--space-3);
+    --_ui-icon-size: var(--icon-size-sm);
   }
   :host([size="lg"]) {
-    --_ui-height: var(--ui-control-height-lg, 54px);
-    --_ui-font-size: var(--ui-control-font-size-lg, 1rem);
-    --_ui-radius: var(--ui-control-radius-lg, 12px);
+    --_ui-height: var(--control-height-lg);
+    --_ui-font-size: var(--font-size-lg);
+    --_ui-radius: var(--radius-lg);
+    --_ui-pad-x: 20px;
+    --_ui-field-pad-x: var(--space-sm);
+    --_ui-icon-size: var(--icon-size-lg);
   }
 `;
 
@@ -806,13 +1962,13 @@ const checkboxGlass = {
       minSize: 8,
       accentProps: ['--cb-primary', '--c-primary', '--ui-primary', '--ui-accent'],
       uniforms: () => ({
-        uResolution: { value: new THREE.Vector2(20, 20) },
+        uResolution: { value: vec2(20, 20) },
         uHover: { value: 0.0 },
         uChecked: { value: 0.0 },
         uInvalid: { value: 0.0 },
         uSweep: { value: 0.0 },
         uSweepPos: { value: -0.2 },
-        uPointer: { value: new THREE.Vector2(0.5, 0.72) }
+        uPointer: { value: vec2(0.5, 0.72) }
       })
     });
   },
@@ -906,18 +2062,18 @@ const CHECKBOX_CSS = /* css */ `
   :host {
     display: inline-flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-micro);
     vertical-align: middle;
     box-sizing: border-box;
-    font-family: var(--_ui-font);
-    color: var(--g-text);
+    font-family: var(--font-family-sans);
+    color: var(--text);
 
     --cb-box: 20px;
-    --cb-radius: 6px;
-    --cb-primary: var(--c-primary);
-    --cb-soft: var(--c-primary-soft);
-    --cb-ring: var(--c-primary-ring);
-    --cb-danger: var(--ui-danger, oklch(0.58 0.21 25));
+    --cb-radius: 6px 2px 6px 2px;
+    --cb-primary: var(--accent);
+    --cb-soft: var(--accent-soft);
+    --cb-ring: var(--accent);
+    --cb-danger: var(--color-status-danger);
   }
 
   :host([variant="card"]),
@@ -928,22 +2084,22 @@ const CHECKBOX_CSS = /* css */ `
 
   :host([size="sm"]) {
     --cb-box: 16px;
-    --cb-radius: 5px;
+    --cb-radius: 5px 2px 5px 2px;
   }
 
   :host([size="md"]) {
     --cb-box: 20px;
-    --cb-radius: 6px;
+    --cb-radius: 6px 2px 6px 2px;
   }
 
   :host([size="lg"]) {
     --cb-box: 24px;
-    --cb-radius: 7px;
+    --cb-radius: 7px 3px 7px 3px;
   }
 
   :host([disabled]),
   :host(:state(disabled)) {
-    opacity: 0.48;
+    color: var(--muted);
     cursor: not-allowed;
   }
 
@@ -954,9 +2110,9 @@ const CHECKBOX_CSS = /* css */ `
   .control-row {
     display: inline-flex;
     align-items: center;
-    gap: 11px;
-    min-height: var(--_ui-height);
-    padding: 4px 8px 4px 4px;
+    gap: var(--space-xs);
+    min-height: max(var(--_ui-height), var(--touch-target-min));
+    padding: var(--space-micro) var(--space-xs) var(--space-micro) var(--space-micro);
     border-radius: var(--_ui-radius);
     cursor: pointer;
     user-select: none;
@@ -967,19 +2123,17 @@ const CHECKBOX_CSS = /* css */ `
   :host([variant="card"]) .control-row,
   :host(.card) .control-row {
     width: 100%;
-    padding: 10px 14px;
-    background: var(--g-bg);
-    border: 1px solid var(--g-border);
-    backdrop-filter: var(--_glass-blur);
-    -webkit-backdrop-filter: var(--_glass-blur);
-    box-shadow: var(--g-shadow);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
   }
 
   :host([variant="card"]:state(checked)) .control-row,
   :host([variant="card"][checked]) .control-row,
   :host(.card:state(checked)) .control-row,
   :host(.card[checked]) .control-row {
-    border-color: var(--cb-ring);
+    border-color: var(--accent);
   }
 
   :host([disabled]) .control-row,
@@ -989,8 +2143,11 @@ const CHECKBOX_CSS = /* css */ `
   }
 
   .control-row:hover .box {
-    border-color: var(--cb-ring);
-    box-shadow: var(--g-shadow-hover);
+    border-color: var(--muted);
+  }
+
+  .control-row:active .box {
+    transform: translateY(1px);
   }
 
   .box {
@@ -998,21 +2155,17 @@ const CHECKBOX_CSS = /* css */ `
     width: var(--cb-box);
     height: var(--cb-box);
     border-radius: var(--cb-radius);
-    background: var(--g-bg);
-    border: 1px solid var(--g-border);
-    backdrop-filter: blur(14px) saturate(165%);
-    -webkit-backdrop-filter: blur(14px) saturate(165%);
-    box-shadow: var(--g-shadow);
+    background: var(--surface);
+    border: 1px solid var(--line);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     overflow: hidden;
-    will-change: transform, box-shadow;
     transition:
-      background 0.24s ease,
-      border-color 0.24s ease,
-      box-shadow 0.24s ease;
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 120ms ease;
   }
 
   .native-input {
@@ -1022,26 +2175,25 @@ const CHECKBOX_CSS = /* css */ `
     height: 100%;
     margin: 0;
     opacity: 0;
+    -webkit-appearance: none;
+    appearance: none;
     cursor: inherit;
   }
 
   .box-fill {
     position: absolute;
     inset: 0;
-    background: var(--cb-soft);
+    background: var(--accent);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease;
+    transition: opacity 160ms ease;
   }
 
   :host([checked]) .box,
   :host(:state(checked)) .box,
   :host([indeterminate]) .box,
   :host(:state(indeterminate)) .box {
-    border-color: var(--cb-primary);
-    box-shadow:
-      0 0 0 1px var(--cb-ring),
-      var(--g-shadow);
+    border-color: var(--accent);
   }
 
   :host([checked]) .box-fill,
@@ -1051,15 +2203,29 @@ const CHECKBOX_CSS = /* css */ `
     opacity: 1;
   }
 
+  :host([disabled]) .box,
+  :host(:state(disabled)) .box {
+    background: var(--canvas);
+    border-color: var(--line);
+  }
+
   :host(:state(invalid)) .box,
   :host([error]) .box {
     border-color: var(--cb-danger);
-    box-shadow: 0 0 0 1px color-mix(in oklch, var(--cb-danger) 35%, transparent);
   }
 
-  .box:has(.native-input:focus-visible) {
-    outline: 2px solid var(--cb-primary);
-    outline-offset: 3px;
+  @supports selector(:has(*)) {
+    .box:has(.native-input:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+  }
+
+  @supports not selector(:has(*)) {
+    .control-row:focus-within .box {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
   }
 
   .glyph {
@@ -1067,7 +2233,7 @@ const CHECKBOX_CSS = /* css */ `
     z-index: 1;
     width: 72%;
     height: 72%;
-    color: var(--cb-primary);
+    color: var(--on-accent);
     pointer-events: none;
     overflow: visible;
   }
@@ -1114,7 +2280,7 @@ const CHECKBOX_CSS = /* css */ `
   .title-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-xs);
     min-width: 0;
   }
 
@@ -1130,8 +2296,8 @@ const CHECKBOX_CSS = /* css */ `
 
   .badge {
     display: none;
-    padding: 1px 7px;
-    border-radius: 999px;
+    padding: 0 var(--space-xs);
+    border-radius: var(--radius-pill);
     font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -1158,7 +2324,7 @@ const CHECKBOX_CSS = /* css */ `
   .error-text {
     font-size: 0.76rem;
     color: var(--cb-danger);
-    padding-left: calc(var(--cb-box) + 15px);
+    padding-inline-start: calc(var(--cb-box) + var(--space-sm));
     display: none;
   }
 
@@ -1170,6 +2336,14 @@ const CHECKBOX_CSS = /* css */ `
   @media (prefers-reduced-motion: reduce) {
     .control-row, .box, .box-fill, .check-path, .indet-path {
       transition: none;
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .box,
+    :host([variant="card"]) .control-row,
+    :host(.card) .control-row {
+      background: var(--color-surface-solid);
     }
   }
 
@@ -1650,505 +2824,73 @@ export class UiCheckbox extends HTMLElementBase {
   }
 }
 
-if (typeof customElements !== 'undefined' && !customElements.get('ui-checkbox')) {
-  customElements.define('ui-checkbox', UiCheckbox);
+export function defineCheckbox() {
+  if (typeof customElements !== 'undefined' && !customElements.get('ui-checkbox')) {
+    customElements.define('ui-checkbox', UiCheckbox);
+  }
 }
-</script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
 
-    :root {
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-serif: 'Instrument Serif', Georgia, serif;
-      --bg: #070a10;
-      --bg-card: #0e131e;
-      --bg-grid: rgba(255, 255, 255, 0.045);
-      --ink: #eef2ff;
-      --ink-muted: #8b9bb4;
-      --line: rgba(255, 255, 255, 0.11);
-      --accent: #ffffff;
-    }
-
-    html[data-theme="dark"] {
-      --bg: #070a10;
-      --bg-card: #0e131e;
-      --bg-grid: rgba(255, 255, 255, 0.045);
-      --ink: #eef2ff;
-      --ink-muted: #8b9bb4;
-      --line: rgba(255, 255, 255, 0.11);
-      --accent: #ffffff;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-      transition: background 0.25s ease, color 0.25s ease;
-    }
-
-    .stage-grid {
-      background-image:
-        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-
-    .page {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 40px 28px 96px;
-      display: grid;
-      gap: 32px;
-    }
-
-    header.hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .eyebrow {
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    h1 {
-      font-family: var(--font-serif);
-      font-weight: 400;
-      font-size: clamp(2.1rem, 4vw, 3.1rem);
-      line-height: 1.05;
-      margin: 0;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 10px 0 0;
-      color: var(--ink-muted);
-      max-width: 560px;
-      font-size: 0.96rem;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .seg {
-      display: inline-flex;
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .seg button {
-      border: 0;
-      background: transparent;
-      color: var(--ink-muted);
-      font: inherit;
-      font-size: 0.78rem;
-      font-weight: 500;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .seg button[aria-pressed="true"] {
-      background: var(--accent);
-      color: #070a10;
-    }
-
-    .swatch-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-    }
-
-    .swatch {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .swatch[aria-pressed="true"] {
-      border-color: var(--ink);
-      transform: scale(1.12);
-    }
-
-    .section-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 20px;
-    }
-
-    .panel {
-      grid-column: span 12;
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 24px;
-      display: grid;
-      gap: 18px;
-    }
-
-    @media (min-width: 900px) {
-      .panel.half { grid-column: span 6; }
-    }
-
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-    }
-
-    .panel-title { font-size: 0.98rem; font-weight: 600; margin: 0; }
-    .panel-note { font-size: 0.78rem; color: var(--ink-muted); }
-
-    .stage {
-      padding: 24px;
-      border-radius: 14px;
-      border: 1px dashed var(--line);
-      display: grid;
-      gap: 16px;
-      align-content: start;
-      background: var(--bg);
-    }
-
-    .row-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .controls-inline {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pill-btn {
-      font: inherit;
-      font-size: 0.78rem;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-    .event-log {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
-      min-height: 92px;
-      max-height: 180px;
-      overflow: auto;
-      display: grid;
-      gap: 4px;
-      align-content: start;
-    }
-
-    .log-entry { color: var(--ink-muted); }
-    .log-entry strong { color: var(--accent); font-weight: 600; }
-
-    .code-wrap { position: relative; }
-    pre.code {
-      margin: 0;
-      padding: 16px 18px;
-      border-radius: 12px;
-      background: #0b101b;
-      color: #dbe4ff;
-      font-size: 0.78rem;
-      overflow: auto;
-      line-height: 1.55;
-    }
-    .copy-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      font: inherit;
-      font-size: 0.72rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      cursor: pointer;
-    }
-
-    table.api {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-    table.api th, table.api td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
-    table.api th {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-    }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; }
-  </style>
+defineCheckbox();</script>
 </head>
 <body>
-  <main class="page">
-    <header class="hero">
+  <div id="root" class="silica-board">
+    <header class="board-head">
       <div>
-        <div class="eyebrow">Spatial Glass · Selection Control</div>
-        <h1>&lt;ui-checkbox&gt;</h1>
-        <p class="subtitle">
-          Optical SDF glass checkbox with animated SVG check &amp; indeterminate strokes, native FormData participation, constraint validation, and <code>default</code> / <code>card</code> surfaces.
-        </p>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · checkbox</span></a>
+        <h1>Binary &amp; mixed choices.</h1>
+        <p>Form-associated checkboxes with checked, unchecked, indeterminate, and disabled states.</p>
       </div>
-      <div class="toolbar">
-        <div class="seg" role="group" aria-label="Theme">
-          <button type="button" data-theme-btn="dark" aria-pressed="true">Dark</button>
-        </div>
-        <div class="seg" role="group" aria-label="Animation speed">
-          <button type="button" data-speed-btn="0.4" aria-pressed="false">Fast</button>
-          <button type="button" data-speed-btn="0.8" aria-pressed="true">Default</button>
-          <button type="button" data-speed-btn="1.4" aria-pressed="false">Slow</button>
-        </div>
-        <div class="swatch-row" role="group" aria-label="Accent color">
-          <button type="button" class="swatch" data-accent="iris" aria-pressed="true" title="Crystal White" style="background: #ffffff;"></button>
-          <button type="button" class="swatch" data-accent="teal" aria-pressed="false" title="Teal" style="background: #0d9488;"></button>
-          <button type="button" class="swatch" data-accent="vermilion" aria-pressed="false" title="Vermilion" style="background: #ea580c;"></button>
-          <button type="button" class="swatch" data-accent="cobalt" aria-pressed="false" title="Cobalt" style="background: #2563eb;"></button>
-          <button type="button" class="swatch" data-accent="jade" aria-pressed="false" title="Jade" style="background: #16a34a;"></button>
-        </div>
-        <button type="button" class="pill-btn" id="gridBtn" aria-pressed="false">Refraction grid</button>
-      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-CHECKBOX</div>
     </header>
-
-    <section class="section-grid">
-      <div class="panel half">
-        <div class="panel-head">
-          <h2 class="panel-title">Interactive States &amp; Sizing</h2>
-          <span class="panel-note"><code>checked</code> · <code>indeterminate</code> · <code>disabled</code> · <code>sm/md/lg</code></span>
-        </div>
-        <div class="stage" id="primaryStage">
-          <div class="row-wrap">
-            <ui-checkbox id="heroCheck" size="sm" label="Small (sm)" checked></ui-checkbox>
-            <ui-checkbox id="mdCheck" size="md" label="Medium (md)" indeterminate></ui-checkbox>
-            <ui-checkbox id="lgCheck" size="lg" label="Large (lg)" description="24px optical prism square with bevel sheen."></ui-checkbox>
-          </div>
-          <div class="row-wrap">
-            <ui-checkbox disabled label="Disabled off"></ui-checkbox>
-            <ui-checkbox disabled checked label="Disabled checked"></ui-checkbox>
-          </div>
-          <div class="controls-inline">
-            <button type="button" class="pill-btn" id="toggleIndetBtn">Toggle md indeterminate</button>
-            <button type="button" class="pill-btn" id="toggleCheckBtn">Toggle md checked</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel half">
-        <div class="panel-head">
-          <h2 class="panel-title">Card Presentation &amp; Native Form Validation</h2>
-          <span class="panel-note"><code>variant="card"</code> / <code>.card</code> · <code>FormData</code></span>
-        </div>
-        <form id="demoForm" class="stage">
-          <ui-checkbox name="terms" value="accepted" required class="card" label="Accept Spatial Glass SLA" badge="Required" description="Required before submitting form data."></ui-checkbox>
-          <ui-checkbox name="telemetry" value="opt-in" variant="card" checked label="Anonymous shader diagnostics" description="Reports WebGL fallback telemetry only."></ui-checkbox>
-          <div class="controls-inline">
-            <button type="submit" class="pill-btn">Submit Form</button>
-            <button type="reset" class="pill-btn">Reset Form</button>
-          </div>
-          <div id="formOut" class="panel-note">Submit or reset to inspect native <code>FormData</code> entries.</div>
-        </form>
-      </div>
-
-      <div class="panel half">
-        <div class="panel-head">
-          <h2 class="panel-title">Event Inspector</h2>
-          <span class="panel-note"><code>ui-checkbox-change</code> &amp; native <code>change</code></span>
-        </div>
-        <div class="event-log" id="eventLog" aria-live="polite">
-          <div class="log-entry">Interact with any checkbox above to stream events...</div>
-        </div>
-      </div>
-
-      <div class="panel half">
-        <div class="panel-head">
-          <h2 class="panel-title">Use your component</h2>
-          <span class="panel-note">Copy-ready markup</span>
-        </div>
-        <div class="code-wrap">
-          <button type="button" class="copy-btn" id="copyBtn">Copy</button>
-          <pre class="code" id="snippet">&lt;script type="module" src="../src/components/ui-checkbox.js"&gt;&lt;/script&gt;
-
-&lt;ui-checkbox name="agree" value="yes" label="Accept SLA" checked&gt;&lt;/ui-checkbox&gt;
-
-&lt;ui-checkbox class="card" name="alerts" label="Enable live telemetry" badge="Beta"&gt;&lt;/ui-checkbox&gt;</pre>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">API &amp; Standards Summary</h2>
-          <span class="panel-note">Form-associated · CustomStateSet · Keyboard Space toggle</span>
-        </div>
-        <table class="api">
-          <thead>
-            <tr>
-              <th>Attribute / Prop</th>
-              <th>Type</th>
-              <th>Default</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Selected state; sets <code>:state(checked)</code> and <code>FormData</code> entry.</td></tr>
-            <tr><td><code>indeterminate</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Mixed state (cleared to <code>false</code> on user interaction).</td></tr>
-            <tr><td><code>variant</code> / class</td><td><code>'default' | 'card'</code></td><td><code>'default'</code></td><td>Compact inline control or glass card surface (<code>.card</code> also supported).</td></tr>
-            <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>Aligned to <code>controlSizes</code> scale tokens.</td></tr>
-            <tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Participates in native constraint validation via <code>ElementInternals</code>.</td></tr>
-            <tr><td><code>speed</code></td><td><code>number</code></td><td><code>0.8</code></td><td>GSAP + WebGL specular transition multiplier.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
   <script type="module">
-    customElements.whenDefined('ui-checkbox').then(() => {
-      const root = document.documentElement;
-      const accents = {
-        iris: { light: '#ffffff', dark: '#ffffff' },
-        teal: { light: '#0d9488', dark: '#2dd4bf' },
-        vermilion: { light: '#ea580c', dark: '#fb923c' },
-        cobalt: { light: '#2563eb', dark: '#60a5fa' },
-        jade: { light: '#16a34a', dark: '#4ade80' },
-      };
-      let currentAccent = 'iris';
-
-      function applyAccent() {
-        const mode = 'dark';
-        const val = accents[currentAccent][mode];
-        root.style.setProperty('--accent', val);
-        root.style.setProperty('--ui-primary', val);
-        root.style.setProperty('--ui-accent', val);
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} checkbox specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">08</span><h3>Checkbox group</h3><span class="spec-code">ui-checkbox</span></div>
+          ${t === 'light' ? '<form id="demoForm" novalidate>' : ''}
+          <fieldset class="choice-group">
+            <legend>Workspace notifications</legend>
+            <ui-checkbox id="${t === 'light' ? 'mdCheck' : `${t}-check-1`}" name="terms" value="accepted" required>Accept workspace terms</ui-checkbox>
+            <ui-checkbox id="${t === 'light' ? 'teleCheck' : `${t}-check-2`}" name="telemetry" value="opt-in" checked>Product updates</ui-checkbox>
+            <ui-checkbox id="${t === 'light' ? 'indetCheck' : `${t}-check-3`}" indeterminate>Some projects selected</ui-checkbox>
+            <ui-checkbox disabled>Security alerts (managed)</ui-checkbox>
+          </fieldset>
+          ${t === 'light' ? `
+            <div style="display:flex;gap:8px;margin-top:16px">
+              <button type="submit" id="submitForm" style="min-height:36px;padding:0 14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px 4px;font:12px inherit;cursor:pointer">Validate &amp; submit</button>
+              <button type="reset" style="min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px 4px;font:12px inherit;cursor:pointer">Reset</button>
+            </div>
+            <p class="board-status" id="formOut" role="status"></p>
+          </form>` : ''}
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    const form = document.getElementById('demoForm');
+    const formOut = document.getElementById('formOut');
+    form?.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        formOut.textContent = 'Validation blocked submit.';
+        form.reportValidity();
+        return;
       }
-
-      document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const theme = btn.dataset.themeBtn;
-          root.setAttribute('data-theme', theme);
-          document.querySelectorAll('[data-theme-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          applyAccent();
-        });
-      });
-
-      document.querySelectorAll('[data-speed-btn]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const speed = btn.dataset.speedBtn;
-          document.querySelectorAll('[data-speed-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          document.querySelectorAll('ui-checkbox').forEach((el) => el.setAttribute('speed', speed));
-        });
-      });
-
-      document.querySelectorAll('[data-accent]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          currentAccent = btn.dataset.accent;
-          document.querySelectorAll('[data-accent]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          applyAccent();
-        });
-      });
-
-      const gridBtn = document.getElementById('gridBtn');
-      gridBtn.addEventListener('click', () => {
-        const next = gridBtn.getAttribute('aria-pressed') !== 'true';
-        gridBtn.setAttribute('aria-pressed', String(next));
-        document.querySelectorAll('.stage').forEach((s) => s.classList.toggle('stage-grid', next));
-      });
-
-      const mdCheck = document.getElementById('mdCheck');
-      document.getElementById('toggleIndetBtn').addEventListener('click', () => {
-        mdCheck.indeterminate = !mdCheck.indeterminate;
-      });
-      document.getElementById('toggleCheckBtn').addEventListener('click', () => {
-        mdCheck.indeterminate = false;
-        mdCheck.checked = !mdCheck.checked;
-      });
-
-      const logEl = document.getElementById('eventLog');
-      function log(msg) {
-        const item = document.createElement('div');
-        item.className = 'log-entry';
-        item.innerHTML = msg;
-        logEl.prepend(item);
-        while (logEl.children.length > 10) logEl.lastElementChild.remove();
-      }
-
-      document.addEventListener('ui-checkbox-change', (e) => {
-        const d = e.detail;
-        log(`<strong>ui-checkbox-change</strong> · label="${e.target.label || e.target.textContent.trim()}" · checked=${d.checked} · indeterminate=${d.indeterminate}`);
-      });
-
-      const form = document.getElementById('demoForm');
-      const formOut = document.getElementById('formOut');
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!form.reportValidity()) {
-          formOut.textContent = 'Validation blocked submission: accept the required checkbox.';
-          return;
-        }
-        const entries = Array.from(new FormData(form).entries()).map(([k, v]) => `${k}=${v}`);
-        formOut.textContent = `Submitted FormData: [${entries.join(', ') || 'empty'}]`;
-        log(`<strong>form submit</strong> · [${entries.join(', ')}]`);
-      });
-      form.addEventListener('reset', () => {
-        requestAnimationFrame(() => {
-          formOut.textContent = 'Form reset to initial checked attributes.';
-          log('<strong>form reset</strong>');
-        });
-      });
-
-      document.getElementById('copyBtn').addEventListener('click', async () => {
-        const text = document.getElementById('snippet').textContent;
-        await navigator.clipboard?.writeText(text).catch(() => {});
-        const btn = document.getElementById('copyBtn');
-        btn.textContent = 'Copied';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
-      });
+      const pairs = [...new FormData(form).entries()].map(([k, v]) => `${k}=${v}`).join(', ');
+      formOut.textContent = pairs || 'Submitted cleanly.';
     });
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
   </script>
 </body>
 </html>

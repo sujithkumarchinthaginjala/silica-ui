@@ -1,40 +1,42 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Spatial Glass UI — Component Studio</title>
-    <link rel="stylesheet" href="./demos/studio.css">
-    <script type="module" src="./demos/studio.js"></script>
+    <title>Silica UI — Component System</title>
+    <link rel="stylesheet" href="./demos/board.css">
+    <script type="module" src="./demos/board.js"></script>
   </head>
-  <body class="studio">
-    <aside class="sidebar">
-      <h1>Spatial Glass UI</h1>
-      <p class="studio-caption">Component Studio</p>
-      <nav aria-label="Components">
-        <a href="#accordion">Accordion</a>
-        <a href="#button">Button</a>
-        <a href="#card">Card</a>
-        <a href="#carousel">Carousel</a>
-        <a href="#checkbox">Checkbox</a>
-        <a href="#dropdown">Dropdown</a>
-        <a href="#input">Input</a>
-        <a href="#modal">Modal</a>
-        <a href="#radio">Radio</a>
-        <a href="#tabs">Tabs</a>
-        <a href="#stepper">Stepper</a>
-        <a href="#snackbar">Snackbar</a>
-        <a href="#toast">Toast</a>
-        <a href="#toggle">Toggle</a>
-      </nav>
-    </aside>
-    <main class="workspace">
-      <header class="toolbar">
-        <label>Theme <select id="theme"><option value="dark" selected>Dark</option></select></label>
-        <label>Motion <select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
-        <a id="standalone" href="./demos/ui-button-docs.html" target="_blank" rel="noopener">Open standalone</a>
+  <body>
+    <div id="root" class="silica-board">
+      <header class="board-head">
+        <div>
+          <div class="board-brand"><i aria-hidden="true">s</i><span>silica ui</span></div>
+          <h1>Matte by nature. Light at the edge.</h1>
+          <p>All 14 live Silica Web Components · Light (Chalk) and Dark (Graphite).</p>
+        </div>
+        <div class="board-id">
+          SILICA UI / CONTOUR<br>
+          CHALK &amp; GRAPHITE<br>
+          LIVE WEB COMPONENTS
+        </div>
       </header>
-      <iframe id="demo" title="Button demo"></iframe>
-    </main>
+
+      <div class="board-tools" role="toolbar" aria-label="Board controls">
+        <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+        <button type="button" data-view="light" aria-pressed="false">Light only</button>
+        <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+        <button type="button" data-fallback aria-pressed="false">Solid edge fallback: off</button>
+        <button type="button" data-contour aria-pressed="true">Contour light: on</button>
+      </div>
+
+      <main class="board-columns" id="board-columns"></main>
+
+      <footer class="board-bottom">
+        <strong>Silica / Contour — live component specimen board.</strong>
+        Contour light belongs only to temporary raised layers: Dropdown, Modal, Snackbar, and Toast. Controls and structural containers remain matte.<br>
+        Shared asymmetric diagonal radii, consistent 36 / 44 / 52 px control scale, and Solid Edge fallback support connect all 14 custom elements.
+      </footer>
+    </div>
   </body>
 </html>

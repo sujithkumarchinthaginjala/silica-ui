@@ -93,7 +93,7 @@ export declare class UiAccordion extends HTMLElement {
 
 export declare class UiButton extends HTMLElement {
   size?: SilicaSize;
-  variant?: 'default' | 'accent';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'default' | 'accent';
   loading?: boolean;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
@@ -101,6 +101,7 @@ export declare class UiButton extends HTMLElement {
 
 export declare class UiCard extends HTMLElement {
   variant: 'glass' | 'elevated' | 'recessed' | 'accent';
+  size: SilicaSize;
   tone: '' | 'primary' | 'success' | 'warning' | 'danger';
   orientation: 'vertical' | 'horizontal';
   padding: 'none' | 'sm' | 'md' | 'lg';
@@ -403,6 +404,21 @@ export declare const SILICA_ELEMENTS: {
   readonly 'ui-toggle': typeof UiToggle;
 };
 
+export declare function defineAccordion(): void;
+export declare function defineButton(): void;
+export declare function defineCard(): void;
+export declare function defineCarousel(): void;
+export declare function defineCheckbox(): void;
+export declare function defineDropdown(): void;
+export declare function defineInput(): void;
+export declare function defineModal(): void;
+export declare function defineRadio(): void;
+export declare function defineSnackbar(): void;
+export declare function defineStepper(): void;
+export declare function defineTabs(): void;
+export declare function defineToast(): void;
+export declare function defineToggle(): void;
+export declare function ensureElementDefined(tagName: keyof typeof SILICA_ELEMENTS | string): boolean;
 export declare function registerAll(): string[];
 
 declare global {
@@ -994,23 +1010,24 @@ export { registerAll, Snackbar, Toast };
 
 writeFileSync(resolve(outTypesDir, 'core.d.ts'), CORE_DTS, 'utf8');
 writeFileSync(resolve(outTypesDir, 'index.d.ts'), "export * from './core.js';\n", 'utf8');
+writeFileSync(resolve(outTypesDir, 'register.d.ts'), "export * from './core.js';\n", 'utf8');
 
 const componentReexports = {
   'spatial-glass': ['SpatialGlassEngine', 'getSpatialGlassEngine', 'HTMLElementBase', 'isBrowser', 'prefersReducedMotion', 'getMotionSpeed', 'upgradeProperty', 'createSheet', 'applyStyles', 'parseCssColorToRGB', 'SPATIAL_GLASS_TOKENS', 'SPATIAL_VERTEX_SHADER', 'SPATIAL_GLSL_SDF'],
-  accordion: ['UiAccordion', 'UiAccordionItem', 'UiAccordionChangeDetail'],
-  button: ['UiButton'],
-  card: ['UiCard', 'UiCardClickDetail', 'UiCardSelectDetail'],
-  carousel: ['UiCarousel', 'UiCarouselSlide', 'UiCarouselChangeDetail'],
-  checkbox: ['UiCheckbox', 'UiCheckboxChangeDetail'],
-  dropdown: ['UiDropdown', 'UiDropdownChangeDetail'],
-  input: ['UiInput', 'UiInputEventDetail', 'DEFAULT_ERROR_MESSAGES', 'DIAL_CODES'],
-  modal: ['UiModal', 'UiModalView', 'UiModalOpenDetail', 'UiModalCloseDetail', 'UiModalViewDetail', 'UiModalBlockedDetail'],
-  radio: ['UiRadio', 'UiRadioGroup', 'UiRadioChangeDetail'],
-  snackbar: ['UiSnackbar', 'Snackbar', 'UiSnackbarEventDetail'],
-  stepper: ['UiStepper', 'UiStep', 'UiStepPanel', 'UiStepChangeDetail', 'UiStepBlockedDetail', 'UiCompleteDetail', 'UiStepUpdateDetail'],
-  tabs: ['UiTabs', 'UiTabPanel', 'UiTabsChangeDetail'],
-  toast: ['UiToast', 'UiToastStack', 'Toast', 'UiToastEventDetail'],
-  toggle: ['UiToggle', 'UiToggleChangeDetail'],
+  accordion: ['UiAccordion', 'UiAccordionItem', 'defineAccordion', 'UiAccordionChangeDetail'],
+  button: ['UiButton', 'defineButton'],
+  card: ['UiCard', 'defineCard', 'UiCardClickDetail', 'UiCardSelectDetail'],
+  carousel: ['UiCarousel', 'UiCarouselSlide', 'defineCarousel', 'UiCarouselChangeDetail'],
+  checkbox: ['UiCheckbox', 'defineCheckbox', 'UiCheckboxChangeDetail'],
+  dropdown: ['UiDropdown', 'defineDropdown', 'UiDropdownChangeDetail'],
+  input: ['UiInput', 'defineInput', 'UiInputEventDetail', 'DEFAULT_ERROR_MESSAGES', 'DIAL_CODES'],
+  modal: ['UiModal', 'UiModalView', 'defineModal', 'UiModalOpenDetail', 'UiModalCloseDetail', 'UiModalViewDetail', 'UiModalBlockedDetail'],
+  radio: ['UiRadio', 'UiRadioGroup', 'defineRadio', 'UiRadioChangeDetail'],
+  snackbar: ['UiSnackbar', 'Snackbar', 'defineSnackbar', 'UiSnackbarEventDetail'],
+  stepper: ['UiStepper', 'UiStep', 'UiStepPanel', 'defineStepper', 'UiStepChangeDetail', 'UiStepBlockedDetail', 'UiCompleteDetail', 'UiStepUpdateDetail'],
+  tabs: ['UiTabs', 'UiTabPanel', 'defineTabs', 'UiTabsChangeDetail'],
+  toast: ['UiToast', 'UiToastStack', 'Toast', 'defineToast', 'UiToastEventDetail'],
+  toggle: ['UiToggle', 'defineToggle', 'UiToggleChangeDetail'],
 };
 
 for (const [entry, symbols] of Object.entries(componentReexports)) {

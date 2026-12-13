@@ -1,49 +1,61 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Schedule a release — Atlas</title>
-  <link rel="stylesheet" href="./studio.css">
-  <script type="module" src="./settings.js"></script>
-  <script type="module" src="../src/components/ui-input.js"></script>
-  <script type="module" src="./release-demo.js"></script>
+  <title>Input · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <!-- component-module -->
+  <script type="module">import { defineInput } from '../src/primitives/ui-input.js'; defineInput();</script>
 </head>
 <body>
-  <main class="product input-demo">
-    <header class="product-heading">
-      <p class="breadcrumb">Atlas / Release Operations</p>
-      <h1>Schedule a release</h1>
-      <p>Set the launch window, assign an owner, and prepare the release notes.</p>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · input</span></a>
+        <h1>Persistent labels and calm state bars.</h1>
+        <p>Trailing vertical state indicators, clear focus rings, and aligned 36 / 44 / 52 px shells.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-INPUT</div>
     </header>
-    <div class="product-layout">
-      <form id="release-form" class="product-card">
-        <div class="form-section"><h2>Release details</h2><div class="examples"><ui-input label="Release name" type="text" name="release" placeholder="e.g. Atlas 2.4" required clearable></ui-input>
-          <ui-input label="Release notes URL" type="url" name="url" placeholder="https://example.com/releases/atlas-2-4" ></ui-input>
-          <ui-input label="Release summary" type="textarea" name="summary" placeholder="Describe what will change for customers" class="full-field" rows="3" maxlength="160" show-count></ui-input></div></div>
-        <div class="form-section"><h2>Launch window</h2><div class="examples"><ui-input label="Launch date" type="date" name="date" placeholder="Select a date" required clearable></ui-input>
-          <ui-input label="Launch time (UTC)" type="time" name="time" placeholder="Select a time" required clearable></ui-input>
-          <ui-input label="Rollout percentage" type="number" name="rollout" placeholder="e.g. 10" min="1" max="100" step="1" value="10" helper="Percentage of workspaces in the first wave."></ui-input>
-          <ui-input label="Environment" type="text" size="sm" value="Production" readonly></ui-input></div></div>
-        <div class="form-section"><h2>Release owner</h2><div class="examples"><ui-input label="Owner email" type="email" name="email" placeholder="name@example.com" required></ui-input>
-          <ui-input label="On-call phone" type="tel" name="phone" placeholder="415 555 0132" dial-code="+1" clearable></ui-input></div></div>
-        <details class="form-section">
-          <summary>Preview access</summary>
-          <div class="examples">
-            <ui-input label="Preview password" type="password" name="password" placeholder="Create a preview password" minlength="8" require-upper require-number show-strength></ui-input>
-            <ui-input label="Search reviewers" type="search" placeholder="Search by name" id="reviewer-search" clearable></ui-input>
-            <ul class="reviewers full-field" id="reviewers"><li>Maya Chen</li><li>Jules Rivera</li><li>Sam Okafor</li></ul>
-            <p class="feedback full-field" id="no-reviewers" hidden>No reviewers match that name.</p>
-          </div>
-        </details>
-        <div class="actions"><button class="product-action primary-action" type="submit">Schedule release</button><button class="product-action" type="reset">Reset</button></div>
-        <output class="feedback" id="submission" aria-live="polite"></output>
-      </form>
-      <aside class="product-card side-card">
-        <h2>Launch summary</h2>
-        <ul class="detail-list"><li><span>Release</span><strong id="summary-release">Untitled release</strong></li><li><span>Window (UTC)</span><strong id="summary-window">Unscheduled</strong></li><li><span>First wave</span><strong id="summary-rollout">10%</strong></li></ul>
-      </aside>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
     </div>
-  </main>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} input specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">02</span><h3>Field states</h3><span class="spec-code">ui-input</span></div>
+          <div class="fields">
+            <ui-input ${t === 'light' ? 'id="playground"' : ''} label="Workspace name" value="Silica Studio" helper="Default · persistent label" placeholder="Workspace name"></ui-input>
+            <ui-input class="spec-focus" label="Workspace name" value="Silica Studio" helper="Focus specimen · 2 px outline" placeholder="Workspace name"></ui-input>
+            <ui-input type="email" label="Contact email" value="team@" error="Enter a complete email address." placeholder="you@company.com"></ui-input>
+            <ui-input data-validate-init label="Workspace URL" value="silica-studio" pattern="^[a-z0-9-]+$" required helper="Available in this workspace." placeholder="slug"></ui-input>
+            <ui-input type="search" label="Search" placeholder="Search components…" clearable helper="Empty · search field"></ui-input>
+            <ui-input label="Managed domain" value="silica.studio" disabled helper="Managed by your administrator." placeholder="domain"></ui-input>
+          </div>
+          <div class="sizing" style="align-items:flex-end;margin-top:26px">
+            <ui-input size="sm" label="Small (36 px)" placeholder="Compact slug"></ui-input>
+            <ui-input size="md" label="Medium (44 px)" placeholder="Default slug"></ui-input>
+            <ui-input size="lg" label="Large (52 px)" placeholder="Prominent slug"></ui-input>
+          </div>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    customElements.whenDefined('ui-input').then(() => {
+      document.querySelectorAll('ui-input[data-validate-init]').forEach(el => el.validate?.());
+    });
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
 </body>
 </html>

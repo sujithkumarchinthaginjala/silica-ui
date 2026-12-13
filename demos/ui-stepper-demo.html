@@ -1,39 +1,1428 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Optical Stepper Deck — Spatial Glass UI</title>
-<link href="https://fonts.googleapis.com/css2?family=Liter&display=swap" rel="stylesheet">
-<style>
-:root { color-scheme:dark; --ui-font-sans:'Liter',system-ui,sans-serif; --ui-motion-speed:.8; --ink:#e3e9f4; --muted:#a3aec0; --line:#8e9cb43d; --paper:#0a0a0c; --glass:#20263266; }
-* { box-sizing:border-box; } body { margin:0; font:14px/1.6 var(--ui-font-sans); color:var(--ink); background:var(--paper); }
-.ambient-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(ellipse at 10% 5%,#ffffff0a,transparent 60%); pointer-events:none; } .grid .ambient-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; opacity:.3; }
-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; padding:24px 5vw; border-bottom:1px solid var(--line); } .brand { font-size:11px; letter-spacing:.16em; text-transform:uppercase; } .controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; } label { font-size:12px; color:var(--muted); }
-button,select { font:inherit; color:var(--ink); background:var(--glass); border:1px solid var(--line); border-radius:9px; padding:9px 13px; } select { margin-left:6px; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:not-allowed; } :focus-visible { outline:2px solid #ffffff; outline-offset:4px; }
-main { max-width:1120px; padding:52px 40px 80px; margin:auto; } h1 { font-size:clamp(32px,5vw,52px); font-weight:400; letter-spacing:-.05em; line-height:1.2; margin:16px 0; } h2 { font-size:21px; font-weight:400; letter-spacing:-.02em; margin:0 0 12px; } h3 { font-size:17px; font-weight:400; margin:0 0 8px; } p { color:var(--muted); } .eyebrow { text-transform:uppercase; font-size:11px; letter-spacing:.15em; color:#ffffff; } [data-theme="dark"] .eyebrow { color:#ffffff; } .intro { max-width:620px; font-size:16px; margin-bottom:32px; }
-.card { padding:28px; border:1px solid var(--line); border-radius:18px; background:var(--glass); box-shadow:inset 0 1px 0 #ffffff22,0 16px 50px #101b300b; margin-top:24px; } .config { padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:28px; } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; } .primary { color:#ffffff; border-color:#ffffff44; background:#ffffff0f; } [data-theme="dark"] .primary { color:#ffffff; border-color:#ffffff44; background:#ffffff0f; } .split { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .split .card { min-width:0; } .small { font-size:12px; color:var(--muted); } .section { margin-top:48px; }
-ui-step-panel h3 { margin-top:4px; } ui-step-panel p { margin-bottom:0; } .details { display:flex; gap:32px; flex-wrap:wrap; padding-top:12px; } .details span { display:grid; gap:4px; font-size:12px; color:var(--muted); } .details strong { color:var(--ink); font-weight:400; font-size:14px; } pre { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted); } #events { min-height:88px; } #snippet { max-height:370px; overflow:auto; } .size-row { margin:24px 0; } .size-row>span { display:block; margin-bottom:8px; } .table-wrap { overflow:auto; } table { border-collapse:collapse; width:100%; font-size:12px; } td,th { text-align:left; padding:14px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:400; color:var(--muted); } code { font-family:ui-monospace,monospace; font-size:.9em; }
-@media(max-width:720px) { main { padding:32px 18px; } .card { padding:18px; } .split { grid-template-columns:1fr; gap:0; } }
-@media(forced-colors:active) { .card,button,select { border:1px solid CanvasText; } .ambient-bg { display:none; } }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stepper · Silica UI</title>
+  <style>*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #eeecf1;
+  color: #252936;
+  -webkit-font-smoothing: antialiased;
+}
+
+.silica-board {
+  min-height: 100vh;
+  background: #eeecf1;
+  color: #252936;
+}
+
+.silica-board h1,
+.silica-board h2,
+.silica-board h3,
+.silica-board h4,
+.silica-board p {
+  margin: 0;
+}
+
+/* Header & Toolbar */
+.board-head {
+  padding: 36px 40px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.board-brand {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -1px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.board-brand:focus-visible {
+  outline: 2px solid #5854b4;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.board-brand i {
+  font-size: 30px;
+  font-style: italic;
+  font-family: Georgia, serif;
+  border: 1px solid #8991a3;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  border-radius: 12px 3px 12px 3px;
+}
+
+.board-head h1 {
+  font-size: 32px;
+  letter-spacing: -1.5px;
+  font-weight: 500;
+  margin: 10px 0 6px;
+}
+
+.board-head p {
+  font-size: 12px;
+  color: #555e70;
+}
+
+.board-id {
+  font: 10px/1.7 ui-monospace, monospace;
+  letter-spacing: 1px;
+  text-align: right;
+  color: #555e70;
+}
+
+.board-tools {
+  display: flex;
+  gap: 8px;
+  padding: 0 40px 24px;
+  flex-wrap: wrap;
+}
+
+.board-tools button {
+  border: 1px solid #bbc1cc;
+  background: #f6f7f9;
+  color: #252936;
+  border-radius: 9px 3px 9px 3px;
+  padding: 8px 13px;
+  font: 11px/1.2 inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.board-tools button:hover {
+  border-color: #828b9e;
+}
+
+.board-tools button[aria-pressed="true"] {
+  background: #252936;
+  color: #ffffff;
+  border-color: #252936;
+}
+
+.board-tools button:focus-visible {
+  outline: 2px solid #5854b4;
+  outline-offset: 2px;
+}
+
+/* Dual-Theme Board Columns */
+.board-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #bfc5d0;
+}
+
+.board-columns.only-light {
+  grid-template-columns: 1fr;
+  background: #f2f3f5;
+}
+
+.board-columns.only-light > .dark-board {
+  display: none;
+}
+
+.board-columns.only-dark {
+  grid-template-columns: 1fr;
+  background: #19191e;
+}
+
+.board-columns.only-dark > .light-board {
+  display: none;
+}
+
+.board-columns.only-light > .sb,
+.board-columns.only-dark > .sb {
+  max-width: 840px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Scoped Light (Chalk) & Dark (Graphite) Panels */
+.sb {
+  --canvas: #f2f3f5;
+  --surface: #fcfcfd;
+  --raised: #ffffff;
+  --paper: #e9e6ef;
+  --line: #cdd1d9;
+  --edge-solid: #c8cdd9;
+  --text: #252936;
+  --muted: #646c7d;
+  --accent: #5854b4;
+  --accent-hover: #474395;
+  --accent-soft: #eeecf8;
+  --on-accent: #ffffff;
+  --focus: #6469df;
+  --index: #827bbd;
+  --sleeve: rgba(193, 198, 213, 0.45);
+  --membrane: rgba(152, 145, 182, 0.22);
+  --scrim: rgba(31, 36, 55, 0.18);
+  --contour-a: rgba(133, 117, 196, 0.72);
+  --contour-b: rgba(103, 143, 163, 0.52);
+  --contour-soft: rgba(142, 128, 194, 0.36);
+  --success: #26745a;
+  --warning: #886418;
+  --danger: #9e3446;
+  --shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+  min-width: 0;
+  padding: 28px 32px 44px;
+  background: var(--canvas);
+  color: var(--text);
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.sb[data-theme="dark"] {
+  --canvas: #19191e;
+  --surface: #24242b;
+  --raised: #2d2c35;
+  --paper: #34303e;
+  --line: #4b4857;
+  --edge-solid: #596176;
+  --text: #eef0f6;
+  --muted: #a4acbd;
+  --accent: #c7bdf2;
+  --accent-hover: #dacffb;
+  --accent-soft: #373140;
+  --on-accent: #242143;
+  --focus: #b8b7ff;
+  --index: #b6a7cf;
+  --sleeve: rgba(162, 174, 206, 0.23);
+  --membrane: rgba(180, 162, 207, 0.18);
+  --scrim: rgba(0, 0, 0, 0.23);
+  --contour-a: rgba(207, 187, 255, 0.75);
+  --contour-b: rgba(158, 205, 213, 0.52);
+  --contour-soft: rgba(179, 153, 229, 0.38);
+  --success: #8cd1b3;
+  --warning: #e7c77f;
+  --danger: #f3a4b1;
+  --shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+  color-scheme: dark;
+}
+
+.solid-edges .sb {
+  --membrane: var(--edge-solid);
+  --sleeve: var(--edge-solid);
+  --glass-backdrop-filter: none;
+}
+
+.contour-off .sb {
+  --contour-a: transparent;
+  --contour-b: transparent;
+  --contour-soft: transparent;
+  --ui-contour-a: transparent;
+  --ui-contour-b: transparent;
+}
+
+.theme-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.theme-heading h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.theme-heading span,
+.spec-code {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+/* Signature Section */
+.signature {
+  padding: 28px 0 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.signature-kicker {
+  font: 9px ui-monospace, monospace;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.signature-kicker::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--index);
+}
+
+.signature h3 {
+  font-weight: 450;
+  font-size: 29px;
+  letter-spacing: -1.1px;
+  line-height: 1.16;
+  margin: 13px 0 10px;
+}
+
+.signature > p {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 410px;
+  line-height: 1.8;
+}
+
+.signature-demo {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.signature-action {
+  min-height: 52px;
+  min-width: 214px;
+  border: 1px solid var(--line);
+  border-radius: 15px 5px 15px 5px;
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 7px 8px 7px 15px;
+  position: relative;
+  font: 550 13px/1.2 inherit;
+  cursor: pointer;
+}
+
+.signature-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.signature-action .word {
+  flex: 1;
+  text-align: left;
+}
+
+.status-window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px 3px 10px 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.status-window svg,
+.sb svg.spec-svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.signature-action:hover .status-window svg {
+  transform: translateX(2px);
+}
+
+.signature-action[aria-busy="true"] .status-window svg {
+  display: none;
+}
+
+.signature-action[aria-busy="true"] .status-window::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sbspin 0.7s linear infinite;
+}
+
+@keyframes sbspin {
+  to { transform: rotate(360deg); }
+}
+
+.signature-action[data-state="saved"] .status-window {
+  background: var(--success);
+  color: var(--surface);
+  border-color: var(--success);
+}
+
+.signature-action[data-state="saved"] {
+  border-color: var(--success);
+}
+
+.signature-demo > small {
+  font: 9px/1.7 ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.signature-note {
+  display: flex;
+  gap: 16px;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.signature-note span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signature-note i {
+  display: inline-block;
+  width: 16px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px 1px;
+}
+
+.signature-note span:nth-child(2) i {
+  border-bottom: 1.5px solid var(--index);
+}
+
+/* Numbered Component Specimen Sections */
+.spec {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.spec-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.spec-heading .num {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.spec-heading h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+
+.spec-code {
+  margin-left: auto;
+  font-size: 10px;
+}
+
+/* 01 Button Specimens */
+.variants {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.btn-icon::part(button) {
+  padding: 0;
+  width: 44px;
+}
+
+.states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+
+.state {
+  min-width: 0;
+}
+
+.state ui-button {
+  width: 100%;
+}
+
+.state ui-button::part(button) {
+  width: 100%;
+}
+
+ui-button.spec-hover::part(button) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+ui-button.spec-pressed::part(button) {
+  transform: translateY(1px);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+ui-button.spec-focus::part(button) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.state-tag {
+  display: block;
+  margin-top: 9px;
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+  letter-spacing: 0.2px;
+}
+
+.sizing {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.sizes-note {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+  margin-top: 14px !important;
+}
+
+/* 02 Input Specimens */
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 16px;
+}
+
+.fields ui-input {
+  min-width: 0;
+  width: 100%;
+}
+
+ui-input.spec-focus::part(shell) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--focus);
+}
+
+/* 03 Card Specimens */
+.card-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.card-pair ui-card {
+  min-width: 0;
+  --ui-card-padding: 22px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px 3px 10px 3px;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 9px;
+  font-family: ui-monospace, monospace;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--muted);
+}
+
+.selection-mark {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+}
+
+.card-body-copy h4 {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.3px;
+}
+
+.card-body-copy p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.spec-note {
+  font-size: 10px !important;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 16px !important;
+  max-width: 480px;
+}
+
+/* Elevation Stages (04 Dropdown & 05 Modal) */
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stage-controls > span {
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+  margin-right: auto;
+}
+
+.sb .stage-controls button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+  border-radius: 6px 2px 6px 2px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.sb .stage-controls button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sb .stage-controls button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.elevation-stage {
+  position: relative;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 12px 5px 12px 5px;
+  min-height: 290px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 24px 52px;
+  overflow: visible;
+}
+
+.elevation-stage.tinted {
+  background: var(--accent-soft);
+}
+
+.elevation-stage.split {
+  background: linear-gradient(90deg, var(--canvas) 50%, var(--accent-soft) 50%);
+}
+
+.popover-layout {
+  width: 260px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popover-layout ui-dropdown {
+  width: 100%;
+}
+
+.edge-caption {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.dialog-stage {
+  align-items: center;
+  min-height: 320px;
+  padding: 28px;
+  background: var(--scrim);
+}
+
+/* Raised Dialog Specimen Preview matching RAISED_CONTOUR_CSS */
+.raised {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: 17px 7px 17px 7px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  --contour-paint: conic-gradient(from 0deg, transparent 0deg 96deg, var(--contour-b) 126deg, transparent 158deg 268deg, var(--contour-a) 307deg, transparent 342deg);
+}
+
+.raised::before {
+  content: "";
+  position: absolute;
+  inset: -3px -4px -7px -3px;
+  border-radius: 20px 10px 21px 10px;
+  padding: 3px 4px 7px 3px;
+  background: var(--membrane);
+  backdrop-filter: blur(8px);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.raised::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 19px 9px 19px 9px;
+  padding: 1px;
+  background: var(--contour-paint);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.95;
+}
+
+.contour-light {
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  border-radius: 20px 10px 20px 10px;
+  z-index: 1;
+  filter: blur(1.2px);
+  opacity: 0.32;
+}
+
+.contour-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: var(--contour-paint);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.solid-edges .contour-light,
+.contour-off .contour-light {
+  display: none;
+}
+
+.solid-edges .raised::before {
+  background: var(--edge-solid);
+  backdrop-filter: none;
+}
+
+.solid-edges .raised::after {
+  background: none;
+  border: 1px solid var(--edge-solid);
+  padding: 0;
+  -webkit-mask: none;
+  mask: none;
+  opacity: 1;
+}
+
+.contour-off .raised::after {
+  opacity: 0;
+}
+
+.dialog-sample {
+  width: 100%;
+  max-width: 356px;
+}
+
+.dialog-inner {
+  padding: 26px;
+}
+
+.dialog-symbol {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px 3px 11px 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+
+.dialog-sample h4 {
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  font-weight: 550;
+}
+
+.dialog-sample p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+.dialog-foot {
+  padding: 16px 26px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.live-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.modal-copy p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Choices & Toggles */
+.choice-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.choice-group legend {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.toggle-stack {
+  display: grid;
+  gap: 6px;
+  max-width: 390px;
+}
+
+/* Carousel Slide Copy matching Silica-Component-System.html */
+.slide-box {
+  padding: 26px;
+  min-height: 190px;
+}
+
+.slide-index {
+  font: 10px ui-monospace, monospace;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 24px;
+}
+
+.slide-box h4 {
+  font-size: 22px;
+  font-weight: 450;
+  letter-spacing: -0.7px;
+}
+
+.slide-box p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 310px;
+  margin-top: 10px;
+}
+
+/* Stepper & Actions */
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+/* Snackbar / Toast Notice Stages */
+.notice-stage {
+  padding: 28px 16px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  border-radius: 12px 5px 12px 5px;
+  min-height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notice-stage ui-snackbar,
+.notice-stage ui-toast {
+  width: 100%;
+  max-width: 430px;
+}
+
+.notice-demo-actions {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-result {
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 18px;
+  margin-top: 10px !important;
+}
+
+/* Foundation / Shared Roles */
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.token {
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.swatch {
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 6px 2px 6px 2px;
+  display: block;
+  margin-bottom: 7px;
+}
+
+.rule-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rule-strip b {
+  color: var(--text);
+  font-weight: 550;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.board-status {
+  font-size: 11px;
+  color: var(--success);
+  min-height: 18px;
+  margin-top: 16px !important;
+}
+
+.board-bottom {
+  padding: 24px 40px 36px;
+  color: #555e70;
+  font: 10px/1.7 ui-monospace, monospace;
+}
+
+.board-bottom strong {
+  color: #252936;
+}
+
+@media (max-width: 1050px) {
+  .board-columns > .sb {
+    padding: 24px 20px;
+  }
+  .states {
+    gap: 14px 8px;
+  }
+  .card-pair {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 820px) {
+  .board-head {
+    padding: 24px;
+    align-items: flex-start;
+  }
+  .board-head h1 {
+    font-size: 25px;
+  }
+  .board-id {
+    display: none;
+  }
+  .board-tools {
+    padding: 0 24px 20px;
+  }
+  .board-columns {
+    grid-template-columns: 1fr;
+  }
+  .board-columns > .sb {
+    padding: 24px;
+  }
+  .board-columns > .dark-board {
+    border-top: 1px solid var(--line);
+  }
+  .board-bottom {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 500px) {
+  .board-columns > .sb {
+    padding: 22px 18px;
+  }
+  .signature h3 {
+    font-size: 25px;
+  }
+  .fields,
+  .card-pair {
+    grid-template-columns: 1fr;
+  }
+  .elevation-stage {
+    padding: 22px 16px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-action *,
+  .signature-action .status-window::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 </style>
-<!-- stepper-module -->
-<script type="module">/**
+  <!-- stepper-module -->
+  <script type="module">// Canonical Two-Tier Design Token Definitions (Silica / Contour System)
+// Default Theme: 01 / Chalk (Light) · Secondary Theme: 02 / Graphite (Dark)
+// Works natively in Node SSR, browser ESM, Vite, and standalone showcase bundles.
+
+export const PRIMITIVES_TOKEN_BODY = `
+  /* 01 / Chalk (Light) Surface & Chromatic Scale */
+  --raw-chalk-canvas: #f2f3f5;
+  --raw-chalk-surface: #fcfcfd;
+  --raw-chalk-raised: #ffffff;
+  --raw-chalk-paper: #e9e6ef;
+  --raw-chalk-line: #cdd1d9;
+  --raw-chalk-edge-solid: #c8cdd9;
+  --raw-chalk-text: #252936;
+  --raw-chalk-muted: #646c7d;
+  --raw-chalk-accent: #5854b4;
+  --raw-chalk-accent-hover: #474395;
+  --raw-chalk-accent-soft: #eeecf8;
+  --raw-chalk-on-accent: #ffffff;
+  --raw-chalk-focus: #6469df;
+  --raw-chalk-index: #827bbd;
+
+  --raw-chalk-sleeve: rgba(193, 198, 213, 0.45);
+  --raw-chalk-membrane: rgba(152, 145, 182, 0.22);
+  --raw-chalk-scrim: rgba(31, 36, 55, 0.18);
+  --raw-chalk-backdrop: rgba(15, 19, 30, 0.48);
+
+  --raw-chalk-contour-a: rgba(133, 117, 196, 0.72);
+  --raw-chalk-contour-b: rgba(103, 143, 163, 0.52);
+  --raw-chalk-contour-soft: rgba(142, 128, 194, 0.36);
+  --raw-chalk-shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+
+  --raw-chalk-success: #26745a;
+  --raw-chalk-success-soft: rgba(38, 116, 90, 0.12);
+  --raw-chalk-success-ring: rgba(38, 116, 90, 0.38);
+  --raw-chalk-warning: #886418;
+  --raw-chalk-warning-soft: rgba(136, 100, 24, 0.12);
+  --raw-chalk-warning-ring: rgba(136, 100, 24, 0.38);
+  --raw-chalk-danger: #9e3446;
+  --raw-chalk-danger-soft: rgba(158, 52, 70, 0.10);
+  --raw-chalk-danger-ring: rgba(158, 52, 70, 0.42);
+
+  /* 02 / Graphite (Dark) Surface & Chromatic Scale */
+  --raw-graphite-canvas: #19191e;
+  --raw-graphite-surface: #24242b;
+  --raw-graphite-raised: #2d2c35;
+  --raw-graphite-paper: #34303e;
+  --raw-graphite-line: #4b4857;
+  --raw-graphite-edge-solid: #596176;
+  --raw-graphite-text: #eef0f6;
+  --raw-graphite-muted: #a4acbd;
+  --raw-graphite-accent: #c7bdf2;
+  --raw-graphite-accent-hover: #dacffb;
+  --raw-graphite-accent-soft: #373140;
+  --raw-graphite-on-accent: #242143;
+  --raw-graphite-focus: #b8b7ff;
+  --raw-graphite-index: #b6a7cf;
+
+  --raw-graphite-sleeve: rgba(162, 174, 206, 0.23);
+  --raw-graphite-membrane: rgba(180, 162, 207, 0.18);
+  --raw-graphite-scrim: rgba(0, 0, 0, 0.23);
+  --raw-graphite-backdrop: rgba(10, 12, 18, 0.56);
+
+  --raw-graphite-contour-a: rgba(207, 187, 255, 0.75);
+  --raw-graphite-contour-b: rgba(158, 205, 213, 0.52);
+  --raw-graphite-contour-soft: rgba(179, 153, 229, 0.38);
+  --raw-graphite-shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+
+  --raw-graphite-success: #8cd1b3;
+  --raw-graphite-success-soft: rgba(140, 209, 179, 0.14);
+  --raw-graphite-success-ring: rgba(140, 209, 179, 0.40);
+  --raw-graphite-warning: #e7c77f;
+  --raw-graphite-warning-soft: rgba(231, 199, 127, 0.14);
+  --raw-graphite-warning-ring: rgba(231, 199, 127, 0.40);
+  --raw-graphite-danger: #f3a4b1;
+  --raw-graphite-danger-soft: rgba(243, 164, 177, 0.14);
+  --raw-graphite-danger-ring: rgba(243, 164, 177, 0.42);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --raw-space-0: 0px;
+  --raw-space-1: 4px;
+  --raw-space-2: 8px;
+  --raw-space-3: 12px;
+  --raw-space-4: 16px;
+  --raw-space-6: 24px;
+  --raw-space-8: 32px;
+  --raw-space-10: 40px;
+  --raw-space-12: 48px;
+  --raw-space-16: 64px;
+
+  /* Asymmetric Corner Geometry & Control Heights (36 / 44 / 52) */
+  --raw-radius-sm: 10px 4px 10px 4px;
+  --raw-radius-md: 12px 5px 12px 5px;
+  --raw-radius-lg: 15px 6px 15px 6px;
+  --raw-radius-card: 18px 6px 18px 6px;
+  --raw-radius-raised: 17px 7px 17px 7px;
+  --raw-radius-raised-outer: 20px 10px 21px 10px;
+  --raw-radius-contour: 19px 9px 19px 9px;
+  --raw-radius-item: 9px 3px 9px 3px;
+  --raw-radius-icon: 10px 3px 10px 3px;
+  --raw-radius-xl: 17px 7px 17px 7px;
+  --raw-radius-pill: 9999px;
+
+  --raw-height-sm: 36px;
+  --raw-height-md: 44px;
+  --raw-height-lg: 52px;
+
+  /* Icon Scale */
+  --raw-icon-sm: 14px;
+  --raw-icon-md: 16px;
+  --raw-icon-lg: 18px;
+
+  /* Typography */
+  --raw-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --raw-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --raw-font-size-xs: 0.6875rem;   /* 11px */
+  --raw-font-size-sm: 0.6875rem;   /* 11px small control */
+  --raw-font-size-md: 0.75rem;     /* 12px default control */
+  --raw-font-size-lg: 0.875rem;    /* 14px large control & body */
+  --raw-font-size-body: 0.875rem;  /* 14px body */
+  --raw-font-size-dialog: 1.1875rem; /* 19px dialog heading */
+  --raw-font-weight-regular: 400;
+  --raw-font-weight-medium: 550;
+  --raw-font-weight-semibold: 600;
+`;
+
+export const LIGHT_THEME_VARS_CSS = `
+  color-scheme: light;
+
+  --_sc-color-scheme: light;
+  --_sc-canvas: var(--raw-chalk-canvas);
+  --_sc-surface: var(--raw-chalk-surface);
+  --_sc-raised: var(--raw-chalk-raised);
+  --_sc-paper: var(--raw-chalk-paper);
+  --_sc-line: var(--raw-chalk-line);
+  --_sc-edge-solid: var(--raw-chalk-edge-solid);
+
+  --_sc-text: var(--raw-chalk-text);
+  --_sc-muted: var(--raw-chalk-muted);
+  --_sc-accent: var(--raw-chalk-accent);
+  --_sc-accent-hover: var(--raw-chalk-accent-hover);
+  --_sc-accent-soft: var(--raw-chalk-accent-soft);
+  --_sc-on-accent: var(--raw-chalk-on-accent);
+  --_sc-focus: var(--raw-chalk-focus);
+  --_sc-index: var(--raw-chalk-index);
+
+  --_sc-sleeve: var(--raw-chalk-sleeve);
+  --_sc-membrane: var(--raw-chalk-membrane);
+  --_sc-scrim: var(--raw-chalk-scrim);
+  --_sc-backdrop: var(--raw-chalk-backdrop);
+  --_sc-shadow: var(--raw-chalk-shadow);
+
+  --_sc-contour-a: var(--raw-chalk-contour-a);
+  --_sc-contour-b: var(--raw-chalk-contour-b);
+  --_sc-contour-soft: var(--raw-chalk-contour-soft);
+
+  --_sc-success: var(--raw-chalk-success);
+  --_sc-success-soft: var(--raw-chalk-success-soft);
+  --_sc-success-ring: var(--raw-chalk-success-ring);
+  --_sc-warning: var(--raw-chalk-warning);
+  --_sc-warning-soft: var(--raw-chalk-warning-soft);
+  --_sc-warning-ring: var(--raw-chalk-warning-ring);
+  --_sc-danger: var(--raw-chalk-danger);
+  --_sc-danger-soft: var(--raw-chalk-danger-soft);
+  --_sc-danger-ring: var(--raw-chalk-danger-ring);
+`;
+
+export const DARK_THEME_VARS_CSS = `
+  color-scheme: dark;
+
+  --_sc-color-scheme: dark;
+  --_sc-canvas: var(--raw-graphite-canvas);
+  --_sc-surface: var(--raw-graphite-surface);
+  --_sc-raised: var(--raw-graphite-raised);
+  --_sc-paper: var(--raw-graphite-paper);
+  --_sc-line: var(--raw-graphite-line);
+  --_sc-edge-solid: var(--raw-graphite-edge-solid);
+
+  --_sc-text: var(--raw-graphite-text);
+  --_sc-muted: var(--raw-graphite-muted);
+  --_sc-accent: var(--raw-graphite-accent);
+  --_sc-accent-hover: var(--raw-graphite-accent-hover);
+  --_sc-accent-soft: var(--raw-graphite-accent-soft);
+  --_sc-on-accent: var(--raw-graphite-on-accent);
+  --_sc-focus: var(--raw-graphite-focus);
+  --_sc-index: var(--raw-graphite-index);
+
+  --_sc-sleeve: var(--raw-graphite-sleeve);
+  --_sc-membrane: var(--raw-graphite-membrane);
+  --_sc-scrim: var(--raw-graphite-scrim);
+  --_sc-backdrop: var(--raw-graphite-backdrop);
+  --_sc-shadow: var(--raw-graphite-shadow);
+
+  --_sc-contour-a: var(--raw-graphite-contour-a);
+  --_sc-contour-b: var(--raw-graphite-contour-b);
+  --_sc-contour-soft: var(--raw-graphite-contour-soft);
+
+  --_sc-success: var(--raw-graphite-success);
+  --_sc-success-soft: var(--raw-graphite-success-soft);
+  --_sc-success-ring: var(--raw-graphite-success-ring);
+  --_sc-warning: var(--raw-graphite-warning);
+  --_sc-warning-soft: var(--raw-graphite-warning-soft);
+  --_sc-warning-ring: var(--raw-graphite-warning-ring);
+  --_sc-danger: var(--raw-graphite-danger);
+  --_sc-danger-soft: var(--raw-graphite-danger-soft);
+  --_sc-danger-ring: var(--raw-graphite-danger-ring);
+`;
+
+export const SEMANTIC_TOKEN_BODY = `
+  color-scheme: var(--_sc-color-scheme, light);
+
+  /* Typography */
+  --font-family-sans: var(--ui-font-sans, var(--raw-font-sans));
+  --font-family-mono: var(--ui-font-mono, var(--raw-font-mono));
+  --font-size-xs: var(--raw-font-size-xs);
+  --font-size-sm: var(--ui-control-font-size-sm, var(--raw-font-size-sm));
+  --font-size-md: var(--ui-control-font-size-md, var(--raw-font-size-md));
+  --font-size-lg: var(--ui-control-font-size-lg, var(--raw-font-size-lg));
+  --font-size-body: var(--raw-font-size-body);
+  --font-size-dialog: var(--raw-font-size-dialog);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --space-none: var(--raw-space-0);
+  --space-micro: var(--raw-space-1);  /* 4px */
+  --space-xs: var(--raw-space-2);     /* 8px */
+  --space-3: var(--raw-space-3);      /* 12px */
+  --space-sm: var(--raw-space-4);     /* 16px */
+  --space-md: var(--raw-space-6);     /* 24px */
+  --space-lg: var(--raw-space-8);     /* 32px */
+  --space-xl: var(--raw-space-12);    /* 48px */
+
+  /* Radii & Control Dimensions */
+  --radius-sm: var(--ui-control-radius-sm, var(--raw-radius-sm));
+  --radius-md: var(--ui-control-radius-md, var(--raw-radius-md));
+  --radius-lg: var(--ui-control-radius-lg, var(--raw-radius-lg));
+  --radius-card: var(--ui-card-radius, var(--raw-radius-card));
+  --radius-raised: var(--raw-radius-raised);
+  --radius-raised-outer: var(--raw-radius-raised-outer);
+  --radius-contour: var(--raw-radius-contour);
+  --radius-item: var(--raw-radius-item);
+  --radius-icon: var(--raw-radius-icon);
+  --radius-xl: var(--raw-radius-xl);
+  --radius-pill: var(--raw-radius-pill);
+
+  --control-height-sm: var(--ui-control-height-sm, var(--raw-height-sm));
+  --control-height-md: var(--ui-control-height-md, var(--raw-height-md));
+  --control-height-lg: var(--ui-control-height-lg, var(--raw-height-lg));
+  --icon-size-sm: var(--raw-icon-sm);
+  --icon-size-md: var(--raw-icon-md);
+  --icon-size-lg: var(--raw-icon-lg);
+  --touch-target-min: 44px;
+
+  /* Silica Core Roles (Canvas / Surface / Raised) */
+  --canvas: var(--ui-canvas-bg, var(--_sc-canvas, var(--raw-chalk-canvas)));
+  --surface: var(--_sc-surface, var(--raw-chalk-surface));
+  --raised: var(--_sc-raised, var(--raw-chalk-raised));
+  --paper: var(--_sc-paper, var(--raw-chalk-paper));
+  --line: var(--ui-border, var(--_sc-line, var(--raw-chalk-line)));
+  --edge-solid: var(--_sc-edge-solid, var(--raw-chalk-edge-solid));
+
+  --text: var(--ui-text, var(--_sc-text, var(--raw-chalk-text)));
+  --muted: var(--ui-text-muted, var(--_sc-muted, var(--raw-chalk-muted)));
+  --accent: var(--ui-primary, var(--_sc-accent, var(--raw-chalk-accent)));
+  --accent-hover: var(--_sc-accent-hover, var(--raw-chalk-accent-hover));
+  --accent-soft: var(--ui-primary-soft, var(--_sc-accent-soft, var(--raw-chalk-accent-soft)));
+  --on-accent: var(--_sc-on-accent, var(--raw-chalk-on-accent));
+  --focus: var(--ui-focus-ring, var(--_sc-focus, var(--raw-chalk-focus)));
+  --index: var(--_sc-index, var(--raw-chalk-index));
+
+  --sleeve: var(--_sc-sleeve, var(--raw-chalk-sleeve));
+  --membrane: var(--_sc-membrane, var(--raw-chalk-membrane));
+  --scrim: var(--_sc-scrim, var(--raw-chalk-scrim));
+
+  --contour-a: var(--_sc-contour-a, var(--raw-chalk-contour-a));
+  --contour-b: var(--_sc-contour-b, var(--raw-chalk-contour-b));
+  --contour-soft: var(--_sc-contour-soft, var(--raw-chalk-contour-soft));
+
+  /* Semantic Mapped Surface Tokens */
+  --color-surface-canvas: var(--canvas);
+  --color-surface-solid: var(--surface);
+  --color-surface-glass: var(--surface);
+  --color-surface-elevated: var(--raised);
+  --color-surface-recessed: var(--canvas);
+  --color-surface-overlay: var(--raised);
+  --color-surface-rail: var(--canvas);
+  --color-surface-lens: var(--surface);
+  --color-surface-control: var(--surface);
+  --color-surface-control-hover: var(--accent-soft);
+  --color-surface-overlay-control: var(--raised);
+  --color-backdrop: var(--_sc-backdrop, var(--raw-chalk-backdrop));
+
+  /* Colors — Text & Foreground */
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--ui-text-secondary, var(--muted));
+  --color-text-muted: var(--muted);
+  --color-text-on-primary: var(--on-accent);
+
+  /* Colors — Actions */
+  --color-action-primary: var(--accent);
+  --color-action-primary-hover: var(--accent-hover);
+  --color-action-primary-soft: var(--accent-soft);
+  --color-action-primary-ring: var(--ui-primary-ring, var(--accent));
+  --color-action-primary-text: var(--on-accent);
+  --color-action-primary-fill: var(--accent);
+  --color-action-primary-bg: var(--accent);
+  --color-action-secondary-bg: var(--surface);
+  --color-action-ghost-bg: transparent;
+  --color-action-hover: var(--accent-soft);
+
+  /* Colors — Borders, Dividers & Focus */
+  --color-border-subtle: var(--line);
+  --color-border-strong: var(--ui-border-strong, var(--muted));
+  --color-divider: var(--line);
+  --color-focus-ring: var(--focus);
+
+  /* Colors — Semantic Feedback */
+  --color-status-success: var(--ui-success, var(--_sc-success, var(--raw-chalk-success)));
+  --color-status-success-soft: var(--ui-success-soft, var(--_sc-success-soft, var(--raw-chalk-success-soft)));
+  --color-status-success-ring: var(--ui-success-ring, var(--_sc-success-ring, var(--raw-chalk-success-ring)));
+
+  --color-status-warning: var(--ui-warning, var(--_sc-warning, var(--raw-chalk-warning)));
+  --color-status-warning-soft: var(--ui-warning-soft, var(--_sc-warning-soft, var(--raw-chalk-warning-soft)));
+  --color-status-warning-ring: var(--ui-warning-ring, var(--_sc-warning-ring, var(--raw-chalk-warning-ring)));
+
+  --color-status-danger: var(--ui-danger, var(--_sc-danger, var(--raw-chalk-danger)));
+  --color-status-danger-soft: var(--ui-danger-soft, var(--_sc-danger-soft, var(--raw-chalk-danger-soft)));
+  --color-status-danger-ring: var(--ui-danger-ring, var(--_sc-danger-ring, var(--raw-chalk-danger-ring)));
+
+  /* Elevation: Flat matte rest surfaces; single restrained shadow on raised overlays */
+  --glass-backdrop-filter: blur(8px);
+  --shadow-raised: var(--_sc-shadow, var(--raw-chalk-shadow));
+  --shadow-glass: none;
+  --shadow-glass-hover: none;
+  --shadow-glass-recessed: none;
+  --shadow-glass-overlay: var(--shadow-raised);
+
+  /* Motion */
+  --motion-speed: var(--ui-motion-speed, 0.8);
+`;
+
+export const SHADOW_TOKENS_CSS = /* css */ `
+  :host {
+    ${PRIMITIVES_TOKEN_BODY}
+    ${SEMANTIC_TOKEN_BODY}
+  }
+  :host([data-theme="light"]) {
+    ${LIGHT_THEME_VARS_CSS}
+  }
+  :host([data-theme="dark"]) {
+    ${DARK_THEME_VARS_CSS}
+  }
+  :host-context([data-theme="dark"]) {
+    ${DARK_THEME_VARS_CSS}
+  }
+`;
+
+export const ROOT_TOKENS_CSS = /* css */ `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n${SEMANTIC_TOKEN_BODY}\n}\n\nhtml[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}\n\nhtml[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}\n`;
+
+/**
  * @file spatial-glass.js
- * @description Unified core Spatial Glass WebGL Scissor Engine, shared OKLCH
- * glass tokens, SSR-safe DOM/CSSOM helpers, and lifecycle utilities for every
- * <ui-*> component.
- *
- * Components register their own element-specific GLSL fragment shaders,
- * uniforms, and GSAP animations/effects onto this core engine rather than
- * duplicating WebGLRenderer setup, theme observers, and render loops.
+ * @description Core Silica / Contour design system utilities, CSS tokens,
+ * raised-layer translucent perimeter membrane & contour-light primitives,
+ * SSR-safe DOM/CSSOM helpers, and non-breaking SpatialGlassEngine adapter.
  */
 
-import * as THREE from 'https://esm.sh/three@0.160.0';
 import gsap from 'https://esm.sh/gsap@3.12.5';
-
 // ============================================================================
 // 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
 // ============================================================================
+
+export const vec2 = (x = 0, y = 0) => ({
+  x,
+  y,
+  set(nx, ny) { this.x = nx; this.y = ny; return this; }
+});
+
+export const vec4 = (x = 0, y = 0, z = 0, w = 0) => ({
+  x,
+  y,
+  z,
+  w,
+  set(nx, ny, nz, nw) { this.x = nx; this.y = ny; this.z = nz; this.w = nw; return this; }
+});
 
 export const HTMLElementBase = globalThis.HTMLElement ?? class { };
 export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -67,12 +1456,30 @@ export const upgradeProperty = (el, prop) => {
   }
 };
 
-// Stylesheets are parsed lazily, once per document; no top-level DOM/CSSOM access.
+const themedDocs = new WeakSet();
+export const ensureThemeTokens = (doc) => {
+  if (!isBrowser || !doc || themedDocs.has(doc)) return;
+  if (doc.querySelector?.('style[data-spatial-glass-theme]')) {
+    themedDocs.add(doc);
+    return;
+  }
+  const style = doc.createElement('style');
+  style.setAttribute('data-spatial-glass-theme', '');
+  style.textContent = [
+    `:root {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`
+  ].join('\n');
+  (doc.head || doc.documentElement)?.appendChild(style);
+  themedDocs.add(doc);
+};
+
 export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
 
 export const applyStyles = (root, descriptor, cssText) => {
-  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
   const doc = root.host.ownerDocument;
+  ensureThemeTokens(doc);
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
   try {
     if (!descriptor.documents.has(doc)) {
       const sheet = new doc.defaultView.CSSStyleSheet();
@@ -88,7 +1495,7 @@ export const applyStyles = (root, descriptor, cssText) => {
   }
 };
 
-export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => {
+export const parseCssColorToRGB = (cssColor, fallback = [0.345, 0.329, 0.706]) => {
   if (!isBrowser || !cssColor) return fallback;
   try {
     const c = document.createElement('canvas');
@@ -106,42 +1513,177 @@ export const parseCssColorToRGB = (cssColor, fallback = [0.224, 0.286, 0.8]) => 
 };
 
 // ============================================================================
-// 2. SHARED OPTICAL GLASS DESIGN TOKENS & GLSL PRIMITIVES
+// 2. SHARED SILICA DESIGN TOKENS, RAISED CONTOUR CSS & LEGACY GLSL EXPORTS
 // ============================================================================
 
 export const SPATIAL_GLASS_TOKENS = /* css */ `
+  ${SHADOW_TOKENS_CSS}
   :host {
-    color-scheme: dark;
-    --_ui-font: var(--ui-font-sans, 'Liter', system-ui, -apple-system, sans-serif);
-    --_glass-blur: blur(20px) saturate(175%);
+    --_ui-font: var(--font-family-sans);
+    --_glass-blur: var(--glass-backdrop-filter);
 
-    --c-primary: var(--ui-primary, oklch(1 0 0));
-    --c-primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--c-primary) 12%, transparent));
-    --c-primary-ring: var(--ui-primary-ring, color-mix(in oklch, var(--c-primary) 34%, transparent));
+    --c-primary: var(--color-action-primary);
+    --c-primary-soft: var(--color-action-primary-soft);
+    --c-primary-ring: var(--color-action-primary-ring);
 
-    --g-text: oklch(0.95 0.005 260);
-    --g-muted: oklch(0.65 0.012 260);
-    --g-bg: linear-gradient(
-      145deg,
-      oklch(0.22 0.010 265 / 0.80) 0%,
-      oklch(0.14 0.008 265 / 0.72) 55%,
-      oklch(0.18 0.012 268 / 0.78) 100%
+    --g-text: var(--color-text-primary);
+    --g-muted: var(--color-text-muted);
+    --g-bg: var(--color-surface-glass);
+    --g-border: var(--color-border-subtle);
+    --g-divider: var(--color-divider);
+    --g-recess: var(--color-surface-recessed);
+    --g-shadow: var(--shadow-glass);
+    --g-shadow-hover: var(--shadow-glass-hover);
+    --g-hover: var(--color-action-hover);
+  }
+`;
+
+/**
+ * Raised-layer perimeter membrane + stationary 1px interrupted contour light.
+ * Applied strictly to floating/temporary layers (Dropdown menus, Modals, Toasts, Snackbars).
+ * Matte controls on the workspace plane stay flat without glow or shine tracking.
+ */
+export const RAISED_CONTOUR_CSS = /* css */ `
+  .raised-layer {
+    position: relative;
+    isolation: isolate;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-raised);
+    box-shadow: var(--shadow-raised);
+    overflow: visible;
+    --contour-paint: conic-gradient(
+      from 0deg,
+      transparent 0deg 96deg,
+      var(--contour-b) 126deg,
+      transparent 158deg 268deg,
+      var(--contour-a) 307deg,
+      transparent 342deg
     );
-    --g-border: oklch(1 0 0 / 0.14);
-    --g-divider: oklch(1 0 0 / 0.11);
-    --g-recess: oklch(1 0 0 / 0.045);
-    --g-shadow:
-      inset 1.25px 1.25px 1px oklch(0.98 0.01 265 / 0.36),
-      inset -1.5px -1.5px 14px rgba(122, 110, 255, 0.30),
-      inset 0 -1px 0 oklch(0 0 0 / 0.42),
-      0 4px 10px oklch(0 0 0 / 0.36),
-      0 14px 34px -8px oklch(0 0 0 / 0.68);
-    --g-shadow-hover:
-      inset 1.5px 1.5px 1.5px oklch(1 0 0 / 0.48),
-      inset 0 2px 10px rgba(255, 255, 255, 0.06),
-      inset -2px -2px 18px rgba(132, 118, 255, 0.42),
-      0 16px 34px -12px oklch(0 0 0 / 0.76);
-    --g-hover: oklch(1 0 0 / 0.085);
+  }
+
+  .raised-layer::before {
+    content: "";
+    position: absolute;
+    inset: -3px -4px -7px -3px;
+    border-radius: var(--radius-raised-outer);
+    padding: 3px 4px 7px 3px;
+    background: var(--edge-solid);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .raised-layer::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    padding: 1px;
+    border-radius: var(--radius-contour);
+    background: var(--contour-paint);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.95;
+  }
+
+  .contour-light {
+    position: absolute;
+    inset: -3px;
+    pointer-events: none;
+    border-radius: var(--radius-raised-outer);
+    z-index: 1;
+    filter: blur(1.2px);
+    opacity: 0.32;
+  }
+
+  .contour-light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: var(--contour-paint);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  @supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .raised-layer::before {
+      background: var(--membrane);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .contour-light {
+      display: none;
+    }
+    .raised-layer::after {
+      background: none;
+      border: 1px solid var(--edge-solid);
+      padding: 0;
+      -webkit-mask: none;
+      mask: none;
+    }
+  }
+
+  :host([solid-edges]) .contour-light,
+  :host-context(.solid-edges) .contour-light {
+    display: none;
+  }
+
+  :host([solid-edges]) .raised-layer::before,
+  :host-context(.solid-edges) .raised-layer::before {
+    background: var(--edge-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :host([solid-edges]) .raised-layer::after,
+  :host-context(.solid-edges) .raised-layer::after {
+    background: none;
+    border: 1px solid var(--edge-solid);
+    padding: 0;
+    -webkit-mask: none;
+    mask: none;
+    opacity: 1;
+  }
+
+  :host([contour="off"]) .contour-light,
+  :host-context(.contour-off) .contour-light {
+    display: none;
+  }
+
+  :host([contour="off"]) .raised-layer::after,
+  :host-context(.contour-off) .raised-layer::after {
+    opacity: 0;
+  }
+
+  @media (forced-colors: active) {
+    .contour-light {
+      display: none;
+    }
+    .raised-layer::before,
+    .raised-layer::after {
+      background: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      -webkit-mask: none;
+      mask: none;
+    }
+    .raised-layer {
+      border: 1px solid CanvasText;
+    }
   }
 `;
 
@@ -160,9 +1702,6 @@ export const SPATIAL_GLSL_SDF = /* glsl */ `
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
   }
 
-  // Diagonal Dark-Theme Glass Contour Glow:
-  // Crisp white specular rim + soft misty inner halo on Top-Left,
-  // Chromatic iris-violet/periwinkle glow + bright rim on Bottom-Right.
   vec4 spatialContourGlow(
     vec2 px,
     vec2 resolution,
@@ -171,102 +1710,21 @@ export const SPATIAL_GLSL_SDF = /* glsl */ `
     float hover,
     vec3 accent
   ) {
-    vec2 halfSize = resolution * 0.5;
-    vec2 centered = px - halfSize;
-    float d = sdRoundedBox(centered, halfSize, radius);
-    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (mask <= 0.001) return vec4(0.0);
-
-    float minDim = max(min(resolution.x, resolution.y), 1.0);
-    float sharpRim = smoothstep(-2.0 - hover * 0.55, -0.16, d);
-    float haloWidth = clamp(minDim * (0.28 + hover * 0.12), 7.0, 36.0);
-    float innerNorm = clamp(1.0 + d / haloWidth, 0.0, 1.0);
-    float innerHalo = pow(innerNorm, mix(2.8, 2.35, hover)) * (1.0 - smoothstep(-0.4, 0.75, d));
-
-    // Top-left and bottom-right corner arc weighting (GL Y-up: TL=(0,H), BR=(W,0))
-    float cornerSpan = clamp(minDim * (0.78 + hover * 0.14), 20.0, 170.0);
-    vec2 tlPos = vec2(px.x, resolution.y - px.y) / cornerSpan;
-    vec2 brPos = vec2(resolution.x - px.x, px.y) / cornerSpan;
-    float tlArc = exp(-dot(tlPos, tlPos) * mix(1.55, 1.32, hover));
-    float brArc = exp(-dot(brPos, brPos) * mix(1.45, 1.25, hover));
-
-    vec2 edgeDir = normalize(centered / max(halfSize, vec2(1.0)) + vec2(1e-5));
-    float tlAlign = pow(clamp(dot(edgeDir, normalize(vec2(-1.0, 1.0))), 0.0, 1.0), 1.5);
-    float brAlign = pow(clamp(dot(edgeDir, normalize(vec2(1.0, -1.0))), 0.0, 1.0), 1.5);
-
-    float tlWeight = clamp(max(tlArc, tlAlign * mix(0.34, 0.44, hover)), 0.0, 1.0);
-    float brWeight = clamp(max(brArc, brAlign * mix(0.36, 0.46, hover)), 0.0, 1.0);
-
-    // Fixed Optical Contour Palette matching Obsidian Slab reference:
-    // TL: crisp icy white rim + silvery-white inner mist
-    vec3 tlRimCol = vec3(1.0, 1.0, 1.0);
-    vec3 tlMistCol = vec3(0.88, 0.93, 1.0);
-
-    // BR: bright lavender-white core + chromatic periwinkle/iris-violet bloom
-    vec3 irisCore = vec3(0.56, 0.50, 1.0);
-    vec3 irisOuter = vec3(0.42, 0.40, 0.98);
-    vec3 brRimCol = mix(vec3(0.96, 0.94, 1.0), irisCore, 0.40);
-    vec3 brMistCol = mix(irisCore, irisOuter, 0.45);
-
-    float rimGain = 1.0 + hover * 0.32;
-    float mistGain = 1.0 + hover * 0.62;
-    float totalDiagonal = max(tlWeight + brWeight, 0.001);
-    float brMix = brWeight / totalDiagonal;
-
-    vec3 rimCol = mix(tlRimCol, brRimCol, brMix);
-    vec3 mistCol = mix(tlMistCol, brMistCol, brMix);
-
-    float rimAlpha = sharpRim * (0.04 + tlWeight * 0.84 + brWeight * 0.80 + hover * 0.06) * rimGain;
-    float mistAlpha = innerHalo * (tlWeight * 0.25 + brWeight * 0.36) * mistGain;
-
-    // Subtle interior glass illumination wash when hovered
-    float surfaceIllum = hover * 0.065 * (0.28 + 0.72 * max(tlWeight, brWeight * 0.90)) * (1.0 - smoothstep(-0.4, 0.75, d));
-    vec3 surfaceCol = mix(vec3(0.94, 0.97, 1.0), irisCore, brMix * 0.42);
-
-    float sumAlpha = rimAlpha + mistAlpha + surfaceIllum;
-    float totalAlpha = clamp(sumAlpha, 0.0, mix(0.90, 0.94, hover)) * mask;
-    vec3 outCol = (
-      rimCol * rimAlpha +
-      mistCol * mistAlpha +
-      surfaceCol * surfaceIllum
-    ) / max(sumAlpha, 0.001);
-    return vec4(outCol, totalAlpha);
+    return vec4(0.0);
   }
 `;
 
 export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
-
   varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uHover;
-  uniform float uOpacity;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-
   void main() {
-    if (uOpacity <= 0.005) discard;
-    vec4 contour = spatialContourGlow(
-      vUv * uResolution,
-      uResolution,
-      uRadius,
-      1.0,
-      uHover,
-      uAccent
-    );
-    if (contour.a <= 0.002) discard;
-    gl_FragColor = vec4(contour.rgb, contour.a * uOpacity);
+    discard;
   }
 `;
 
 // ============================================================================
-// 3. CORE SCISSOR-TESTED SPATIAL GLASS WEBGL ENGINE
+// 3. NON-BREAKING ENGINE ADAPTER (MATTE CSS ARCHITECTURE — NO SHINE OVERLAYS)
 // ============================================================================
-
-const DEFAULT_ACCENT_PROPS = ['--c-tone', '--c-primary', '--accent-color', '--_primary', '--ui-primary'];
 
 export class SpatialGlassEngine {
   constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
@@ -279,412 +1737,79 @@ export class SpatialGlassEngine {
     this.renderer = null;
     this.camera = null;
     this.geometry = null;
-    this._contourScene = null;
-    this._contourMaterial = null;
-    this._contourUniforms = null;
     this.entries = new Set();
     this.available = false;
-    this.rafId = null;
-    this._syncPending = false;
-    this.isDark = true;
+    this.isDark = false;
     this.themeObserver = null;
-    this._ro = null;
 
-    this._onResize = this._onResize.bind(this);
-    this._render = this._render.bind(this);
-
-    this.schedule = () => {
-      if (this.renderer && this.entries.size && !this.rafId) {
-        this.rafId = requestAnimationFrame(this._render);
-      }
-    };
-
-    this.scheduleSync = () => {
-      if (this._syncPending || !this.renderer || !this.entries.size) return;
-      this._syncPending = true;
-      queueMicrotask(() => {
-        this._syncPending = false;
-        this._render();
-      });
-    };
+    this.schedule = () => {};
+    this.scheduleSync = () => {};
   }
 
   init() {
-    if (!isBrowser || this.canvas) return this.available;
-
-    try {
-      let canvas = this._customCanvas || document.getElementById(this.canvasId);
-      if (!canvas) {
-        canvas = document.createElement('canvas');
-        canvas.id = this.canvasId;
-        canvas.dataset.uiGlassOverlay = this.layer;
-        canvas.setAttribute('aria-hidden', 'true');
-        Object.assign(canvas.style, {
-          position: 'fixed',
-          inset: '0',
-          width: '100vw',
-          height: '100vh',
-          pointerEvents: 'none',
-          zIndex: String(this.zIndex)
-        });
-        document.body.appendChild(canvas);
-      }
-
-      const renderer = new THREE.WebGLRenderer({
-        canvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance'
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-      renderer.setClearColor(0x000000, 0);
-      renderer.setScissorTest(true);
-      renderer.autoClear = false;
-
-      this.canvas = canvas;
-      this.renderer = renderer;
-      this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-      this.geometry = new THREE.PlaneGeometry(2, 2);
-      this._contourUniforms = {
-        uResolution: { value: new THREE.Vector2(160, 44) },
-        uRadius: { value: 11 },
-        uIsDark: { value: this.isDark ? 1.0 : 0.0 },
-        uHover: { value: 0.0 },
-        uOpacity: { value: 1.0 },
-        uAccent: { value: new THREE.Vector3(1.0, 1.0, 1.0) }
-      };
-      this._contourMaterial = new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-        uniforms: this._contourUniforms,
-        vertexShader: SPATIAL_VERTEX_SHADER,
-        fragmentShader: SPATIAL_CONTOUR_FRAGMENT_SHADER
-      });
-      this._contourScene = new THREE.Scene();
-      this._contourScene.add(new THREE.Mesh(this.geometry, this._contourMaterial));
-      this.available = true;
-
-      if (typeof ResizeObserver !== 'undefined') {
-        this._ro = new ResizeObserver(() => this.schedule());
-      }
-
-      window.addEventListener('resize', this._onResize, { passive: true });
-      window.addEventListener('scroll', this.schedule, true);
-      this._syncTheme();
+    if (!isBrowser) return false;
+    ensureThemeTokens(document);
+    this._syncTheme();
+    if (!this.themeObserver) {
       this.themeObserver = new MutationObserver(() => this._syncTheme());
       this.themeObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['data-theme', 'class', 'style']
+        attributeFilter: ['data-theme']
       });
-    } catch {
-      this.destroy();
-      this.available = false;
+      if (document.body) {
+        this.themeObserver.observe(document.body, {
+          attributes: true,
+          attributeFilter: ['data-theme']
+        });
+      }
     }
-
-    return this.available;
+    this.available = false;
+    return false;
   }
 
   _syncTheme() {
     if (!isBrowser) return;
-    this.isDark = true;
-    const darkVal = 1.0;
-    for (const entry of this.entries) {
-      entry.color = '';
-      const u = entry.material.uniforms;
-      if (u.uIsDark) u.uIsDark.value = darkVal;
-      if (u.uDark) u.uDark.value = darkVal;
-    }
-    this.schedule();
+    this.isDark =
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      document.body?.getAttribute('data-theme') === 'dark';
   }
 
-  _onResize() {
-    if (!this.available || !this.renderer || !isBrowser) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
-    this.schedule();
-  }
-
-  register(element, config = {}) {
-    if (!this.init() || !this.available || !element) return null;
-
-    const {
-      host = element,
-      vertexShader = SPATIAL_VERTEX_SHADER,
-      fragmentShader,
-      uniforms: customUniforms = {},
-      defaultRadius = 11,
-      minSize = 2,
-      accentProps = DEFAULT_ACCENT_PROPS,
-      defaultAccent,
-      contourGlow = true,
-      onBeforeRender = null
-    } = config;
-
-    if (!fragmentShader) {
-      throw new Error('[spatial-glass] register() requires a component fragmentShader.');
-    }
-
-    const baseUniforms = {
-      uResolution: { value: new THREE.Vector2(160, 44) },
-      uRadius: { value: defaultRadius },
-      uIsDark: { value: this.isDark ? 1.0 : 0.0 },
-      uOpacity: { value: 1.0 },
-      uAccent: { value: new THREE.Vector3(1.0, 1.0, 1.0) }
-    };
-
-    const resolvedUniforms = typeof customUniforms === 'function' ? customUniforms(this) : customUniforms;
-    const mergedUniforms = { ...baseUniforms, ...resolvedUniforms };
-
-    const scene = new THREE.Scene();
-    const material = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-      uniforms: mergedUniforms,
-      vertexShader,
-      fragmentShader
-    });
-
-    scene.add(new THREE.Mesh(this.geometry, material));
-
-    const entry = {
-      el: element,
-      host,
-      scene,
-      material,
-      engine: this,
-      defaultRadius,
-      minSize,
-      accentProps,
-      defaultAccent,
-      contourGlow,
-      onBeforeRender,
-      color: '',
-      rgb: [1.0, 1.0, 1.0],
-      hoverFallback: mergedUniforms.uHover ? null : { value: 0.0 },
-      tweenTargets: new Set(),
-      cleanupHover: null
-    };
-
-    if (entry.hoverFallback) {
-      const targetEl = element;
-      const isElDisabled = () =>
-        targetEl.hasAttribute('disabled') ||
-        targetEl.getAttribute('aria-disabled') === 'true' ||
-        host?.hasAttribute('disabled');
-      const onEnter = () => {
-        if (isElDisabled() || prefersReducedMotion()) return;
-        this.animate(entry, entry.hoverFallback, { value: 1.0, duration: 0.28, ease: 'power2.out' });
-      };
-      const onLeave = () => {
-        if (prefersReducedMotion()) return;
-        this.animate(entry, entry.hoverFallback, { value: 0.0, duration: 0.34, ease: 'power2.out' });
-      };
-      targetEl.addEventListener('pointerenter', onEnter);
-      targetEl.addEventListener('pointerleave', onLeave);
-      entry.cleanupHover = () => {
-        targetEl.removeEventListener('pointerenter', onEnter);
-        targetEl.removeEventListener('pointerleave', onLeave);
-      };
-    }
-
-    this.entries.add(entry);
-    this._ro?.observe(element);
-    this.schedule();
-
-    return entry;
+  register() {
+    this.init();
+    return null;
   }
 
   unregister(entry, extraKillTargets = []) {
-    if (!entry) return;
-    for (const target of entry.tweenTargets) {
-      gsap.killTweensOf(target);
-    }
-    for (const target of extraKillTargets) {
-      if (target) gsap.killTweensOf(target);
-    }
-    this._ro?.unobserve(entry.el);
-    entry.cleanupHover?.();
-    entry.material.dispose();
-    this.entries.delete(entry);
-
-    if (this.entries.size === 0) {
-      this.destroy();
-    } else {
-      this.schedule();
+    if (entry) {
+      for (const target of extraKillTargets) {
+        if (target) gsap.killTweensOf(target);
+      }
+      this.entries.delete(entry);
     }
   }
 
   animate(entry, target, vars) {
-    if (!entry || !target) return null;
-    entry.tweenTargets.add(target);
-    return gsap.to(target, {
-      ...vars,
-      onUpdate: (...args) => {
-        vars.onUpdate?.(...args);
-        this.scheduleSync();
-      }
-    });
+    if (!target) return null;
+    return gsap.to(target, vars);
   }
 
   fromTo(entry, target, fromVars, toVars) {
-    if (!entry || !target) return null;
-    entry.tweenTargets.add(target);
-    return gsap.fromTo(target, fromVars, {
-      ...toVars,
-      onUpdate: (...args) => {
-        toVars.onUpdate?.(...args);
-        this.scheduleSync();
-      }
-    });
+    if (!target) return null;
+    return gsap.fromTo(target, fromVars, toVars);
   }
 
-  invalidateAccent(entry) {
-    if (!entry) return;
-    entry.color = '';
-    this.schedule();
-  }
+  invalidateAccent() {}
 
   destroy() {
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
-    this._syncPending = false;
-    if (this._ro) {
-      this._ro.disconnect();
-      this._ro = null;
-    }
     if (this.themeObserver) {
       this.themeObserver.disconnect();
       this.themeObserver = null;
     }
-    if (isBrowser) {
-      window.removeEventListener('resize', this._onResize);
-      window.removeEventListener('scroll', this.schedule, true);
-    }
-    if (this._contourMaterial) {
-      this._contourMaterial.dispose();
-      this._contourMaterial = null;
-      this._contourScene = null;
-      this._contourUniforms = null;
-    }
-    if (this.geometry) {
-      this.geometry.dispose();
-      this.geometry = null;
-    }
-    if (this.renderer) {
-      this.renderer.setScissorTest(false);
-      this.renderer.clear();
-      this.renderer.dispose();
-      this.renderer = null;
-    }
-    if (this.ownsCanvas && this.canvas && this.canvas.parentNode) {
-      this.canvas.parentNode.removeChild(this.canvas);
-    }
-    this.canvas = null;
-    this.camera = null;
+    this.entries.clear();
     this.available = false;
   }
 
-  _resolveAccent(entry, hostStyle) {
-    let accentCss = '';
-    for (const prop of entry.accentProps) {
-      const val = hostStyle.getPropertyValue(prop).trim();
-      if (val) {
-        accentCss = val;
-        break;
-      }
-    }
-    if (!accentCss) {
-      accentCss =
-        getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim() ||
-        entry.defaultAccent ||
-        'oklch(1 0 0)';
-    }
-    if (entry.color !== accentCss) {
-      entry.color = accentCss;
-      entry.rgb = parseCssColorToRGB(accentCss);
-    }
-    return entry.rgb;
-  }
-
-  _render() {
-    this.rafId = null;
-    if (!this.available || !this.renderer || this.entries.size === 0) {
-      return;
-    }
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    this.renderer.setScissorTest(false);
-    this.renderer.clear();
-    this.renderer.setScissorTest(true);
-
-    if (prefersReducedMotion()) return;
-
-    for (const entry of this.entries) {
-      if (!entry.el || !entry.el.isConnected) continue;
-      const style = getComputedStyle(entry.el);
-      if (style.display === 'none' || style.visibility === 'hidden') continue;
-
-      const hostStyle = entry.host && entry.host !== entry.el ? getComputedStyle(entry.host) : style;
-      if (hostStyle.display === 'none' || hostStyle.visibility === 'hidden') continue;
-
-      const domOpacity = parseFloat(style.opacity) * parseFloat(hostStyle.opacity);
-      if (domOpacity <= 0.01) continue;
-
-      const rect = entry.el.getBoundingClientRect();
-      if (
-        rect.width < entry.minSize ||
-        rect.height < entry.minSize ||
-        rect.bottom < 0 ||
-        rect.top > vh ||
-        rect.right < 0 ||
-        rect.left > vw
-      ) {
-        continue;
-      }
-
-      const [r, g, b] = this._resolveAccent(entry, hostStyle);
-      const u = entry.material.uniforms;
-      const radius = parseFloat(style.borderRadius) || entry.defaultRadius;
-      const darkVal = this.isDark ? 1.0 : 0.0;
-
-      if (u.uResolution) u.uResolution.value.set(rect.width, rect.height);
-      if (u.uSize) u.uSize.value.set(rect.width, rect.height);
-      if (u.uRadius) u.uRadius.value = radius;
-      if (u.uIsDark) u.uIsDark.value = darkVal;
-      if (u.uDark) u.uDark.value = darkVal;
-      if (u.uOpacity) u.uOpacity.value = domOpacity;
-      if (u.uAccent) u.uAccent.value.set(r, g, b);
-
-      entry.onBeforeRender?.(entry, { rect, style, hostStyle, isDark: this.isDark });
-
-      const x = Math.floor(rect.left);
-      const y = Math.floor(vh - rect.bottom);
-      const w = Math.ceil(rect.width);
-      const h = Math.ceil(rect.height);
-
-      this.renderer.setViewport(x, y, w, h);
-      this.renderer.setScissor(x, y, w, h);
-      this.renderer.render(entry.scene, this.camera);
-
-      if (entry.contourGlow && this._contourScene && this._contourUniforms && Math.min(rect.width, rect.height) >= 14) {
-        const cu = this._contourUniforms;
-        cu.uResolution.value.set(rect.width, rect.height);
-        cu.uRadius.value = radius;
-        cu.uIsDark.value = 1.0;
-        cu.uHover.value = u.uHover ? u.uHover.value : (entry.hoverFallback ? entry.hoverFallback.value : 0.0);
-        cu.uOpacity.value = domOpacity;
-        cu.uAccent.value.set(r, g, b);
-        this.renderer.render(this._contourScene, this.camera);
-      }
-    }
-  }
+  _render() {}
 }
 
 const LAYERS = {
@@ -703,6 +1828,46 @@ export function getSpatialGlassEngine(layer = 'surface') {
   return engines.get(key);
 }
 
+function irisColor(hex) {
+  const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  return {
+    hex,
+    rgb: channels.join(', '),
+    glsl: `vec3(${channels.map(channel => (channel / 255).toFixed(6)).join(', ')})`
+  };
+}
+
+export const irisLight = irisColor('#5854B4');
+export const irisDark = irisColor('#C7BDF2');
+
+// Shared sizing contract consuming Tier 2 semantic tokens (Silica / Contour scale: 36 / 44 / 52 px).
+export const controlSizes = /* css */ `
+  :host {
+    --_ui-height: var(--control-height-md);
+    --_ui-font-size: var(--font-size-md);
+    --_ui-radius: var(--radius-md);
+    --_ui-pad-x: var(--space-sm);
+    --_ui-field-pad-x: var(--space-3);
+    --_ui-icon-size: var(--icon-size-md);
+  }
+  :host([size="sm"]) {
+    --_ui-height: var(--control-height-sm);
+    --_ui-font-size: var(--font-size-sm);
+    --_ui-radius: var(--radius-sm);
+    --_ui-pad-x: var(--space-3);
+    --_ui-field-pad-x: var(--space-3);
+    --_ui-icon-size: var(--icon-size-sm);
+  }
+  :host([size="lg"]) {
+    --_ui-height: var(--control-height-lg);
+    --_ui-font-size: var(--font-size-lg);
+    --_ui-radius: var(--radius-lg);
+    --_ui-pad-x: 20px;
+    --_ui-field-pad-x: var(--space-sm);
+    --_ui-icon-size: var(--icon-size-lg);
+  }
+`;
+
 /**
  * @file ui-stepper.js
  * @description Standalone, repo-ready ES module for the Optical Stepper Deck
@@ -718,10 +1883,31 @@ export function getSpatialGlassEngine(layer = 'surface') {
  * - WAI-ARIA Navigation + Roving Tabindex Keyboard Support
  */
 
+const upgrade = upgradeProperty;
+
 // ============================================================================
-// 1. COMPONENT-LEVEL OPTICAL GLASS SHADER & DIRECTIONAL SWEEP EFFECT
+// 1. COMPONENT-LEVEL OPTICAL GLASS SHADERS, RIPPLE & SWEEP EFFECTS
 //    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
 // ============================================================================
+
+const WAVE_GLSL = /* glsl */ `
+  vec3 evalPondWave(vec2 fragPx, vec2 res, vec4 rData, float maxDist) {
+    float isActive = rData.w;
+    if (isActive < 0.001) return vec3(0.0);
+    float p = rData.z;
+    vec2 originPx = rData.xy * res;
+    vec2 toFrag = fragPx - originPx;
+    float dist = length(toFrag);
+    vec2 dir = dist > 0.001 ? toFrag / dist : vec2(0.0);
+    float waveFront = p * maxDist * 1.12;
+    float delta = waveFront - dist;
+    float behindMask = smoothstep(-8.0, 4.0, delta);
+    float trailEnv = exp(-max(delta, 0.0) * 0.028);
+    float slope = cos(delta * 0.24) * behindMask * trailEnv * smoothstep(0.0, 0.05, p) * pow(1.0 - p, 1.35) / (1.0 + dist * 0.004) * isActive * 1.25;
+    float impact = exp(-dist * 0.14) * exp(-p * 8.0) * isActive;
+    return vec3(dir * slope, impact);
+  }
+`;
 
 const FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
@@ -731,54 +1917,129 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform vec2 uSize;
   uniform float uDark;
   uniform float uRadius;
+  uniform float uHover;
+  uniform vec2 uPointer;
   uniform float uSweep;
   uniform float uDir;
   uniform float uVert;
+  uniform vec4 uRipple;
   uniform float uOpacity;
   uniform vec3 uAccent;
 
   ${SPATIAL_GLSL_SDF}
+  ${WAVE_GLSL}
 
   void main() {
+    vec2 px = vUv * uSize;
     vec2 halfSize = uSize * 0.5;
-    vec2 p = (vUv - 0.5) * uSize;
+    vec2 p = px - halfSize;
     float d = sdRoundedBox(p, halfSize, uRadius);
 
     // Anti-aliased outer mask
     float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
     if (alphaMask <= 0.001) discard;
 
-    // Fresnel edge bevel
-    float edgeDist = clamp(-d, 0.0, 18.0);
-    float bevel = exp(-edgeDist * 0.38);
-    float rimLine = 1.0 - smoothstep(0.0, 1.35, abs(d + 0.75));
+    // Multi-layered Obsidian glass edge & studio gloss reflection
+    float edgeRim = smoothstep(-2.4, -0.25, d);
+    float innerBevel = smoothstep(-9.0, -0.8, d);
+    float topMask = smoothstep(0.26, 1.0, vUv.y);
+    float bottomMask = smoothstep(0.42, 0.0, vUv.y);
 
-    // Top studio specular gradient
-    float topGrad = smoothstep(0.0, 1.0, vUv.y);
-    float caustic = pow(topGrad, 2.2) * 0.22;
+    float curveY = 0.54 + 0.07 * sin(vUv.x * 3.14159);
+    float glossBand = smoothstep(curveY - 0.04, curveY + 0.18, vUv.y);
+    float glossFadeTop = smoothstep(1.0, 0.72, vUv.y);
+    float glossCoat = glossBand * (0.55 + 0.45 * glossFadeTop) * (0.35 + 0.65 * uHover);
+
+    // Pointer-tracked internal crystal sheen
+    vec2 aspect = vec2(uSize.x / max(uSize.y, 1.0), 1.0);
+    float ptrDist = length((vUv - vec2(uPointer.x, mix(0.84, uPointer.y, 0.35))) * aspect);
+    float internalSheen = exp(-ptrDist * 2.2) * uHover;
 
     // Directional refraction sweep band (horizontal or vertical)
     float axisCoord = mix(vUv.x, 1.0 - vUv.y, uVert);
     float slant = mix((vUv.y - 0.5) * 0.16, (vUv.x - 0.5) * 0.16, uVert);
     float sweepCoord = mix(axisCoord + slant, 1.0 - (axisCoord + slant), step(0.0, -uDir));
     float sweepPos = mix(-0.25, 1.25, uSweep);
-    float sweepBand = exp(-pow((sweepCoord - sweepPos) * 5.2, 2.0)) * sin(uSweep * 3.14159265);
+    float sweepBand = exp(-pow((sweepCoord - sweepPos) * 5.0, 2.0)) * sin(uSweep * 3.14159265);
 
-    vec3 baseCol = vec3(0.14, 0.16, 0.20);
+    // Water-pond click ripple wave across the crystal lens
+    float maxDist = length(uSize);
+    vec3 pond = evalPondWave(px, uSize, uRipple, maxDist);
+    float waveSpec = clamp(dot(pond.xy, normalize(vec2(-0.55, 0.85))) * 0.32, -0.15, 0.48);
+    float rippleRing = abs(pond.x) + abs(pond.y);
+    float rippleFlash = pond.z * 0.28;
 
-    // Accent chromatic rim scatter
-    vec3 rimCol = mix(vec3(1.0), uAccent, 0.28);
-    vec3 sweepCol = mix(vec3(1.0), uAccent, 0.35);
+    vec3 rimCol = mix(vec3(0.96, 0.98, 1.0), uAccent, 0.24);
+    vec3 rippleTint = mix(vec3(0.86, 0.90, 1.0), vec3(0.56, 0.50, 1.0), 0.38);
 
-    vec3 col = baseCol;
-    col += rimCol * bevel * 0.18;
-    col += vec3(1.0) * caustic * 0.18;
-    col += sweepCol * sweepBand * 0.32;
-    col = mix(col, rimCol, rimLine * 0.48);
+    vec3 col = mix(rimCol, rippleTint, clamp(rippleRing * 0.65 + sweepBand * 0.35, 0.0, 0.85));
 
-    float finalAlpha = clamp((0.12 + bevel * 0.22 + rimLine * 0.38 + sweepBand * 0.26) * alphaMask * uOpacity, 0.0, 0.92);
+    float glassAlpha =
+      edgeRim * (0.24 * topMask + 0.06 * bottomMask) +
+      innerBevel * (0.06 * topMask + 0.03 * bottomMask) +
+      glossCoat * 0.10 +
+      internalSheen * 0.12 +
+      sweepBand * 0.26 +
+      max(waveSpec, 0.0) * 0.36 +
+      rippleRing * 0.10 +
+      rippleFlash;
 
-    gl_FragColor = vec4(col, finalAlpha);
+    gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.92) * alphaMask * uOpacity);
+  }
+`;
+
+const STAGE_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+
+  uniform vec2 uSize;
+  uniform float uRadius;
+  uniform float uHover;
+  uniform vec2 uPointer;
+  uniform float uSweep;
+  uniform float uSweepPos;
+  uniform float uOpacity;
+  uniform vec3 uAccent;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+
+    vec2 px = vUv * uSize;
+    vec2 halfSize = uSize * 0.5;
+    vec2 p = px - halfSize;
+    float d = sdRoundedBox(p, halfSize, uRadius);
+
+    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (alphaMask <= 0.001) discard;
+
+    float edgeRim = smoothstep(-2.2, -0.25, d);
+    float innerBevel = smoothstep(-9.0, -0.8, d);
+    float topMask = smoothstep(0.35, 1.0, vUv.y);
+    float bottomMask = smoothstep(0.32, 0.0, vUv.y);
+
+    vec2 aspect = vec2(uSize.x / max(uSize.y, 1.0), 1.0);
+    float ptrDist = length((vUv - uPointer) * aspect);
+    float ptrRim = edgeRim * exp(-ptrDist * 2.5) * uHover;
+    float ptrCaustic = exp(-ptrDist * 3.2) * uHover * 0.09;
+
+    float slant = (vUv.y - 0.5) * 0.18;
+    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 4.4, 2.0));
+    float sweepLight = scanBand * uSweep;
+
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
+    vec3 col = mix(baseCol, uAccent, clamp(sweepLight * 0.32 + ptrRim * 0.22, 0.0, 0.65));
+
+    float alpha =
+      edgeRim * (0.20 * topMask + 0.05 * bottomMask) +
+      innerBevel * (0.045 * topMask + 0.02 * bottomMask) +
+      ptrRim * 0.28 +
+      ptrCaustic * 0.45 +
+      sweepLight * 0.18;
+
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.85) * alphaMask * uOpacity);
   }
 `;
 
@@ -793,31 +2054,79 @@ const glassEngine = {
     getSpatialGlassEngine('surface')?.scheduleSync();
   },
 
-  register(id, element, host) {
+  register(id, element, host, mode = 'lens') {
     if (stepperItems.has(id)) return stepperItems.get(id);
     const core = getSpatialGlassEngine('surface');
     if (!core || !element) return null;
 
+    const isStage = mode === 'stage';
     const entry = core.register(element, {
       host,
-      fragmentShader: FRAGMENT_SHADER,
-      defaultRadius: 8,
+      fragmentShader: isStage ? STAGE_FRAGMENT_SHADER : FRAGMENT_SHADER,
+      defaultRadius: isStage ? 12 : 8,
       minSize: 2,
+      contourGlow: true,
       accentProps: ['--_primary', '--ui-primary'],
       defaultAccent: 'oklch(1 0 0)',
-      uniforms: () => ({
-        uSize: { value: new THREE.Vector2(100, 44) },
-        uDark: { value: core.isDark ? 1.0 : 0.0 },
-        uSweep: { value: 0.0 },
-        uDir: { value: 1.0 },
-        uVert: { value: 0.0 }
-      })
+      uniforms: () => isStage
+        ? ({
+            uSize: { value: vec2(360, 140) },
+            uHover: { value: 0.0 },
+            uPointer: { value: vec2(0.25, 0.82) },
+            uSweep: { value: 0.0 },
+            uSweepPos: { value: 0.5 }
+          })
+        : ({
+            uSize: { value: vec2(100, 48) },
+            uDark: { value: core.isDark ? 1.0 : 0.0 },
+            uHover: { value: 0.0 },
+            uPointer: { value: vec2(0.5, 0.72) },
+            uSweep: { value: 0.0 },
+            uDir: { value: 1.0 },
+            uVert: { value: 0.0 },
+            uRipple: { value: vec4(0.5, 0.5, 0.0, 0.0) }
+          })
     });
 
     if (entry) {
       stepperItems.set(id, entry);
     }
     return entry;
+  },
+
+  setHover(id, hovered, pointerX, pointerY) {
+    const entry = stepperItems.get(id);
+    if (!entry) return;
+    const u = entry.material.uniforms;
+    if (pointerX !== undefined && pointerY !== undefined && u.uPointer) {
+      u.uPointer.value.set(pointerX, pointerY);
+    }
+    if (prefersReducedMotion()) {
+      u.uHover.value = hovered ? 0.55 : 0.0;
+      entry.engine.schedule();
+      return;
+    }
+    gsap.killTweensOf(u.uHover);
+    entry.engine.animate(entry, u.uHover, {
+      value: hovered ? 1.0 : 0.0,
+      duration: hovered ? 0.26 : 0.38,
+      ease: 'power2.out'
+    });
+  },
+
+  triggerRipple(id, normX = 0.5, normY = 0.5, duration = 1.05) {
+    const entry = stepperItems.get(id);
+    if (!entry || prefersReducedMotion()) return;
+    const r = entry.material.uniforms.uRipple;
+    if (!r) return;
+    gsap.killTweensOf(r.value);
+    r.value.set(normX, normY, 0.0, 1.0);
+    entry.engine.animate(entry, r.value, {
+      z: 1.0,
+      w: 0.0,
+      duration,
+      ease: 'power2.out'
+    });
   },
 
   triggerSweep(id, direction = 1, duration = 0.46, isVert = false) {
@@ -835,11 +2144,37 @@ const glassEngine = {
     });
   },
 
+  triggerStageSweep(id, direction = 1, duration = 0.58) {
+    const entry = stepperItems.get(id);
+    if (!entry || prefersReducedMotion()) return;
+    const u = entry.material.uniforms;
+    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
+    u.uSweepPos.value = direction >= 0 ? -0.15 : 1.15;
+    entry.engine.animate(entry, u.uSweepPos, {
+      value: direction >= 0 ? 1.15 : -0.15,
+      duration,
+      ease: 'power2.out'
+    });
+    entry.engine.fromTo(
+      entry,
+      u.uSweep,
+      { value: 0 },
+      {
+        value: 1,
+        duration: duration * 0.4,
+        yoyo: true,
+        repeat: 1,
+        ease: 'sine.inOut'
+      }
+    );
+  },
+
   unregister(id) {
     const entry = stepperItems.get(id);
     if (!entry) return;
     stepperItems.delete(id);
-    entry.engine.unregister(entry, [entry.material.uniforms.uSweep]);
+    const u = entry.material.uniforms;
+    entry.engine.unregister(entry, [u.uSweep, u.uSweepPos, u.uHover, u.uRipple?.value, u.uPointer?.value]);
   }
 };
 let instanceCounter = 0;
@@ -969,11 +2304,13 @@ export class UiStep extends HTMLElementBase {
 // ============================================================================
 
 const PANEL_STYLES = /* css */ `
+  ${SPATIAL_GLASS_TOKENS}
+
   :host {
     display: block;
     box-sizing: border-box;
-    font-family: var(--ui-font-sans, 'Liter', system-ui, sans-serif);
-    color: var(--_text, var(--ui-text, oklch(0.95 0.005 250)));
+    font-family: var(--font-family-sans);
+    color: var(--color-text-primary);
   }
 
   :host([hidden]) {
@@ -1042,69 +2379,83 @@ export class UiStepPanel extends HTMLElementBase {
 // ============================================================================
 
 const STEPPER_STYLES = /* css */ `
+  ${SPATIAL_GLASS_TOKENS}
+
   :host {
-    --_font-family: var(--ui-font-sans, var(--ui-font-family, 'Liter', system-ui, sans-serif));
-    --_font-mono: var(--ui-font-mono, ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace);
+    --_font-family: var(--font-family-sans);
+    --_font-mono: var(--font-family-mono);
 
-    --_primary: var(--ui-primary, oklch(1 0 0));
-    --_primary-soft: var(--ui-primary-soft, color-mix(in oklch, var(--_primary) 14%, transparent));
-    --_danger: var(--ui-danger, oklch(0.68 0.20 25));
-    --_danger-soft: var(--ui-danger-soft, color-mix(in oklch, var(--_danger) 14%, transparent));
+    --_primary: var(--color-action-primary);
+    --_primary-soft: var(--color-action-primary-soft);
+    --_primary-ring: var(--color-action-primary-ring);
+    --_success: var(--color-status-success);
+    --_success-soft: var(--color-status-success-soft);
+    --_success-ring: var(--color-status-success-ring);
+    --_danger: var(--color-status-danger);
+    --_danger-soft: var(--color-status-danger-soft);
+    --_danger-ring: var(--color-status-danger-ring);
 
-    --_surface-rail: var(--ui-surface-rail, oklch(0.16 0.008 250 / 0.72));
-    --_surface-stage: var(--ui-surface-stage, oklch(0.14 0.008 250 / 0.78));
-    --_surface-lens: var(--ui-surface-lens, oklch(0.24 0.01 250 / 0.68));
-    --_border: var(--ui-border, oklch(0.96 0.004 250 / 0.10));
-    --_border-strong: var(--ui-border-strong, oklch(0.96 0.004 250 / 0.18));
-    --_text: var(--ui-text, oklch(0.95 0.005 250));
-    --_text-muted: var(--ui-text-muted, oklch(0.70 0.01 250));
-    --_text-subtle: var(--ui-text-subtle, oklch(0.70 0.01 250));
+    --_surface-rail: var(--ui-surface-rail, var(--color-surface-recessed));
+    --_surface-stage: var(--ui-surface-stage, var(--color-surface-glass));
+    --_surface-lens: var(--ui-surface-lens, var(--color-surface-lens));
+    --_border: var(--color-border-subtle);
+    --_border-strong: var(--color-border-strong);
+    --_divider: var(--color-divider);
+    --_text: var(--color-text-primary);
+    --_text-muted: var(--color-text-secondary);
+    --_text-subtle: var(--color-text-muted);
 
-    --_stepper-radius: var(--ui-stepper-radius, var(--ui-control-radius-md,11px));
-    --_plate-radius: var(--ui-plate-radius, calc(var(--_stepper-radius) - 2px));
-    --_plate-height: var(--ui-plate-height, var(--ui-control-height-md, 46px));
-    --_vertical-rail-width: var(--ui-vertical-rail-width, 264px);
+    --_stepper-radius: var(--ui-stepper-radius, var(--radius-card));
+    --_plate-radius: var(--ui-plate-radius, var(--radius-md));
+    --_plate-height: var(--ui-plate-height, var(--control-height-md));
+    --_vertical-rail-width: var(--ui-vertical-rail-width, 288px);
+    --_node-size: var(--space-md);
 
     display: block;
     box-sizing: border-box;
     font-family: var(--_font-family);
-    color: var(--_text);
+    color: var(--text);
     container-type: inline-size;
-    --_font-size:var(--ui-control-font-size-md,.9rem);
+    --_font-size: var(--font-size-md);
   }
 
   :host([size="sm"]) {
-    --_font-size:var(--ui-control-font-size-sm,.8rem);
-    --_stepper-radius:var(--ui-stepper-radius,var(--ui-control-radius-sm,9px));
-    --_plate-height: var(--ui-plate-height, var(--ui-control-height-sm, 38px));
+    --_font-size: var(--font-size-sm);
+    --_stepper-radius: var(--ui-stepper-radius, var(--radius-card));
+    --_plate-radius: var(--ui-plate-radius, var(--radius-sm));
+    --_plate-height: var(--ui-plate-height, var(--control-height-sm));
+    --_node-size: var(--space-md);
   }
 
   :host([size="md"]) {
-    --_plate-height: var(--ui-plate-height, var(--ui-control-height-md, 46px));
+    --_plate-height: var(--ui-plate-height, var(--control-height-md));
+    --_node-size: var(--space-md);
   }
 
   :host([size="lg"]) {
-    --_font-size:var(--ui-control-font-size-lg,1rem);
-    --_stepper-radius:var(--ui-stepper-radius,var(--ui-control-radius-lg,12px));
-    --_plate-height: var(--ui-plate-height, var(--ui-control-height-lg, 54px));
+    --_font-size: var(--font-size-lg);
+    --_stepper-radius: var(--ui-stepper-radius, var(--radius-card));
+    --_plate-radius: var(--ui-plate-radius, var(--radius-lg));
+    --_plate-height: var(--ui-plate-height, var(--control-height-lg));
+    --_node-size: var(--space-lg);
   }
 
   *, *::before, *::after {
     box-sizing: border-box;
   }
 
-  /* ---- Master Deck Shell ---- */
+  /* ---- Architectural Workflow Shell ---- */
   .deck {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-md);
     width: 100%;
   }
 
   :host([orientation="vertical"]:not([layout="inline"])) .deck {
     display: grid;
     grid-template-columns: var(--_vertical-rail-width) minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--space-md);
     align-items: start;
   }
 
@@ -1114,80 +2465,53 @@ const STEPPER_STYLES = /* css */ `
     }
   }
 
-  /* ---- Recessed Optical Rail ---- */
+  /* ---- Open Hairline Step Container (Silica Bar Style) ---- */
   .rail-nav {
     position: relative;
-    background: var(--_surface-rail);
-    border: 1px solid var(--_border);
-    border-radius: var(--_stepper-radius);
-    padding: 4px;
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    overflow: hidden;
+    padding: 0;
+    background: transparent;
+    border: none;
+    overflow-x: clip;
+    overflow-y: visible;
+    isolation: isolate;
   }
 
-  /* Continuous 2px Optical Fiber Conduit */
-  .conduit-track {
-    position: absolute;
-    pointer-events: none;
-    z-index: 2;
-    background: var(--_border);
-    overflow: hidden;
+  .conduit-track,
+  .step-node-wrap {
+    display: none;
   }
 
-  .conduit-fill {
-    position: absolute;
-    inset: 0;
-    background: var(--_primary);
-    transform-origin: 0 0;
-  }
-
-  /* Horizontal Conduit (Top Edge) */
-  :host(:not([orientation="vertical"])) .conduit-track {
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-  }
-
-  /* Vertical Conduit (Left Edge) */
-  :host([orientation="vertical"]) .conduit-track {
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 2px;
-  }
-
-  /* Gliding Optical Glass Lens (DOM + WebGL target) */
+  /* Sliding 2px Top (or Start in Vertical) Active Step Indicator Bar */
   .lens {
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: 0;
-    height: 0;
+    height: 2px;
     opacity: 0;
-    border-radius: var(--_plate-radius);
+    border-radius: 0;
     pointer-events: none;
-    z-index: 1;
-    background: var(--_surface-lens);
-    border: 1px solid var(--_border-strong);
-    box-shadow:
-      0 2px 10px oklch(0 0 0 / 0.06),
-      inset 0 1px 0 oklch(1 0 0 / 0.45);
+    z-index: 4;
+    background: var(--accent);
+    border: none;
+    box-shadow: none;
     transform-origin: center center;
-    will-change: transform, width, height, opacity;
+    will-change: transform, opacity;
   }
 
+  :host([orientation="vertical"]) .lens {
+    width: 2px;
+    height: 0;
+  }
 
-
-  /* ---- Step List ---- */
+  /* ---- Milestone Row ---- */
   .step-list {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: 4px;
+    gap: var(--space-xs);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1196,45 +2520,235 @@ const STEPPER_STYLES = /* css */ `
   :host([orientation="vertical"]) .step-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-xs);
   }
 
   .step-item {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: var(--space-xs);
     min-width: 0;
+    align-items: stretch;
   }
 
-  /* ---- Step Plate Button ---- */
+  :host([orientation="vertical"]) .step-item {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: var(--space-xs);
+    align-items: stretch;
+  }
+
+  :host([orientation="vertical"]) .plate {
+    grid-column: 1;
+    grid-row: 1;
+    border-top: 0;
+    border-inline-start: 2px solid var(--line);
+    padding: 8px 12px;
+  }
+
+  :host([orientation="vertical"]) .plate[aria-current="step"] {
+    border-inline-start-color: transparent;
+  }
+
+  :host([orientation="vertical"]) .plate[data-status="completed"]:not([aria-current="step"]) {
+    border-inline-start-color: var(--_success);
+  }
+
+  :host([orientation="vertical"]) .plate[data-status="error"] {
+    border-inline-start-color: var(--_danger);
+  }
+
+  :host([orientation="vertical"]) .inline-panel-host {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /* ---- Milestone Node ---- */
+  .step-node {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--_node-size);
+    height: var(--_node-size);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    box-shadow: none;
+    color: var(--muted);
+    overflow: hidden;
+    transition:
+      border-color calc(.22s / var(--_speed,var(--ui-motion-speed,.8))) ease,
+      background-color calc(.22s / var(--_speed,var(--ui-motion-speed,.8))) ease,
+      transform calc(.22s / var(--_speed,var(--ui-motion-speed,.8))) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .step-node::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(.22s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+  }
+
+  .step-node > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-item[data-status="completed"] .step-node {
+    border-color: var(--_success);
+    color: var(--_success);
+    box-shadow: none;
+  }
+
+  .step-item[data-status="completed"] .step-node::before {
+    background: var(--_success-soft);
+    opacity: 1;
+  }
+
+  .step-item[data-status="active"] .step-node {
+    border-color: var(--_primary);
+    color: var(--_primary);
+    box-shadow: none;
+    transform: scale(1.06);
+  }
+
+  .step-item[data-status="active"] .step-node::before {
+    background: var(--_primary-soft);
+    opacity: 1;
+  }
+
+  .step-item[data-status="error"] .step-node {
+    border-color: var(--_danger);
+    color: var(--_danger);
+    box-shadow: none;
+  }
+
+  .step-item[data-status="error"] .step-node::before {
+    background: var(--_danger-soft);
+    opacity: 1;
+  }
+
+  .step-item[data-status="disabled"] .step-node {
+    opacity: 0.42;
+  }
+
+  .node-ring {
+    width: var(--space-xs);
+    height: var(--space-xs);
+    border-radius: var(--radius-pill);
+    background: var(--_border-strong);
+  }
+
+  .node-core {
+    width: var(--space-xs);
+    height: var(--space-xs);
+    border-radius: var(--radius-pill);
+    background: var(--_primary);
+  }
+
+  .node-check {
+    width: calc(var(--_node-size) * 0.56);
+    height: calc(var(--_node-size) * 0.56);
+    color: var(--_success);
+  }
+
+  .node-check path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .node-error {
+    font-family: var(--_font-mono);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--_danger);
+  }
+
+  /* ---- Clean Hairline Step Trigger (.plate) ---- */
   .plate {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     min-height: var(--_plate-height);
-    padding: 6px 12px;
-    border: none;
-    border-radius: var(--_plate-radius);
+    padding: 4px 6px;
+    border: 0;
+    border-top: 2px solid var(--line);
+    border-radius: 0;
     background: transparent;
-    color: var(--_text-muted);
+    color: var(--muted);
     font: inherit;
     text-align: start;
     cursor: pointer;
     outline: none;
-    transition: color calc(.16s / var(--_speed,var(--ui-motion-speed,.8))) ease, opacity calc(.16s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+    -webkit-appearance: none;
+    appearance: none;
+    transition:
+      color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease,
+      border-color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .plate::before {
+    display: none;
+  }
+
+  /* 44px minimum ergonomic hit target without shifting layout height */
+  .plate::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 100%;
+    min-height: var(--touch-target-min);
+    transform: translateY(-50%);
+    pointer-events: auto;
+  }
+
+  .plate > * {
+    position: relative;
+    z-index: 1;
   }
 
   .plate:hover:not(:disabled) {
     color: var(--_text);
   }
 
+  .plate:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
   .plate:focus-visible {
-    box-shadow: 0 0 0 2px var(--_primary);
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    z-index: 4;
   }
 
   .plate[aria-current="step"] {
     color: var(--_text);
+    background: transparent;
+    border-top-color: transparent;
+  }
+
+  .plate[data-status="completed"]:not([aria-current="step"]) {
+    color: var(--_success);
+    border-top-color: var(--_success);
+  }
+
+  .plate[data-status="error"] {
+    color: var(--_danger);
+    border-top-color: var(--_danger);
   }
 
   .plate:disabled {
@@ -1242,34 +2756,53 @@ const STEPPER_STYLES = /* css */ `
     cursor: not-allowed;
   }
 
-  /* Tabular Monospace Index */
+  /* Squared Asymmetric Step Badge (matching .step-number) */
   .plate-index {
     flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line);
+    border-radius: 7px 2px 7px 2px;
+    display: grid;
+    place-items: center;
     font-family: var(--_font-mono);
-    font-size: calc(var(--_font-size) * .8);
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 550;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
     color: var(--_text-subtle);
-    transition: color calc(.16s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+    transition: color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease, border-color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease, background-color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+  }
+
+  .plate:hover:not(:disabled) .plate-index {
+    color: var(--_text);
+    border-color: var(--muted);
+  }
+
+  .plate[data-status="completed"] .plate-index {
+    border-color: var(--_success);
+    color: var(--_success);
   }
 
   .plate[aria-current="step"] .plate-index {
+    background: var(--accent-soft);
+    border-color: var(--accent);
     color: var(--_primary);
   }
 
   .plate[data-status="error"] .plate-index {
+    background: var(--_danger-soft);
+    border-color: var(--_danger);
     color: var(--_danger);
   }
 
-  /* Text Stack (Always Visible) */
+  /* Typographic Stack (Weight + Contrast Hierarchy) */
   .plate-meta {
     display: flex;
     flex-direction: column;
     justify-content: center;
     min-width: 0;
     flex: 1;
-    gap: 1px;
+    gap: 0;
   }
 
   .plate-title {
@@ -1281,53 +2814,49 @@ const STEPPER_STYLES = /* css */ `
     text-overflow: ellipsis;
   }
 
-  :host([size="lg"]) .plate-title {
-    font-size: var(--_font-size);
-  }
-
   .plate-subtitle {
-    font-size: calc(var(--_font-size) * .8);
+    font-size: var(--font-size-xs);
+    font-weight: 400;
     line-height: 1.25;
     color: var(--_text-subtle);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+  }
+
+  .plate[aria-current="step"] .plate-subtitle {
+    color: var(--_text-muted);
   }
 
   :host([size="sm"]) .plate-subtitle {
     display: none;
   }
 
-  /* Status Micro-Glyph */
+  /* Right-Side Semantic Micro-Indicator inside Vertical/Inline Plates */
   .plate-status {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
+    display: none;
   }
 
   .glyph-ring {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+    width: var(--space-xs);
+    height: var(--space-xs);
+    border-radius: var(--radius-pill);
     border: 1.5px solid var(--_border-strong);
   }
 
   .glyph-active {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+    width: var(--space-xs);
+    height: var(--space-xs);
+    border-radius: var(--radius-pill);
     background: var(--_primary);
     box-shadow: 0 0 0 3px var(--_primary-soft);
   }
 
   .glyph-check {
-    width: 14px;
-    height: 14px;
-    color: var(--_primary);
+    width: var(--space-sm);
+    height: var(--space-sm);
+    color: var(--_success);
   }
 
   .glyph-check path {
@@ -1342,27 +2871,26 @@ const STEPPER_STYLES = /* css */ `
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
+    width: var(--space-sm);
+    height: var(--space-sm);
+    border-radius: var(--radius-pill);
     background: var(--_danger-soft);
     color: var(--_danger);
     font-family: var(--_font-mono);
-    font-size: calc(var(--_font-size) * .8);
+    font-size: var(--font-size-xs);
     font-weight: 700;
     line-height: 1;
   }
 
-  /* ---- Frosted Optical Glass Content Stage ---- */
+  /* ---- Matte Content Body (.stage matching .step-body) ---- */
   .stage {
     position: relative;
-    background: var(--_surface-stage);
-    border: 1px solid var(--_border);
-    border-radius: var(--_stepper-radius);
-    padding: 20px 24px;
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    min-height: 140px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: none;
+    min-height: 112px;
     overflow: hidden;
   }
 
@@ -1370,18 +2898,78 @@ const STEPPER_STYLES = /* css */ `
     display: none;
   }
 
-  /* ---- Vertical Inline Accordion Slot ---- */
+  .stage-header {
+    display: none;
+  }
+
+  .stage-kicker {
+    font-family: var(--_font-mono);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--_text-muted);
+  }
+
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-micro);
+    padding-block: var(--space-micro);
+    padding-inline: var(--space-xs);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--_border);
+    background: var(--color-action-hover);
+    font-family: var(--_font-mono);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--_text);
+  }
+
+  .stage-badge[data-status="active"] {
+    color: var(--_primary);
+    background: var(--_primary-soft);
+    border-color: var(--_border-strong);
+  }
+
+  .stage-badge[data-status="completed"] {
+    color: var(--_success);
+    background: var(--_success-soft);
+    border-color: var(--_success-ring);
+  }
+
+  .stage-badge[data-status="error"] {
+    color: var(--_danger);
+    background: var(--_danger-soft);
+    border-color: var(--_danger-ring);
+  }
+
+  /* ---- Vertical Inline Accordion Slot (Connected Timeline Branch) ---- */
   .inline-panel-host {
+    position: relative;
     overflow: hidden;
-    padding: 0 12px 0 34px;
+    padding-block: var(--space-micro) 0;
+    padding-inline: var(--space-sm) 0;
+  }
+
+  .inline-panel-host::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-xs) var(--space-sm);
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, var(--_primary-ring), var(--_divider));
+    pointer-events: none;
   }
 
   .inline-panel-inner {
-    margin: 4px 0 12px;
     padding: 16px 20px;
-    background: var(--_surface-stage);
-    border: 1px solid var(--_border);
-    border-radius: var(--_plate-radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: none;
   }
 
   /* Hidden light-DOM collector for step definitions */
@@ -1390,31 +2978,72 @@ const STEPPER_STYLES = /* css */ `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .plate, .plate-index {
+    .plate,
+    .plate::before,
+    .plate-index,
+    .plate-subtitle,
+    .step-node,
+    .step-node-wrap::after {
       transition: none;
+    }
+    .plate:active:not(:disabled),
+    .step-item[data-status="active"] .step-node {
+      transform: none;
     }
   }
 
+  /* Responsive Container Fallback (< 520px switches seamlessly into Vertical Timeline!) */
   @container (max-width: 520px) {
-    .step-list { display:flex; flex-direction:column; }
-    .plate-title,.plate-subtitle { white-space:normal; overflow-wrap:anywhere; }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .step-item {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: var(--space-xs);
+      align-items: stretch;
+    }
+    .plate {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .inline-panel-host {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .plate-title, .plate-subtitle {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
-  :host(:state(disabled)) .rail-nav { opacity:.5; }
-  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  @media (forced-colors: active) {
-    .plate { color:CanvasText; }
-    .plate:focus-visible { outline:2px solid Highlight; outline-offset:-2px; }
-    .plate[aria-current="step"] { outline:2px solid Highlight; outline-offset:-4px; }
-    .plate:disabled { color:GrayText; }
-    .lens { background:Canvas!important; }
-    .glyph-active { background:Highlight; }
-    .plate-index,.plate-title,.plate-subtitle { color:inherit; }
 
-    .rail-nav, .stage, .lens {
+  :host(:state(disabled)) .rail-nav { opacity: 0.5; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (forced-colors: active) {
+    .plate { color: CanvasText; border: 1px solid CanvasText; background: Canvas; }
+    .plate::before { display: none; }
+    .plate:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+    .plate[aria-current="step"] { outline: 2px solid Highlight; outline-offset: -4px; }
+    .plate:disabled { color: GrayText; }
+    .lens { background: Canvas !important; border: 1px solid Highlight; }
+    .glyph-active, .node-core { background: Highlight; box-shadow: none; }
+    .plate-index, .plate-title, .plate-subtitle { color: inherit; }
+
+    .stage, .inline-panel-inner, .step-node, .stage-badge {
       border: 1px solid CanvasText;
     }
     .conduit-fill {
       background: Highlight;
+      box-shadow: none;
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .plate, .stage, .lens, .inline-panel-inner {
+      background: var(--color-surface-solid);
     }
   }
 `;
@@ -1450,16 +3079,18 @@ const stepperSheet = createSheet(STEPPER_STYLES);
  * @fires {CustomEvent<{index: number, stepId: string, reason: string}>} ui-step-blocked - Fired when linear mode or disabled state blocks navigation.
  * @fires {CustomEvent<{totalSteps: number}>} ui-complete - Fired when calling next() past the final step.
  *
- * @csspart rail - Recessed optical glass rail container.
- * @csspart conduit - Continuous 2px optical fiber track.
+ * @csspart rail - Open milestone timeline navigation container.
+ * @csspart conduit - Continuous node-to-node optical fiber track.
  * @csspart conduit-fill - Animated luminous progress fill inside the conduit.
- * @csspart lens - Gliding optical glass lens element tracked by Three.js.
- * @csspart plate - Individual step plate button.
+ * @csspart lens - Gliding Obsidian Spatial Glass crystal lens element tracked by Three.js.
+ * @csspart node - Atomic orbital milestone jewel node above/beside each plate.
+ * @csspart plate - Individual discrete Obsidian glass step plate button.
  * @csspart index - Tabular monospace step index (01, 02...).
  * @csspart title - Always-visible step title.
  * @csspart subtitle - Secondary step description (visible in md/lg).
- * @csspart status - Right-aligned status micro-glyph container.
- * @csspart stage - Frosted optical glass content panel stage.
+ * @csspart status - Compact status micro-glyph container in vertical/stacked layout.
+ * @csspart stage - Elevated Obsidian Spatial Glass content panel stage.
+ * @csspart stage-header - Structured telemetry header strip inside the stage.
  *
  * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Active primary accent token.
  * @cssprop [--ui-font-sans=Liter] - Inherited library font.
@@ -1484,16 +3115,20 @@ export class UiStepper extends HTMLElementBase {
     this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
 
     this._instanceId = `ui-stepper-${++instanceCounter}`;
+    this._stageId = `${this._instanceId}:stage`;
     this._activeIndex = 0;
     this._prevIndex = 0;
     this._steps = [];
     this._panels = [];
     this._plateButtons = [];
+    this._stepNodes = [];
     this._syncQueued = false;
     this._resizeObserver = null;
     this._slotObserver = null;
     this._lensInitialized = false;
     this._lensTween = null;
+    this._lensW = 0;
+    this._lensH = 0;
     this._activePanelEl = null;
     this._frames = new Set();
     this._reflecting = false;
@@ -1518,6 +3153,7 @@ export class UiStepper extends HTMLElementBase {
         this._updateConduit(true);
       });
       this._resizeObserver.observe(this._railNav);
+      this._resizeObserver.observe(this._listEl);
     }
 
     this._slotObserver = new MutationObserver(records => { if (records.some(r => r.type === 'childList' || r.type === 'characterData' || ['label', 'description', 'step-id', 'status', 'disabled', 'error', 'completed'].includes(r.attributeName))) this._scheduleSync(); });
@@ -1528,20 +3164,55 @@ export class UiStepper extends HTMLElementBase {
 
     this._syncFromChildren();
 
-    // Register gliding lens with Three.js Optical Refraction Engine
-    const entry = glassEngine.register(this._instanceId, this._lensEl, this);
+    // Register gliding lens & obsidian glass stage with Three.js Optical Refraction Engine
+    const entry = glassEngine.register(this._instanceId, this._lensEl, this, 'lens');
+    glassEngine.register(this._stageId, this._stageEl, this, 'stage');
     if (entry) {
       this._internals?.states?.add('webgl');
     } else {
       this._internals?.states?.delete('webgl');
     }
+
+    this._onRailEnter = () => glassEngine.setHover(this._instanceId, true);
+    this._onRailMove = (e) => {
+      if (!this._lensEl || this._lensEl.hidden) return;
+      const r = this._lensEl.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const ny = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+      glassEngine.setHover(this._instanceId, true, nx, ny);
+    };
+    this._onRailLeave = () => glassEngine.setHover(this._instanceId, false);
+    this._onStageEnter = () => glassEngine.setHover(this._stageId, true);
+    this._onStageMove = (e) => {
+      const r = this._stageEl.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const ny = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+      glassEngine.setHover(this._stageId, true, nx, ny);
+    };
+    this._onStageLeave = () => glassEngine.setHover(this._stageId, false);
+
+    this._railNav.addEventListener('pointerenter', this._onRailEnter);
+    this._railNav.addEventListener('pointermove', this._onRailMove);
+    this._railNav.addEventListener('pointerleave', this._onRailLeave);
+    this._stageEl.addEventListener('pointerenter', this._onStageEnter);
+    this._stageEl.addEventListener('pointermove', this._onStageMove);
+    this._stageEl.addEventListener('pointerleave', this._onStageLeave);
   }
 
   disconnectedCallback() {
     this._stopMotion();
     for (const id of this._frames) cancelAnimationFrame(id); this._frames.clear();
     this._motionMedia?.removeEventListener('change', this._motionChanged);
+    this._railNav?.removeEventListener('pointerenter', this._onRailEnter);
+    this._railNav?.removeEventListener('pointermove', this._onRailMove);
+    this._railNav?.removeEventListener('pointerleave', this._onRailLeave);
+    this._stageEl?.removeEventListener('pointerenter', this._onStageEnter);
+    this._stageEl?.removeEventListener('pointermove', this._onStageMove);
+    this._stageEl?.removeEventListener('pointerleave', this._onStageLeave);
     glassEngine.unregister(this._instanceId);
+    glassEngine.unregister(this._stageId);
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;
@@ -1589,7 +3260,7 @@ export class UiStepper extends HTMLElementBase {
       this._lensTween = null;
     }
     gsap.killTweensOf([this._lensEl, this._conduitFill, ...this._plateButtons, ...this._panels].filter(Boolean));
-    const entry = glassEngine.items.get(this._instanceId);
+    const entry = stepperItems.get(this._instanceId);
     entry?.sweepTween?.kill();
     for (const panel of this._panels) { panel.style.removeProperty('transform'); panel.style.removeProperty('opacity'); }
   }
@@ -1717,15 +3388,15 @@ export class UiStepper extends HTMLElementBase {
     this._railNav.setAttribute('part', 'rail');
     this._railNav.setAttribute('aria-label', this.getAttribute('label') || 'Progress steps');
 
-    const conduitTrack = document.createElement('div');
-    conduitTrack.className = 'conduit-track';
-    conduitTrack.setAttribute('part', 'conduit');
-    conduitTrack.setAttribute('aria-hidden', 'true');
+    this._conduitTrack = document.createElement('div');
+    this._conduitTrack.className = 'conduit-track';
+    this._conduitTrack.setAttribute('part', 'conduit');
+    this._conduitTrack.setAttribute('aria-hidden', 'true');
 
     this._conduitFill = document.createElement('div');
     this._conduitFill.className = 'conduit-fill';
     this._conduitFill.setAttribute('part', 'conduit-fill');
-    conduitTrack.appendChild(this._conduitFill);
+    this._conduitTrack.appendChild(this._conduitFill);
 
     this._lensEl = document.createElement('div');
     this._lensEl.className = 'lens';
@@ -1736,15 +3407,27 @@ export class UiStepper extends HTMLElementBase {
     this._listEl.className = 'step-list';
     this._listEl.setAttribute('role', 'list');
 
-    this._railNav.append(conduitTrack, this._lensEl, this._listEl);
+    this._railNav.append(this._conduitTrack, this._lensEl, this._listEl);
 
     this._stageEl = document.createElement('div');
     this._stageEl.className = 'stage';
     this._stageEl.setAttribute('part', 'stage');
 
+    const stageHeader = document.createElement('div');
+    stageHeader.className = 'stage-header';
+    stageHeader.setAttribute('part', 'stage-header');
+
+    this._stageKicker = document.createElement('span');
+    this._stageKicker.className = 'stage-kicker';
+
+    this._stageBadge = document.createElement('span');
+    this._stageBadge.className = 'stage-badge';
+
+    stageHeader.append(this._stageKicker, this._stageBadge);
+
     this._panelSlot = document.createElement('slot');
     this._panelSlot.name = 'active-panel';
-    this._stageEl.appendChild(this._panelSlot);
+    this._stageEl.append(stageHeader, this._panelSlot);
 
     this._collector = document.createElement('div');
     this._collector.className = 'steps-collector';
@@ -1852,6 +3535,7 @@ export class UiStepper extends HTMLElementBase {
     gsap.killTweensOf(this._plateButtons);
     this._listEl.replaceChildren();
     this._plateButtons = [];
+    this._stepNodes = [];
     const inlineMode = this._isInlineMode();
 
     this._steps.forEach((step, idx) => {
@@ -1860,6 +3544,17 @@ export class UiStepper extends HTMLElementBase {
 
       const li = document.createElement('li');
       li.className = 'step-item';
+      li.setAttribute('data-status', status);
+
+      const nodeWrap = document.createElement('div');
+      nodeWrap.className = 'step-node-wrap';
+      nodeWrap.setAttribute('aria-hidden', 'true');
+
+      const stepNode = document.createElement('span');
+      stepNode.className = 'step-node';
+      stepNode.setAttribute('part', 'node');
+      stepNode.appendChild(this._createNodeGlyph(status));
+      nodeWrap.appendChild(stepNode);
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1877,7 +3572,7 @@ export class UiStepper extends HTMLElementBase {
       const indexSpan = document.createElement('span');
       indexSpan.className = 'plate-index';
       indexSpan.setAttribute('part', 'index');
-      indexSpan.textContent = String(idx + 1).padStart(2, '0');
+      indexSpan.textContent = status === 'completed' ? '✓' : status === 'error' ? '!' : String(idx + 1);
 
       const meta = document.createElement('span');
       meta.className = 'plate-meta';
@@ -1903,10 +3598,10 @@ export class UiStepper extends HTMLElementBase {
       statusWrap.appendChild(this._createStatusGlyph(status));
 
       btn.append(indexSpan, meta, statusWrap);
-      btn.addEventListener('click', () => this._handleStepClick(idx));
+      btn.addEventListener('click', (e) => this._handleStepClick(idx, e));
       btn.addEventListener('keydown', (e) => this._handleKeyDown(e, idx));
 
-      li.appendChild(btn);
+      li.append(nodeWrap, btn);
 
       if (inlineMode && isActive && this._panels.length > 0) {
         const inlineHost = document.createElement('div');
@@ -1922,7 +3617,9 @@ export class UiStepper extends HTMLElementBase {
 
       this._listEl.appendChild(li);
       this._plateButtons.push(btn);
+      this._stepNodes.push(stepNode);
     });
+    this._syncStageHeader();
     const target = (Number.isInteger(focusedIndex) && this._plateButtons[focusedIndex] && !this._plateButtons[focusedIndex].disabled ? this._plateButtons[focusedIndex] : this._plateButtons.find(b => !b.disabled && b.hasAttribute('aria-current')) || this._plateButtons.find(b => !b.disabled));
     this._plateButtons.forEach(b => b.tabIndex = b === target ? 0 : -1);
     if (focused && target) target.focus({ preventScroll: true });
@@ -1950,6 +3647,7 @@ export class UiStepper extends HTMLElementBase {
       const prevStatus = btn.getAttribute('data-status');
       const isActive = idx === this._activeIndex;
 
+      li?.setAttribute('data-status', status);
       btn.setAttribute('data-status', status);
       btn.disabled = status === 'disabled';
 
@@ -1986,9 +3684,17 @@ export class UiStepper extends HTMLElementBase {
       }
 
       if (prevStatus !== status) {
+        const indexSpan = btn.querySelector('.plate-index');
+        if (indexSpan) {
+          indexSpan.textContent = status === 'completed' ? '✓' : status === 'error' ? '!' : String(idx + 1);
+        }
         const statusWrap = btn.querySelector('.plate-status');
         if (statusWrap) {
           statusWrap.replaceChildren(this._createStatusGlyph(status));
+        }
+        const stepNode = this._stepNodes[idx];
+        if (stepNode) {
+          stepNode.replaceChildren(this._createNodeGlyph(status));
         }
       }
 
@@ -2015,6 +3721,58 @@ export class UiStepper extends HTMLElementBase {
       this._plateButtons.find((b) => !b.disabled && b.hasAttribute('aria-current')) ||
       this._plateButtons.find((b) => !b.disabled);
     this._plateButtons.forEach((b) => { b.tabIndex = b === target ? 0 : -1; });
+    this._syncStageHeader();
+  }
+
+  _syncStageHeader() {
+    if (!this._stageKicker || !this._stageBadge) return;
+    const total = this._steps.length;
+    const step = this._steps[this._activeIndex];
+    if (!step || !total) {
+      this._stageKicker.textContent = '';
+      this._stageBadge.textContent = '';
+      this._stageBadge.removeAttribute('data-status');
+      return;
+    }
+    const status = this._getStepStatus(step, this._activeIndex);
+    const num = String(this._activeIndex + 1).padStart(2, '0');
+    const padTotal = String(total).padStart(2, '0');
+    this._stageKicker.textContent = `STEP ${num} / ${padTotal} · ${step.label}`;
+    const labels = {
+      active: 'Active',
+      completed: 'Completed',
+      error: 'Attention Required',
+      disabled: 'Unavailable',
+      pending: 'Pending'
+    };
+    this._stageBadge.textContent = labels[status] || 'Active';
+    this._stageBadge.setAttribute('data-status', status);
+  }
+
+  _createNodeGlyph(status) {
+    if (status === 'completed') {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 16 16');
+      svg.setAttribute('class', 'node-check');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M3.2 8.4 L6.4 11.6 L12.8 4.8');
+      svg.appendChild(path);
+      return svg;
+    }
+    if (status === 'active') {
+      const core = document.createElement('span');
+      core.className = 'node-core';
+      return core;
+    }
+    if (status === 'error') {
+      const err = document.createElement('span');
+      err.className = 'node-error';
+      err.textContent = '!';
+      return err;
+    }
+    const ring = document.createElement('span');
+    ring.className = 'node-ring';
+    return ring;
   }
 
   _syncPanelLabels() {
@@ -2053,8 +3811,18 @@ export class UiStepper extends HTMLElementBase {
     return ring;
   }
 
-  _handleStepClick(targetIndex) {
-    this._setActiveInternal(targetIndex, true);
+  _handleStepClick(targetIndex, event) {
+    const changed = this._setActiveInternal(targetIndex, true);
+    if (!changed) return;
+    const btn = this._plateButtons[targetIndex];
+    if (btn && event && event.clientX) {
+      const r = btn.getBoundingClientRect();
+      const nx = r.width > 0 ? Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)) : 0.5;
+      const ny = r.height > 0 ? Math.max(0, Math.min(1, 1 - (event.clientY - r.top) / r.height)) : 0.5;
+      glassEngine.triggerRipple(this._instanceId, nx, ny, 1.05 / this.speed);
+    } else {
+      glassEngine.triggerRipple(this._instanceId, 0.5, 0.5, 1.05 / this.speed);
+    }
   }
 
   _handleKeyDown(event, idx) {
@@ -2120,6 +3888,7 @@ export class UiStepper extends HTMLElementBase {
       }
     });
     this._activePanelEl = activePanel;
+    this._syncStageHeader();
 
     if (activePanel && !immediate && !prefersReducedMotion()) {
       const dur = 0.34 / this.speed;
@@ -2154,10 +3923,14 @@ export class UiStepper extends HTMLElementBase {
     const btnRect = activeBtn.getBoundingClientRect();
     if (btnRect.width === 0 || btnRect.height === 0) return;
 
+    const isVert =
+      this.orientation === 'vertical' ||
+      getComputedStyle(this._listEl).flexDirection === 'column';
+
     const targetX = btnRect.left - railRect.left - this._railNav.clientLeft;
     const targetY = btnRect.top - railRect.top - this._railNav.clientTop;
-    const targetW = btnRect.width;
-    const targetH = btnRect.height;
+    const targetW = isVert ? 2 : btnRect.width;
+    const targetH = isVert ? btnRect.height : 2;
 
     if (this._lensTween) {
       this._lensTween.kill();
@@ -2166,11 +3939,13 @@ export class UiStepper extends HTMLElementBase {
 
     if (immediate || prefersReducedMotion()) {
       gsap.killTweensOf(this._lensEl);
+      this._lensW = targetW;
+      this._lensH = targetH;
+      this._lensEl.style.width = `${targetW}px`;
+      this._lensEl.style.height = `${targetH}px`;
       gsap.set(this._lensEl, {
         x: targetX,
         y: targetY,
-        width: targetW,
-        height: targetH,
         scaleX: 1,
         scaleY: 1,
         opacity: 1,
@@ -2179,44 +3954,95 @@ export class UiStepper extends HTMLElementBase {
       return;
     }
 
-    const rawW = parseFloat(gsap.getProperty(this._lensEl, 'width'));
-    const rawH = parseFloat(gsap.getProperty(this._lensEl, 'height'));
-    const sameW = Number.isFinite(rawW) && Math.abs(rawW - targetW) <= 0.5;
-    const sameH = Number.isFinite(rawH) && Math.abs(rawH - targetH) <= 0.5;
-
-    const isVert =
-      this.orientation === 'vertical' ||
-      getComputedStyle(this._listEl).flexDirection === 'column';
+    const rawW = this._lensW || parseFloat(gsap.getProperty(this._lensEl, 'width'));
+    const rawH = this._lensH || parseFloat(gsap.getProperty(this._lensEl, 'height'));
+    let startScaleX = Number.isFinite(rawW) && rawW > 0 && targetW > 0 ? rawW / targetW : 1;
+    let startScaleY = Number.isFinite(rawH) && rawH > 0 && targetH > 0 ? rawH / targetH : 1;
+    if (Math.abs(rawW - targetW) <= 1.5) startScaleX = 1;
+    if (Math.abs(rawH - targetH) <= 1.5) startScaleY = 1;
+    this._lensW = targetW;
+    this._lensH = targetH;
 
     const dur = 0.48 / this.speed;
-    const tweenVars = {
+    this._lensEl.style.width = `${targetW}px`;
+    this._lensEl.style.height = `${targetH}px`;
+    gsap.set(this._lensEl, {
+      scaleX: startScaleX,
+      scaleY: startScaleY,
+      transformOrigin: '0 0'
+    });
+
+    this._lensTween = gsap.to(this._lensEl, {
       x: targetX,
       y: targetY,
+      scaleX: 1,
+      scaleY: 1,
       opacity: 1,
       duration: dur,
       ease: 'expo.out',
       force3D: true,
       overwrite: 'auto',
       onUpdate: () => glassEngine.scheduleSync(),
-    };
-    if (sameW) gsap.set(this._lensEl, { width: targetW });
-    else tweenVars.width = targetW;
-    if (sameH) gsap.set(this._lensEl, { height: targetH });
-    else tweenVars.height = targetH;
-
-    this._lensTween = gsap.to(this._lensEl, tweenVars);
+    });
     glassEngine.triggerSweep(this._instanceId, direction, dur * 1.15, isVert);
+    glassEngine.triggerStageSweep(this._stageId, direction, dur * 1.2);
   }
 
   _updateConduit(immediate = false) {
-    if (!this._conduitFill) return;
-    if (!this._steps.length) { gsap.set(this._conduitFill, { scaleX: 0, scaleY: 0 }); return; }
-    const progress = (this._activeIndex + 1) / this._steps.length;
-    const isVert = this.orientation === 'vertical';
+    if (!this._conduitFill || !this._conduitTrack || !this._railNav) return;
+    if (this._steps.length < 2 || !this._stepNodes || this._stepNodes.length < 2) {
+      this._conduitTrack.hidden = true;
+      gsap.set(this._conduitFill, { scaleX: 0, scaleY: 0 });
+      return;
+    }
 
-    const props = isVert
-      ? { scaleY: progress, scaleX: 1 }
-      : { scaleX: progress, scaleY: 1 };
+    const railRect = this._railNav.getBoundingClientRect();
+    const firstRect = this._stepNodes[0].getBoundingClientRect();
+    const lastRect = this._stepNodes[this._stepNodes.length - 1].getBoundingClientRect();
+    if (!firstRect.width || !lastRect.width || !railRect.width) return;
+
+    this._conduitTrack.hidden = false;
+    const isVert =
+      this.orientation === 'vertical' ||
+      getComputedStyle(this._listEl).flexDirection === 'column';
+
+    const activeNode = this._stepNodes[this._activeIndex] || this._stepNodes[0];
+    const activeRect = activeNode.getBoundingClientRect();
+
+    let props;
+    if (isVert) {
+      const cx = firstRect.left + firstRect.width / 2 - railRect.left - this._railNav.clientLeft;
+      const startY = firstRect.top + firstRect.height / 2 - railRect.top - this._railNav.clientTop;
+      const endY = lastRect.top + lastRect.height / 2 - railRect.top - this._railNav.clientTop;
+      const activeY = activeRect.top + activeRect.height / 2 - railRect.top - this._railNav.clientTop;
+      const trackLen = Math.max(0, endY - startY);
+      Object.assign(this._conduitTrack.style, {
+        left: `${cx - 1}px`,
+        top: `${startY}px`,
+        width: '2px',
+        height: `${trackLen}px`
+      });
+      this._conduitFill.style.transformOrigin = '50% 0%';
+      const progress = trackLen > 0 ? Math.max(0, Math.min(1, (activeY - startY) / trackLen)) : 0;
+      props = { scaleY: progress, scaleX: 1 };
+    } else {
+      const cy = firstRect.top + firstRect.height / 2 - railRect.top - this._railNav.clientTop;
+      const x0 = firstRect.left + firstRect.width / 2 - railRect.left - this._railNav.clientLeft;
+      const x1 = lastRect.left + lastRect.width / 2 - railRect.left - this._railNav.clientLeft;
+      const activeX = activeRect.left + activeRect.width / 2 - railRect.left - this._railNav.clientLeft;
+      const minX = Math.min(x0, x1);
+      const trackLen = Math.max(0, Math.abs(x1 - x0));
+      Object.assign(this._conduitTrack.style, {
+        left: `${minX}px`,
+        top: `${cy - 1}px`,
+        width: `${trackLen}px`,
+        height: '2px'
+      });
+      const isRtl = x1 < x0;
+      this._conduitFill.style.transformOrigin = isRtl ? '100% 50%' : '0% 50%';
+      const progress = trackLen > 0 ? Math.max(0, Math.min(1, Math.abs(activeX - x0) / trackLen)) : 0;
+      props = { scaleX: progress, scaleY: 1 };
+    }
 
     if (immediate || prefersReducedMotion()) {
       gsap.set(this._conduitFill, props);
@@ -2251,77 +4077,106 @@ export class UiStepper extends HTMLElementBase {
 // 6. SAFE CUSTOM ELEMENT REGISTRATION
 // ============================================================================
 
-if (isBrowser && 'customElements' in window) {
-  if (!customElements.get('ui-step')) {
-    customElements.define('ui-step', UiStep);
-  }
-  if (!customElements.get('ui-step-panel')) {
-    customElements.define('ui-step-panel', UiStepPanel);
-  }
-  if (!customElements.get('ui-stepper')) {
-    customElements.define('ui-stepper', UiStepper);
+export function defineStepper() {
+  if (isBrowser && 'customElements' in window) {
+    if (!customElements.get('ui-step')) {
+      customElements.define('ui-step', UiStep);
+    }
+    if (!customElements.get('ui-step-panel')) {
+      customElements.define('ui-step-panel', UiStepPanel);
+    }
+    if (!customElements.get('ui-stepper')) {
+      customElements.define('ui-stepper', UiStepper);
+    }
   }
 }
-</script>
+
+defineStepper();</script>
 </head>
 <body>
-<div class="ambient-bg" aria-hidden="true"></div>
-<header><span class="brand">Spatial / Optical Stepper Deck</span><div class="controls">
-<label>Theme<select id="theme"><option value="dark" selected>Dark</option></select></label>
-<label>Speed<select id="speed"><option value="0.4">0.4×</option><option value="0.8" selected>0.8×</option><option value="1.2">1.2×</option></select></label>
-<label>Accent<select id="palette"><option value="iris">Crystal White</option><option value="teal">Mineral Teal</option><option value="vermilion">Signal Vermilion</option><option value="cobalt">Optical Cobalt</option><option value="jade">Botanical Jade</option></select></label>
-<label><input type="checkbox" id="grid"> Refraction grid</label></div></header>
-<main><div class="eyebrow">Workflow navigation</div><h1>Every stage, in focus.</h1><p class="intro">A recessed rail, a gliding glass lens, and a fine line of progress. Your Optical Stepper Deck, in the library’s Iris Blue and Sapphire palette.</p>
-<section class="card"><h2>Prepare a release</h2><p class="small">Explore horizontal, vertical split, and vertical inline layouts.</p><div class="controls config">
-<label>Orientation<select id="orientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
-<label>Layout<select id="layout"><option value="split">Split stage</option><option value="inline">Inline stage</option></select></label>
-<label>Size<select id="size"><option value="sm">Small</option><option value="md" selected>Medium</option><option value="lg">Large</option></select></label>
-<label><input type="checkbox" id="linear" checked> Linear</label><label><input type="checkbox" id="disabled"> Disabled</label><label><input type="checkbox" id="error"> Current step error</label></div>
-<ui-stepper id="playground" active="1" linear label="Release progress">
-  <ui-step step-id="scope" label="Scope" description="Define the release" completed></ui-step>
-  <ui-step step-id="review" label="Review" description="Check readiness"></ui-step>
-  <ui-step step-id="approve" label="Approve" description="Confirm the plan"></ui-step>
-  <ui-step step-id="deploy" label="Deploy" description="Ship with confidence"></ui-step>
-  <ui-step-panel step-id="scope"><div class="eyebrow">Release scope</div><h3>A focused update</h3><p>Choose the workspace and environment for this release.</p><div class="details"><span>Workspace<strong>Atlas Platform</strong></span><span>Environment<strong>Production</strong></span></div></ui-step-panel>
-  <ui-step-panel step-id="review"><div class="eyebrow">Readiness review</div><h3>Everything in its place</h3><p>Review the release scope and checks before requesting approval.</p><div class="details"><span>Checks<strong>12 passed</strong></span><span>Change window<strong>Scheduled</strong></span><span>Rollback<strong>Available</strong></span></div></ui-step-panel>
-  <ui-step-panel step-id="approve"><div class="eyebrow">Approval</div><h3>Make the final call</h3><p>Confirm the release plan with your team. This demo does not deploy anything.</p><div class="details"><span>Owner<strong>Platform team</strong></span><span>Risk level<strong>Low</strong></span></div></ui-step-panel>
-  <ui-step-panel step-id="deploy"><div class="eyebrow">Ready to deploy</div><h3>A clear path to production</h3><p>Complete this stage to finish the demonstration workflow.</p></ui-step-panel>
-</ui-stepper>
-<div class="actions"><button id="back" type="button">Back</button><button id="next" type="button" class="primary">Complete & continue</button><button id="reset" type="button">Reset</button></div><p id="status" class="small" role="status">Step 2 of 4</p></section>
-<div class="split"><section class="card"><h2>Event inspector</h2><pre id="events" aria-live="polite">Navigate to inspect ui-step-change, ui-step-blocked, and ui-complete.</pre></section><section class="card"><h2>Use for staged work</h2><p>Release reviews, onboarding, approvals, and setup flows with distinct content at each stage.</p><p class="small">Use tabs for peer views. Completion is explicit; visiting a later step does not complete earlier steps.</p></section></div>
-<section class="section"><h2>Vertical layouts</h2><p>The same deck supports a separate content stage or an inline stage below the selected plate.</p>
-<div class="split"><article class="card"><h3>Split stage</h3><ui-stepper id="split-example" orientation="vertical" active="1" label="Split layout example"><ui-step step-id="one" label="Identity" description="Account verified" completed></ui-step><ui-step step-id="two" label="Access" description="Review permissions"></ui-step><ui-step label="Finish" disabled></ui-step><ui-step-panel step-id="one"><h3>Identity confirmed</h3><p>Account details have been verified.</p></ui-step-panel><ui-step-panel step-id="two"><h3>Access review</h3><p>Confirm the workspace permissions.</p></ui-step-panel></ui-stepper></article>
-<article class="card"><h3>Inline stage</h3><ui-stepper id="inline-example" orientation="vertical" layout="inline" active="1" label="Inline layout example"><ui-step label="Preflight" description="Checks complete" completed></ui-step><ui-step label="Policy" description="Needs attention" error></ui-step><ui-step label="Deploy" disabled></ui-step><ui-step-panel><h3>Checks passed</h3><p>All automated checks are complete.</p></ui-step-panel><ui-step-panel><h3>Review required</h3><p>Resolve the policy check before continuing.</p></ui-step-panel></ui-stepper></article></div></section>
-<section class="card section"><h2>Shared sizing</h2><p class="small">Step plates use 38 / 46 / 54px minimum heights. The outer rail adds its border and padding.</p><div id="sizes"></div></section>
-<section class="card section"><div class="controls"><h2>Use your component</h2><button id="copy" type="button">Copy example</button></div><pre id="snippet"></pre></section>
-<section class="card section"><h2>API & standards</h2><div class="table-wrap"><table><thead><tr><th>Surface</th><th>Contract</th></tr></thead><tbody>
-<tr><td>Elements</td><td>ui-stepper contains ui-step definitions and ui-step-panel content. Match panels by step-id, or by index when the step has no ID.</td></tr>
-<tr><td>Attributes / properties</td><td>active (zero-based), orientation, layout, size, linear, disabled, speed, label. Child steps expose label, description, stepId, status, completed, error, disabled.</td></tr>
-<tr><td>Methods</td><td>goTo(index), next(), prev(), reset(), setStepState(index, state). next() completes a valid current step. Linear navigation requires all preceding steps to be completed. Errors and disabled states block progression.</td></tr>
-<tr><td>Events</td><td>ui-step-change: index, previousIndex, stepId, direction. ui-step-blocked: index, stepId, reason. ui-complete: totalSteps. Events bubble and cross shadow boundaries.</td></tr>
-<tr><td>Keyboard</td><td>Tab enters the rail once. Arrows move focus, skipping disabled steps; Home/End jump to the first/last enabled step. Enter/Space activate. Horizontal arrows respect RTL. Active panels are keyboard focusable.</td></tr>
-<tr><td>Styling</td><td>Inherited --ui-primary, --ui-font-sans, --ui-motion-speed, shared control size tokens, and component surface tokens. ::part(rail), lens, plate, index, title, subtitle, status, stage, conduit, conduit-fill; panel ::part(content).</td></tr>
-<tr><td>Engineering</td><td>Lazy shared stylesheets with fallback, delegatesFocus, property upgrades, ElementInternals states, CEM annotations, container adaptation, reduced motion, forced colors, and renderer/tween cleanup.</td></tr>
-</tbody></table></div><p class="small">This is workflow navigation, not a form input; it does not submit values or validate slotted forms. It has no overlay requiring a Popover API. Screen-reader and multi-browser review remain necessary before claiming WCAG conformance.</p></section>
-</main>
-<script type="module">
-customElements.whenDefined('ui-stepper').then(()=>{
-const $=id=>document.getElementById(id), root=document.documentElement, flow=$('playground');
-const params=new URLSearchParams(location.search); $('theme').value=params.get('theme')==='dark'?'dark':'light'; if(['0.4','0.8','1.2'].includes(params.get('speed'))) $('speed').value=params.get('speed');
-const colors={teal:['#0d7a73','#38e0ce'],vermilion:['#d94414','#ff7a45'],cobalt:['#1b4dff','#6e9bff'],jade:['#0f7b4b','#34d399']};
-function palette(){if($('palette').value==='iris') root.style.removeProperty('--ui-primary');else root.style.setProperty('--ui-primary',colors[$('palette').value][root.dataset.theme==='dark'?1:0]);}
-function theme(){root.dataset.theme=$('theme').value;palette();} theme();
-$('theme').addEventListener('change',theme);$('palette').addEventListener('change',palette);
-new MutationObserver(()=>{if($('theme').value!==root.dataset.theme){$('theme').value=root.dataset.theme;palette();}}).observe(root,{attributes:true,attributeFilter:['data-theme']});
-root.style.setProperty('--ui-motion-speed',$('speed').value);$('speed').addEventListener('change',()=>root.style.setProperty('--ui-motion-speed',$('speed').value));$('grid').addEventListener('change',event=>root.classList.toggle('grid',event.target.checked));
-function sync(){const steps=[...flow.querySelectorAll('ui-step')],current=steps[flow.active];$('back').disabled=flow.disabled||flow.active===0;$('next').disabled=flow.disabled||Boolean(current?.error)||Boolean(current?.disabled);$('next').textContent=flow.active===steps.length-1?'Complete workflow':'Complete & continue';$('error').checked=Boolean(current?.error);$('status').textContent=steps.every(step=>step.completed)?'Workflow complete':`Step ${flow.active+1} of ${steps.length}`;$('snippet').textContent=`import 'spatial-glass-ui/stepper';\n\n<ui-stepper active="${flow.active}" orientation="${flow.orientation}" layout="${flow.layout}" size="${flow.size}"${flow.linear?' linear':''}${flow.disabled?' disabled':''} label="Release progress">\n  <ui-step step-id="scope" label="Scope" completed></ui-step>\n  <ui-step step-id="review" label="Review"></ui-step>\n  <ui-step label="Approve"></ui-step>\n  <ui-step label="Deploy"></ui-step>\n  <ui-step-panel step-id="scope">Release scope</ui-step-panel>\n  <ui-step-panel step-id="review">Readiness review</ui-step-panel>\n</ui-stepper>`;}
-for(const eventName of ['ui-step-change','ui-step-blocked','ui-complete']) flow.addEventListener(eventName,event=>{const {step,...detail}=event.detail;$('events').textContent=JSON.stringify({event:eventName,...detail},null,2);sync();});
-for(const prop of ['orientation','layout','size']) $(prop).addEventListener('change',event=>{flow[prop]=event.target.value;sync();});
-for(const prop of ['linear','disabled']) $(prop).addEventListener('change',event=>{flow[prop]=event.target.checked;sync();});
-$('error').addEventListener('change',event=>{flow.setStepState(flow.active,event.target.checked?'error':'pending');sync();});
-$('back').addEventListener('click',()=>{flow.prev();sync();});$('next').addEventListener('click',()=>{flow.next();sync();});$('reset').addEventListener('click',()=>{flow.reset();sync();});
-for(const size of ['sm','md','lg']) {const row=document.createElement('div');row.className='size-row';const label=document.createElement('span');label.textContent=size.toUpperCase();label.className='small';const example=document.createElement('ui-stepper');example.size=size;example.active=1;example.label=`${size} size example`;for(const [i,title] of ['Plan','Review','Ship'].entries()){const step=document.createElement('ui-step');step.label=title;step.completed=i===0;example.append(step);}row.append(label,example);$('sizes').append(row);}
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('snippet').textContent);$('copy').textContent='Copied';}catch{$('copy').textContent='Select the example to copy';}});sync();
-});
-</script>
-</body></html>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · stepper</span></a>
+        <h1>Guided progress on matte plates.</h1>
+        <p>Horizontal milestone plates, vertical split &amp; inline layouts, linear progression guards, and RTL arrow keys.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-STEPPER</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} stepper specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">11</span><h3>Horizontal deck</h3><span class="spec-code">ui-stepper</span></div>
+          <ui-stepper id="${t === 'light' ? 'playground' : `${t}-stepper`}" active="1" linear label="Release progress">
+            <ui-step step-id="scope" label="Scope" completed></ui-step>
+            <ui-step step-id="review" label="Review"></ui-step>
+            <ui-step step-id="approve" label="Approve"></ui-step>
+            <ui-step step-id="deploy" label="Deploy"></ui-step>
+            <ui-step-panel step-id="scope"><h4 style="font-size:14px;margin-bottom:6px">Release scope</h4><p style="font-size:12px;color:var(--muted)">Choose the workspace and environment for this release.</p></ui-step-panel>
+            <ui-step-panel step-id="review"><h4 style="font-size:14px;margin-bottom:6px">Readiness review</h4><p style="font-size:12px;color:var(--muted)">Review the release scope and checks before requesting approval.</p></ui-step-panel>
+            <ui-step-panel step-id="approve"><h4 style="font-size:14px;margin-bottom:6px">Approval</h4><p style="font-size:12px;color:var(--muted)">Confirm the release plan with your team.</p></ui-step-panel>
+            <ui-step-panel step-id="deploy"><h4 style="font-size:14px;margin-bottom:6px">Ready to deploy</h4><p style="font-size:12px;color:var(--muted)">Complete this stage to finish the workflow.</p></ui-step-panel>
+          </ui-stepper>
+          <div class="step-actions">
+            <button type="button" id="${t === 'light' ? 'back' : `${t}-back`}" class="step-btn" data-back="${t}">Back</button>
+            <button type="button" id="${t === 'light' ? 'next' : `${t}-next`}" class="step-btn primary" data-next="${t}">Continue</button>
+          </div>
+          ${t === 'light' ? `
+            <div style="margin-top:28px;display:grid;gap:24px">
+              <div>
+                <h4 style="font-size:12px;color:var(--muted);margin-bottom:10px">Vertical split stage</h4>
+                <ui-stepper id="split-example" orientation="vertical" active="1" label="Split layout example">
+                  <ui-step step-id="one" label="Identity" completed></ui-step>
+                  <ui-step step-id="two" label="Access"></ui-step>
+                  <ui-step label="Finish" disabled></ui-step>
+                  <ui-step-panel step-id="one">Account details verified.</ui-step-panel>
+                  <ui-step-panel step-id="two">Confirm workspace permissions.</ui-step-panel>
+                </ui-stepper>
+              </div>
+              <div>
+                <h4 style="font-size:12px;color:var(--muted);margin-bottom:10px">Vertical inline stage</h4>
+                <ui-stepper id="inline-example" orientation="vertical" layout="inline" active="1" label="Inline layout example">
+                  <ui-step label="Preflight" completed></ui-step>
+                  <ui-step label="Policy" error></ui-step>
+                  <ui-step label="Deploy" disabled></ui-step>
+                  <ui-step-panel>Checks complete.</ui-step-panel>
+                  <ui-step-panel>Resolve the policy check before continuing.</ui-step-panel>
+                </ui-stepper>
+              </div>
+            </div>` : ''}
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('.step-btn').forEach(btn => {
+      const p = btn.classList.contains('primary');
+      Object.assign(btn.style, {
+        minHeight: '36px', padding: '0 14px', borderRadius: '10px 4px 10px 4px', font: '550 12px inherit', cursor: 'pointer',
+        background: p ? 'var(--accent)' : 'var(--surface)', color: p ? 'var(--on-accent)' : 'var(--text)',
+        border: `1px solid ${p ? 'var(--accent)' : 'var(--line)'}`
+      });
+    });
+    const getFlow = t => document.getElementById(t === 'light' ? 'playground' : `${t}-stepper`);
+    cols.addEventListener('click', e => {
+      const back = e.target.closest('[data-back]');
+      if (back) getFlow(back.dataset.back)?.prev?.();
+      const next = e.target.closest('[data-next]');
+      if (next) getFlow(next.dataset.next)?.next?.();
+    });
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

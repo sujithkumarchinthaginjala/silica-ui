@@ -138,7 +138,7 @@ test('input participates in native form submission, validation and reset', async
   expect(await form.evaluate(el => el.checkValidity())).toBe(true);
 });
 
-test('components use Iris Blue and Sapphire Blue over transparent surfaces', async ({ page }) => {
+test('components use Graphite Dark tokens over matte rest surfaces and raised layers in dark mode', async ({ page }) => {
   const surfaces = [
     page.locator('ui-button [part="button"]'),
     page.locator('ui-dropdown [part="trigger"]'),
@@ -150,41 +150,47 @@ test('components use Iris Blue and Sapphire Blue over transparent surfaces', asy
   ];
   await page.locator('ui-dropdown').evaluate(el => el.setAttribute('variant', 'accent'));
   const activeTab = page.getByRole('tab', { selected: true });
-  for (const theme of ['light', 'dark']) {
-    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
-    const accent = theme === 'light' ? 'rgb(57, 73, 204)' : 'rgb(100, 141, 255)';
-    await expect(surfaces[0]).toHaveCSS('color', accent);
-    await expect(surfaces[1]).toHaveCSS('color', accent);
-    await expect(activeTab).toHaveCSS('color', accent);
-    await expect(surfaces[3]).toHaveCSS('--i-primary', theme === 'light' ? '#3949CC' : '#648DFF');
-    for (const surface of surfaces) {
-      await expect(surface).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-      await expect(surface).toHaveCSS('background-image', 'none');
-    }
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await expect(surfaces[0]).toHaveCSS('color', 'rgb(36, 33, 67)');
+  await expect(surfaces[0]).toHaveCSS('background-color', 'rgb(199, 189, 242)');
+  await expect(surfaces[1]).toHaveCSS('color', 'rgb(199, 189, 242)');
+  await expect(surfaces[1]).toHaveCSS('background-color', 'rgb(36, 36, 43)');
+  await expect(activeTab).toHaveCSS('color', 'rgb(199, 189, 242)');
+  await expect(surfaces[3]).toHaveCSS('--i-primary', '#c7bdf2');
+  await expect(surfaces[3]).toHaveCSS('background-color', 'rgb(36, 36, 43)');
+  await expect(surfaces[2]).toHaveCSS('background-color', 'rgb(45, 44, 53)');
+  await expect(surfaces[4]).toHaveCSS('background-color', 'rgb(45, 44, 53)');
+  await expect(surfaces[5]).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(surfaces[6]).toHaveCSS('background-color', 'rgb(55, 49, 64)');
+  for (const surface of surfaces) {
+    await expect(surface).toHaveCSS('background-image', 'none');
   }
 });
 
-test('WebGL engines render the transparent components', async ({ page }) => {
-  const shaderErrors = [];
+test('Silica CSS engine stubs preserve non-breaking API without allocating WebGL canvases', async ({ page }) => {
+  const consoleErrors = [];
   page.on('console', message => {
-    if (message.type() === 'error' && message.text().includes('THREE.WebGLProgram')) {
-      shaderErrors.push(message.text());
+    if (message.type() === 'error') {
+      consoleErrors.push(message.text());
     }
   });
   await page.reload();
   await expect.poll(() => page.evaluate(async () => {
     const { getGlassEngine, getDropdownGlassEngine, getInputGlassEngine, getTabsGlassEngine } = await import('/src/index.js');
-    return [getGlassEngine(), getDropdownGlassEngine(), getInputGlassEngine(), getTabsGlassEngine()]
-      .map(engine => engine.available && engine.renderer.info.render.triangles > 0);
-  })).toEqual([true, true, true, true]);
-  expect(shaderErrors).toEqual([]);
+    return {
+      apis: [getGlassEngine(), getDropdownGlassEngine(), getInputGlassEngine(), getTabsGlassEngine()]
+        .map(engine => Boolean(engine) && typeof engine.animate === 'function' && engine.available === false),
+      webglOverlays: document.querySelectorAll('[data-ui-glass-overlay]').length
+    };
+  })).toEqual({ apis: [true, true, true, true], webglOverlays: 0 });
+  expect(consoleErrors).toEqual([]);
 });
 
-for (const [size, height, font, radius] of [['sm', 38, 12.8, 9], ['md', 46, 14.4, 11], ['lg', 54, 16, 12]]) {
+for (const [size, height, font, radius] of [['sm', 36, 11, 10], ['md', 44, 12, 12], ['lg', 52, 14, 15]]) {
   test(`controls share rendered ${size} sizing`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const measure = () => page.evaluate(size => {
-      return [['ui-button', 'button', 'button'], ['ui-dropdown', '.trigger', '.trigger'], ['ui-input', '.input-shell', '.native-control'], ['ui-tabs', '.tablist', '.tab-btn']].map(([tag, surface, text]) => {
+      return [['ui-button', 'button', 'button'], ['ui-dropdown', '.trigger', '.trigger'], ['ui-input', '.input-shell', '.native-control'], ['ui-tabs', '.tab-btn', '.tab-btn']].map(([tag, surface, text]) => {
         const host = document.querySelector(tag);
         host.setAttribute('size', size);
         const el = host.shadowRoot.querySelector(surface);

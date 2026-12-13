@@ -6,29 +6,27 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => customElements.whenDefined('ui-checkbox'));
 });
 
-test('checkbox toggles checked/indeterminate, submits & resets FormData, and cleans up WebGL', async ({ page }) => {
-  const md = page.locator('#mdCheck');
-  await expect(md).toHaveAttribute('indeterminate', '');
+test('checkbox toggles checked/indeterminate, submits & resets FormData, and cleans up', async ({ page }) => {
+  const indet = page.locator('#indetCheck');
+  await expect(indet).toHaveAttribute('indeterminate', '');
 
-  await page.locator('#toggleIndetBtn').click();
-  await expect(md).not.toHaveAttribute('indeterminate', '');
-
-  await page.locator('#toggleCheckBtn').click();
-  await expect(md).toHaveAttribute('checked', '');
-  await expect(page.locator('#eventLog')).toContainText('ui-checkbox-change');
+  await indet.click();
+  await expect(indet).not.toHaveAttribute('indeterminate', '');
+  await indet.click();
+  await expect(indet).toHaveAttribute('checked', '');
 
   const form = page.locator('#demoForm');
-  const terms = form.locator('ui-checkbox[name="terms"]');
-  await form.getByRole('button', { name: 'Submit Form' }).click();
+  const terms = page.locator('#mdCheck');
+  await form.getByRole('button', { name: 'Validate & submit' }).click();
   await expect(page.locator('#formOut')).toContainText('Validation blocked');
 
   await terms.click();
   await expect(terms).toHaveAttribute('checked', '');
-  await form.getByRole('button', { name: 'Submit Form' }).click();
+  await form.getByRole('button', { name: 'Validate & submit' }).click();
   await expect(page.locator('#formOut')).toContainText('terms=accepted');
   await expect(page.locator('#formOut')).toContainText('telemetry=opt-in');
 
-  await form.getByRole('button', { name: 'Reset Form' }).click();
+  await form.getByRole('button', { name: 'Reset' }).click();
   await expect(terms).not.toHaveAttribute('checked', '');
 
   const cleanedUp = await page.evaluate(() => {
@@ -46,7 +44,7 @@ test('standalone generated checkbox demo works with CSSStyleSheet and WebGL fall
       return type.startsWith('webgl') ? null : original.call(this, type, ...args);
     };
   });
-  await page.route('https://esm.sh/**', async route => {
+  await page.route('https://esm.sh/**', async (route) => {
     const files = {
       '/three@0.160.0': 'three/build/three.module.js',
       '/gsap@3.12.5': 'gsap/index.js',
@@ -59,17 +57,11 @@ test('standalone generated checkbox demo works with CSSStyleSheet and WebGL fall
       body: await readFile(new URL('../node_modules/' + files[new URL(route.request().url()).pathname], import.meta.url), 'utf8')
     });
   });
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+  await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }));
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(new URL('../demos/ui-checkbox-demo.html', import.meta.url).href);
-  await page.locator('#toggleCheckBtn').click();
+  await page.locator('#mdCheck').click();
   await expect(page.locator('#mdCheck')).toHaveAttribute('checked', '');
   expect(errors).toEqual([]);
-});
-
-test('studio loads the checkbox demo', async ({ page }) => {
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
-  await page.goto('/#checkbox');
-  await expect(page.locator('#demo')).toHaveAttribute('src', /demos\/ui-checkbox-demo\.html/);
 });
