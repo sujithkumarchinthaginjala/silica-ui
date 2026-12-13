@@ -47,6 +47,24 @@
       .toolbar h1 { margin: 0; font-size: 1.4rem; font-weight: 600; }
       .toolbar p { margin: 4px 0 0; font-size: 0.875rem; color: var(--page-muted); }
       .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+      #theme-toggle {
+        appearance: none;
+        -webkit-appearance: none;
+        background: #fcfcfd;
+        color: #252936;
+        border: 1px solid #cdd1d9;
+        border-radius: 10px 4px 10px 4px;
+        padding: 10px 14px;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      html[data-theme="dark"] #theme-toggle {
+        background: #24242b;
+        color: #eef0f6;
+        border-color: #4b4857;
+      }
       section { display: grid; gap: var(--space-sm, 16px); }
       section > h2 { margin: 0; font-size: 1rem; font-weight: 600; }
       .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-sm, 16px); }
