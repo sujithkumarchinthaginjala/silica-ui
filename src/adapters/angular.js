@@ -1,10 +1,6 @@
 import * as ngCore from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { registerAll, Snackbar, Toast } from '../index.js';
-
-if (typeof window !== 'undefined' && typeof customElements !== 'undefined') {
-  registerAll();
-}
+import { ensureElementDefined, registerAll, Snackbar, Toast } from '../index.js';
 
 function createValueAccessor({ selector, prop, events, mapWrite, mapRead, radioMode = false }) {
   class SilicaValueAccessor {
@@ -16,6 +12,11 @@ function createValueAccessor({ selector, prop, events, mapWrite, mapRead, radioM
       this._writing = false;
 
       const node = elementRef?.nativeElement;
+      if (node?.tagName) {
+        const tag = node.tagName.toLowerCase();
+        ensureElementDefined(tag);
+        if (tag === 'ui-radio-group') ensureElementDefined('ui-radio');
+      }
       if (node && typeof node.addEventListener === 'function') {
         const handleValue = (e) => {
           if (this._writing) return;
@@ -113,7 +114,7 @@ function createValueAccessor({ selector, prop, events, mapWrite, mapRead, radioM
 export const UiInputValueAccessor = createValueAccessor({
   selector: 'ui-input[formControlName],ui-input[formControl],ui-input[ngModel]',
   prop: 'value',
-  events: ['input', 'change'],
+  events: ['ui-input', 'ui-input-change', 'input', 'change'],
   mapWrite: (v) => (v == null ? '' : String(v)),
   mapRead: (el) => el.value,
 });
@@ -147,7 +148,7 @@ export const UiToggleValueAccessor = createValueAccessor({
 export const UiDropdownValueAccessor = createValueAccessor({
   selector: 'ui-dropdown[formControlName],ui-dropdown[formControl],ui-dropdown[ngModel]',
   prop: 'value',
-  events: ['change'],
+  events: ['ui-dropdown-change', 'change'],
   mapWrite: (v) => (v == null ? '' : String(v)),
   mapRead: (el, e) => e?.detail?.value ?? el.value,
 });

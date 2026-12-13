@@ -8,46 +8,50 @@ test.beforeEach(async ({ page }) => {
 
 test('snackbar opens, replaces in-place, pauses on hover, and dismisses on Escape', async ({ page }) => {
   const snackbar = page.locator('#playground');
+  await snackbar.evaluate((el) => {
+    window.__snackEvents = [];
+    for (const ev of ['ui-snackbar-open', 'ui-snackbar-replace', 'ui-snackbar-dismiss']) {
+      el.addEventListener(ev, () => window.__snackEvents.push(ev));
+    }
+  });
+
   await page.locator('#show-snack').click();
   await expect(snackbar.locator('[part="chassis"]')).toBeVisible();
-  await expect(snackbar.locator('[part="message"]')).toContainText('Archived 3 workspace threads');
-  await expect(page.locator('#events')).toContainText('ui-snackbar-open');
-  expect(await snackbar.evaluate(el => el.matches(':state(open)'))).toBe(true);
+  await expect(snackbar.locator('[part="message"]')).toContainText('Workspace changes saved.');
+  expect(await snackbar.evaluate((el) => el.matches(':state(open)'))).toBe(true);
 
   await snackbar.locator('[part="chassis"]').hover();
-  expect(await snackbar.evaluate(el => el.matches(':state(paused)'))).toBe(true);
+  expect(await snackbar.evaluate((el) => el.matches(':state(paused)'))).toBe(true);
 
-  await page.locator('#replace-snack').click();
-  await expect(page.locator('#events')).toContainText('ui-snackbar-replace');
+  await snackbar.evaluate((el) => el.show({ message: 'Rollback guard armed', variant: 'warning' }));
   await expect(snackbar.locator('[part="message"]')).toContainText('Rollback guard armed');
+  expect(await page.evaluate(() => window.__snackEvents)).toContain('ui-snackbar-replace');
 
   await page.keyboard.press('Escape');
-  await expect(page.locator('#events')).toContainText('ui-snackbar-dismiss');
   await expect(snackbar.locator('[part="chassis"]')).toBeHidden();
-  expect(await snackbar.evaluate(el => el.matches(':state(open)'))).toBe(false);
+  expect(await page.evaluate(() => window.__snackEvents)).toContain('ui-snackbar-dismiss');
+  expect(await snackbar.evaluate((el) => el.matches(':state(open)'))).toBe(false);
 });
 
-test('Iris and Sapphire colors inherit overrides and inline sizes match shared scale', async ({ page }) => {
+test('Silica accent overrides inherit and inline sizes match 36/44/52px scale', async ({ page }) => {
   const smInline = page.locator('#sizes ui-snackbar[size="sm"]');
-  const smColor = () => smInline.evaluate(el =>
+  const smColor = () => smInline.evaluate((el) =>
     getComputedStyle(el.shadowRoot.querySelector('[part="filament"]')).backgroundColor
   );
 
-  expect(await smColor()).toBe('oklch(0.479254 0.201039 271.072)');
-  await page.locator('#theme').selectOption('dark');
-  await expect.poll(smColor).toBe('oklch(0.668762 0.174564 266.802)');
-  await page.locator('#palette').selectOption('jade');
-  await expect.poll(smColor).toBe('rgb(52, 211, 153)');
+  expect(await smColor()).toBe('rgb(88, 84, 180)');
+  await page.evaluate(() => document.documentElement.style.setProperty('--ui-primary', '#0f7b4b'));
+  await expect.poll(smColor).toBe('rgb(15, 123, 75)');
 
-  for (const [size, height] of [['sm', 38], ['md', 46], ['lg', 54]]) {
-    const h = await page.locator(`#sizes ui-snackbar[size="${size}"]`).evaluate(el =>
+  for (const [size, height] of [['sm', 36], ['md', 44], ['lg', 52]]) {
+    const h = await page.locator(`#sizes ui-snackbar[size="${size}"]`).evaluate((el) =>
       el.shadowRoot.querySelector('[part="chassis"]').getBoundingClientRect().height
     );
     expect(h).toBe(height);
   }
 
-  await smInline.evaluate(el => el.style.setProperty('--ui-control-height-sm', '42px'));
-  expect(await smInline.evaluate(el =>
+  await smInline.evaluate((el) => el.style.setProperty('--ui-control-height-sm', '42px'));
+  expect(await smInline.evaluate((el) =>
     el.shadowRoot.querySelector('[part="chassis"]').getBoundingClientRect().height
   )).toBe(42);
 });
@@ -89,18 +93,18 @@ test('lazy properties survive upgrade, XSS text is safe, shared styles & cleanup
 
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await page.locator('#show-snack').click();
-  expect(await page.locator('#playground').evaluate(el =>
+  expect(await page.locator('#playground').evaluate((el) =>
     getComputedStyle(el.shadowRoot.querySelector('[part="filament"]')).transitionDuration
   )).toBe('0s');
 
   const gone = await page.evaluate(() => {
-    document.querySelectorAll('ui-snackbar').forEach(el => el.remove());
+    document.querySelectorAll('ui-snackbar').forEach((el) => el.remove());
     return !document.querySelector('[data-ui-glass-overlay="overlay"]');
   });
   expect(gone).toBe(true);
 });
 
-test('standalone generated demo works with CSSStyleSheet and WebGL fallbacks', async ({ page }) => {
+test('standalone generated snackbar demo works with CSSStyleSheet and WebGL fallbacks', async ({ page }) => {
   await page.addInitScript(() => {
     CSSStyleSheet.prototype.replaceSync = () => { throw Error('unavailable'); };
     const original = HTMLCanvasElement.prototype.getContext;
@@ -108,7 +112,7 @@ test('standalone generated demo works with CSSStyleSheet and WebGL fallbacks', a
       return type.startsWith('webgl') ? null : original.call(this, type, ...args);
     };
   });
-  await page.route('https://esm.sh/**', async route => {
+  await page.route('https://esm.sh/**', async (route) => {
     const files = {
       '/three@0.160.0': 'three/build/three.module.js',
       '/gsap@3.12.5': 'gsap/index.js',
@@ -121,19 +125,12 @@ test('standalone generated demo works with CSSStyleSheet and WebGL fallbacks', a
       body: await readFile(new URL('../node_modules/' + files[new URL(route.request().url()).pathname], import.meta.url), 'utf8')
     });
   });
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+  await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }));
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(new URL('../demos/ui-snackbar-demo.html', import.meta.url).href);
   await page.locator('#show-snack').click();
   await expect(page.locator('#playground [part="chassis"]')).toBeVisible();
-  expect(await page.locator('#playground').evaluate(el => Boolean(el.shadowRoot.querySelector('style')))).toBe(true);
+  expect(await page.locator('#playground').evaluate((el) => Boolean(el.shadowRoot.querySelector('style')))).toBe(true);
   expect(errors).toEqual([]);
-});
-
-test('studio loads the snackbar demo', async ({ page }) => {
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
-  await page.goto('/#snackbar');
-  await expect(page.frameLocator('#demo').getByRole('heading', { name: 'Quiet confirmation, anchored.' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Open standalone' })).toHaveAttribute('href', './demos/ui-snackbar-demo.html?theme=light&speed=0.8');
 });

@@ -5,11 +5,7 @@ import React, {
   useLayoutEffect,
   useRef,
 } from 'react';
-import { registerAll, Snackbar, Toast } from '../index.js';
-
-if (typeof window !== 'undefined' && typeof customElements !== 'undefined') {
-  registerAll();
-}
+import { ensureElementDefined, registerAll, Snackbar, Toast } from '../index.js';
 
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -54,6 +50,7 @@ function createReactWrapper(tagName, { props = [], events = {}, displayName } = 
   const propSet = new Set(props);
 
   const Wrapper = forwardRef((incomingProps, forwardedRef) => {
+    ensureElementDefined(tagName);
     const innerRef = useRef(null);
     useImperativeHandle(forwardedRef, () => innerRef.current, []);
 
@@ -169,12 +166,15 @@ export const UiAccordionItem = createReactWrapper('ui-accordion-item', {
 export const UiButton = createReactWrapper('ui-button', {
   displayName: 'UiButton',
   props: ['size', 'variant', 'loading', 'disabled', 'type'],
+  events: {
+    onUiClick: 'ui-click',
+  },
 });
 
 export const UiCard = createReactWrapper('ui-card', {
   displayName: 'UiCard',
   props: [
-    'variant', 'tone', 'orientation', 'padding', 'interactive',
+    'variant', 'size', 'tone', 'orientation', 'padding', 'interactive',
     'selectable', 'selected', 'disabled', 'loading', 'tilt', 'cardId', 'speed',
   ],
   events: {
@@ -211,8 +211,9 @@ export const UiCheckbox = createReactWrapper('ui-checkbox', {
 
 export const UiDropdown = createReactWrapper('ui-dropdown', {
   displayName: 'UiDropdown',
-  props: ['size', 'variant', 'placeholder', 'value', 'disabled', 'speed', 'fillDirection', 'stamp'],
+  props: ['size', 'variant', 'placeholder', 'value', 'disabled', 'error', 'speed', 'fillDirection', 'stamp'],
   events: {
+    onUiDropdownChange: 'ui-dropdown-change',
     onChange: 'change',
   },
 });
@@ -228,6 +229,8 @@ export const UiInput = createReactWrapper('ui-input', {
     'errorMessages',
   ],
   events: {
+    onUiInput: 'ui-input',
+    onUiInputChange: 'ui-input-change',
     onInput: 'input',
     onChange: 'change',
   },
@@ -306,6 +309,7 @@ export const UiTabs = createReactWrapper('ui-tabs', {
   displayName: 'UiTabs',
   props: ['value', 'size', 'orientation', 'speed'],
   events: {
+    onUiTabsChange: 'ui-tabs-change',
     onChange: 'change',
   },
 });
@@ -332,7 +336,7 @@ export const UiToastStack = createReactWrapper('ui-toast-stack', {
 
 export const UiToggle = createReactWrapper('ui-toggle', {
   displayName: 'UiToggle',
-  props: ['checked', 'disabled', 'required', 'size', 'shape', 'speed', 'name', 'value', 'ariaLabel', 'labelPosition'],
+  props: ['checked', 'disabled', 'required', 'error', 'size', 'shape', 'speed', 'name', 'value', 'ariaLabel', 'labelPosition'],
   events: {
     onUiToggleChange: 'ui-toggle-change',
     onChange: 'change',

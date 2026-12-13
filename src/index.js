@@ -1,40 +1,44 @@
-// Importing this entry point registers the available custom elements
-// and exports all classes, core utilities, facades, and registerAll().
+// Side-effect-free barrel entry point.
+// Exports all classes, utilities, token helpers, define*() registrars, and registerAll().
 
-export * from './components/spatial-glass.js';
-export * from './components/control-sizes.js';
-export * from './components/iris-palette.js';
-export * from './components/notify-glass.js';
+export * from './tokens/index.js';
+export * from './tokens/control-sizes.js';
+export * from './tokens/iris-palette.js';
 
-export * from './components/ui-accordion.js';
-export * from './components/ui-button.js';
-export * from './components/ui-card.js';
-export * from './components/ui-carousel.js';
-export * from './components/ui-checkbox.js';
-export * from './components/ui-dropdown.js';
-export * from './components/ui-input.js';
-export * from './components/ui-modal.js';
-export * from './components/ui-radio.js';
-export * from './components/ui-snackbar.js';
-export * from './components/ui-stepper.js';
-export * from './components/ui-tabs.js';
-export * from './components/ui-toast.js';
-export * from './components/ui-toggle.js';
+export * from './utils/spatial-glass.js';
+export * from './utils/notify-glass.js';
 
-import { UiAccordion, UiAccordionItem } from './components/ui-accordion.js';
-import { UiButton } from './components/ui-button.js';
-import { UiCard } from './components/ui-card.js';
-import { UiCarousel, UiCarouselSlide } from './components/ui-carousel.js';
-import { UiCheckbox } from './components/ui-checkbox.js';
-import { UiDropdown } from './components/ui-dropdown.js';
-import { UiInput } from './components/ui-input.js';
-import { UiModal, UiModalView } from './components/ui-modal.js';
-import { UiRadio, UiRadioGroup } from './components/ui-radio.js';
-import { UiSnackbar } from './components/ui-snackbar.js';
-import { UiStep, UiStepPanel, UiStepper } from './components/ui-stepper.js';
-import { UiTabPanel, UiTabs } from './components/ui-tabs.js';
-import { UiToast, UiToastStack } from './components/ui-toast.js';
-import { UiToggle } from './components/ui-toggle.js';
+export * from './primitives/ui-button.js';
+export * from './primitives/ui-card.js';
+export * from './primitives/ui-checkbox.js';
+export * from './primitives/ui-input.js';
+export * from './primitives/ui-radio.js';
+export * from './primitives/ui-snackbar.js';
+export * from './primitives/ui-toast.js';
+export * from './primitives/ui-toggle.js';
+
+export * from './patterns/ui-accordion.js';
+export * from './patterns/ui-carousel.js';
+export * from './patterns/ui-dropdown.js';
+export * from './patterns/ui-modal.js';
+export * from './patterns/ui-stepper.js';
+export * from './patterns/ui-tabs.js';
+
+import { UiButton } from './primitives/ui-button.js';
+import { UiCard } from './primitives/ui-card.js';
+import { UiCheckbox } from './primitives/ui-checkbox.js';
+import { UiInput } from './primitives/ui-input.js';
+import { UiRadio, UiRadioGroup } from './primitives/ui-radio.js';
+import { UiSnackbar } from './primitives/ui-snackbar.js';
+import { UiToast, UiToastStack } from './primitives/ui-toast.js';
+import { UiToggle } from './primitives/ui-toggle.js';
+
+import { UiAccordion, UiAccordionItem } from './patterns/ui-accordion.js';
+import { UiCarousel, UiCarouselSlide } from './patterns/ui-carousel.js';
+import { UiDropdown } from './patterns/ui-dropdown.js';
+import { UiModal, UiModalView } from './patterns/ui-modal.js';
+import { UiStep, UiStepPanel, UiStepper } from './patterns/ui-stepper.js';
+import { UiTabPanel, UiTabs } from './patterns/ui-tabs.js';
 
 export const SILICA_ELEMENTS = {
   'ui-accordion': UiAccordion,
@@ -60,6 +64,21 @@ export const SILICA_ELEMENTS = {
   'ui-toast-stack': UiToastStack,
   'ui-toggle': UiToggle,
 };
+
+/**
+ * Lazily defines a single registered custom element tag on demand.
+ * @param {keyof typeof SILICA_ELEMENTS | string} tagName
+ */
+export function ensureElementDefined(tagName) {
+  if (typeof customElements === 'undefined') return false;
+  const ctor = SILICA_ELEMENTS[tagName];
+  if (!ctor) return false;
+  if (!customElements.get(tagName)) {
+    customElements.define(tagName, ctor);
+    return true;
+  }
+  return false;
+}
 
 /**
  * Safely registers all Silica UI custom elements in the current browser registry.

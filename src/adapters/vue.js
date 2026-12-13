@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue';
-import { registerAll, Snackbar, Toast } from '../index.js';
+import { ensureElementDefined, registerAll, Snackbar, Toast } from '../index.js';
 
 /**
  * Vue 3 plugin that registers all `<ui-*>` Silica UI custom elements.
@@ -27,6 +27,7 @@ function createVueWrapper(tagName, { modelProp = null, modelEvent = null, name }
     props: modelProp ? { modelValue: { default: undefined } } : {},
     emits: modelProp ? ['update:modelValue'] : [],
     setup(props, { attrs, slots, emit }) {
+      ensureElementDefined(tagName);
       return () => {
         const elementProps = { ...attrs };
         if (modelProp && props.modelValue !== undefined) {
@@ -56,8 +57,8 @@ export const UiCard = createVueWrapper('ui-card', { name: 'UiCard' });
 export const UiCarousel = createVueWrapper('ui-carousel', { name: 'UiCarousel', modelProp: 'index', modelEvent: 'ui-carousel-change' });
 export const UiCarouselSlide = createVueWrapper('ui-carousel-slide', { name: 'UiCarouselSlide' });
 export const UiCheckbox = createVueWrapper('ui-checkbox', { name: 'UiCheckbox', modelProp: 'checked', modelEvent: 'ui-checkbox-change' });
-export const UiDropdown = createVueWrapper('ui-dropdown', { name: 'UiDropdown', modelProp: 'value', modelEvent: 'change' });
-export const UiInput = createVueWrapper('ui-input', { name: 'UiInput', modelProp: 'value', modelEvent: 'input' });
+export const UiDropdown = createVueWrapper('ui-dropdown', { name: 'UiDropdown', modelProp: 'value', modelEvent: 'ui-dropdown-change' });
+export const UiInput = createVueWrapper('ui-input', { name: 'UiInput', modelProp: 'value', modelEvent: 'ui-input' });
 export const UiModal = createVueWrapper('ui-modal', { name: 'UiModal' });
 export const UiModalView = createVueWrapper('ui-modal-view', { name: 'UiModalView' });
 export const UiRadio = createVueWrapper('ui-radio', { name: 'UiRadio', modelProp: 'checked', modelEvent: 'ui-radio-change' });
@@ -66,7 +67,7 @@ export const UiSnackbar = createVueWrapper('ui-snackbar', { name: 'UiSnackbar' }
 export const UiStepper = createVueWrapper('ui-stepper', { name: 'UiStepper' });
 export const UiStep = createVueWrapper('ui-step', { name: 'UiStep' });
 export const UiStepPanel = createVueWrapper('ui-step-panel', { name: 'UiStepPanel' });
-export const UiTabs = createVueWrapper('ui-tabs', { name: 'UiTabs', modelProp: 'value', modelEvent: 'change' });
+export const UiTabs = createVueWrapper('ui-tabs', { name: 'UiTabs', modelProp: 'value', modelEvent: 'ui-tabs-change' });
 export const UiTabPanel = createVueWrapper('ui-tab-panel', { name: 'UiTabPanel' });
 export const UiToast = createVueWrapper('ui-toast', { name: 'UiToast' });
 export const UiToastStack = createVueWrapper('ui-toast-stack', { name: 'UiToastStack' });

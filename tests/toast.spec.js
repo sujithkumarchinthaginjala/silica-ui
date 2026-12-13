@@ -11,15 +11,22 @@ test.beforeEach(async ({ page }) => {
 
 test('toast stack shows blades, morphs async promise in-place, and dismisses', async ({ page }) => {
   const stack = page.locator('#toast-stack');
+  await stack.evaluate((el) => {
+    window.__toastEvents = [];
+    for (const ev of ['ui-toast-open', 'ui-toast-morph']) {
+      el.addEventListener(ev, () => window.__toastEvents.push(ev));
+    }
+  });
+
   await page.locator('#push-info').click();
   await expect(stack.locator('ui-toast')).toHaveCount(1);
-  await expect(page.locator('#events')).toContainText('ui-toast-open');
+  expect(await page.evaluate(() => window.__toastEvents)).toContain('ui-toast-open');
 
   await page.locator('#run-promise').click();
   await expect(stack.locator('ui-toast')).toHaveCount(2);
   await expect(stack.locator('ui-toast[variant="pending"]')).toHaveCount(1);
-  await expect(page.locator('#events')).toContainText('ui-toast-morph');
   await expect(stack.locator('ui-toast[variant="success"]')).toHaveCount(1);
+  expect(await page.evaluate(() => window.__toastEvents)).toContain('ui-toast-morph');
 
   await page.locator('#dismiss-all').click();
   await expect(stack.locator('ui-toast')).toHaveCount(0);
@@ -33,7 +40,7 @@ test('standalone generated toast demo works with CSSStyleSheet and WebGL fallbac
       return type.startsWith('webgl') ? null : original.call(this, type, ...args);
     };
   });
-  await page.route('https://esm.sh/**', async route => {
+  await page.route('https://esm.sh/**', async (route) => {
     const files = {
       '/three@0.160.0': 'three/build/three.module.js',
       '/gsap@3.12.5': 'gsap/index.js',
@@ -46,24 +53,19 @@ test('standalone generated toast demo works with CSSStyleSheet and WebGL fallbac
       body: await readFile(new URL('../node_modules/' + files[new URL(route.request().url()).pathname], import.meta.url), 'utf8')
     });
   });
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+  await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }));
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(new URL('../demos/ui-toast-demo.html', import.meta.url).href);
   await page.locator('#push-info').click();
   await expect(page.locator('#toast-stack ui-toast')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
-test('studio loads the toast demo and toast shares identical spatial glass surface with snackbar', async ({ page }) => {
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
-  await page.goto('/#toast');
-  await expect(page.frameLocator('#demo').getByRole('heading', { name: 'Layered alerts, in focus.' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Open standalone' })).toHaveAttribute('href', './demos/ui-toast-demo.html?theme=light&speed=0.8');
-
+test('toast shares identical raised contour surface with snackbar across Chalk Light and Graphite Dark', async ({ page }) => {
   await page.goto('/tests/fixtures/smoke.html');
   const styles = await page.evaluate(async () => {
-    await import('/src/index.js');
+    await import('/src/register.js');
     const snack = document.createElement('ui-snackbar');
     snack.setAttribute('inline', '');
     snack.setAttribute('open', '');
@@ -73,10 +75,11 @@ test('studio loads the toast demo and toast shares identical spatial glass surfa
     toast.setAttribute('title', 'Saved');
     document.body.append(snack, toast);
 
-    const pick = el => {
+    const pick = (el) => {
       const s = getComputedStyle(el);
       return {
         bg: s.backgroundImage,
+        bgColor: s.backgroundColor,
         blur: s.backdropFilter,
         border: s.borderColor,
         shadow: s.boxShadow,

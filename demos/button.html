@@ -1,38 +1,68 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Launch control — Atlas</title>
-  <link rel="stylesheet" href="./studio.css">
-  <script type="module" src="./settings.js"></script>
-  <script type="module" src="../src/components/ui-button.js"></script>
-  <script type="module" src="./release-demo.js"></script>
+  <title>Button · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <!-- component-module -->
+  <script type="module">import { defineButton } from '../src/primitives/ui-button.js'; defineButton();</script>
 </head>
 <body>
-  <main class="product">
-    <header class="product-heading">
-      <p class="breadcrumb">Atlas / Release Operations</p>
-      <h1>Launch control</h1>
-      <p>Run preflight checks and publish Atlas 2.4.</p>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · button</span></a>
+        <h1>Actions with a clear bracket.</h1>
+        <p>Primary bracket signature, matte rest state, and 36 / 44 / 52 px sizing across Chalk Light and Graphite Dark.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-BUTTON</div>
     </header>
-    <div class="product-layout">
-      <section class="product-card">
-        <div class="card-heading"><div><h2>Atlas 2.4</h2><p>Workspace navigation and sharing improvements</p></div><span class="status-tag" id="release-status">Draft</span></div>
-        <ul class="detail-list"><li><span>Environment</span><strong>Production</strong></li><li><span>Release owner</span><strong>Maya Chen</strong></li><li><span>Preflight</span><strong id="preflight">Not run</strong></li></ul>
-        <div class="actions">
-          <ui-button id="publish" variant="accent" size="lg" disabled>Publish release</ui-button>
-          <ui-button id="preflight-action">Run preflight</ui-button>
-          <ui-button id="reset-release" size="sm" disabled>Reset release</ui-button>
-        </div>
-        <p class="feedback" id="release-feedback" role="status">Run preflight to enable publishing.</p>
-      </section>
-      <aside class="product-card side-card">
-        <h2>Preflight checklist</h2>
-        <ul class="checklist"><li>Confirm release metadata</li><li>Verify the production target</li><li>Check rollback readiness</li></ul>
-        <p class="muted">Publishing updates this preview only.</p>
-      </aside>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
     </div>
-  </main>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const plus = '<svg class="spec-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
+    const arrow = '<svg class="spec-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} button specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">01</span><h3>Variants &amp; states</h3><span class="spec-code">ui-button</span></div>
+          <div class="variants">
+            <ui-button ${t === 'light' ? 'id="playground"' : ''} variant="primary">${plus} Create workspace</ui-button>
+            <ui-button variant="secondary">Secondary</ui-button>
+            <ui-button variant="ghost">Quiet action ${arrow}</ui-button>
+            <ui-button variant="danger">Archive</ui-button>
+            <ui-button class="btn-icon" variant="secondary" aria-label="Add workspace">${plus}</ui-button>
+          </div>
+          <div class="states">
+            <div class="state"><ui-button variant="primary">Continue</ui-button><span class="state-tag">rest</span></div>
+            <div class="state"><ui-button class="spec-hover" variant="primary">Continue</ui-button><span class="state-tag">hover / specimen</span></div>
+            <div class="state"><ui-button class="spec-pressed" variant="primary">Continue</ui-button><span class="state-tag">pressed / specimen</span></div>
+            <div class="state"><ui-button class="spec-focus" variant="primary">Continue</ui-button><span class="state-tag">focus / specimen</span></div>
+            <div class="state"><ui-button disabled>Continue</ui-button><span class="state-tag">disabled</span></div>
+            <div class="state"><ui-button loading>Saving</ui-button><span class="state-tag">loading</span></div>
+          </div>
+          <div class="sizing">
+            <ui-button size="sm">Small</ui-button>
+            <ui-button size="md">Medium</ui-button>
+            <ui-button size="lg">Large</ui-button>
+          </div>
+          <p class="sizes-note">36 / 44 / 52 px · one size contract for buttons and fields</p>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
 </body>
 </html>

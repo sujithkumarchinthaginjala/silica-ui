@@ -58,5 +58,14 @@ jobs:
       - name: Build package
         run: npm run build
 
+      - name: Verify TypeScript declarations
+        run: npm run typecheck
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Run Playwright & axe-core suite
+        run: npx playwright test
+
       - name: Publish to npm
         run: npm publish --provenance --access public

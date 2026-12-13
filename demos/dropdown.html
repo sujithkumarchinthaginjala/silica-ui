@@ -1,36 +1,81 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deployment history — Atlas</title>
-  <link rel="stylesheet" href="./studio.css">
-  <script type="module" src="./settings.js"></script>
-  <script type="module" src="../src/components/ui-dropdown.js"></script>
-  <script type="module" src="./release-demo.js"></script>
+  <title>Dropdown · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <!-- component-module -->
+  <script type="module">import { defineDropdown } from '../src/patterns/ui-dropdown.js'; defineDropdown();</script>
 </head>
 <body>
-  <main class="product">
-    <header class="product-heading">
-      <p class="breadcrumb">Atlas / Release Operations</p>
-      <h1>Deployment history</h1>
-      <p>Find recent releases by environment and outcome.</p>
-    </header>
-    <section class="product-card">
-      <div class="filters">
-        <div class="filter-field"><p>Environment</p><ui-dropdown id="environment" variant="accent" size="lg" value="all"><option value="all">All environments</option><option value="production" data-meta="Live">Production</option><option value="staging" data-meta="Preview">Staging</option><option value="sandbox" disabled>Sandbox</option></ui-dropdown></div>
-        <div class="filter-field"><p>Status</p><ui-dropdown id="outcome" value="all" stamp="off" fill-direction="horizontal"><option value="all">All statuses</option><option value="succeeded">Succeeded</option><option value="failed">Failed</option></ui-dropdown></div>
-        <div class="filter-field"><p>Sort by</p><ui-dropdown id="sort" size="sm" value="newest"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></ui-dropdown></div>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · dropdown</span></a>
+        <h1>Lifted perimeter over any surface.</h1>
+        <p>Trigger remains matte; opening the menu reveals a 3 px translucent perimeter and 1 px contour light.</p>
       </div>
-      <div class="card-heading results-heading"><h2>Deployments</h2><span class="muted" id="deployment-count" role="status">4 deployments</span></div>
-      <ul class="deployment-list" id="deployments">
-        <li data-env="production" data-outcome="succeeded"><div><strong>Atlas 2.3.1</strong><span>Production · Jul 18, 2026</span></div><span class="status-tag">Succeeded</span></li>
-        <li data-env="staging" data-outcome="failed"><div><strong>Atlas 2.4 RC 2</strong><span>Staging · Jul 17, 2026</span></div><span class="status-tag" data-tone="danger">Failed</span></li>
-        <li data-env="staging" data-outcome="succeeded"><div><strong>Atlas 2.4 RC 1</strong><span>Staging · Jul 15, 2026</span></div><span class="status-tag">Succeeded</span></li>
-        <li data-env="production" data-outcome="succeeded"><div><strong>Atlas 2.3</strong><span>Production · Jul 11, 2026</span></div><span class="status-tag">Succeeded</span></li>
-      </ul>
-      <p id="deployment-empty" class="feedback" hidden>No deployments match these filters.</p>
-    </section>
-  </main>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-DROPDOWN</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+      <button type="button" data-fallback aria-pressed="false">Solid edge fallback: off</button>
+      <button type="button" data-contour aria-pressed="true">Contour light: on</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} dropdown specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">04</span><h3>Popover &amp; listbox</h3><span class="spec-code">ui-dropdown</span></div>
+          <div class="stage-controls">
+            <span>BACKGROUND TEST</span>
+            <button type="button" data-bg="plain" aria-pressed="true">Canvas</button>
+            <button type="button" data-bg="tinted" aria-pressed="false">Tint</button>
+            <button type="button" data-bg="split" aria-pressed="false">Split</button>
+          </div>
+          <div class="elevation-stage">
+            <div class="popover-layout">
+              <ui-dropdown ${t === 'light' ? 'id="playground"' : ''} value="team" variant="accent" aria-label="Workspace plan">
+                <option value="personal">Personal</option>
+                <option value="team" data-meta="Active">Team</option>
+                <option value="business">Business</option>
+                <option value="enterprise" disabled>Enterprise</option>
+              </ui-dropdown>
+            </div>
+            <span class="edge-caption">1 px contour / two quiet arcs / no moving shine</span>
+          </div>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    const root = document.getElementById('root');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    document.querySelector('[data-fallback]').addEventListener('click', e => {
+      const on = root.classList.toggle('solid-edges');
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      e.currentTarget.textContent = `Solid edge fallback: ${on ? 'on' : 'off'}`;
+    });
+    document.querySelector('[data-contour]').addEventListener('click', e => {
+      const off = root.classList.toggle('contour-off');
+      e.currentTarget.setAttribute('aria-pressed', String(!off));
+      e.currentTarget.textContent = `Contour light: ${off ? 'off' : 'on'}`;
+    });
+    cols.addEventListener('click', e => {
+      const b = e.target.closest('[data-bg]');
+      if (!b) return;
+      b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      b.parentElement.nextElementSibling.className = `elevation-stage ${b.dataset.bg}`;
+    });
+  </script>
 </body>
 </html>

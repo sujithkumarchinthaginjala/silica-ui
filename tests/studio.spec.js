@@ -1,67 +1,63 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
-test('studio switches demos and applies theme and motion settings', async ({ page }) => {
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({contentType:'text/css', body:''}));
+test('silica specimen board switches views, toggles fallbacks, exercises live components, and passes axe-core', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Components' });
-  const demo = page.frameLocator('#demo');
-  await expect(demo.getByRole('heading', { name: 'Launch control' })).toBeVisible();
-  const publish = demo.getByRole('button', { name: 'Publish release' });
-  await expect(publish).toBeDisabled();
-  await demo.getByRole('button', { name: 'Run preflight' }).click();
-  await expect(publish).toBeEnabled();
-  await publish.click();
-  await expect(demo.getByRole('status')).toHaveText('Atlas 2.4 is published in this preview.');
-  await page.getByLabel('Theme').selectOption('dark');
-  await page.getByLabel('Motion').selectOption('1.2');
+  await page.evaluate(() => Promise.all([
+    'ui-button', 'ui-input', 'ui-card', 'ui-dropdown', 'ui-modal',
+    'ui-accordion', 'ui-carousel', 'ui-checkbox', 'ui-radio', 'ui-tabs',
+    'ui-stepper', 'ui-snackbar', 'ui-toast', 'ui-toggle'
+  ].map((t) => customElements.whenDefined(t))));
 
-  await nav.getByRole('link', { name: 'Dropdown' }).click();
-  await expect(nav.getByRole('link', { name: 'Dropdown' })).toHaveAttribute('aria-current', 'page');
-  await expect(demo.getByRole('heading', { name: 'Deployment history' })).toBeVisible();
-  await expect(demo.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(demo.locator('html')).toHaveCSS('--ui-motion-speed', '1.2');
-  await demo.getByRole('button', { name: 'All environments' }).click();
-  await demo.locator('#environment').getByRole('option', { name: /staging/i }).click();
-  await expect(demo.getByRole('status')).toHaveText('2 deployments');
-  await expect(demo.getByText('Atlas 2.3.1', { exact: true })).toBeHidden();
+  // Compare themes shows both Chalk Light and Graphite Dark side-by-side
+  const lightBoard = page.locator('.light-board');
+  const darkBoard = page.locator('.dark-board');
+  await expect(lightBoard).toBeVisible();
+  await expect(darkBoard).toBeVisible();
 
-  await nav.getByRole('link', { name: 'Input' }).click();
-  await expect(demo.getByRole('heading', { name: 'Schedule a release' })).toBeVisible();
-  await nav.getByRole('link', { name: 'Tabs' }).click();
-  await demo.locator('.product').getByRole('tab', { name: 'Activity' }).click();
-  await expect(demo.getByRole('heading', { name: 'Release activity' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Open standalone' })).toHaveAttribute('href', './demos/ui-tabs-docs.html?theme=dark&speed=1.2');
-  await page.goBack();
-  await expect(page).toHaveURL(/#input$/);
-  await expect(demo.getByRole('heading', { name: 'Schedule a release' })).toBeVisible();
-});
+  await page.getByRole('button', { name: 'Light only' }).click();
+  await expect(lightBoard).toBeVisible();
+  await expect(darkBoard).toBeHidden();
 
-test('input demo shows two columns and supplies placeholders for empty fields', async ({ page }) => {
-  await page.setViewportSize({ width: 1200, height: 840 });
-  await page.goto('/demos/input.html');
-  const grids = page.locator('.input-demo .examples');
-  const release = page.getByRole('textbox', { name: 'Release name' });
-  await expect(release).toBeVisible();
-  for (const grid of await grids.all()) {
-    await expect(grid).toHaveCSS('grid-template-columns', /^\d+(\.\d+)?px \d+(\.\d+)?px$/);
-  }
-  const emptyFields = page.locator('ui-input:not([value])');
-  for (const field of await emptyFields.all()) {
-    await expect(field).toHaveAttribute('label', /\S/);
-    await expect(field).toHaveAttribute('placeholder', /\S/);
-    await expect(field.locator('input, textarea')).toHaveAttribute('placeholder', /\S/);
-  }
-  const nameShell = await page.locator('ui-input[name="release"] [part="shell"]').boundingBox();
-  const urlShell = await page.locator('ui-input[name="url"] [part="shell"]').boundingBox();
-  expect(urlShell.x - (nameShell.x + nameShell.width)).toBeGreaterThan(12);
-  await release.fill('Atlas 2.5');
-  await expect(page.locator('#summary-release')).toHaveText('Atlas 2.5');
-  await page.getByText('Preview access', { exact: true }).click();
-  await page.getByRole('searchbox', { name: 'Search reviewers' }).fill('Jules');
-  await expect(page.getByText('Maya Chen')).toBeHidden();
-  await expect(page.getByText('Jules Rivera')).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 840 });
-  for (const grid of await grids.all()) {
-    await expect(grid).toHaveCSS('grid-template-columns', /^\d+(\.\d+)?px$/);
-  }
+  await page.getByRole('button', { name: 'Dark only' }).click();
+  await expect(darkBoard).toBeVisible();
+  await expect(lightBoard).toBeHidden();
+
+  await page.getByRole('button', { name: 'Compare themes' }).click();
+  await expect(lightBoard).toBeVisible();
+  await expect(darkBoard).toBeVisible();
+
+  // Solid edge fallback and contour light controls
+  await page.getByRole('button', { name: /Solid edge fallback/ }).click();
+  await expect(page.locator('#root')).toHaveClass(/solid-edges/);
+  await page.getByRole('button', { name: /Contour light/ }).click();
+  await expect(page.locator('#root')).toHaveClass(/contour-off/);
+  await page.getByRole('button', { name: /Solid edge fallback/ }).click();
+  await page.getByRole('button', { name: /Contour light/ }).click();
+
+  // Interactive specimens on the Chalk Light board
+  await lightBoard.locator('.signature-action').click();
+  await expect(lightBoard.locator('.signature-action')).toHaveAttribute('data-state', 'saving');
+
+  await lightBoard.locator('ui-tabs').getByRole('tab', { name: 'Activity' }).click();
+  await expect(lightBoard.locator('ui-tabs').getByRole('heading', { name: 'Everything is up to date.' })).toBeVisible();
+
+  await lightBoard.locator('[data-step-next="light"]').click();
+  await expect(lightBoard.locator('#light-stepper')).toHaveAttribute('active', '1');
+
+  const openModalBtn = lightBoard.locator('[data-open-modal="light"]');
+  await openModalBtn.click();
+  await expect(page.locator('#light-modal')).toHaveAttribute('open', '');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#light-modal')).not.toHaveAttribute('open', '');
+
+  // Accessibility & runtime error verification across both Light and Dark boards
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
+  expect(errors).toEqual([]);
 });

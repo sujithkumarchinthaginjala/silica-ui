@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Silica UI · Silica / Contour Design System</title>
+    <link rel="stylesheet" href="../src/tokens/styles.css" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      :root {
+        --page-bg: #f2f3f5;
+        --page-ink: #252936;
+        --page-muted: #646c7d;
+        --page-border: #cdd1d9;
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --page-bg: #19191e;
+        --page-ink: #eef0f6;
+        --page-muted: #a4acbd;
+        --page-border: #4b4857;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background: var(--page-bg);
+        color: var(--page-ink);
+        font-family: var(--font-family-sans, system-ui, sans-serif);
+        padding: var(--space-md, 24px);
+      }
+      main {
+        max-width: 1180px;
+        margin-inline: auto;
+        display: grid;
+        gap: var(--space-md, 24px);
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm, 16px);
+        padding-bottom: var(--space-sm, 16px);
+        border-bottom: 1px solid var(--page-border);
+      }
+      .toolbar h1 { margin: 0; font-size: 1.4rem; font-weight: 600; }
+      .toolbar p { margin: 4px 0 0; font-size: 0.875rem; color: var(--page-muted); }
+      .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+      section { display: grid; gap: var(--space-sm, 16px); }
+      section > h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+      .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-sm, 16px); }
+      .pair-row {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) auto;
+        gap: var(--space-sm, 16px);
+        align-items: end;
+      }
+      .states-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: var(--space-sm, 16px);
+      }
+      .bg-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--space-md, 24px);
+      }
+      .surface-stage {
+        padding: var(--space-md, 24px);
+        border-radius: 18px 6px 18px 6px;
+        border: 1px solid var(--page-border);
+        display: grid;
+        gap: var(--space-sm, 16px);
+      }
+      .bg-plain { background: var(--page-bg); }
+      .bg-white { background: #ffffff; color: #111622; }
+      .bg-grey  { background: #dde2ea; color: #111622; }
+      .bg-colorful {
+        background:
+          radial-gradient(circle at 18% 22%, rgba(99, 102, 241, 0.58), transparent 52%),
+          radial-gradient(circle at 82% 76%, rgba(14, 165, 233, 0.55), transparent 54%),
+          linear-gradient(135deg, #2b3556 0%, #5b3a82 48%, #1d5c74 100%);
+        color: #ffffff;
+      }
+      html[data-theme="light"] .bg-colorful {
+        background:
+          radial-gradient(circle at 18% 22%, rgba(99, 102, 241, 0.42), transparent 52%),
+          radial-gradient(circle at 82% 76%, rgba(14, 165, 233, 0.42), transparent 54%),
+          linear-gradient(135deg, #dbe6ff 0%, #f1d8ff 50%, #cceeff 100%);
+        color: #111622;
+      }
+      .bg-busy {
+        background-color: var(--page-bg);
+        background-image:
+          repeating-linear-gradient(45deg, rgba(120, 130, 160, 0.24) 0 12px, transparent 12px 24px),
+          repeating-linear-gradient(-45deg, rgba(160, 120, 220, 0.22) 0 10px, transparent 10px 20px);
+      }
+      .stage-caption {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        opacity: 0.85;
+      }
+      @media (max-width: 640px) {
+        body { padding: 16px; }
+        .pair-row { grid-template-columns: 1fr; }
+      }
+    </style>
+    <script type="module">
+      import '../src/register.js';
+      const themeToggle = document.getElementById('theme-toggle');
+      const applyTheme = (next) => {
+        document.documentElement.dataset.theme = next;
+        themeToggle.textContent = next === 'dark' ? 'Switch to Light' : 'Switch to Dark';
+      };
+      const paramTheme = new URLSearchParams(location.search).get('theme');
+      applyTheme(paramTheme === 'dark' ? 'dark' : 'light');
+      themeToggle.addEventListener('click', () => {
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+      const modal = document.getElementById('pilot-modal');
+      document.getElementById('open-pilot-modal').addEventListener('click', (e) => modal.show(e.currentTarget));
+      document.getElementById('open-pilot-sheet').addEventListener('click', (e) => {
+        modal.placement = 'sheet';
+        modal.show(e.currentTarget);
+      });
+      modal.addEventListener('ui-modal-close', () => { modal.placement = 'center'; });
+    </script>
+  </head>
+  <body>
+    <main>
+      <header class="toolbar">
+        <div>
+          <h1>Silica UI · Silica / Contour System</h1>
+          <p>Matte surfaces, 36/44/52 px sizing, asymmetric diagonal radii, and contour light on raised layers.</p>
+        </div>
+        <div class="controls">
+          <button id="theme-toggle" type="button">Switch to Dark</button>
+          <ui-button id="open-pilot-modal" variant="primary" size="md">Open Dialog</ui-button>
+          <ui-button id="open-pilot-sheet" variant="secondary" size="md">Open Sheet</ui-button>
+        </div>
+      </header>
+
+      <section aria-label="Control Sizing Alignment">
+        <h2>1. Button &amp; Text Input Side-by-Side (sm / md / lg)</h2>
+        <div class="pair-row">
+          <ui-input id="pair-sm" size="sm" placeholder="Small workspace slug"></ui-input>
+          <ui-button id="btn-sm" size="sm" variant="primary">Save SM</ui-button>
+        </div>
+        <div class="pair-row">
+          <ui-input id="pair-md" size="md" placeholder="Medium workspace slug"></ui-input>
+          <ui-button id="btn-md" size="md" variant="primary">Save MD</ui-button>
+        </div>
+        <div class="pair-row">
+          <ui-input id="pair-lg" size="lg" placeholder="Large workspace slug"></ui-input>
+          <ui-button id="btn-lg" size="lg" variant="primary">Save LG</ui-button>
+        </div>
+      </section>
+
+      <section aria-label="Interaction States">
+        <h2>2. Interaction States (Buttons &amp; Inputs)</h2>
+        <div class="row">
+          <ui-button variant="primary">Primary</ui-button>
+          <ui-button variant="secondary">Secondary</ui-button>
+          <ui-button variant="ghost">Ghost</ui-button>
+          <ui-button variant="danger">Danger</ui-button>
+          <ui-button variant="primary" loading>Loading</ui-button>
+          <ui-button variant="secondary" disabled>Disabled</ui-button>
+        </div>
+        <div class="states-grid">
+          <ui-input id="in-default" label="Default" placeholder="alex@silica.dev" helper="Primary domain email."></ui-input>
+          <ui-input id="in-filled" label="Filled &amp; Clearable" value="prod-cluster-01" clearable></ui-input>
+          <ui-input id="in-error" label="Invalid Field" value="bad-email" type="email" required error="Enter a valid company email."></ui-input>
+          <ui-input id="in-disabled" label="Disabled Field" value="Locked value" disabled helper="Read-only policy."></ui-input>
+        </div>
+      </section>
+
+      <section aria-label="Background Separation Comparison">
+        <h2>3. Surface Hierarchy &amp; Readability Across Backgrounds</h2>
+        <div class="bg-grid">
+          <div class="surface-stage bg-plain">
+            <span class="stage-caption">Plain Theme Surface</span>
+            <ui-card variant="glass">
+              <div slot="header">Glass Card · Default</div>
+              <p style="margin:0;">Headline metrics remain crisp over standard theme canvas.</p>
+              <div class="row"><ui-button size="sm" variant="primary">Inspect</ui-button><ui-button size="sm" variant="ghost">Dismiss</ui-button></div>
+            </ui-card>
+            <ui-input size="sm" placeholder="Filter plain canvas" clearable></ui-input>
+          </div>
+
+          <div class="surface-stage bg-colorful">
+            <span class="stage-caption">Colorful Gradient Surface</span>
+            <ui-card variant="elevated">
+              <div slot="header">Elevated Card · Contrast Test</div>
+              <p style="margin:0;">Refracted highlights and inner tint preserve foreground contrast.</p>
+              <div class="row"><ui-button size="sm" variant="primary">Promote</ui-button><ui-button size="sm" variant="secondary">Hold</ui-button></div>
+            </ui-card>
+            <ui-input size="sm" placeholder="Filter colorful canvas" clearable></ui-input>
+          </div>
+
+          <div class="surface-stage bg-busy">
+            <span class="stage-caption">Busy Diagonal Pattern Surface</span>
+            <ui-card variant="glass" interactive selected>
+              <div slot="header">Interactive Selected · Busy BG</div>
+              <p style="margin:0;">High-frequency patterns stay softly diffused without muddy text.</p>
+              <div slot="footer">Click or press Space / Enter</div>
+            </ui-card>
+            <div class="row"><ui-button size="sm" variant="primary">Approve</ui-button><ui-button size="sm" variant="danger">Reject</ui-button></div>
+            <ui-input size="sm" placeholder="Filter busy canvas" clearable></ui-input>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <ui-modal id="pilot-modal" size="md" view="confirm">
+      <ui-modal-view name="confirm">
+        <h2 style="margin:0 0 8px;">Deploy production release</h2>
+        <p style="margin:0 0 16px;">Verify Spatial Glass overlay elevation, backdrop contrast, keyboard focus trap, and Escape dismissal.</p>
+        <ui-input id="modal-note" label="Release note" placeholder="v2.4.0 optical tokens" helper="Visible in audit log."></ui-input>
+        <div class="row" style="margin-top:16px;">
+          <ui-button variant="primary" data-modal-close="confirmed">Confirm</ui-button>
+          <ui-button variant="secondary" data-modal-view="details">Details</ui-button>
+          <ui-button variant="ghost" data-modal-close="cancel">Cancel</ui-button>
+        </div>
+      </ui-modal-view>
+      <ui-modal-view name="details">
+        <h2 style="margin:0 0 8px;">Preflight Summary</h2>
+        <p style="margin:0 0 16px;">Multi-view height morph checks layer blur and contrast.</p>
+        <div class="row">
+          <ui-button variant="secondary" data-modal-view="confirm">Back</ui-button>
+          <ui-button variant="primary" data-modal-close="done">Done</ui-button>
+        </div>
+      </ui-modal-view>
+    </ui-modal>
+  </body>
+</html>

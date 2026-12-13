@@ -1,92 +1,117 @@
 {
   "name": "silica-ui",
-"version": "0.1.1",
-"license": "MIT",
-"repository": {
-  "type": "git",
-  "url": "git+https://github.com/sujithkumarchinthaginjala/silica-ui.git"
-},
-"homepage": "https://github.com/sujithkumarchinthaginjala/silica-ui#readme",
-"bugs": {
-  "url": "https://github.com/sujithkumarchinthaginjala/silica-ui/issues"
-},
-"type": "module",
-"description": "Framework-agnostic Spatial Optical Glass Web Components for Vanilla JS, React 18 & 19, Vue 3, and Angular 17+",
-"engines": {
-  "node": ">=20"
-},
-"main": "./dist/index.js",
-"module": "./dist/index.js",
-"types": "./dist/types/index.d.ts",
-"files": [
-  "dist",
-  "README.md",
-  "LICENSE"
-],
-"sideEffects": true,
-"exports": {
-  ".": {
-    "types": "./dist/types/index.d.ts",
-    "import": "./dist/index.js"
+  "version": "0.1.2",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sujithkumarchinthaginjala/silica-ui.git"
   },
-  "./react": {
-    "types": "./dist/types/adapters/react.d.ts",
-    "import": "./dist/adapters/react.js"
+  "homepage": "https://github.com/sujithkumarchinthaginjala/silica-ui#readme",
+  "bugs": {
+    "url": "https://github.com/sujithkumarchinthaginjala/silica-ui/issues"
   },
-  "./vue": {
-    "types": "./dist/types/adapters/vue.d.ts",
-    "import": "./dist/adapters/vue.js"
+  "type": "module",
+  "description": "Framework-agnostic Spatial Optical Glass Web Components for Vanilla JS, React 18 & 19, Vue 3, and Angular 17+",
+  "engines": {
+    "node": ">=20"
   },
-  "./angular": {
-    "types": "./dist/types/adapters/angular.d.ts",
-    "import": "./dist/adapters/angular.js"
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css",
+    "./src/register.js",
+    "./dist/register.js",
+    "./dist/register.cjs"
+  ],
+  "browserslist": [
+    "defaults",
+    "not IE 11",
+    "not dead"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./register": {
+      "types": "./dist/types/register.d.ts",
+      "import": "./dist/register.js",
+      "require": "./dist/register.cjs"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./react": {
+      "types": "./dist/types/adapters/react.d.ts",
+      "import": "./dist/adapters/react.js",
+      "require": "./dist/adapters/react.cjs"
+    },
+    "./vue": {
+      "types": "./dist/types/adapters/vue.d.ts",
+      "import": "./dist/adapters/vue.js",
+      "require": "./dist/adapters/vue.cjs"
+    },
+    "./angular": {
+      "types": "./dist/types/adapters/angular.d.ts",
+      "import": "./dist/adapters/angular.js",
+      "require": "./dist/adapters/angular.cjs"
+    },
+    "./*": {
+      "types": "./dist/types/*.d.ts",
+      "import": "./dist/*.js",
+      "require": "./dist/*.cjs"
+    }
   },
-  "./*": {
-    "types": "./dist/types/*.d.ts",
-    "import": "./dist/*.js"
+  "scripts": {
+    "showcases": "node scripts/build-showcases.mjs",
+    "predev": "node scripts/build-showcases.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "css": "node scripts/build-css.mjs",
+    "build": "vite build && node scripts/build-css.mjs && node scripts/build-types.mjs",
+    "types": "node scripts/build-types.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "playwright test",
+    "check": "node --check index.js && node --check src/index.js && node --check src/register.js && node --check src/tokens/tokens.js && node --check src/tokens/index.js && node --check src/tokens/control-sizes.js && node --check src/tokens/iris-palette.js && node --check src/adapters/react.js && node --check src/adapters/vue.js && node --check src/adapters/angular.js && node --check scripts/build-css.mjs && node --check scripts/build-types.mjs && node --check src/utils/spatial-glass.js && node --check src/utils/notify-glass.js && node --check src/patterns/ui-accordion.js && node --check src/primitives/ui-button.js && node --check src/primitives/ui-card.js && node --check src/patterns/ui-carousel.js && node --check src/primitives/ui-checkbox.js && node --check src/patterns/ui-dropdown.js && node --check src/primitives/ui-input.js && node --check src/patterns/ui-modal.js && node --check src/primitives/ui-radio.js && node --check src/patterns/ui-tabs.js && node --check src/patterns/ui-stepper.js && node --check src/primitives/ui-snackbar.js && node --check src/primitives/ui-toast.js && node --check src/primitives/ui-toggle.js"
+  },
+  "dependencies": {
+    "gsap": "3.12.5"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=17.0.0",
+    "@angular/forms": ">=17.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0",
+    "vue": ">=3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "@angular/forms": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "6.4.6"
   }
-},
-"scripts": {
-  "showcases": "node scripts/build-showcases.mjs",
-  "predev": "node scripts/build-showcases.mjs",
-  "dev": "vite --host 127.0.0.1",
-  "build": "vite build && node scripts/build-types.mjs",
-  "types": "node scripts/build-types.mjs",
-  "prepublishOnly": "npm run build",
-  "preview": "vite preview --host 127.0.0.1",
-  "test": "playwright test",
-  "check": "node --check index.js && node --check src/index.js && node --check src/adapters/react.js && node --check src/adapters/vue.js && node --check src/adapters/angular.js && node --check scripts/build-types.mjs && node --check src/components/spatial-glass.js && node --check src/components/ui-accordion.js && node --check src/components/ui-button.js && node --check src/components/ui-card.js && node --check src/components/ui-carousel.js && node --check src/components/ui-checkbox.js && node --check src/components/ui-dropdown.js && node --check src/components/ui-input.js && node --check src/components/ui-modal.js && node --check src/components/ui-radio.js && node --check src/components/ui-tabs.js && node --check src/components/ui-stepper.js && node --check src/components/notify-glass.js && node --check src/components/ui-snackbar.js && node --check src/components/ui-toast.js && node --check src/components/ui-toggle.js"
-},
-"dependencies": {
-  "gsap": "3.12.5",
-  "three": "0.160.0"
-},
-"peerDependencies": {
-  "@angular/core": ">=17.0.0",
-  "@angular/forms": ">=17.0.0",
-  "react": ">=18.0.0",
-  "react-dom": ">=18.0.0",
-  "vue": ">=3.3.0"
-},
-"peerDependenciesMeta": {
-  "@angular/core": {
-    "optional": true
-  },
-  "@angular/forms": {
-    "optional": true
-  },
-  "react": {
-    "optional": true
-  },
-  "react-dom": {
-    "optional": true
-  },
-  "vue": {
-    "optional": true
-  }
-},
-"devDependencies": {
-  "@playwright/test": "1.65.2",
-  "vite": "6.4.6"
-}
 }

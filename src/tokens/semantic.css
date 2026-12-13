@@ -1,0 +1,134 @@
+/* Generated from src/tokens/tokens.js — Tier 2 Semantic Tokens */
+:root {
+
+  color-scheme: var(--_sc-color-scheme, light);
+
+  /* Typography */
+  --font-family-sans: var(--ui-font-sans, var(--raw-font-sans));
+  --font-family-mono: var(--ui-font-mono, var(--raw-font-mono));
+  --font-size-xs: var(--raw-font-size-xs);
+  --font-size-sm: var(--ui-control-font-size-sm, var(--raw-font-size-sm));
+  --font-size-md: var(--ui-control-font-size-md, var(--raw-font-size-md));
+  --font-size-lg: var(--ui-control-font-size-lg, var(--raw-font-size-lg));
+  --font-size-body: var(--raw-font-size-body);
+  --font-size-dialog: var(--raw-font-size-dialog);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --space-none: var(--raw-space-0);
+  --space-micro: var(--raw-space-1);  /* 4px */
+  --space-xs: var(--raw-space-2);     /* 8px */
+  --space-3: var(--raw-space-3);      /* 12px */
+  --space-sm: var(--raw-space-4);     /* 16px */
+  --space-md: var(--raw-space-6);     /* 24px */
+  --space-lg: var(--raw-space-8);     /* 32px */
+  --space-xl: var(--raw-space-12);    /* 48px */
+
+  /* Radii & Control Dimensions */
+  --radius-sm: var(--ui-control-radius-sm, var(--raw-radius-sm));
+  --radius-md: var(--ui-control-radius-md, var(--raw-radius-md));
+  --radius-lg: var(--ui-control-radius-lg, var(--raw-radius-lg));
+  --radius-card: var(--ui-card-radius, var(--raw-radius-card));
+  --radius-raised: var(--raw-radius-raised);
+  --radius-raised-outer: var(--raw-radius-raised-outer);
+  --radius-contour: var(--raw-radius-contour);
+  --radius-item: var(--raw-radius-item);
+  --radius-icon: var(--raw-radius-icon);
+  --radius-xl: var(--raw-radius-xl);
+  --radius-pill: var(--raw-radius-pill);
+
+  --control-height-sm: var(--ui-control-height-sm, var(--raw-height-sm));
+  --control-height-md: var(--ui-control-height-md, var(--raw-height-md));
+  --control-height-lg: var(--ui-control-height-lg, var(--raw-height-lg));
+  --icon-size-sm: var(--raw-icon-sm);
+  --icon-size-md: var(--raw-icon-md);
+  --icon-size-lg: var(--raw-icon-lg);
+  --touch-target-min: 44px;
+
+  /* Silica Core Roles (Canvas / Surface / Raised) */
+  --canvas: var(--ui-canvas-bg, var(--_sc-canvas, var(--raw-chalk-canvas)));
+  --surface: var(--_sc-surface, var(--raw-chalk-surface));
+  --raised: var(--_sc-raised, var(--raw-chalk-raised));
+  --paper: var(--_sc-paper, var(--raw-chalk-paper));
+  --line: var(--ui-border, var(--_sc-line, var(--raw-chalk-line)));
+  --edge-solid: var(--_sc-edge-solid, var(--raw-chalk-edge-solid));
+
+  --text: var(--ui-text, var(--_sc-text, var(--raw-chalk-text)));
+  --muted: var(--ui-text-muted, var(--_sc-muted, var(--raw-chalk-muted)));
+  --accent: var(--ui-primary, var(--_sc-accent, var(--raw-chalk-accent)));
+  --accent-hover: var(--_sc-accent-hover, var(--raw-chalk-accent-hover));
+  --accent-soft: var(--ui-primary-soft, var(--_sc-accent-soft, var(--raw-chalk-accent-soft)));
+  --on-accent: var(--_sc-on-accent, var(--raw-chalk-on-accent));
+  --focus: var(--ui-focus-ring, var(--_sc-focus, var(--raw-chalk-focus)));
+  --index: var(--_sc-index, var(--raw-chalk-index));
+
+  --sleeve: var(--_sc-sleeve, var(--raw-chalk-sleeve));
+  --membrane: var(--_sc-membrane, var(--raw-chalk-membrane));
+  --scrim: var(--_sc-scrim, var(--raw-chalk-scrim));
+
+  --contour-a: var(--_sc-contour-a, var(--raw-chalk-contour-a));
+  --contour-b: var(--_sc-contour-b, var(--raw-chalk-contour-b));
+  --contour-soft: var(--_sc-contour-soft, var(--raw-chalk-contour-soft));
+
+  /* Semantic Mapped Surface Tokens */
+  --color-surface-canvas: var(--canvas);
+  --color-surface-solid: var(--surface);
+  --color-surface-glass: var(--surface);
+  --color-surface-elevated: var(--raised);
+  --color-surface-recessed: var(--canvas);
+  --color-surface-overlay: var(--raised);
+  --color-surface-rail: var(--canvas);
+  --color-surface-lens: var(--surface);
+  --color-surface-control: var(--surface);
+  --color-surface-control-hover: var(--accent-soft);
+  --color-surface-overlay-control: var(--raised);
+  --color-backdrop: var(--_sc-backdrop, var(--raw-chalk-backdrop));
+
+  /* Colors — Text & Foreground */
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--ui-text-secondary, var(--muted));
+  --color-text-muted: var(--muted);
+  --color-text-on-primary: var(--on-accent);
+
+  /* Colors — Actions */
+  --color-action-primary: var(--accent);
+  --color-action-primary-hover: var(--accent-hover);
+  --color-action-primary-soft: var(--accent-soft);
+  --color-action-primary-ring: var(--ui-primary-ring, var(--accent));
+  --color-action-primary-text: var(--on-accent);
+  --color-action-primary-fill: var(--accent);
+  --color-action-primary-bg: var(--accent);
+  --color-action-secondary-bg: var(--surface);
+  --color-action-ghost-bg: transparent;
+  --color-action-hover: var(--accent-soft);
+
+  /* Colors — Borders, Dividers & Focus */
+  --color-border-subtle: var(--line);
+  --color-border-strong: var(--ui-border-strong, var(--muted));
+  --color-divider: var(--line);
+  --color-focus-ring: var(--focus);
+
+  /* Colors — Semantic Feedback */
+  --color-status-success: var(--ui-success, var(--_sc-success, var(--raw-chalk-success)));
+  --color-status-success-soft: var(--ui-success-soft, var(--_sc-success-soft, var(--raw-chalk-success-soft)));
+  --color-status-success-ring: var(--ui-success-ring, var(--_sc-success-ring, var(--raw-chalk-success-ring)));
+
+  --color-status-warning: var(--ui-warning, var(--_sc-warning, var(--raw-chalk-warning)));
+  --color-status-warning-soft: var(--ui-warning-soft, var(--_sc-warning-soft, var(--raw-chalk-warning-soft)));
+  --color-status-warning-ring: var(--ui-warning-ring, var(--_sc-warning-ring, var(--raw-chalk-warning-ring)));
+
+  --color-status-danger: var(--ui-danger, var(--_sc-danger, var(--raw-chalk-danger)));
+  --color-status-danger-soft: var(--ui-danger-soft, var(--_sc-danger-soft, var(--raw-chalk-danger-soft)));
+  --color-status-danger-ring: var(--ui-danger-ring, var(--_sc-danger-ring, var(--raw-chalk-danger-ring)));
+
+  /* Elevation: Flat matte rest surfaces; single restrained shadow on raised overlays */
+  --glass-backdrop-filter: blur(8px);
+  --shadow-raised: var(--_sc-shadow, var(--raw-chalk-shadow));
+  --shadow-glass: none;
+  --shadow-glass-hover: none;
+  --shadow-glass-recessed: none;
+  --shadow-glass-overlay: var(--shadow-raised);
+
+  /* Motion */
+  --motion-speed: var(--ui-motion-speed, 0.8);
+
+}

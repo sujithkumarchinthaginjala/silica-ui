@@ -6,32 +6,35 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => customElements.whenDefined('ui-toggle'));
 });
 
-test('toggle switches state via click/programmatic, participates in FormData/reset, and cleans up WebGL', async ({ page }) => {
-  const md = page.locator('#mdToggle');
-  await expect(md).toHaveAttribute('checked', '');
+test('toggle switches state via click/programmatic, participates in FormData/reset, and cleans up', async ({ page }) => {
+  const auto = page.locator('#autoToggle');
+  await expect(auto).toHaveAttribute('checked', '');
 
-  await md.click();
-  await expect(md).not.toHaveAttribute('checked', '');
-  await expect(page.locator('#eventLog')).toContainText('ui-toggle-change');
+  await auto.evaluate((el) => {
+    window.__toggleChanges = 0;
+    el.addEventListener('ui-toggle-change', () => { window.__toggleChanges += 1; });
+  });
 
-  await page.locator('#programToggleBtn').click();
-  await expect(md).toHaveAttribute('checked', '');
+  await auto.click();
+  await expect(auto).not.toHaveAttribute('checked', '');
+  expect(await page.evaluate(() => window.__toggleChanges)).toBe(1);
 
-  await page.locator('#toggleShapeBtn').click();
-  await expect(md).toHaveAttribute('shape', 'rail');
+  await auto.evaluate((el) => { el.checked = true; el.shape = 'rail'; });
+  await expect(auto).toHaveAttribute('checked', '');
+  await expect(auto).toHaveAttribute('shape', 'rail');
 
   const form = page.locator('#toggleForm');
-  const guardrail = form.locator('ui-toggle[name="guardrail"]');
-  await form.getByRole('button', { name: 'Submit Form' }).click();
+  const guardrail = page.locator('#mdToggle');
+  await form.getByRole('button', { name: 'Validate & submit' }).click();
   await expect(page.locator('#formOut')).toContainText('Validation blocked');
 
   await guardrail.click();
   await expect(guardrail).toHaveAttribute('checked', '');
-  await form.getByRole('button', { name: 'Submit Form' }).click();
+  await form.getByRole('button', { name: 'Validate & submit' }).click();
   await expect(page.locator('#formOut')).toContainText('guardrail=enabled');
   await expect(page.locator('#formOut')).toContainText('autosync=on');
 
-  await form.getByRole('button', { name: 'Reset Form' }).click();
+  await form.getByRole('button', { name: 'Reset' }).click();
   await expect(guardrail).not.toHaveAttribute('checked', '');
 
   const cleanedUp = await page.evaluate(() => {
@@ -49,7 +52,7 @@ test('standalone generated toggle demo works with CSSStyleSheet and WebGL fallba
       return type.startsWith('webgl') ? null : original.call(this, type, ...args);
     };
   });
-  await page.route('https://esm.sh/**', async route => {
+  await page.route('https://esm.sh/**', async (route) => {
     const files = {
       '/three@0.160.0': 'three/build/three.module.js',
       '/gsap@3.12.5': 'gsap/index.js',
@@ -62,17 +65,11 @@ test('standalone generated toggle demo works with CSSStyleSheet and WebGL fallba
       body: await readFile(new URL('../node_modules/' + files[new URL(route.request().url()).pathname], import.meta.url), 'utf8')
     });
   });
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+  await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }));
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(new URL('../demos/ui-toggle-demo.html', import.meta.url).href);
-  await page.locator('#programToggleBtn').click();
-  await expect(page.locator('#mdToggle')).not.toHaveAttribute('checked', '');
+  await page.locator('#autoToggle').click();
+  await expect(page.locator('#autoToggle')).not.toHaveAttribute('checked', '');
   expect(errors).toEqual([]);
-});
-
-test('studio loads the toggle demo', async ({ page }) => {
-  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
-  await page.goto('/#toggle');
-  await expect(page.locator('#demo')).toHaveAttribute('src', /demos\/ui-toggle-demo\.html/);
 });
