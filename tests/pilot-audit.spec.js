@@ -25,7 +25,7 @@ test('pilot components align sizing, preserve dark theme, render crisp light cry
       const cs = getComputedStyle(el);
       return {
         height: Math.round(r.height * 10) / 10,
-        radius: parseFloat(cs.borderRadius),
+        radius: parseFloat(cs.borderTopLeftRadius),
         padL: parseFloat(cs.paddingLeft),
         padR: parseFloat(cs.paddingRight),
         fontSize: parseFloat(cs.fontSize),
