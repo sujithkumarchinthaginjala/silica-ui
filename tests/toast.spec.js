@@ -81,9 +81,9 @@ test('toast shares identical raised contour surface with snackbar across Chalk L
         bg: s.backgroundImage,
         bgColor: s.backgroundColor,
         blur: s.backdropFilter,
-        border: s.borderColor,
+        border: `${s.borderTopColor} ${s.borderRightColor} ${s.borderBottomColor} ${s.borderLeftColor}`,
         shadow: s.boxShadow,
-        radius: s.borderRadius
+        radius: `${s.borderTopLeftRadius} ${s.borderTopRightRadius} ${s.borderBottomRightRadius} ${s.borderBottomLeftRadius}`
       };
     };
     const out = {};

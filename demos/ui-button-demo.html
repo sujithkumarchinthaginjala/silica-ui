@@ -1466,7 +1466,7 @@ export const ensureThemeTokens = (doc) => {
   const style = doc.createElement('style');
   style.setAttribute('data-spatial-glass-theme', '');
   style.textContent = [
-    `:root {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n}`,
     `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
     `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`
   ].join('\n');
@@ -2388,7 +2388,7 @@ export class UiButton extends HTMLElementBase {
 
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
     this.shadowRoot.appendChild(getButtonTemplate().content.cloneNode(true));
     this._btn = this.shadowRoot.querySelector('button');
     this._entry = null;

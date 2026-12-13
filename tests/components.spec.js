@@ -156,7 +156,7 @@ test('components use Graphite Dark tokens over matte rest surfaces and raised la
   await expect(surfaces[1]).toHaveCSS('color', 'rgb(199, 189, 242)');
   await expect(surfaces[1]).toHaveCSS('background-color', 'rgb(36, 36, 43)');
   await expect(activeTab).toHaveCSS('color', 'rgb(199, 189, 242)');
-  await expect(surfaces[3]).toHaveCSS('--i-primary', '#c7bdf2');
+  await expect.poll(() => surfaces[3].evaluate(el => getComputedStyle(el).getPropertyValue('--i-primary').trim())).toBe('#c7bdf2');
   await expect(surfaces[3]).toHaveCSS('background-color', 'rgb(36, 36, 43)');
   await expect(surfaces[2]).toHaveCSS('background-color', 'rgb(45, 44, 53)');
   await expect(surfaces[4]).toHaveCSS('background-color', 'rgb(45, 44, 53)');
@@ -194,7 +194,7 @@ for (const [size, height, font, radius] of [['sm', 36, 11, 10], ['md', 44, 12, 1
         const host = document.querySelector(tag);
         host.setAttribute('size', size);
         const el = host.shadowRoot.querySelector(surface);
-        return { height: el.getBoundingClientRect().height, font: parseFloat(getComputedStyle(host.shadowRoot.querySelector(text)).fontSize), radius: parseFloat(getComputedStyle(el).borderRadius), box: getComputedStyle(el).boxSizing };
+        return { height: el.getBoundingClientRect().height, font: parseFloat(getComputedStyle(host.shadowRoot.querySelector(text)).fontSize), radius: parseFloat(getComputedStyle(el).borderTopLeftRadius), box: getComputedStyle(el).boxSizing };
       });
     }, size);
     for (const item of await measure()) {

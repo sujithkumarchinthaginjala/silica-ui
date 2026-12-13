@@ -532,7 +532,7 @@ export class UiButton extends HTMLElementBase {
 
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
     this.shadowRoot.appendChild(getButtonTemplate().content.cloneNode(true));
     this._btn = this.shadowRoot.querySelector('button');
     this._entry = null;

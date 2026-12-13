@@ -7,6 +7,7 @@
 
 import gsap from 'gsap';
 import {
+  PRIMITIVES_TOKEN_BODY,
   SHADOW_TOKENS_CSS,
   LIGHT_THEME_VARS_CSS,
   DARK_THEME_VARS_CSS
@@ -72,7 +73,7 @@ export const ensureThemeTokens = (doc) => {
   const style = doc.createElement('style');
   style.setAttribute('data-spatial-glass-theme', '');
   style.textContent = [
-    `:root {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n}`,
     `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
     `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`
   ].join('\n');
