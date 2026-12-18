@@ -167,7 +167,10 @@ test('silica specimen board switches views, toggles fallbacks, exercises live co
   await promptInput.evaluate((el) => {
     const dt = new DataTransfer();
     dt.setData('text/plain', 'line 1\nline 2\nline 3\nline 4\nline 5\nline 6');
-    const pasteEv = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+    // Firefox does not consistently populate clipboardData from the
+    // ClipboardEvent constructor's initializer for synthetic events.
+    const pasteEv = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(pasteEv, 'clipboardData', { value: dt });
     el.shadowRoot.querySelector('textarea.prompt-input').dispatchEvent(pasteEv);
   });
   const pasteCard = promptInput.locator('.paste-card');
