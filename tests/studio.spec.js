@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('silica specimen board switches views, toggles fallbacks, exercises live components, and passes axe-core', async ({ page }) => {
+  // This end-to-end flow includes three axe scans of a large component board.
+  // Allow time for the full flow on CI across all supported browser engines.
+  test.setTimeout(180_000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
