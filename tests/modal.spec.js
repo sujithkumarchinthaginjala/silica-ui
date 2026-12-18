@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/modal.html');
   await page.evaluate(() => Promise.all([
-    customElements.whenDefined('ui-modal'),
-    customElements.whenDefined('ui-modal-view')
+    customElements.whenDefined('sil-dialog'),
+    customElements.whenDefined('sil-dialog-view')
   ]));
 });
 
@@ -15,15 +15,15 @@ test('modal opens from trigger, switches views, respects persistent mode, and re
 
   await openBtn.click();
   await expect(modal).toHaveAttribute('open', '');
-  await expect(modal.locator('ui-modal-view[name="menu"]')).toBeVisible();
+  await expect(modal.locator('sil-dialog-view[name="menu"]')).toBeVisible();
 
   await modal.locator('[data-modal-view="confirm"]').click();
   await expect(modal).toHaveAttribute('view', 'confirm');
-  await expect(modal.locator('ui-modal-view[name="confirm"]')).toBeVisible();
+  await expect(modal.locator('sil-dialog-view[name="confirm"]')).toBeVisible();
 
   await modal.evaluate((el) => {
     window.__modalBlocked = 0;
-    el.addEventListener('ui-modal-blocked', () => { window.__modalBlocked += 1; });
+    el.addEventListener('sil-dialog-blocked', () => { window.__modalBlocked += 1; });
     el.persistent = true;
   });
   await page.keyboard.press('Escape');
@@ -31,7 +31,7 @@ test('modal opens from trigger, switches views, respects persistent mode, and re
   expect(await page.evaluate(() => window.__modalBlocked)).toBe(1);
 
   await modal.evaluate((el) => { el.persistent = false; });
-  await modal.locator('ui-modal-view[name="confirm"] [data-close-modal]').click();
+  await modal.locator('sil-dialog-view[name="confirm"] [data-close-modal]').click();
   await expect(modal).not.toHaveAttribute('open', '');
   await expect(openBtn).toBeFocused();
 });

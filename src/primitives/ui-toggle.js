@@ -1,7 +1,8 @@
+import { defineAttributeProperties } from '../utils/attribute-properties.js';
 /**
  * @file ui-toggle.js
  * @description Standalone, repo-ready ES module for Spatial Glass UI's Optical
- * Switch (<ui-toggle>) with OKLCH-tinted Three.js chromatic orb refraction,
+ * Switch (<sil-switch>) with OKLCH-tinted Three.js chromatic orb refraction,
  * direct drag-to-toggle liquid-droplet physics, and native <form> association.
  *
  * Signature Features:
@@ -123,7 +124,7 @@ const toggleGlass = {
       fragmentShader: TOGGLE_FRAGMENT_SHADER,
       defaultRadius: 999.0,
       minSize: 4,
-      accentProps: ['--t-primary', '--c-primary', '--ui-primary', '--ui-accent'],
+      accentProps: ['--t-primary', '--c-primary', '--sil-primary', '--sil-accent'],
       uniforms: () => ({
         uResolution: { value: vec2(54, 30) },
         uIsThumb: { value: isThumb ? 1.0 : 0.0 },
@@ -210,7 +211,7 @@ const toggleGlass = {
 };
 
 // ============================================================================
-// 2. <ui-toggle> STYLESHEET (SHARED VIA adoptedStyleSheets)
+// 2. <sil-switch> STYLESHEET (SHARED VIA adoptedStyleSheets)
 // ============================================================================
 
 const TOGGLE_CSS = /* css */ `
@@ -222,7 +223,7 @@ const TOGGLE_CSS = /* css */ `
     width: 100%;
     max-width: 360px;
     box-sizing: border-box;
-    --toggle-font: var(--font-family-sans);
+    --toggle-font: var(--sil-font-family-sans);
 
     /* Geometry Tokens (Silica switch-row: 40x24 asymmetric track, 16x16 thumb) */
     --t-width: 40px;
@@ -231,18 +232,18 @@ const TOGGLE_CSS = /* css */ `
     --t-thumb-size: 16px;
     --t-rail-h: 12px;
 
-    --g-track-bg: var(--canvas);
-    --g-track-border: var(--line);
+    --g-track-bg: var(--sil-canvas);
+    --g-track-border: var(--sil-line);
     --g-track-shadow: none;
 
-    --g-thumb-bg: var(--muted);
+    --g-thumb-bg: var(--sil-muted);
     --g-thumb-border: transparent;
     --g-thumb-shadow: none;
 
-    --t-primary: var(--accent);
-    --t-primary-soft: var(--accent-soft);
-    --t-primary-ring: var(--accent);
-    --t-danger: var(--color-status-danger);
+    --t-primary: var(--sil-accent);
+    --t-primary-soft: var(--sil-accent-soft);
+    --t-primary-ring: var(--sil-accent);
+    --t-danger: var(--sil-color-status-danger);
     --g-track-tint-opacity: 1;
   }
 
@@ -278,13 +279,13 @@ const TOGGLE_CSS = /* css */ `
     justify-content: space-between;
     gap: 24px;
     width: 100%;
-    min-height: max(48px, var(--_ui-height), var(--touch-target-min));
+    min-height: max(48px, var(--_sil-height), var(--sil-touch-target-min));
     padding: 0;
     border: none;
     background: transparent;
-    color: var(--text);
+    color: var(--sil-text);
     font-family: var(--toggle-font);
-    font-size: var(--_ui-font-size);
+    font-size: var(--_sil-font-size);
     text-align: start;
     cursor: pointer;
     user-select: none;
@@ -297,7 +298,7 @@ const TOGGLE_CSS = /* css */ `
   :host([label-position="right"]) .toggle-btn {
     flex-direction: row;
     justify-content: flex-start;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
   }
 
   .label-stack {
@@ -308,7 +309,7 @@ const TOGGLE_CSS = /* css */ `
 
   .desc-text {
     display: block;
-    color: var(--muted);
+    color: var(--sil-muted);
     font-size: 10px;
     margin-top: 3px;
   }
@@ -322,13 +323,15 @@ const TOGGLE_CSS = /* css */ `
   }
 
   .toggle-btn:focus-visible .track-channel {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--sil-focus);
+    box-shadow: var(--sil-focus-shadow);
   }
 
   .toggle-btn:disabled {
     cursor: not-allowed;
-    color: var(--muted);
+    color: var(--sil-muted);
   }
 
   .toggle-btn:disabled .track {
@@ -411,7 +414,7 @@ const TOGGLE_CSS = /* css */ `
   }
 
   .toggle-btn[aria-checked="true"] .thumb {
-    background: var(--on-accent);
+    background: var(--sil-on-accent);
   }
 
   .label-text:empty {
@@ -426,7 +429,7 @@ const TOGGLE_CSS = /* css */ `
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .track-channel, .thumb {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 
@@ -446,11 +449,11 @@ const TOGGLE_CSS = /* css */ `
 const toggleSheet = createSheet(TOGGLE_CSS);
 
 // ============================================================================
-// 3. <ui-toggle> FORM-ASSOCIATED CUSTOM ELEMENT
+// 3. <sil-switch> FORM-ASSOCIATED CUSTOM ELEMENT
 // ============================================================================
 
 /**
- * @tag ui-toggle
+ * @tag sil-switch
  * @summary Form-associated Spatial Glass optical switch with OKLCH chromatic
  * Three.js refraction, press-and-hold droplet anticipation, and direct drag-to-toggle.
  *
@@ -481,7 +484,7 @@ const toggleSheet = createSheet(TOGGLE_CSS);
  * @prop {boolean} willValidate - Whether element participates in constraint validation.
  *
  * @fires {CustomEvent<{checked: boolean, name: string, value: string, trigger: string}>} change - Standard change event.
- * @fires {CustomEvent<{checked: boolean, name: string, value: string, trigger: string}>} ui-toggle-change - Namespaced Spatial Glass change event.
+ * @fires {CustomEvent<{checked: boolean, name: string, value: string, trigger: string}>} sil-switch-change - Namespaced Spatial Glass change event.
  *
  * @csspart button - Inner `< button role = "switch" > ` control.
  * @csspart track - Outer hitbox container for track and orb.
@@ -489,10 +492,10 @@ const toggleSheet = createSheet(TOGGLE_CSS);
  * @csspart thumb - Circular refractive glass orb.
  * @csspart label - Slotted label text wrapper.
  *
- * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary OKLCH Iris/Sapphire accent token.
- * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Primary OKLCH Iris/Sapphire accent token.
+ * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  */
-export class UiToggle extends HTMLElementBase {
+export class SilSwitch extends HTMLElementBase {
   static formAssociated = true;
 
   static get observedAttributes() {
@@ -933,7 +936,7 @@ export class UiToggle extends HTMLElementBase {
       trigger
     };
     this.dispatchEvent(new CustomEvent('change', { bubbles: true, composed: true, detail }));
-    this.dispatchEvent(new CustomEvent('ui-toggle-change', { bubbles: true, composed: true, detail }));
+    this.dispatchEvent(new CustomEvent('sil-switch-change', { bubbles: true, composed: true, detail }));
   }
 
   _applyState({ animate = true } = {}) {
@@ -1024,7 +1027,24 @@ export class UiToggle extends HTMLElementBase {
 // ============================================================================
 
 export function defineToggle() {
-  if (typeof customElements !== 'undefined' && !customElements.get('ui-toggle')) {
-    customElements.define('ui-toggle', UiToggle);
+  if (typeof customElements !== 'undefined' && !customElements.get('sil-switch')) {
+    customElements.define('sil-switch', SilSwitch);
   }
 }
+
+defineAttributeProperties(SilSwitch, {
+  "speed": {
+    "attribute": "speed",
+    "type": "string"
+  },
+  "error": {
+    "attribute": "error",
+    "type": "boolean"
+  },
+  "description": {
+    "attribute": "description",
+    "type": "string"
+  }
+});
+
+export const defineSwitch = defineToggle;

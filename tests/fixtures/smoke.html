@@ -22,10 +22,10 @@
       <header><h1>Spatial Glass UI</h1><button id="theme" type="button">Switch theme</button></header>
       <p>Browser regression fixture for the existing primitives.</p>
       <div class="grid">
-        <section><h2>Button</h2><ui-button variant="accent">Continue</ui-button></section>
-        <section><h2>Dropdown</h2><ui-dropdown placeholder="Select an option"><option value="one">First option</option><option value="two">Second option</option></ui-dropdown></section>
-        <section><h2>Input</h2><ui-input label="Email" type="email" placeholder="you@example.com"></ui-input></section>
-        <section><h2>Tabs</h2><ui-tabs><ui-tab-panel value="one" label="Overview">Overview content</ui-tab-panel><ui-tab-panel value="two" label="Details">Details content</ui-tab-panel></ui-tabs></section>
+        <section><h2>Button</h2><sil-button variant="accent">Continue</sil-button></section>
+        <section><h2>Dropdown</h2><sil-select placeholder="Select an option"><option value="one">First option</option><option value="two">Second option</option></sil-select></section>
+        <section><h2>Input</h2><sil-input label="Email" type="email" placeholder="you@example.com"></sil-input></section>
+        <section><h2>Tabs</h2><sil-tabs><sil-tab-panel value="one" label="Overview">Overview content</sil-tab-panel><sil-tab-panel value="two" label="Details">Details content</sil-tab-panel></sil-tabs></section>
       </div>
     </main>
     <script>document.querySelector('#theme').addEventListener('click', () => { const root = document.documentElement; root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; });</script>

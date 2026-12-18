@@ -4,10 +4,10 @@ import AxeBuilder from '@axe-core/playwright';
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/kitchen-sink.html');
   await page.evaluate(() => Promise.all([
-    'ui-button', 'ui-card', 'ui-input', 'ui-dropdown',
-    'ui-checkbox', 'ui-toggle', 'ui-radio-group', 'ui-tabs',
-    'ui-accordion', 'ui-stepper', 'ui-carousel', 'ui-modal',
-    'ui-snackbar', 'ui-toast-stack'
+    'sil-button', 'sil-card', 'sil-input', 'sil-select',
+    'sil-checkbox', 'sil-switch', 'sil-radio-group', 'sil-tabs',
+    'sil-accordion', 'sil-stepper', 'sil-carousel', 'sil-dialog',
+    'sil-snackbar', 'sil-toast-stack'
   ].map((tag) => customElements.whenDefined(tag))));
 });
 
@@ -39,7 +39,7 @@ test('kitchen sink enforces 44px minimum touch targets, zero overflow, and stand
     expect(hasOverflow).toBe(false);
   }
 
-  // Standardized button ui-click & variants
+  // Standardized button sil-click & variants
   const primaryBtn = page.locator('#open-modal-btn');
   await expect(primaryBtn).toHaveAttribute('variant', 'primary');
 
@@ -60,7 +60,7 @@ test('kitchen sink enforces 44px minimum touch targets, zero overflow, and stand
 
   // Modal, Toast, Snackbar z-index layering
   await page.locator('#notify-toast-btn').click();
-  await expect(page.locator('ui-toast')).toHaveCount(1);
+  await expect(page.locator('sil-toast')).toHaveCount(1);
   await page.locator('#open-modal-btn').click();
   await expect(page.locator('#ks-modal')).toHaveAttribute('open', '');
   await page.getByRole('button', { name: 'Confirm' }).click();

@@ -1,7 +1,7 @@
 /**
  * @file ui-card.js
  * @description Standalone, repo-ready ES module for the Optical Specular Slab
- * <ui-card> Web Component—designed for both standard web applications (products,
+ * <sil-card> Web Component—designed for both standard web applications (products,
  * SaaS KPIs, pricing, editorial) and Agentic AI interfaces (approvals,
  * streaming reasoning, citations, model routing).
  *
@@ -145,7 +145,7 @@ const cardGlass = {
       fragmentShader: CARD_FRAGMENT_SHADER,
       defaultRadius: 14,
       minSize: 8,
-      accentProps: ['--c-tone', '--c-primary', '--ui-primary'],
+      accentProps: ['--c-tone', '--c-primary', '--sil-primary'],
       uniforms: () => ({
         uResolution: { value: vec2(360, 200) },
         uHover: { value: 0.0 },
@@ -238,7 +238,7 @@ const cardGlass = {
 };
 
 // ============================================================================
-// 3. <ui-card> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
+// 3. <sil-card> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
 // ============================================================================
 
 const CARD_CSS = /* css */ `
@@ -248,48 +248,48 @@ const CARD_CSS = /* css */ `
     box-sizing: border-box;
     container-type: inline-size;
 
-    --c-font: var(--font-family-sans);
-    --c-radius: var(--radius-card);
-    --c-pad: var(--space-md);
+    --c-font: var(--sil-font-family-sans);
+    --c-radius: var(--sil-radius-card);
+    --c-pad: var(--sil-space-md);
 
-    --c-primary: var(--accent);
-    --c-primary-soft: var(--accent-soft);
-    --c-primary-ring: var(--accent);
+    --c-primary: var(--sil-accent);
+    --c-primary-soft: var(--sil-accent-soft);
+    --c-primary-ring: var(--sil-accent);
   }
 
   :host([size="sm"]) {
-    --c-radius: var(--ui-card-radius, 14px 5px 14px 5px);
-    --c-pad: var(--space-sm);
+    --c-radius: var(--sil-card-radius, 14px 5px 14px 5px);
+    --c-pad: var(--sil-space-sm);
   }
 
   :host([size="md"]) {
-    --c-radius: var(--radius-card);
-    --c-pad: var(--space-md);
+    --c-radius: var(--sil-radius-card);
+    --c-pad: var(--sil-space-md);
   }
 
   :host([size="lg"]) {
-    --c-radius: var(--ui-card-radius, 22px 8px 22px 8px);
-    --c-pad: var(--space-lg);
+    --c-radius: var(--sil-card-radius, 22px 8px 22px 8px);
+    --c-pad: var(--sil-space-lg);
   }
 
-  :host([padding="none"]) { --c-pad: var(--space-none); }
-  :host([padding="sm"])   { --c-pad: var(--space-sm); }
-  :host([padding="md"])   { --c-pad: var(--space-md); }
-  :host([padding="lg"])   { --c-pad: var(--space-lg); }
+  :host([padding="none"]) { --c-pad: var(--sil-space-none); }
+  :host([padding="sm"])   { --c-pad: var(--sil-space-sm); }
+  :host([padding="md"])   { --c-pad: var(--sil-space-md); }
+  :host([padding="lg"])   { --c-pad: var(--sil-space-lg); }
 
   :host([variant="elevated"]) {
-    --g-bg: var(--raised);
+    --g-bg: var(--sil-raised);
     --g-shadow: none;
   }
 
   :host([variant="recessed"]) {
-    --g-bg: var(--canvas);
+    --g-bg: var(--sil-canvas);
     --g-shadow: none;
   }
 
   :host([variant="accent"]) {
-    --g-border: var(--accent);
-    --g-bg: var(--accent-soft);
+    --g-border: var(--sil-accent);
+    --g-bg: var(--sil-accent-soft);
   }
 
   /* Semantic Tones */
@@ -299,18 +299,18 @@ const CARD_CSS = /* css */ `
   }
 
   :host([tone="success"]) {
-    --c-tone: var(--color-status-success);
-    --c-tone-ring: var(--color-status-success-ring);
+    --c-tone: var(--sil-color-status-success);
+    --c-tone-ring: var(--sil-color-status-success-ring);
   }
 
   :host([tone="warning"]) {
-    --c-tone: var(--color-status-warning);
-    --c-tone-ring: var(--color-status-warning-ring);
+    --c-tone: var(--sil-color-status-warning);
+    --c-tone-ring: var(--sil-color-status-warning-ring);
   }
 
   :host([tone="danger"]) {
-    --c-tone: var(--color-status-danger);
-    --c-tone-ring: var(--color-status-danger-ring);
+    --c-tone: var(--sil-color-status-danger);
+    --c-tone-ring: var(--sil-color-status-danger-ring);
   }
 
   :host([tone]) .card-shell {
@@ -331,7 +331,7 @@ const CARD_CSS = /* css */ `
     background: var(--g-bg);
     border: 1px solid var(--c-tone-ring, var(--g-border));
     box-shadow: none;
-    color: var(--text);
+    color: var(--sil-text);
     font-family: var(--c-font);
     overflow: visible;
     transition: border-color 160ms ease, background-color 160ms ease, opacity 160ms ease;
@@ -345,7 +345,7 @@ const CARD_CSS = /* css */ `
     height: 3px;
     top: -2px;
     left: 24px;
-    background: var(--muted);
+    background: var(--sil-muted);
     border-radius: 1px;
     pointer-events: none;
     z-index: 2;
@@ -363,52 +363,39 @@ const CARD_CSS = /* css */ `
   :host([interactive]) .card-shell:hover,
   :host([selectable]) .card-shell:hover,
   :host(:state(interactive)) .card-shell:hover {
-    border-color: var(--muted);
+    border-color: var(--sil-muted);
   }
 
   :host([interactive]) .card-shell:active,
   :host([selectable]) .card-shell:active,
   :host(:state(interactive)) .card-shell:active {
-    background: var(--accent-soft);
+    background: var(--sil-accent-soft);
   }
 
   .card-shell:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--sil-focus);
+    box-shadow: var(--sil-focus-shadow);
   }
 
-  /* Selection adds color and expands index notch + diamond marker, never shadow */
+  /* Selection adds color and expands index notch, never shadow */
   :host([selected]) .card-shell,
   :host(:state(selected)) .card-shell {
-    border-color: var(--accent);
+    border-color: var(--sil-accent);
     box-shadow: none;
   }
 
   :host([selected]) .card-shell::before,
   :host(:state(selected)) .card-shell::before {
-    background: var(--accent);
+    background: var(--sil-accent);
     width: 36px;
-  }
-
-  :host([selected]) .card-shell::after,
-  :host(:state(selected)) .card-shell::after {
-    content: "";
-    position: absolute;
-    right: 12px;
-    top: 12px;
-    height: 5px;
-    width: 5px;
-    background: var(--accent);
-    border-radius: 1px;
-    transform: rotate(45deg);
-    pointer-events: none;
-    z-index: 2;
   }
 
   :host([disabled]) .card-shell,
   :host(:state(disabled)) .card-shell {
-    background: var(--canvas);
-    color: var(--muted);
+    background: var(--sil-canvas);
+    color: var(--sil-muted);
     cursor: not-allowed;
     pointer-events: none;
   }
@@ -496,19 +483,19 @@ const CARD_CSS = /* css */ `
   .body-wrap {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     flex: 1;
     padding: var(--c-pad);
     max-width: 65ch;
   }
 
   .header-wrap.has-content + .body-wrap {
-    padding-top: var(--space-xs);
+    padding-top: var(--sil-space-xs);
   }
 
   .footer-wrap {
     display: none;
-    padding: var(--space-xs) var(--c-pad);
+    padding: var(--sil-space-xs) var(--c-pad);
     border-top: 1px solid var(--g-divider);
   }
 
@@ -535,7 +522,7 @@ const CARD_CSS = /* css */ `
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .card-shell {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 
@@ -555,11 +542,11 @@ const CARD_CSS = /* css */ `
 const cardSheet = createSheet(CARD_CSS);
 
 // ============================================================================
-// 4. <ui-card> CUSTOM ELEMENT
+// 4. <sil-card> CUSTOM ELEMENT
 // ============================================================================
 
 /**
- * @tag ui-card
+ * @tag sil-card
  * @summary Optical Specular Slab card with pointer-tracked Three.js Fresnel bevels,
  * damped GSAP 3D micro-tilt, semantic tone borders, and @container-responsive layouts.
  *
@@ -572,14 +559,14 @@ const cardSheet = createSheet(CARD_CSS);
  * @attr {'primary'|'success'|'warning'|'danger'} tone - Optional semantic border ring & optical edge tint.
  * @attr {'vertical'|'horizontal'} orientation - Card layout orientation (default: 'vertical').
  * @attr {'none'|'sm'|'md'|'lg'} padding - Internal padding scale: 0 / 16 / 20 / 24px (default: 'md').
- * @attr {boolean} interactive - Enables hover elevation, 3D micro-tilt, keyboard activation, and `ui-card-click`.
- * @attr {boolean} selectable - Enables toggleable selection state and `ui-card-select` events.
+ * @attr {boolean} interactive - Enables hover elevation, 3D micro-tilt, keyboard activation, and `sil-card-click`.
+ * @attr {boolean} selectable - Enables toggleable selection state and `sil-card-select` events.
  * @attr {boolean} selected - Reflects active selection state on selectable cards.
  * @attr {boolean} disabled - Disables hover tilt, refraction, and interaction.
  * @attr {boolean} loading - Displays a quiet optical light scan across the glass surface.
  * @attr {'on'|'off'} tilt - Per-card 3D micro-tilt override (default: 'on').
  * @attr {string} card-id - Identifier included in emitted event payloads.
- * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--ui-motion-speed` or 0.8).
+ * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--sil-motion-speed` or 0.8).
  *
  * @prop {string} variant - Gets or sets the surface variant.
  * @prop {string} tone - Gets or sets the semantic tone.
@@ -594,8 +581,8 @@ const cardSheet = createSheet(CARD_CSS);
  * @prop {string} cardId - Gets or sets the `card-id` identifier.
  * @prop {string} speed - Gets or sets the `speed` attribute override.
  *
- * @fires {CustomEvent<{cardId: string, variant: string}>} ui-card-click - Fired when an interactive card is activated.
- * @fires {CustomEvent<{cardId: string, selected: boolean}>} ui-card-select - Fired when a selectable card toggles selection.
+ * @fires {CustomEvent<{cardId: string, variant: string}>} sil-card-click - Fired when an interactive card is activated.
+ * @fires {CustomEvent<{cardId: string, selected: boolean}>} sil-card-select - Fired when a selectable card toggles selection.
  *
  * @csspart base - Main optical glass card shell.
  * @csspart media - Media slot container.
@@ -603,17 +590,17 @@ const cardSheet = createSheet(CARD_CSS);
  * @csspart body - Default body slot container.
  * @csspart footer - Footer slot container.
  *
- * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
- * @cssprop [--ui-primary-soft] - Soft primary highlight tint.
- * @cssprop [--ui-primary-ring] - Primary border ring tint.
- * @cssprop [--ui-success=oklch(0.56 0.15 152)] - Success semantic tone token.
- * @cssprop [--ui-warning=oklch(0.68 0.16 68)] - Warning semantic tone token.
- * @cssprop [--ui-danger=oklch(0.58 0.21 25)] - Danger semantic tone token.
- * @cssprop [--ui-card-radius=14px] - Outer card corner radius.
- * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
- * @cssprop [--ui-font-sans='Liter', system-ui, -apple-system, sans-serif] - Typography font family.
+ * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
+ * @cssprop [--sil-primary-soft] - Soft primary highlight tint.
+ * @cssprop [--sil-primary-ring] - Primary border ring tint.
+ * @cssprop [--sil-success=oklch(0.56 0.15 152)] - Success semantic tone token.
+ * @cssprop [--sil-warning=oklch(0.68 0.16 68)] - Warning semantic tone token.
+ * @cssprop [--sil-danger=oklch(0.58 0.21 25)] - Danger semantic tone token.
+ * @cssprop [--sil-card-radius=14px] - Outer card corner radius.
+ * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--sil-font-sans='Liter', system-ui, -apple-system, sans-serif] - Typography font family.
  */
-export class UiCard extends HTMLElementBase {
+export class SilCard extends HTMLElementBase {
   static get observedAttributes() {
     return [
       'variant',
@@ -936,7 +923,7 @@ export class UiCard extends HTMLElementBase {
         const prev = this.selected;
         this.selected = !prev;
         const allowed = this.dispatchEvent(
-          new CustomEvent('ui-card-select', {
+          new CustomEvent('sil-card-select', {
             bubbles: true,
             composed: true,
             cancelable: true,
@@ -949,7 +936,7 @@ export class UiCard extends HTMLElementBase {
       } else {
         cardGlass.pulseSweep(this._glassEntry, 0.52 / getMotionSpeed(this));
         this.dispatchEvent(
-          new CustomEvent('ui-card-click', {
+          new CustomEvent('sil-card-click', {
             bubbles: true,
             composed: true,
             cancelable: true,
@@ -961,7 +948,7 @@ export class UiCard extends HTMLElementBase {
 
     // Guard nested controls (native + Spatial Glass custom elements) so card click won't hijack them
     const nestedSelector =
-      'button, a, input, select, textarea, ui-button, ui-dropdown, ui-input, ui-tabs, ui-stepper, ui-snackbar, ui-toast, [role="button"], [role="tab"], [data-card-ignore]';
+      'button, a, input, select, textarea, sil-button, sil-select, sil-input, sil-tabs, sil-stepper, sil-snackbar, sil-toast, [role="button"], [role="tab"], [data-card-ignore]';
 
     this._shell.addEventListener('click', (e) => {
       const path = e.composedPath ? e.composedPath() : [];
@@ -993,7 +980,7 @@ export class UiCard extends HTMLElementBase {
 // ============================================================================
 
 export function defineCard() {
-  if (isBrowser && 'customElements' in window && !customElements.get('ui-card')) {
-    customElements.define('ui-card', UiCard);
+  if (isBrowser && 'customElements' in window && !customElements.get('sil-card')) {
+    customElements.define('sil-card', SilCard);
   }
 }

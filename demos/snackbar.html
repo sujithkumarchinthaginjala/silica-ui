@@ -16,7 +16,7 @@
         <h1>Quiet confirmation, anchored.</h1>
         <p>Raised temporary layers carry contour light; hover pauses decay and Escape dismisses cleanly.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-SNACKBAR</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-SNACKBAR</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -32,16 +32,16 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} snackbar specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">12</span><h3>Inline sizes &amp; live dock</h3><span class="spec-code">ui-snackbar</span></div>
+          <div class="spec-heading"><span class="num">12</span><h3>Inline sizes &amp; live dock</h3><span class="spec-code">sil-snackbar</span></div>
           <div class="notice-stage" id="${t === 'light' ? 'sizes' : `${t}-sizes`}" style="flex-direction:column;gap:14px">
-            <ui-snackbar inline open size="sm" duration="0" message="Snapshot saved"></ui-snackbar>
-            <ui-snackbar inline open size="md" duration="0" variant="success" message="Canary deployment verified"></ui-snackbar>
-            <ui-snackbar inline open size="lg" duration="0" variant="warning" message="Rate limit approaching threshold"></ui-snackbar>
+            <sil-snackbar inline open size="sm" duration="0" message="Snapshot saved"></sil-snackbar>
+            <sil-snackbar inline open size="md" duration="0" variant="success" message="Canary deployment verified"></sil-snackbar>
+            <sil-snackbar inline open size="lg" duration="0" variant="warning" message="Rate limit approaching threshold"></sil-snackbar>
           </div>
           <div class="notice-demo-actions">
             <button type="button" id="${t === 'light' ? 'show-snack' : `${t}-show-snack`}" class="snack-btn" data-show-snack="${t}">Show live snackbar</button>
           </div>
-          <ui-snackbar id="${t === 'light' ? 'playground' : `${t}-playground`}" position="bottom-center" size="md"></ui-snackbar>
+          <sil-snackbar id="${t === 'light' ? 'playground' : `${t}-playground`}" position="bottom-center" size="md"></sil-snackbar>
         </section>
       </section>`;
     const cols = document.getElementById('board-columns');
@@ -50,7 +50,7 @@
     document.querySelectorAll('.snack-btn').forEach(btn => {
       Object.assign(btn.style, {
         minHeight: '36px', padding: '0 14px', borderRadius: '10px 4px 10px 4px', font: '550 12px inherit', cursor: 'pointer',
-        background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--line)'
+        background: 'var(--sil-surface)', color: 'var(--sil-text)', border: '1px solid var(--sil-line)'
       });
     });
     cols.addEventListener('click', e => {

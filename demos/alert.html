@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alert · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <script type="module">import { defineAlert } from '../src/primitives/ui-alert.js'; defineAlert();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · alert</span></a>
+        <h1>Persistent page-level feedback.</h1>
+        <p>Colored 2px seam marks state cleanly without lighting the whole container.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-ALERT</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} alert specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">19</span><h3>Inline alerts</h3><span class="spec-code">sil-alert</span></div>
+          <div class="demo-stack">
+            <sil-alert variant="info" title="Changes apply to everyone" description="Workspace defaults will be used for all new projects."></sil-alert>
+            <sil-alert variant="warning" title="Storage is nearly full" description="You are using 90 GB of your 100 GB allowance." dismissible></sil-alert>
+            <sil-alert variant="success" title="Backup verified" description="Latest workspace snapshot passed integrity verification."></sil-alert>
+            <sil-alert variant="danger" title="Deployment blocked" description="Environment secret rotation is required before publishing."></sil-alert>
+          </div>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

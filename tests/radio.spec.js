@@ -4,16 +4,16 @@ import { readFile } from 'node:fs/promises';
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/radio.html');
   await page.evaluate(() => Promise.all([
-    customElements.whenDefined('ui-radio-group'),
-    customElements.whenDefined('ui-radio'),
-    customElements.whenDefined('ui-checkbox')
+    customElements.whenDefined('sil-radio-group'),
+    customElements.whenDefined('sil-radio'),
+    customElements.whenDefined('sil-checkbox')
   ]));
 });
 
 test('radio group enforces mutual exclusion, unlocks/locks nested child checkboxes, and cleans up', async ({ page }) => {
   const group = page.locator('#planGroup');
-  const workspace = group.locator('ui-radio[value="workspace"]');
-  const custom = group.locator('ui-radio[value="custom"]');
+  const workspace = group.locator('sil-radio[value="workspace"]');
+  const custom = group.locator('sil-radio[value="custom"]');
   const nestedCheck = page.locator('#nestedCheck');
 
   // Unselected collapsible radio keeps nested child checkbox locked
@@ -33,7 +33,7 @@ test('radio group enforces mutual exclusion, unlocks/locks nested child checkbox
   // Keyboard ArrowUp moves focus & selection back to workspace
   await group.evaluate((el) => {
     window.__radioChanges = 0;
-    el.addEventListener('ui-radio-change', () => { window.__radioChanges += 1; });
+    el.addEventListener('sil-radio-change', () => { window.__radioChanges += 1; });
   });
   await custom.evaluate((el) => el.focusOption());
   await page.keyboard.press('ArrowUp');
@@ -41,8 +41,8 @@ test('radio group enforces mutual exclusion, unlocks/locks nested child checkbox
   expect(await page.evaluate(() => window.__radioChanges)).toBeGreaterThan(0);
 
   const cleanedUp = await page.evaluate(() => {
-    for (const el of document.querySelectorAll('ui-radio-group, ui-radio, ui-checkbox')) el.remove();
-    return !document.querySelector('[data-ui-glass-overlay="surface"]');
+    for (const el of document.querySelectorAll('sil-radio-group, sil-radio, sil-checkbox')) el.remove();
+    return !document.querySelector('[data-sil-glass-overlay="surface"]');
   });
   expect(cleanedUp).toBe(true);
 });
@@ -72,7 +72,7 @@ test('standalone generated radio demo works with CSSStyleSheet and WebGL fallbac
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(new URL('../demos/ui-radio-demo.html', import.meta.url).href);
-  await page.locator('#planGroup ui-radio[value="custom"] .control').click();
+  await page.locator('#planGroup sil-radio[value="custom"] .control').click();
   await expect(page.locator('#planGroup')).toHaveAttribute('value', 'custom');
   expect(errors).toEqual([]);
 });

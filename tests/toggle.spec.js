@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/toggle.html');
-  await page.evaluate(() => customElements.whenDefined('ui-toggle'));
+  await page.evaluate(() => customElements.whenDefined('sil-switch'));
 });
 
 test('toggle switches state via click/programmatic, participates in FormData/reset, and cleans up', async ({ page }) => {
@@ -12,7 +12,7 @@ test('toggle switches state via click/programmatic, participates in FormData/res
 
   await auto.evaluate((el) => {
     window.__toggleChanges = 0;
-    el.addEventListener('ui-toggle-change', () => { window.__toggleChanges += 1; });
+    el.addEventListener('sil-switch-change', () => { window.__toggleChanges += 1; });
   });
 
   await auto.click();
@@ -38,8 +38,8 @@ test('toggle switches state via click/programmatic, participates in FormData/res
   await expect(guardrail).not.toHaveAttribute('checked', '');
 
   const cleanedUp = await page.evaluate(() => {
-    for (const el of document.querySelectorAll('ui-toggle')) el.remove();
-    return !document.querySelector('[data-ui-glass-overlay="surface"]');
+    for (const el of document.querySelectorAll('sil-switch')) el.remove();
+    return !document.querySelector('[data-sil-glass-overlay="surface"]');
   });
   expect(cleanedUp).toBe(true);
 });

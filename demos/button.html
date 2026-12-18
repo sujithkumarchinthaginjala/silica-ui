@@ -6,7 +6,7 @@
   <title>Button · Silica UI</title>
   <link rel="stylesheet" href="./board.css">
   <!-- component-module -->
-  <script type="module">import { defineButton } from '../src/primitives/ui-button.js'; defineButton();</script>
+  <script type="module">import { defineButton } from '../src/primitives/ui-button.js'; import { defineIcon } from '../src/primitives/ui-icon.js'; defineButton(); defineIcon();</script>
 </head>
 <body>
   <div id="root" class="silica-board">
@@ -16,7 +16,7 @@
         <h1>Actions with a clear bracket.</h1>
         <p>Primary bracket signature, matte rest state, and 36 / 44 / 52 px sizing across Chalk Light and Graphite Dark.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-BUTTON</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-BUTTON</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -32,26 +32,26 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} button specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">01</span><h3>Variants &amp; states</h3><span class="spec-code">ui-button</span></div>
+          <div class="spec-heading"><span class="num">01</span><h3>Variants &amp; states</h3><span class="spec-code">sil-button</span></div>
           <div class="variants">
-            <ui-button ${t === 'light' ? 'id="playground"' : ''} variant="primary">${plus} Create workspace</ui-button>
-            <ui-button variant="secondary">Secondary</ui-button>
-            <ui-button variant="ghost">Quiet action ${arrow}</ui-button>
-            <ui-button variant="danger">Archive</ui-button>
-            <ui-button class="btn-icon" variant="secondary" aria-label="Add workspace">${plus}</ui-button>
+            <sil-button ${t === 'light' ? 'id="playground"' : ''} variant="primary"><sil-icon slot="icon" name="plus"></sil-icon>Create workspace</sil-button>
+            <sil-button variant="secondary">Secondary</sil-button>
+            <sil-button variant="ghost">Quiet action<sil-icon slot="suffix" name="arrow-right"></sil-icon></sil-button>
+            <sil-button variant="danger">Archive</sil-button>
+            <sil-button icon variant="secondary" aria-label="Add workspace"><sil-icon slot="icon" name="plus"></sil-icon></sil-button>
           </div>
           <div class="states">
-            <div class="state"><ui-button variant="primary">Continue</ui-button><span class="state-tag">rest</span></div>
-            <div class="state"><ui-button class="spec-hover" variant="primary">Continue</ui-button><span class="state-tag">hover / specimen</span></div>
-            <div class="state"><ui-button class="spec-pressed" variant="primary">Continue</ui-button><span class="state-tag">pressed / specimen</span></div>
-            <div class="state"><ui-button class="spec-focus" variant="primary">Continue</ui-button><span class="state-tag">focus / specimen</span></div>
-            <div class="state"><ui-button disabled>Continue</ui-button><span class="state-tag">disabled</span></div>
-            <div class="state"><ui-button loading>Saving</ui-button><span class="state-tag">loading</span></div>
+            <div class="state"><sil-button variant="primary">Continue</sil-button><span class="state-tag">rest</span></div>
+            <div class="state"><sil-button class="spec-hover" variant="primary">Continue</sil-button><span class="state-tag">hover / specimen</span></div>
+            <div class="state"><sil-button class="spec-pressed" variant="primary">Continue</sil-button><span class="state-tag">pressed / specimen</span></div>
+            <div class="state"><sil-button class="spec-focus" variant="primary">Continue</sil-button><span class="state-tag">focus / specimen</span></div>
+            <div class="state"><sil-button disabled>Continue</sil-button><span class="state-tag">disabled</span></div>
+            <div class="state"><sil-button loading>Saving</sil-button><span class="state-tag">loading</span></div>
           </div>
           <div class="sizing">
-            <ui-button size="sm">Small</ui-button>
-            <ui-button size="md">Medium</ui-button>
-            <ui-button size="lg">Large</ui-button>
+            <sil-button size="sm">Small</sil-button>
+            <sil-button size="md">Medium</sil-button>
+            <sil-button size="lg">Large</sil-button>
           </div>
           <p class="sizes-note">36 / 44 / 52 px · one size contract for buttons and fields</p>
         </section>

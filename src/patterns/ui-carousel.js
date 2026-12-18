@@ -1,7 +1,7 @@
 /**
  * @file ui-carousel.js
  * @description Standalone, repo-ready ES module for the Optical Depth Carousel
- * (<ui-carousel> and <ui-carousel-slide>) with background peeking cards,
+ * (<sil-carousel> and <sil-carousel-slide>) with background peeking cards,
  * sm/md/lg size tiers, and a Three.js-tracked Liquid-Crystal Glass Scrub Lens.
  *
  * Dependencies: three, gsap (`npm i three gsap`)
@@ -30,6 +30,7 @@ import {
   getSpatialGlassEngine,
   vec2
 } from '../utils/spatial-glass.js';
+import { renderIconSvg } from '../utils/icons.js';
 
 // ============================================================================
 // 1. COMPONENT-LEVEL OPTICAL DEPTH & PRISM SWEEP SHADER + EFFECTS
@@ -125,7 +126,7 @@ const carouselGlass = {
       fragmentShader: CAROUSEL_FRAGMENT_SHADER,
       defaultRadius: kind === 1 ? 999 : 18,
       minSize: 6,
-      accentProps: ['--cr-primary', '--ui-primary'],
+      accentProps: ['--cr-primary', '--sil-primary'],
       uniforms: () => ({
         uResolution: { value: vec2(640, 360) },
         uKind: { value: kind },
@@ -196,7 +197,7 @@ const carouselGlass = {
 };
 
 // ============================================================================
-// 2. <ui-carousel-slide> CHILD ELEMENT
+// 2. <sil-carousel-slide> CHILD ELEMENT
 // ============================================================================
 
 const SLIDE_CSS = /* css */ `
@@ -211,11 +212,11 @@ const SLIDE_CSS = /* css */ `
 const slideSheet = createSheet(SLIDE_CSS);
 
 /**
- * @tag ui-carousel-slide
- * @summary Declarative slide item slotted inside <ui-carousel>.
+ * @tag sil-carousel-slide
+ * @summary Declarative slide item slotted inside <sil-carousel>.
  * @slot - Content rendered inside the optical glass slide card.
  */
-export class UiCarouselSlide extends HTMLElementBase {
+export class SilCarouselSlide extends HTMLElementBase {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
@@ -234,7 +235,7 @@ export class UiCarouselSlide extends HTMLElementBase {
 }
 
 // ============================================================================
-// 3. <ui-carousel> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
+// 3. <sil-carousel> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
 // ============================================================================
 
 const CAROUSEL_CSS = /* css */ `
@@ -246,33 +247,33 @@ const CAROUSEL_CSS = /* css */ `
     box-sizing: border-box;
     container-type: inline-size;
 
-    --cr-radius: var(--ui-carousel-radius, var(--radius-card));
-    --cr-height: var(--ui-carousel-height, 190px);
+    --cr-radius: var(--sil-carousel-radius, var(--sil-radius-card));
+    --cr-height: var(--sil-carousel-height, 190px);
 
-    --cr-primary: var(--accent);
-    --cr-primary-soft: var(--accent-soft);
-    --cr-primary-ring: var(--accent);
+    --cr-primary: var(--sil-accent);
+    --cr-primary-soft: var(--sil-accent-soft);
+    --cr-primary-ring: var(--sil-accent);
 
-    --g-text: var(--text);
-    --g-muted: var(--muted);
-    --g-border: var(--line);
-    --g-card-bg: var(--surface);
-    --g-nav-bg: var(--surface);
+    --g-text: var(--sil-text);
+    --g-muted: var(--sil-muted);
+    --g-border: var(--sil-line);
+    --g-card-bg: var(--sil-surface);
+    --g-nav-bg: var(--sil-surface);
   }
 
   /* Size Tiers: sm | md (default) | lg */
   :host([size="sm"]) {
-    --cr-radius: var(--radius-card);
+    --cr-radius: var(--sil-radius-card);
     --cr-height: 170px;
   }
 
   :host([size="md"]) {
-    --cr-radius: var(--radius-card);
+    --cr-radius: var(--sil-radius-card);
     --cr-height: 190px;
   }
 
   :host([size="lg"]) {
-    --cr-radius: var(--radius-card);
+    --cr-radius: var(--sil-radius-card);
     --cr-height: 240px;
   }
 
@@ -292,8 +293,10 @@ const CAROUSEL_CSS = /* css */ `
   }
 
   .carousel-root:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--sil-focus);
+    box-shadow: var(--sil-focus-shadow);
   }
 
   /* Flat Single-Slide Viewport matching Silica Carousel */
@@ -353,13 +356,13 @@ const CAROUSEL_CSS = /* css */ `
   /* Prev / Next Buttons matching Silica .btn.sm */
   .edge-nav {
     position: relative;
-    min-height: var(--control-height-sm);
+    min-height: var(--sil-control-height-sm, var(--sil-raw-height-sm));
     min-width: 38px;
     padding: 0 12px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--text);
+    border-radius: var(--sil-radius-sm);
+    border: 1px solid var(--sil-line);
+    background: var(--sil-surface);
+    color: var(--sil-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -374,13 +377,13 @@ const CAROUSEL_CSS = /* css */ `
     position: absolute;
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
+    min-width: var(--sil-touch-target-min);
+    min-height: var(--sil-touch-target-min);
   }
 
   .edge-nav:hover:not(:disabled) {
-    background: var(--accent-soft);
-    border-color: var(--muted);
+    background: var(--sil-accent-soft);
+    border-color: var(--sil-muted);
   }
 
   .edge-nav:active:not(:disabled) {
@@ -388,7 +391,7 @@ const CAROUSEL_CSS = /* css */ `
   }
 
   .edge-nav:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--sil-focus);
     outline-offset: 3px;
   }
 
@@ -446,12 +449,12 @@ const CAROUSEL_CSS = /* css */ `
     position: absolute;
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
+    min-width: var(--sil-touch-target-min);
+    min-height: var(--sil-touch-target-min);
   }
 
   .scrub-stop:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--sil-focus);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -460,17 +463,17 @@ const CAROUSEL_CSS = /* css */ `
     width: 10px;
     height: 3px;
     border-radius: 2px;
-    background: var(--line);
+    background: var(--sil-line);
     transition: width 180ms ease, background-color 180ms ease;
   }
 
   .scrub-stop:hover .scrub-dot {
-    background: var(--muted);
+    background: var(--sil-muted);
   }
 
   .scrub-stop[aria-selected="true"] .scrub-dot {
     width: 20px;
-    background: var(--accent);
+    background: var(--sil-accent);
   }
 
   .source-slot {
@@ -493,23 +496,23 @@ const CAROUSEL_CSS = /* css */ `
 const carouselSheet = createSheet(CAROUSEL_CSS);
 
 // ============================================================================
-// 4. <ui-carousel> CUSTOM ELEMENT
+// 4. <sil-carousel> CUSTOM ELEMENT
 // ============================================================================
 
 /**
- * @tag ui-carousel
+ * @tag sil-carousel
  * @summary Optical Depth Carousel with background peeking inactive cards,
  * sm/md/lg size tiers, pointer/touch drag kinematics, and a Three.js-tracked
  * Liquid-Crystal Glass Scrub Lens powered by SpatialGlassEngine.
  *
- * @slot - Accepts <ui-carousel-slide> child elements.
+ * @slot - Accepts <sil-carousel-slide> child elements.
  *
  * @attr {number} index - Zero-based active slide index (default: 0).
  * @attr {'sm'|'md'|'lg'} size - Carousel scale tier (default: 'md').
  * @attr {boolean} loop - Enables infinite circular wrapping & symmetrical peeking.
  * @attr {boolean} autoplay - Automatically advances slides with an inline scrub progress filament.
  * @attr {number} interval - Autoplay interval in milliseconds (default: 4500).
- * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--ui-motion-speed` or 0.8).
+ * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--sil-motion-speed` or 0.8).
  * @attr {string} label - Accessible aria-label for the carousel region.
  *
  * @prop {number} index - Gets or sets the active zero-based slide index.
@@ -520,7 +523,7 @@ const carouselSheet = createSheet(CAROUSEL_CSS);
  * @prop {string} speed - Gets or sets speed attribute override.
  * @prop {string} label - Gets or sets accessible region label.
  *
- * @fires {CustomEvent<{index: number, previousIndex: number, total: number}>} ui-carousel-change - Fired when the active slide changes.
+ * @fires {CustomEvent<{index: number, previousIndex: number, total: number}>} sil-carousel-change - Fired when the active slide changes.
  *
  * @csspart root - Outer carousel region container.
  * @csspart stage - 3D perspective stage holding active and peeking background slides.
@@ -530,13 +533,13 @@ const carouselSheet = createSheet(CAROUSEL_CSS);
  * @csspart scrubber - Recessed optical glass scrub rail.
  * @csspart scrub-lens - Gliding Three.js-tracked liquid-crystal glass lens.
  *
- * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
- * @cssprop [--ui-carousel-height=360px] - Override stage height.
- * @cssprop [--ui-carousel-card-width=min(74%, 720px)] - Override active card width.
- * @cssprop [--ui-carousel-radius=18px] - Override card corner radius.
- * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
+ * @cssprop [--sil-carousel-height=360px] - Override stage height.
+ * @cssprop [--sil-carousel-card-width=min(74%, 720px)] - Override active card width.
+ * @cssprop [--sil-carousel-radius=18px] - Override card corner radius.
+ * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  */
-export class UiCarousel extends HTMLElementBase {
+export class SilCarousel extends HTMLElementBase {
   static get observedAttributes() {
     return ['index', 'size', 'loop', 'autoplay', 'interval', 'speed', 'label'];
   }
@@ -640,9 +643,7 @@ export class UiCarousel extends HTMLElementBase {
 
       <div class="scrub-wrap">
         <button type="button" class="edge-nav prev" part="prev" aria-label="Previous slide">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M13 8H3M7 4L3 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          ${renderIconSvg('arrow-left', { size: '16' })}
         </button>
 
         <div class="scrub-progress"></div>
@@ -653,9 +654,7 @@ export class UiCarousel extends HTMLElementBase {
         </div>
 
         <button type="button" class="edge-nav next" part="next" aria-label="Next slide">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          ${renderIconSvg('arrow-right', { size: '16' })}
         </button>
       </div>
 
@@ -757,7 +756,7 @@ export class UiCarousel extends HTMLElementBase {
   }
 
   _rebuildSlides() {
-    this._slides = Array.from(this.querySelectorAll(':scope > ui-carousel-slide'));
+    this._slides = Array.from(this.querySelectorAll(':scope > sil-carousel-slide'));
     this._slidesMount.innerHTML = '';
     this._scrubRail.querySelectorAll('.scrub-stop').forEach((n) => n.remove());
     this._cards = [];
@@ -1162,7 +1161,7 @@ export class UiCarousel extends HTMLElementBase {
 
     if (emit) {
       this.dispatchEvent(
-        new CustomEvent('ui-carousel-change', {
+        new CustomEvent('sil-carousel-change', {
           bubbles: true,
           composed: true,
           detail: { index: nextIdx, previousIndex: prevIdx, total }
@@ -1188,11 +1187,11 @@ export class UiCarousel extends HTMLElementBase {
 
 export function defineCarousel() {
   if (isBrowser && 'customElements' in window) {
-    if (!customElements.get('ui-carousel-slide')) {
-      customElements.define('ui-carousel-slide', UiCarouselSlide);
+    if (!customElements.get('sil-carousel-slide')) {
+      customElements.define('sil-carousel-slide', SilCarouselSlide);
     }
-    if (!customElements.get('ui-carousel')) {
-      customElements.define('ui-carousel', UiCarousel);
+    if (!customElements.get('sil-carousel')) {
+      customElements.define('sil-carousel', SilCarousel);
     }
   }
 }

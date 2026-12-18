@@ -1,6 +1,7 @@
+import { defineAttributeProperties } from '../utils/attribute-properties.js';
 /**
  * ============================================================================
- * <ui-tabs> & <ui-tab-panel> — Optical Liquid-Crystal Lens Web Component
+ * <sil-tabs> & <sil-tab-panel> — Optical Liquid-Crystal Lens Web Component
  * ============================================================================
  * Dependencies: three, gsap (install via `npm i three gsap`)
  * Font: 'Liter' (load via Google Fonts or self-host in your app)
@@ -8,23 +9,23 @@
  * Usage (HTML / React / Vue / Angular):
  *   import './ui-tabs.js';
  *
- *   <ui-tabs value="overview" size="md" orientation="horizontal" speed="0.8">
- *     <ui-tab-panel value="overview" label="Overview">
+ *   <sil-tabs value="overview" size="md" orientation="horizontal" speed="0.8">
+ *     <sil-tab-panel value="overview" label="Overview">
  *       <p>Overview panel content</p>
- *     </ui-tab-panel>
- *     <ui-tab-panel value="reasoning" label="Reasoning">
+ *     </sil-tab-panel>
+ *     <sil-tab-panel value="reasoning" label="Reasoning">
  *       <p>Reasoning panel content</p>
- *     </ui-tab-panel>
- *     <ui-tab-panel value="archive" label="Archived" disabled></ui-tab-panel>
- *   </ui-tabs>
+ *     </sil-tab-panel>
+ *     <sil-tab-panel value="archive" label="Archived" disabled></sil-tab-panel>
+ *   </sil-tabs>
  *
  * Standalone Segmented Control (omit panel content):
- *   <ui-tabs size="sm" value="day">
- *     <ui-tab-panel value="day" label="24H"></ui-tab-panel>
- *     <ui-tab-panel value="week" label="7D"></ui-tab-panel>
- *   </ui-tabs>
+ *   <sil-tabs size="sm" value="day">
+ *     <sil-tab-panel value="day" label="24H"></sil-tab-panel>
+ *     <sil-tab-panel value="week" label="7D"></sil-tab-panel>
+ *   </sil-tabs>
  *
- * Attributes on <ui-tabs>:
+ * Attributes on <sil-tabs>:
  *   - value: active tab value
  *   - size: "sm" | "md" (default) | "lg"
  *   - orientation: "horizontal" (default) | "vertical"
@@ -35,8 +36,8 @@
  *
  * Theme & Token Sync:
  *   - Tracks `<html data-theme="dark">` / `<html data-theme="light">` automatically.
- *   - Inherits `--ui-primary`, `--ui-primary-soft`, `--ui-primary-ring`, and
- *     `--ui-motion-speed` from CSS (defaults to Iris Blue & 0.8x speed).
+ *   - Inherits `--sil-primary`, `--sil-primary-soft`, `--sil-primary-ring`, and
+ *     `--sil-motion-speed` from CSS (defaults to Iris Blue & 0.8x speed).
  * ============================================================================
  */
 
@@ -212,24 +213,24 @@ const tabsGlass = {
 };
 
 /**
- * Returns the shared SpatialGlassEngine instance used by <ui-tabs>.
+ * Returns the shared SpatialGlassEngine instance used by <sil-tabs>.
  */
 export function getTabsGlassEngine() {
   return getSpatialGlassEngine('surface');
 }
 
 // ============================================================================
-// 2. <ui-tab-panel> Light-DOM Panel Container
+// 2. <sil-tab-panel> Light-DOM Panel Container
 // ============================================================================
 
-export class UiTabPanel extends HTMLElementBase {
+export class SilTabPanel extends HTMLElementBase {
   connectedCallback() {
     this.setAttribute('role', 'tabpanel');
   }
 }
 
 // ============================================================================
-// 3. <ui-tabs> Custom Element (Optical Liquid-Crystal Lens + GSAP Motion)
+// 3. <sil-tabs> Custom Element (Optical Liquid-Crystal Lens + GSAP Motion)
 // ============================================================================
 
 const TABS_TEMPLATE_HTML = `
@@ -239,17 +240,17 @@ const TABS_TEMPLATE_HTML = `
     :host {
       display: block;
       width: 100%;
-      --tabs-font: var(--font-family-sans);
+      --tabs-font: var(--sil-font-family-sans);
 
       --g-rail-bg: transparent;
-      --g-rail-border: var(--line);
+      --g-rail-border: var(--sil-line);
       --g-rail-shadow: none;
 
-      --g-lens-bg: var(--accent-soft);
+      --g-lens-bg: var(--sil-accent-soft);
       --g-lens-border: transparent;
       --g-lens-shadow: none;
 
-      --tab-active-color: var(--accent);
+      --tab-active-color: var(--sil-accent);
     }
 
     .tabs-root {
@@ -262,7 +263,7 @@ const TABS_TEMPLATE_HTML = `
     :host([orientation="vertical"]) .tabs-root {
       flex-direction: row;
       align-items: flex-start;
-      gap: var(--space-md);
+      gap: var(--sil-space-md);
     }
 
     .rail-wrap {
@@ -296,7 +297,7 @@ const TABS_TEMPLATE_HTML = `
       border-bottom: 1px solid var(--g-rail-border);
       box-shadow: none;
       box-sizing: border-box;
-      min-height: var(--_ui-height);
+      min-height: var(--_sil-height);
     }
 
     :host([orientation="vertical"]) .tablist {
@@ -314,7 +315,7 @@ const TABS_TEMPLATE_HTML = `
       position: absolute;
       top: 0;
       inset-inline-start: 0;
-      border-radius: var(--_ui-radius);
+      border-radius: var(--_sil-radius);
       background: var(--g-lens-bg);
       border: 0;
       box-shadow: none;
@@ -334,7 +335,7 @@ const TABS_TEMPLATE_HTML = `
       bottom: -6px;
       height: 2px;
       border-radius: 0;
-      background: var(--accent);
+      background: var(--sil-accent);
       opacity: 1;
       pointer-events: none;
     }
@@ -346,7 +347,7 @@ const TABS_TEMPLATE_HTML = `
       bottom: 22%;
       width: 2px;
       height: auto;
-      background: var(--accent);
+      background: var(--sil-accent);
     }
 
     .tab-btn {
@@ -358,11 +359,11 @@ const TABS_TEMPLATE_HTML = `
       gap: 0.45rem;
       padding: 0 14px;
       border: none;
-      border-radius: var(--_ui-radius);
+      border-radius: var(--_sil-radius);
       background: transparent;
-      color: var(--muted);
+      color: var(--sil-muted);
       font-family: var(--tabs-font);
-      font-size: var(--_ui-font-size);
+      font-size: var(--_sil-font-size);
       font-weight: 550;
       letter-spacing: -0.15px;
       line-height: 1;
@@ -375,7 +376,7 @@ const TABS_TEMPLATE_HTML = `
       transition: color 160ms ease, opacity 160ms ease;
 
       box-sizing: border-box;
-      min-height: var(--_ui-height);
+      min-height: var(--_sil-height);
     }
 
     :host([orientation="vertical"]) .tab-btn {
@@ -384,7 +385,7 @@ const TABS_TEMPLATE_HTML = `
     }
 
     .tab-btn:hover:not(:disabled) {
-      color: var(--text);
+      color: var(--sil-text);
     }
 
     .tab-btn:active:not(:disabled) {
@@ -396,17 +397,18 @@ const TABS_TEMPLATE_HTML = `
       position: absolute;
       inset: 50% auto auto 50%;
       transform: translate(-50%, -50%);
-      min-width: max(100%, var(--touch-target-min));
-      min-height: max(100%, var(--touch-target-min));
+      min-width: max(100%, var(--sil-touch-target-min));
+      min-height: max(100%, var(--sil-touch-target-min));
     }
 
     .tab-btn[aria-selected="true"] {
-      color: var(--accent);
+      color: var(--sil-accent);
     }
 
     .tab-btn:focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      box-shadow: var(--sil-focus-shadow);
     }
 
     .tab-btn:disabled {
@@ -422,12 +424,12 @@ const TABS_TEMPLATE_HTML = `
 
     :host([size="sm"]) .lens,
     :host([size="sm"]) .tab-btn {
-      border-radius: var(--_ui-radius);
+      border-radius: var(--_sil-radius);
     }
 
     :host([size="sm"]) .tab-btn {
-      padding: 0 var(--space-3);
-      font-size: var(--_ui-font-size);
+      padding: 0 var(--sil-space-3);
+      font-size: var(--_sil-font-size);
     }
 
     :host([size="lg"]) .tablist {
@@ -437,12 +439,12 @@ const TABS_TEMPLATE_HTML = `
 
     :host([size="lg"]) .lens,
     :host([size="lg"]) .tab-btn {
-      border-radius: var(--_ui-radius);
+      border-radius: var(--_sil-radius);
     }
 
     :host([size="lg"]) .tab-btn {
-      padding: 0 var(--space-md);
-      font-size: var(--_ui-font-size);
+      padding: 0 var(--sil-space-md);
+      font-size: var(--_sil-font-size);
     }
 
     .panels-wrap {
@@ -471,7 +473,7 @@ const TABS_TEMPLATE_HTML = `
 
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .lens {
-        background: var(--accent-soft);
+        background: var(--sil-accent-soft);
       }
     }
   </style>
@@ -499,7 +501,7 @@ function getTabsTemplate() {
   return _tabsTemplate;
 }
 
-export class UiTabs extends HTMLElementBase {
+export class SilTabs extends HTMLElementBase {
   static get observedAttributes() {
     return ['value', 'size', 'orientation', 'speed'];
   }
@@ -607,8 +609,8 @@ export class UiTabs extends HTMLElementBase {
       if (!Number.isNaN(parsed) && parsed > 0) return parsed;
     }
     const cssVal = parseFloat(
-      getComputedStyle(this).getPropertyValue('--ui-motion-speed') ||
-      getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed')
+      getComputedStyle(this).getPropertyValue('--sil-motion-speed') ||
+      getComputedStyle(document.documentElement).getPropertyValue('--sil-motion-speed')
     );
     return !Number.isNaN(cssVal) && cssVal > 0 ? cssVal : 0.8;
   }
@@ -642,7 +644,7 @@ export class UiTabs extends HTMLElementBase {
   }
 
   _syncItems() {
-    const panels = Array.from(this.querySelectorAll(':scope > ui-tab-panel'));
+    const panels = Array.from(this.querySelectorAll(':scope > sil-tab-panel'));
     this._items = panels.map((panel, i) => ({
       panel,
       value: panel.getAttribute('value') || `tab-${i}`,
@@ -824,7 +826,7 @@ export class UiTabs extends HTMLElementBase {
         index
       };
       this.dispatchEvent(
-        new CustomEvent('ui-tabs-change', {
+        new CustomEvent('sil-tabs-change', {
           bubbles: true,
           composed: true,
           detail
@@ -999,11 +1001,26 @@ export class UiTabs extends HTMLElementBase {
 // Safe registration (prevents duplicate-define errors during HMR or micro-frontends)
 export function defineTabs() {
   if (typeof customElements !== 'undefined') {
-    if (!customElements.get('ui-tab-panel')) {
-      customElements.define('ui-tab-panel', UiTabPanel);
+    if (!customElements.get('sil-tab-panel')) {
+      customElements.define('sil-tab-panel', SilTabPanel);
     }
-    if (!customElements.get('ui-tabs')) {
-      customElements.define('ui-tabs', UiTabs);
+    if (!customElements.get('sil-tabs')) {
+      customElements.define('sil-tabs', SilTabs);
     }
   }
 }
+
+defineAttributeProperties(SilTabs, {
+  "size": {
+    "attribute": "size",
+    "type": "string"
+  },
+  "orientation": {
+    "attribute": "orientation",
+    "type": "string"
+  },
+  "speed": {
+    "attribute": "speed",
+    "type": "string"
+  }
+});

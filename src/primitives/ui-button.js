@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * <ui-button> — Clean Refractive Optical Glass Web Component
+ * <sil-button> — Clean Refractive Optical Glass Web Component
  * ============================================================================
  * Dependencies: three, gsap (install via `npm i three gsap`)
  * Font: 'Liter' (load via Google Fonts or self-host in your app)
@@ -8,11 +8,11 @@
  * Usage (HTML / React / Vue / Angular):
  *   import './ui-button.js';
  *
- *   <ui-button size="sm">Compact Action</ui-button>
- *   <ui-button size="md">Deploy Snapshot</ui-button>
- *   <ui-button size="lg" variant="accent">Confirm Release</ui-button>
- *   <ui-button loading>Processing</ui-button>
- *   <ui-button disabled>Unavailable</ui-button>
+ *   <sil-button size="sm">Compact Action</sil-button>
+ *   <sil-button size="md">Deploy Snapshot</sil-button>
+ *   <sil-button size="lg" variant="accent">Confirm Release</sil-button>
+ *   <sil-button loading>Processing</sil-button>
+ *   <sil-button disabled>Unavailable</sil-button>
  *
  * Theme Sync:
  *   Automatically tracks `<html data-theme="dark">` or `<html data-theme="light">`.
@@ -292,14 +292,14 @@ const buttonGlass = {
 };
 
 /**
- * Returns the shared SpatialGlassEngine instance used by <ui-button>.
+ * Returns the shared SpatialGlassEngine instance used by <sil-button>.
  */
 export function getGlassEngine() {
   return getSpatialGlassEngine('surface');
 }
 
 // ============================================================================
-// 2. <ui-button> Custom Element
+// 2. <sil-button> Custom Element
 // ============================================================================
 
 const BUTTON_TEMPLATE_HTML = `
@@ -308,11 +308,11 @@ const BUTTON_TEMPLATE_HTML = `
     ${controlSizes}
     :host {
       display: inline-block;
-      --btn-font: var(--font-family-sans);
+      --btn-font: var(--sil-font-family-sans);
 
-      --g-accent-text: var(--on-accent);
-      --g-accent-bg: var(--accent);
-      --g-accent-border: var(--accent);
+      --g-accent-text: var(--sil-on-accent);
+      --g-accent-bg: var(--sil-accent);
+      --g-accent-border: var(--sil-accent);
     }
 
     button {
@@ -320,17 +320,17 @@ const BUTTON_TEMPLATE_HTML = `
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
       font-family: var(--btn-font);
       font-weight: 550;
       letter-spacing: -0.15px;
       line-height: 1;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--_ui-radius);
-      padding: 0 var(--_ui-pad-x);
-      font-size: var(--_ui-font-size);
+      color: var(--sil-text);
+      background: var(--sil-surface);
+      border: 1px solid var(--sil-line);
+      border-radius: var(--_sil-radius);
+      padding: 0 var(--_sil-pad-x);
+      font-size: var(--_sil-font-size);
       white-space: nowrap;
       cursor: pointer;
       user-select: none;
@@ -344,19 +344,19 @@ const BUTTON_TEMPLATE_HTML = `
         color 160ms ease,
         transform 160ms ease;
       box-sizing: border-box;
-      min-height: var(--_ui-height);
+      min-height: var(--_sil-height);
     }
 
     button:hover:not(:disabled) {
-      background: var(--accent-soft);
-      border-color: var(--muted);
+      background: var(--sil-accent-soft);
+      border-color: var(--sil-muted);
     }
 
     button:active:not(:disabled) {
       transform: translateY(1px);
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: var(--on-accent);
+      background: var(--sil-accent-hover);
+      border-color: var(--sil-accent-hover);
+      color: var(--sil-on-accent);
     }
 
     button::after {
@@ -364,42 +364,84 @@ const BUTTON_TEMPLATE_HTML = `
       position: absolute;
       inset: 50% auto auto 50%;
       transform: translate(-50%, -50%);
-      min-width: max(100%, var(--touch-target-min));
-      min-height: max(100%, var(--touch-target-min));
+      min-width: max(100%, var(--sil-touch-target-min));
+      min-height: max(100%, var(--sil-touch-target-min));
+    }
+
+    ::slotted(sil-icon),
+    ::slotted(svg) {
+      width: var(--_sil-icon-size);
+      height: var(--_sil-icon-size);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      pointer-events: none;
+    }
+
+    .label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sil-space-xs);
+      line-height: 1;
+    }
+
+    .label[hidden] {
+      display: none;
+    }
+
+    :host([icon]) button {
+      width: var(--_sil-height);
+      padding: 0;
+    }
+
+    :host([icon]) button::before {
+      display: none !important;
     }
 
     button:focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      border-color: var(--sil-focus);
+      box-shadow: var(--sil-focus-shadow);
+    }
+
+    :host([variant="primary"]) button:focus-visible,
+    :host([variant="accent"]) button:focus-visible {
+      border-color: var(--sil-focus);
+      box-shadow: inset 0 0 0 1.5px var(--sil-on-accent), var(--sil-focus-shadow);
     }
 
     /* Sizes */
     :host([size="sm"]) button {
-      padding: 0 var(--_ui-pad-x);
-      font-size: var(--_ui-font-size);
-      border-radius: var(--_ui-radius);
+      padding: 0 var(--_sil-pad-x);
+      font-size: var(--_sil-font-size);
+      border-radius: var(--_sil-radius);
     }
 
     :host([size="lg"]) button {
-      padding: 0 var(--_ui-pad-x);
-      font-size: var(--_ui-font-size);
-      border-radius: var(--_ui-radius);
+      padding: 0 var(--_sil-pad-x);
+      font-size: var(--_sil-font-size);
+      border-radius: var(--_sil-radius);
     }
 
     /* Standardized Variants: primary (alias accent) | secondary (alias default) | ghost | danger */
     :host([variant="primary"]) button,
     :host([variant="accent"]) button {
-      color: var(--on-accent);
-      border-color: var(--accent);
-      background: var(--accent);
-      gap: 10px;
+      color: var(--sil-on-accent);
+      border-color: var(--sil-accent);
+      background: var(--sil-accent);
+      gap: var(--sil-space-xs);
     }
 
-    :host([variant="primary"]) button::before,
-    :host([variant="accent"]) button::before {
+    :host([variant="primary"]:not([icon])) button::before,
+    :host([variant="accent"]:not([icon])) button::before {
       content: "";
       width: 5px;
       height: 13px;
+      margin-inline-end: 2px;
       display: block;
       flex-shrink: 0;
       border-top: 1px solid currentColor;
@@ -421,54 +463,54 @@ const BUTTON_TEMPLATE_HTML = `
 
     :host([variant="primary"]) button:hover:not(:disabled),
     :host([variant="accent"]) button:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: var(--on-accent);
+      background: var(--sil-accent-hover);
+      border-color: var(--sil-accent-hover);
+      color: var(--sil-on-accent);
     }
 
     :host([variant="ghost"]) button {
-      color: var(--accent);
+      color: var(--sil-accent);
       background: transparent;
       border-color: transparent;
       box-shadow: none;
     }
 
     :host([variant="ghost"]) button:hover:not(:disabled) {
-      background: var(--accent-soft);
+      background: var(--sil-accent-soft);
       border-color: transparent;
     }
 
     :host([variant="ghost"]) button:active:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: var(--on-accent);
+      background: var(--sil-accent-hover);
+      border-color: var(--sil-accent-hover);
+      color: var(--sil-on-accent);
     }
 
     :host([variant="danger"]) button {
-      color: var(--color-status-danger);
-      border-color: var(--color-status-danger-ring);
-      background: var(--color-status-danger-soft);
+      color: var(--sil-color-status-danger);
+      border-color: var(--sil-color-status-danger-ring);
+      background: var(--sil-color-status-danger-soft);
     }
 
     :host([variant="danger"]) button:hover:not(:disabled) {
-      border-color: var(--color-status-danger);
-      background: var(--color-status-danger-soft);
+      border-color: var(--sil-color-status-danger);
+      background: var(--sil-color-status-danger-soft);
     }
 
     /* Disabled & Loading */
     button:disabled {
       cursor: not-allowed;
-      background: var(--canvas);
-      border-color: var(--line);
-      color: var(--muted);
+      background: var(--sil-canvas);
+      border-color: var(--sil-line);
+      color: var(--sil-muted);
       opacity: 1;
     }
 
     :host([variant="primary"][loading]) button,
     :host([variant="accent"][loading]) button {
-      background: var(--canvas);
-      border-color: var(--line);
-      color: var(--muted);
+      background: var(--sil-canvas);
+      border-color: var(--sil-line);
+      color: var(--sil-muted);
     }
 
     :host([loading]) button {
@@ -512,7 +554,9 @@ const BUTTON_TEMPLATE_HTML = `
 
   <button type="button" part="button">
     <span class="spinner" aria-hidden="true"></span>
+    <slot name="icon"></slot>
     <span class="label"><slot></slot></span>
+    <slot name="suffix"></slot>
   </button>
 `;
 
@@ -525,7 +569,7 @@ function getButtonTemplate() {
   return _buttonTemplate;
 }
 
-export class UiButton extends HTMLElementBase {
+export class SilButton extends HTMLElementBase {
   static get observedAttributes() {
     return ['size', 'variant', 'loading', 'disabled', 'type', 'aria-label'];
   }
@@ -535,6 +579,9 @@ export class UiButton extends HTMLElementBase {
     this.attachShadow({ mode: 'open', delegatesFocus: true });
     this.shadowRoot.appendChild(getButtonTemplate().content.cloneNode(true));
     this._btn = this.shadowRoot.querySelector('button');
+    this._labelWrap = this.shadowRoot.querySelector('.label');
+    this._defaultSlot = this.shadowRoot.querySelector('slot:not([name])');
+    this._onSlotChange = () => this._syncSlotPresence();
     this._entry = null;
     this._engine = null;
     this._bound = false;
@@ -565,10 +612,13 @@ export class UiButton extends HTMLElementBase {
       this._bindEvents();
       this._bound = true;
     }
+    this._defaultSlot?.addEventListener('slotchange', this._onSlotChange);
+    this._syncSlotPresence();
     this._syncState();
   }
 
   disconnectedCallback() {
+    this._defaultSlot?.removeEventListener('slotchange', this._onSlotChange);
     gsap.killTweensOf(this._btn);
     if (this._entry) {
       buttonGlass.unregister(this._entry);
@@ -596,6 +646,14 @@ export class UiButton extends HTMLElementBase {
     const ariaLabel = this.getAttribute('aria-label');
     if (ariaLabel) this._btn.setAttribute('aria-label', ariaLabel);
     else this._btn.removeAttribute('aria-label');
+  }
+
+  _syncSlotPresence() {
+    if (!this._labelWrap || !this._defaultSlot) return;
+    const hasLabel = this._defaultSlot.assignedNodes({ flatten: true }).some(
+      (n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim().length > 0)
+    );
+    this._labelWrap.hidden = !hasLabel;
   }
 
   _bindEvents() {
@@ -638,7 +696,7 @@ export class UiButton extends HTMLElementBase {
     btn.addEventListener('click', () => {
       if (btn.disabled) return;
       this.dispatchEvent(
-        new CustomEvent('ui-click', {
+        new CustomEvent('sil-click', {
           bubbles: true,
           composed: true,
           detail: {
@@ -669,7 +727,7 @@ export class UiButton extends HTMLElementBase {
 
 // Safe registration (prevents duplicate-define errors during HMR or micro-frontends)
 export function defineButton() {
-  if (typeof customElements !== 'undefined' && !customElements.get('ui-button')) {
-    customElements.define('ui-button', UiButton);
+  if (typeof customElements !== 'undefined' && !customElements.get('sil-button')) {
+    customElements.define('sil-button', SilButton);
   }
 }

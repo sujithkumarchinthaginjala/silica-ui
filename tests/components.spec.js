@@ -2,11 +2,11 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/tests/fixtures/smoke.html');
-  await page.evaluate(() => Promise.all(['ui-button', 'ui-dropdown', 'ui-input', 'ui-tabs'].map(name => customElements.whenDefined(name))));
+  await page.evaluate(() => Promise.all(['sil-button', 'sil-select', 'sil-input', 'sil-tabs'].map(name => customElements.whenDefined(name))));
 });
 
 test('button responds to clicks and disabled state', async ({ page }) => {
-  const host = page.locator('ui-button');
+  const host = page.locator('sil-button');
   const button = host.getByRole('button');
   await expect(button).toBeEnabled();
   await host.evaluate(el => { el.clickCount = 0; el.addEventListener('click', () => el.clickCount++); });
@@ -20,7 +20,7 @@ test('button responds to clicks and disabled state', async ({ page }) => {
 });
 
 test('dropdown selection updates value and emits change', async ({ page }) => {
-  const dropdown = page.locator('ui-dropdown');
+  const dropdown = page.locator('sil-select');
   await dropdown.evaluate(el => { el.lastChange = null; el.addEventListener('change', e => { el.lastChange = e.detail; }); });
   await dropdown.getByRole('button').first().click();
   await dropdown.getByRole('option', { name: 'Second option' }).click();
@@ -29,7 +29,7 @@ test('dropdown selection updates value and emits change', async ({ page }) => {
 });
 
 test('tabs navigate with arrow keys', async ({ page }) => {
-  const tabs = page.locator('ui-tabs');
+  const tabs = page.locator('sil-tabs');
   const first = tabs.getByRole('tab', { name: 'Overview' });
   const second = tabs.getByRole('tab', { name: 'Details' });
   await first.focus();
@@ -41,7 +41,7 @@ test('tabs navigate with arrow keys', async ({ page }) => {
 
 test('dropdown keyboard navigation skips disabled options and Escape closes empty menus', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const dropdown = page.locator('ui-dropdown');
+  const dropdown = page.locator('sil-select');
   await dropdown.evaluate(el => {
     const option = document.createElement('option');
     option.value = 'disabled'; option.textContent = 'Unavailable'; option.disabled = true;
@@ -62,7 +62,7 @@ test('dropdown keyboard navigation skips disabled options and Escape closes empt
 });
 
 test('input accepts text and validates a required value', async ({ page }) => {
-  const host = page.locator('ui-input');
+  const host = page.locator('sil-input');
   await host.evaluate(el => el.setAttribute('required', ''));
   expect(await host.evaluate(el => el.validate())).toBe(false);
   await host.locator('input').fill('person@example.com');
@@ -71,7 +71,7 @@ test('input accepts text and validates a required value', async ({ page }) => {
 });
 
 test('input exposes its label, requirement and validation feedback', async ({ page }) => {
-  const host = page.locator('ui-input');
+  const host = page.locator('sil-input');
   await host.evaluate(el => { el.setAttribute('required', ''); el.setAttribute('helper', 'Use your work address'); });
   const input = host.getByRole('textbox', { name: 'Email' });
   await expect(input).toHaveAttribute('aria-required', 'true');
@@ -86,11 +86,11 @@ test('input exposes its label, requirement and validation feedback', async ({ pa
 });
 
 test('tabs name panels and do not activate disabled panels', async ({ page }) => {
-  const tabs = page.locator('ui-tabs');
-  const panels = tabs.locator('ui-tab-panel');
+  const tabs = page.locator('sil-tabs');
+  const panels = tabs.locator('sil-tab-panel');
   await expect(panels.first()).toHaveAttribute('aria-label', 'Overview');
   await tabs.evaluate(el => {
-    const panel = document.createElement('ui-tab-panel');
+    const panel = document.createElement('sil-tab-panel');
     panel.setAttribute('value', 'disabled');
     panel.setAttribute('label', 'Disabled');
     panel.setAttribute('disabled', '');
@@ -99,13 +99,13 @@ test('tabs name panels and do not activate disabled panels', async ({ page }) =>
   await expect(tabs.getByRole('tab', { name: 'Disabled' })).toBeDisabled();
   await tabs.evaluate(el => { el.value = 'disabled'; });
   await expect(tabs.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
-  await expect(tabs.locator('ui-tab-panel[value="disabled"]')).toBeHidden();
+  await expect(tabs.locator('sil-tab-panel[value="disabled"]')).toBeHidden();
 });
 
 test('input participates in native form submission, validation and reset', async ({ page }) => {
   await page.evaluate(() => {
     const form = document.createElement('form');
-    form.innerHTML = '<fieldset><ui-input name="email" label="Work email" type="email" value="initial@example.com" required></ui-input></fieldset><button>Send</button>';
+    form.innerHTML = '<fieldset><sil-input name="email" label="Work email" type="email" value="initial@example.com" required></sil-input></fieldset><button>Send</button>';
     form.addEventListener('submit', event => {
       event.preventDefault();
       form.dataset.submitted = new FormData(form).get('email') ?? 'omitted';
@@ -113,7 +113,7 @@ test('input participates in native form submission, validation and reset', async
     document.body.append(form);
   });
   const form = page.locator('form');
-  const field = form.locator('ui-input');
+  const field = form.locator('sil-input');
   const input = field.getByRole('textbox', { name: 'Work email' });
   const submit = form.getByRole('button', { name: 'Send' });
   await input.fill('');
@@ -140,15 +140,15 @@ test('input participates in native form submission, validation and reset', async
 
 test('components use Graphite Dark tokens over matte rest surfaces and raised layers in dark mode', async ({ page }) => {
   const surfaces = [
-    page.locator('ui-button [part="button"]'),
-    page.locator('ui-dropdown [part="trigger"]'),
-    page.locator('ui-dropdown [part="menu"]'),
-    page.locator('ui-input [part="shell"]'),
-    page.locator('ui-input [part="popover"]'),
-    page.locator('ui-tabs [part="tablist"]'),
-    page.locator('ui-tabs [part="lens"]')
+    page.locator('sil-button [part="button"]'),
+    page.locator('sil-select [part="trigger"]'),
+    page.locator('sil-select [part="menu"]'),
+    page.locator('sil-input [part="shell"]'),
+    page.locator('sil-input [part="popover"]'),
+    page.locator('sil-tabs [part="tablist"]'),
+    page.locator('sil-tabs [part="lens"]')
   ];
-  await page.locator('ui-dropdown').evaluate(el => el.setAttribute('variant', 'accent'));
+  await page.locator('sil-select').evaluate(el => el.setAttribute('variant', 'accent'));
   const activeTab = page.getByRole('tab', { selected: true });
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await expect(surfaces[0]).toHaveCSS('color', 'rgb(36, 33, 67)');
@@ -180,7 +180,7 @@ test('Silica CSS engine stubs preserve non-breaking API without allocating WebGL
     return {
       apis: [getGlassEngine(), getDropdownGlassEngine(), getInputGlassEngine(), getTabsGlassEngine()]
         .map(engine => Boolean(engine) && typeof engine.animate === 'function' && engine.available === false),
-      webglOverlays: document.querySelectorAll('[data-ui-glass-overlay]').length
+      webglOverlays: document.querySelectorAll('[data-sil-glass-overlay]').length
     };
   })).toEqual({ apis: [true, true, true, true], webglOverlays: 0 });
   expect(consoleErrors).toEqual([]);
@@ -190,7 +190,7 @@ for (const [size, height, font, radius] of [['sm', 36, 11, 10], ['md', 44, 12, 1
   test(`controls share rendered ${size} sizing`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const measure = () => page.evaluate(size => {
-      return [['ui-button', 'button', 'button'], ['ui-dropdown', '.trigger', '.trigger'], ['ui-input', '.input-shell', '.native-control'], ['ui-tabs', '.tab-btn', '.tab-btn']].map(([tag, surface, text]) => {
+      return [['sil-button', 'button', 'button'], ['sil-select', '.trigger', '.trigger'], ['sil-input', '.input-shell', '.native-control'], ['sil-tabs', '.tab-btn', '.tab-btn']].map(([tag, surface, text]) => {
         const host = document.querySelector(tag);
         host.setAttribute('size', size);
         const el = host.shadowRoot.querySelector(surface);
@@ -203,8 +203,8 @@ for (const [size, height, font, radius] of [['sm', 36, 11, 10], ['md', 44, 12, 1
       expect(item.radius).toBe(radius);
       expect(item.box).toBe('border-box');
     }
-    await page.locator('ui-button').evaluate(el => el.setAttribute('loading', ''));
-    await page.evaluate(({ size, height }) => document.documentElement.style.setProperty(`--ui-control-height-${size}`, `${height + 10}px`), { size, height });
+    await page.locator('sil-button').evaluate(el => el.setAttribute('loading', ''));
+    await page.evaluate(({ size, height }) => document.documentElement.style.setProperty(`--sil-control-height-${size}`, `${height + 10}px`), { size, height });
     for (const item of await measure()) expect(item.height).toBeCloseTo(height + 10, 1);
   });
 }

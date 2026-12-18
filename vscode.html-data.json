@@ -1,0 +1,1794 @@
+{
+  "version": 1.1,
+  "tags": [
+    {
+      "name": "sil-activity-grid",
+      "attributes": [
+        {
+          "name": "title"
+        },
+        {
+          "name": "subtitle"
+        },
+        {
+          "name": "month"
+        },
+        {
+          "name": "values"
+        }
+      ]
+    },
+    {
+      "name": "sil-alert",
+      "attributes": [
+        {
+          "name": "variant"
+        },
+        {
+          "name": "title"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "dismissible"
+        }
+      ]
+    },
+    {
+      "name": "sil-avatar",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "initials"
+        },
+        {
+          "name": "src"
+        },
+        {
+          "name": "tone"
+        }
+      ]
+    },
+    {
+      "name": "sil-avatar-group",
+      "attributes": [
+        {
+          "name": "heading"
+        },
+        {
+          "name": "caption"
+        },
+        {
+          "name": "overflow"
+        },
+        {
+          "name": "expanded"
+        }
+      ]
+    },
+    {
+      "name": "sil-badge",
+      "attributes": [
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "dot"
+        }
+      ]
+    },
+    {
+      "name": "sil-bar-chart",
+      "attributes": [
+        {
+          "name": "title"
+        },
+        {
+          "name": "subtitle"
+        },
+        {
+          "name": "target"
+        },
+        {
+          "name": "target-label"
+        },
+        {
+          "name": "note"
+        },
+        {
+          "name": "items"
+        }
+      ]
+    },
+    {
+      "name": "sil-button",
+      "attributes": [
+        {
+          "name": "size"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "loading"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "aria-label"
+        }
+      ]
+    },
+    {
+      "name": "sil-card",
+      "attributes": [
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "tone"
+        },
+        {
+          "name": "orientation"
+        },
+        {
+          "name": "padding"
+        },
+        {
+          "name": "interactive"
+        },
+        {
+          "name": "selectable"
+        },
+        {
+          "name": "selected"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "loading"
+        },
+        {
+          "name": "tilt"
+        },
+        {
+          "name": "card-id"
+        },
+        {
+          "name": "speed"
+        }
+      ]
+    },
+    {
+      "name": "sil-checkbox",
+      "attributes": [
+        {
+          "name": "checked"
+        },
+        {
+          "name": "indeterminate"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "required"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "badge"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "speed"
+        },
+        {
+          "name": "class"
+        }
+      ]
+    },
+    {
+      "name": "sil-empty",
+      "attributes": [
+        {
+          "name": "heading"
+        },
+        {
+          "name": "description"
+        }
+      ]
+    },
+    {
+      "name": "sil-file-picker",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "accept"
+        },
+        {
+          "name": "multiple"
+        },
+        {
+          "name": "max-files"
+        },
+        {
+          "name": "max-size"
+        },
+        {
+          "name": "heading"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "button-label"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
+    },
+    {
+      "name": "sil-icon",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "stroke-width"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "tile"
+        }
+      ]
+    },
+    {
+      "name": "sil-input-group",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "prefix"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "action-label"
+        },
+        {
+          "name": "pattern"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "required"
+        },
+        {
+          "name": "required-indicator"
+        }
+      ]
+    },
+    {
+      "name": "sil-input",
+      "attributes": [
+        {
+          "name": "type"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "speed"
+        },
+        {
+          "name": "dial-code"
+        },
+        {
+          "name": "required"
+        },
+        {
+          "name": "required-indicator"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "readonly"
+        },
+        {
+          "name": "clearable"
+        },
+        {
+          "name": "rows"
+        },
+        {
+          "name": "minlength"
+        },
+        {
+          "name": "maxlength"
+        },
+        {
+          "name": "min"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "step"
+        },
+        {
+          "name": "pattern"
+        },
+        {
+          "name": "restrict"
+        },
+        {
+          "name": "allowed-domains"
+        },
+        {
+          "name": "blocked-domains"
+        },
+        {
+          "name": "require-upper"
+        },
+        {
+          "name": "require-lower"
+        },
+        {
+          "name": "require-number"
+        },
+        {
+          "name": "require-symbol"
+        },
+        {
+          "name": "show-strength"
+        },
+        {
+          "name": "show-count"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "error-required"
+        },
+        {
+          "name": "error-email"
+        },
+        {
+          "name": "error-domain"
+        },
+        {
+          "name": "error-blocked-domain"
+        },
+        {
+          "name": "error-password"
+        },
+        {
+          "name": "error-url"
+        },
+        {
+          "name": "error-tel"
+        },
+        {
+          "name": "error-number"
+        },
+        {
+          "name": "error-min"
+        },
+        {
+          "name": "error-max"
+        },
+        {
+          "name": "error-minlength"
+        },
+        {
+          "name": "error-maxlength"
+        },
+        {
+          "name": "error-pattern"
+        },
+        {
+          "name": "error-restrict"
+        }
+      ]
+    },
+    {
+      "name": "sil-loader",
+      "attributes": [
+        {
+          "name": "size"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "description"
+        }
+      ]
+    },
+    {
+      "name": "sil-number-field",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "min"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "step"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "readonly"
+        }
+      ]
+    },
+    {
+      "name": "sil-otp",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "length"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "required"
+        },
+        {
+          "name": "aria-label"
+        }
+      ]
+    },
+    {
+      "name": "sil-progress",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "show-value"
+        },
+        {
+          "name": "indeterminate"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "variant"
+        }
+      ]
+    },
+    {
+      "name": "sil-radio",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "badge"
+        },
+        {
+          "name": "checked"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "collapsible"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "class"
+        }
+      ]
+    },
+    {
+      "name": "sil-radio-group",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "hint"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "required"
+        },
+        {
+          "name": "required-indicator"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "orientation"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "speed"
+        },
+        {
+          "name": "class"
+        }
+      ]
+    },
+    {
+      "name": "sil-ring-chart",
+      "attributes": [
+        {
+          "name": "title"
+        },
+        {
+          "name": "subtitle"
+        },
+        {
+          "name": "total-label"
+        },
+        {
+          "name": "center-value"
+        },
+        {
+          "name": "center-unit"
+        },
+        {
+          "name": "center-caption"
+        },
+        {
+          "name": "segments"
+        }
+      ]
+    },
+    {
+      "name": "sil-skeleton",
+      "attributes": [
+        {
+          "name": "variant"
+        },
+        {
+          "name": "rows"
+        },
+        {
+          "name": "revealed"
+        }
+      ]
+    },
+    {
+      "name": "sil-slider",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "min"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "step"
+        },
+        {
+          "name": "unit"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "ticks"
+        },
+        {
+          "name": "show-output"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
+    },
+    {
+      "name": "sil-snackbar",
+      "attributes": [
+        {
+          "name": "position"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "message"
+        },
+        {
+          "name": "duration"
+        },
+        {
+          "name": "open"
+        },
+        {
+          "name": "inline"
+        }
+      ]
+    },
+    {
+      "name": "sil-tag-input",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "maxlength"
+        },
+        {
+          "name": "allow-duplicates"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
+    },
+    {
+      "name": "sil-textarea",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "rows"
+        },
+        {
+          "name": "maxlength"
+        },
+        {
+          "name": "show-count"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "readonly"
+        },
+        {
+          "name": "required"
+        },
+        {
+          "name": "required-indicator"
+        }
+      ]
+    },
+    {
+      "name": "sil-toast",
+      "attributes": [
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "title"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "duration"
+        },
+        {
+          "name": "dismissible"
+        }
+      ]
+    },
+    {
+      "name": "sil-toast-stack",
+      "attributes": [
+        {
+          "name": "position"
+        },
+        {
+          "name": "mode"
+        }
+      ]
+    },
+    {
+      "name": "sil-switch",
+      "attributes": [
+        {
+          "name": "checked"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "required"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "shape"
+        },
+        {
+          "name": "speed"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "aria-label"
+        },
+        {
+          "name": "label-position"
+        }
+      ]
+    },
+    {
+      "name": "sil-tooltip",
+      "attributes": [
+        {
+          "name": "text"
+        },
+        {
+          "name": "placement"
+        },
+        {
+          "name": "open"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "solid-edges"
+        },
+        {
+          "name": "contour"
+        }
+      ]
+    },
+    {
+      "name": "sil-accordion",
+      "attributes": [
+        {
+          "name": "variant"
+        },
+        {
+          "name": "multiple"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "speed"
+        }
+      ]
+    },
+    {
+      "name": "sil-accordion-item",
+      "attributes": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "heading"
+        },
+        {
+          "name": "meta"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "data-variant"
+        }
+      ]
+    },
+    {
+      "name": "sil-breadcrumb",
+      "attributes": [
+        {
+          "name": "aria-label"
+        },
+        {
+          "name": "items"
+        }
+      ]
+    },
+    {
+      "name": "sil-breadcrumb-item",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "href"
+        },
+        {
+          "name": "current"
+        }
+      ]
+    },
+    {
+      "name": "sil-carousel",
+      "attributes": [
+        {
+          "name": "index"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "loop"
+        },
+        {
+          "name": "autoplay"
+        },
+        {
+          "name": "interval"
+        },
+        {
+          "name": "speed"
+        },
+        {
+          "name": "label"
+        }
+      ]
+    },
+    {
+      "name": "sil-carousel-slide",
+      "attributes": []
+    },
+    {
+      "name": "sil-combobox",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "helper"
+        },
+        {
+          "name": "empty-text"
+        },
+        {
+          "name": "options"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
+    },
+    {
+      "name": "sil-command",
+      "attributes": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "empty-text"
+        },
+        {
+          "name": "items"
+        },
+        {
+          "name": "solid-edges"
+        },
+        {
+          "name": "contour"
+        }
+      ]
+    },
+    {
+      "name": "sil-command-item",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "shortcut"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
+    },
+    {
+      "name": "sil-conversation",
+      "attributes": [
+        {
+          "name": "session-title"
+        },
+        {
+          "name": "session-subtitle"
+        },
+        {
+          "name": "show-header"
+        },
+        {
+          "name": "show-reset"
+        },
+        {
+          "name": "reset-label"
+        },
+        {
+          "name": "busy"
+        },
+        {
+          "name": "empty-title"
+        },
+        {
+          "name": "empty-description"
+        },
+        {
+          "name": "suggestions"
+        },
+        {
+          "name": "auto-scroll"
+        },
+        {
+          "name": "scroll-button-label"
+        }
+      ]
+    },
+    {
+      "name": "sil-drawer",
+      "attributes": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "placement"
+        },
+        {
+          "name": "heading"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "persistent"
+        },
+        {
+          "name": "solid-edges"
+        },
+        {
+          "name": "contour"
+        }
+      ]
+    },
+    {
+      "name": "sil-select",
+      "attributes": [
+        {
+          "name": "size"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "speed"
+        },
+        {
+          "name": "fill-direction"
+        },
+        {
+          "name": "stamp"
+        }
+      ]
+    },
+    {
+      "name": "sil-footer",
+      "attributes": [
+        {
+          "name": "headline"
+        },
+        {
+          "name": "wordmark"
+        },
+        {
+          "name": "tagline"
+        },
+        {
+          "name": "copyright"
+        },
+        {
+          "name": "note"
+        },
+        {
+          "name": "top-label"
+        }
+      ]
+    },
+    {
+      "name": "sil-header",
+      "attributes": [
+        {
+          "name": "brand"
+        },
+        {
+          "name": "active"
+        },
+        {
+          "name": "context"
+        },
+        {
+          "name": "meta"
+        },
+        {
+          "name": "items"
+        }
+      ]
+    },
+    {
+      "name": "sil-line-chart",
+      "attributes": [
+        {
+          "name": "title"
+        },
+        {
+          "name": "subtitle"
+        },
+        {
+          "name": "unit"
+        },
+        {
+          "name": "period"
+        },
+        {
+          "name": "series"
+        }
+      ]
+    },
+    {
+      "name": "sil-login",
+      "attributes": [
+        {
+          "name": "mode"
+        },
+        {
+          "name": "allow-register"
+        },
+        {
+          "name": "login-title"
+        },
+        {
+          "name": "login-accent"
+        },
+        {
+          "name": "register-title"
+        },
+        {
+          "name": "register-accent"
+        },
+        {
+          "name": "login-intro"
+        },
+        {
+          "name": "register-intro"
+        },
+        {
+          "name": "login-button-label"
+        },
+        {
+          "name": "register-button-label"
+        },
+        {
+          "name": "name-label"
+        },
+        {
+          "name": "name-placeholder"
+        },
+        {
+          "name": "email-label"
+        },
+        {
+          "name": "email-placeholder"
+        },
+        {
+          "name": "password-label"
+        },
+        {
+          "name": "remember-label"
+        },
+        {
+          "name": "show-remember"
+        },
+        {
+          "name": "forgot-label"
+        },
+        {
+          "name": "show-forgot"
+        },
+        {
+          "name": "terms-label"
+        },
+        {
+          "name": "terms-summary"
+        },
+        {
+          "name": "terms-detail"
+        },
+        {
+          "name": "show-strength"
+        },
+        {
+          "name": "min-password-length"
+        },
+        {
+          "name": "required-indicator"
+        },
+        {
+          "name": "footnote"
+        },
+        {
+          "name": "loading"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "status-variant"
+        },
+        {
+          "name": "demo-preview"
+        }
+      ]
+    },
+    {
+      "name": "sil-message",
+      "attributes": [
+        {
+          "name": "from"
+        },
+        {
+          "name": "author"
+        },
+        {
+          "name": "timestamp"
+        },
+        {
+          "name": "model"
+        },
+        {
+          "name": "content"
+        },
+        {
+          "name": "markdown"
+        },
+        {
+          "name": "streaming"
+        },
+        {
+          "name": "show-actions"
+        },
+        {
+          "name": "show-avatar"
+        },
+        {
+          "name": "editable"
+        },
+        {
+          "name": "liked"
+        }
+      ]
+    },
+    {
+      "name": "sil-dialog",
+      "attributes": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "view"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "placement"
+        },
+        {
+          "name": "tone"
+        },
+        {
+          "name": "persistent"
+        },
+        {
+          "name": "speed"
+        }
+      ]
+    },
+    {
+      "name": "sil-dialog-view",
+      "attributes": []
+    },
+    {
+      "name": "sil-navigation-item",
+      "attributes": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "href"
+        },
+        {
+          "name": "icon"
+        },
+        {
+          "name": "layout"
+        },
+        {
+          "name": "active"
+        }
+      ]
+    },
+    {
+      "name": "sil-navigation-link",
+      "attributes": [
+        {
+          "name": "title"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "href"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "icon"
+        },
+        {
+          "name": "badge"
+        },
+        {
+          "name": "featured"
+        },
+        {
+          "name": "active"
+        }
+      ]
+    },
+    {
+      "name": "sil-navigation-menu",
+      "attributes": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "brand"
+        },
+        {
+          "name": "brand-href"
+        },
+        {
+          "name": "active"
+        },
+        {
+          "name": "trigger"
+        },
+        {
+          "name": "items"
+        }
+      ]
+    },
+    {
+      "name": "sil-prompt-input",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "model"
+        },
+        {
+          "name": "models"
+        },
+        {
+          "name": "allow-attachments"
+        },
+        {
+          "name": "paste-threshold"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "maxlength"
+        },
+        {
+          "name": "submit-label"
+        },
+        {
+          "name": "stop-label"
+        }
+      ]
+    },
+    {
+      "name": "sil-reasoning",
+      "attributes": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "streaming"
+        },
+        {
+          "name": "duration"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "text"
+        },
+        {
+          "name": "auto-collapse"
+        }
+      ]
+    },
+    {
+      "name": "sil-resizable",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "min"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "label"
+        }
+      ]
+    },
+    {
+      "name": "sil-step",
+      "attributes": [
+        {
+          "name": "label"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "step-id"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "completed"
+        }
+      ]
+    },
+    {
+      "name": "sil-step-panel",
+      "attributes": [
+        {
+          "name": "step-id"
+        }
+      ]
+    },
+    {
+      "name": "sil-stepper",
+      "attributes": [
+        {
+          "name": "active"
+        },
+        {
+          "name": "orientation"
+        },
+        {
+          "name": "layout"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "linear"
+        },
+        {
+          "name": "speed"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
+    },
+    {
+      "name": "sil-table",
+      "attributes": [
+        {
+          "name": "caption"
+        },
+        {
+          "name": "aria-label"
+        },
+        {
+          "name": "searchable"
+        },
+        {
+          "name": "sortable"
+        },
+        {
+          "name": "selectable"
+        },
+        {
+          "name": "paginated"
+        },
+        {
+          "name": "page-size"
+        },
+        {
+          "name": "page"
+        },
+        {
+          "name": "compact"
+        },
+        {
+          "name": "striped"
+        },
+        {
+          "name": "full-width"
+        },
+        {
+          "name": "sticky-header"
+        },
+        {
+          "name": "max-height"
+        },
+        {
+          "name": "loading"
+        },
+        {
+          "name": "filter-column"
+        },
+        {
+          "name": "filter-label"
+        },
+        {
+          "name": "filter"
+        },
+        {
+          "name": "search"
+        },
+        {
+          "name": "sort-by"
+        },
+        {
+          "name": "sort-dir"
+        },
+        {
+          "name": "row-key"
+        },
+        {
+          "name": "selected-ids"
+        },
+        {
+          "name": "empty-text"
+        },
+        {
+          "name": "empty-heading"
+        },
+        {
+          "name": "empty-description"
+        },
+        {
+          "name": "empty-action"
+        },
+        {
+          "name": "columns"
+        },
+        {
+          "name": "rows"
+        },
+        {
+          "name": "data"
+        },
+        {
+          "name": "groups"
+        },
+        {
+          "name": "footer"
+        }
+      ]
+    },
+    {
+      "name": "sil-tab-panel",
+      "attributes": []
+    },
+    {
+      "name": "sil-tabs",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "orientation"
+        },
+        {
+          "name": "speed"
+        }
+      ]
+    },
+    {
+      "name": "sil-tool-call",
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "title"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "duration"
+        },
+        {
+          "name": "input"
+        },
+        {
+          "name": "output"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "reason"
+        },
+        {
+          "name": "open"
+        },
+        {
+          "name": "approve-label"
+        },
+        {
+          "name": "deny-label"
+        }
+      ]
+    }
+  ]
+}

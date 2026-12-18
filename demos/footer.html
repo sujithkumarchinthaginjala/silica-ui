@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Footer · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <script type="module">import { defineFooter } from '../src/patterns/ui-footer.js'; defineFooter();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · footer</span></a>
+        <h1>Editorial workspace footer.</h1>
+        <p>Headline callout, utility links, large wordmark, and copyright meta row.</p>
+      </div>
+      <div class="board-id">SILICA UI / STUDY 09<br>SIL-FOOTER</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Chalk / light</button>
+      <button type="button" data-view="dark" aria-pressed="false">Graphite / dark</button>
+      <button type="button" data-view="atelier" aria-pressed="false">Atelier / warm</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} footer">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">34</span><h3>Footer / editorial</h3><span class="spec-code">sil-footer</span></div>
+          <sil-footer headline="Room for your next good idea." wordmark="silica" tagline="SHAPED FOR EVERYDAY WORK" copyright="© 2026 Silica UI" note="Component study">
+            <a href="#top">Components</a>
+            <a href="#top">Theme tokens</a>
+          </sil-footer>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT') + panel('dark', '02 / Graphite', 'DARK') + panel('atelier', '03 / Atelier', 'WARM');
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

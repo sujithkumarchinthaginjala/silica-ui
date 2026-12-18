@@ -13,7 +13,7 @@ test('pilot components align sizing, preserve dark theme, render crisp light cry
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/demos/pilot-compare.html?theme=dark');
-  await page.evaluate(() => Promise.all(['ui-button', 'ui-input', 'ui-card', 'ui-modal'].map((t) => customElements.whenDefined(t))));
+  await page.evaluate(() => Promise.all(['sil-button', 'sil-input', 'sil-card', 'sil-dialog'].map((t) => customElements.whenDefined(t))));
   await page.waitForTimeout(250);
 
   // Measure side-by-side Button vs Text Input geometry & Dark regression tokens
@@ -39,7 +39,7 @@ test('pilot components align sizing, preserve dark theme, render crisp light cry
       sm: { input: read('#pair-sm', '[part="shell"]'), button: read('#btn-sm', '[part="button"]') },
       md: { input: read('#pair-md', '[part="shell"]'), button: read('#btn-md', '[part="button"]') },
       lg: { input: read('#pair-lg', '[part="shell"]'), button: read('#btn-lg', '[part="button"]') },
-      cardDefault: read('ui-card', '.card-shell')
+      cardDefault: read('sil-card', '.card-shell')
     };
   });
 
@@ -65,7 +65,7 @@ test('pilot components align sizing, preserve dark theme, render crisp light cry
   await expect(page.locator('#pilot-modal')).toHaveAttribute('open', '');
   await page.waitForTimeout(350);
   await page.keyboard.press('Tab');
-  const insideDialogDark = await page.evaluate(() => Boolean(document.activeElement?.closest('ui-modal') || document.querySelector('#pilot-modal')?.shadowRoot?.activeElement));
+  const insideDialogDark = await page.evaluate(() => Boolean(document.activeElement?.closest('sil-dialog') || document.querySelector('#pilot-modal')?.shadowRoot?.activeElement));
   expect(insideDialogDark).toBe(true);
   await page.screenshot({ path: `${SHOT_DIR}/dark-modal.png` });
   await page.keyboard.press('Escape');
@@ -79,10 +79,10 @@ test('pilot components align sizing, preserve dark theme, render crisp light cry
 
   const lightMetrics = await page.evaluate(() => {
     const btnPrimary = document.querySelector('#btn-md').shadowRoot.querySelector('[part="button"]');
-    const btnSec = document.querySelector('ui-button[variant="secondary"]').shadowRoot.querySelector('[part="button"]');
+    const btnSec = document.querySelector('sil-button[variant="secondary"]').shadowRoot.querySelector('[part="button"]');
     const inShell = document.querySelector('#pair-md').shadowRoot.querySelector('[part="shell"]');
     const inNative = document.querySelector('#pair-md').shadowRoot.querySelector('.native-control');
-    const cardShell = document.querySelector('ui-card').shadowRoot.querySelector('.card-shell');
+    const cardShell = document.querySelector('sil-card').shadowRoot.querySelector('.card-shell');
     return {
       btnPrimaryColor: getComputedStyle(btnPrimary).color,
       btnPrimaryBg: getComputedStyle(btnPrimary).backgroundColor,

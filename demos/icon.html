@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icons · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <script type="module">
+    import { defineButton } from '../src/primitives/ui-button.js';
+    import { defineIcon } from '../src/primitives/ui-icon.js';
+    defineButton();
+    defineIcon();
+  </script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · icons</span></a>
+        <h1>Consistent optical weight across every surface.</h1>
+        <p>Built-in core glyphs normalized on 16×16 strokes, shared 14 / 16 / 18 px semantic sizing, asymmetric tiles, and runtime pack registration.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-ICON</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+      <button type="button" data-view="atelier" aria-pressed="false">Atelier / warm</button>
+    </div>
+    <main class="board-columns has-atelier" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const NAMES = [
+      'search', 'plus', 'check', 'close', 'chevron-down', 'arrow-right',
+      'mail', 'lock', 'calendar', 'clock', 'upload', 'folder',
+      'edit', 'copy', 'trash', 'settings', 'spark', 'user'
+    ];
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} icon specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">41</span><h3>Icon system</h3><span class="spec-code">sil-icon</span></div>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px;">
+            <sil-icon name="spark" size="sm" label="Small icon"></sil-icon>
+            <sil-icon name="spark" size="md" label="Medium icon"></sil-icon>
+            <sil-icon name="spark" size="lg" label="Large icon"></sil-icon>
+            <sil-icon name="folder" tile label="Asymmetric contour tile"></sil-icon>
+            <sil-button variant="primary" size="sm"><sil-icon slot="icon" name="plus"></sil-icon>New item</sil-button>
+            <sil-button size="sm" icon aria-label="Settings"><sil-icon slot="icon" name="settings"></sil-icon></sil-button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;">
+            ${NAMES.map((name) => `
+              <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1px solid var(--sil-line);border-radius:10px 4px 10px 4px;background:var(--sil-surface);">
+                <sil-icon name="${name}"></sil-icon>
+                <span style="font:9px ui-monospace,monospace;color:var(--sil-muted);text-align:center;">${name}</span>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM') + panel('atelier', '03 / Atelier', 'WARM / MATERIAL PALETTE');
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns has-atelier' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

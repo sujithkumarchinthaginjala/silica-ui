@@ -1,6 +1,7 @@
+import { defineAttributeProperties } from '../utils/attribute-properties.js';
 /**
  * @file ui-snackbar.js
- * @description Standalone, repo-ready ES module for <ui-snackbar> and the
+ * @description Standalone, repo-ready ES module for <sil-snackbar> and the
  * zero-setup programmatic `Snackbar` facade.
  *
  * Dependencies: three, gsap (`npm i three gsap`)
@@ -18,9 +19,10 @@ import {
   NOTIFY_GLASS_TOKENS,
   glassEngine
 } from '../utils/notify-glass.js';
+import { renderIconSvg } from '../utils/icons.js';
 
 // ============================================================================
-// 1. <ui-snackbar> — MONOLITHIC TELEMETRY DOCK
+// 1. <sil-snackbar> — MONOLITHIC TELEMETRY DOCK
 // ============================================================================
 
 const SNACKBAR_CSS = /* css */ `
@@ -32,7 +34,7 @@ const SNACKBAR_CSS = /* css */ `
     z-index: 1100;
     pointer-events: none;
     box-sizing: border-box;
-    --accent-color: var(--color-action-primary);
+    --accent-color: var(--sil-color-action-primary);
   }
 
   :host([inline]) {
@@ -64,14 +66,14 @@ const SNACKBAR_CSS = /* css */ `
     position: relative;
     display: none;
     align-items: stretch;
-    min-height: var(--_ui-height);
+    min-height: var(--_sil-height);
     max-width: min(460px, calc(100vw - 24px));
-    border-radius: var(--ui-snackbar-radius, var(--radius-raised));
-    background: var(--raised);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-raised);
+    border-radius: var(--sil-snackbar-radius, var(--sil-radius-raised));
+    background: var(--sil-raised);
+    border: 1px solid var(--sil-overlay-edge);
+    box-shadow: var(--sil-overlay-shadow);
     font-family: var(--_notify-font);
-    color: var(--text);
+    color: var(--sil-text);
     overflow: visible;
     pointer-events: auto;
     opacity: 0;
@@ -83,32 +85,32 @@ const SNACKBAR_CSS = /* css */ `
   }
 
   .dock-chassis:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--sil-focus);
     outline-offset: 3px;
   }
 
   .left-chassis {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
-    padding: var(--space-micro) var(--space-sm);
+    gap: var(--sil-space-xs);
+    padding: var(--sil-space-micro) var(--sil-space-sm);
     flex: 1;
     min-width: 0;
   }
 
   :host([size="sm"]) .left-chassis {
-    padding: var(--space-micro) var(--space-xs);
-    gap: var(--space-xs);
+    padding: var(--sil-space-micro) var(--sil-space-xs);
+    gap: var(--sil-space-xs);
   }
 
   :host([size="lg"]) .left-chassis {
-    padding: var(--space-micro) var(--space-sm);
-    gap: var(--space-xs);
+    padding: var(--sil-space-micro) var(--sil-space-sm);
+    gap: var(--sil-space-xs);
   }
 
   .status-filament {
     width: 2px;
-    height: calc(var(--_ui-height) * 0.48);
+    height: calc(var(--_sil-height) * 0.48);
     min-height: 18px;
     border-radius: 1px;
     background: var(--accent-color);
@@ -124,7 +126,7 @@ const SNACKBAR_CSS = /* css */ `
 
   .telemetry-msg {
     display: block;
-    font-size: var(--_ui-font-size);
+    font-size: var(--_sil-font-size);
     line-height: 1.35;
     color: var(--g-text);
     white-space: nowrap;
@@ -140,25 +142,25 @@ const SNACKBAR_CSS = /* css */ `
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-micro) var(--space-xs);
-    background: var(--canvas);
-    border-inline-start: 1px solid var(--line);
+    padding: var(--sil-space-micro) var(--sil-space-xs);
+    background: var(--sil-canvas);
+    border-inline-start: 1px solid var(--sil-line);
     border-start-end-radius: 6px;
     border-end-end-radius: 16px;
     flex-shrink: 0;
   }
 
-  :host([size="sm"]) .right-chassis { padding: var(--space-micro) var(--space-xs); }
+  :host([size="sm"]) .right-chassis { padding: var(--sil-space-micro) var(--sil-space-xs); }
   .close-btn {
     position: relative;
     -webkit-appearance: none;
     appearance: none;
-    width: calc(var(--_ui-height) * 0.6);
-    height: calc(var(--_ui-height) * 0.6);
+    width: calc(var(--_sil-height) * 0.6);
+    height: calc(var(--_sil-height) * 0.6);
     min-width: 24px;
     min-height: 24px;
     border: none;
-    border-radius: calc(var(--_ui-radius) * 0.65);
+    border-radius: calc(var(--_sil-radius) * 0.65);
     background: transparent;
     color: var(--g-muted);
     display: inline-flex;
@@ -175,8 +177,8 @@ const SNACKBAR_CSS = /* css */ `
     position: absolute;
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
+    min-width: var(--sil-touch-target-min);
+    min-height: var(--sil-touch-target-min);
   }
 
   .close-btn:hover {
@@ -199,7 +201,7 @@ const SNACKBAR_CSS = /* css */ `
     left: 10px;
     right: 10px;
     height: 1.5px;
-    background: var(--line);
+    background: var(--sil-line);
     pointer-events: none;
   }
 
@@ -243,7 +245,7 @@ const SNACKBAR_CSS = /* css */ `
 const snackbarSheet = createSheet(SNACKBAR_CSS);
 
 /**
- * @tag ui-snackbar
+ * @tag sil-snackbar
  * @summary Strictly single-slot split-chassis bottom command instrument with
  * 1.5px bottom decay filament, minimalist close icon, silent Escape dismissal,
  * and Mechanical Shutter Replace (width morph + vertical slot-roll swap).
@@ -265,9 +267,9 @@ const snackbarSheet = createSheet(SNACKBAR_CSS);
  * @prop {number} duration - Gets or sets default auto-dismiss duration in ms.
  * @prop {boolean} open - Gets or sets open state.
  *
- * @fires {CustomEvent<{message: string, variant: string, role: string, ariaLive: string}>} ui-snackbar-open - Fired when the snackbar opens from a closed state.
- * @fires {CustomEvent<{message: string, variant: string, role: string, ariaLive: string}>} ui-snackbar-replace - Fired when show() replaces an already open snackbar in-place.
- * @fires {CustomEvent<{message: string, variant: string, reason: string}>} ui-snackbar-dismiss - Fired when the snackbar dismisses.
+ * @fires {CustomEvent<{message: string, variant: string, role: string, ariaLive: string}>} sil-snackbar-open - Fired when the snackbar opens from a closed state.
+ * @fires {CustomEvent<{message: string, variant: string, role: string, ariaLive: string}>} sil-snackbar-replace - Fired when show() replaces an already open snackbar in-place.
+ * @fires {CustomEvent<{message: string, variant: string, reason: string}>} sil-snackbar-dismiss - Fired when the snackbar dismisses.
  *
  * @csspart chassis - Main split-chassis optical glass bar.
  * @csspart left - Left message compartment.
@@ -277,16 +279,16 @@ const snackbarSheet = createSheet(SNACKBAR_CSS);
  * @csspart close - Centered minimalist close icon button.
  * @csspart timer - Bottom 1.5px decay filament track.
  *
- * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Default accent color (Iris/Sapphire).
- * @cssprop [--ui-success] - Success accent color.
- * @cssprop [--ui-warning] - Warning accent color.
- * @cssprop [--ui-danger] - Error accent color.
- * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
- * @cssprop [--ui-control-height-sm=38px] - Small chassis height.
- * @cssprop [--ui-control-height-md=46px] - Medium chassis height.
- * @cssprop [--ui-control-height-lg=54px] - Large chassis height.
+ * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Default accent color (Iris/Sapphire).
+ * @cssprop [--sil-success] - Success accent color.
+ * @cssprop [--sil-warning] - Warning accent color.
+ * @cssprop [--sil-danger] - Error accent color.
+ * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--sil-control-height-sm=38px] - Small chassis height.
+ * @cssprop [--sil-control-height-md=46px] - Medium chassis height.
+ * @cssprop [--sil-control-height-lg=54px] - Large chassis height.
  */
-export class UiSnackbar extends HTMLElementBase {
+export class SilSnackbar extends HTMLElementBase {
   static get observedAttributes() {
     return ['position', 'variant', 'size', 'message', 'duration', 'open', 'inline'];
   }
@@ -395,9 +397,7 @@ export class UiSnackbar extends HTMLElementBase {
       </div>
       <div class="right-chassis" part="right">
         <button type="button" class="close-btn" part="close" aria-label="Dismiss notification">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          ${renderIconSvg('close', { size: '15' })}
         </button>
       </div>
       <div class="decay-track" part="timer" aria-hidden="true">
@@ -624,7 +624,7 @@ export class UiSnackbar extends HTMLElementBase {
     this._startFilamentTimer(duration);
 
     this.dispatchEvent(
-      new CustomEvent(wasOpen ? 'ui-snackbar-replace' : 'ui-snackbar-open', {
+      new CustomEvent(wasOpen ? 'sil-snackbar-replace' : 'sil-snackbar-open', {
         bubbles: true,
         composed: true,
         detail: {
@@ -648,7 +648,7 @@ export class UiSnackbar extends HTMLElementBase {
     if (isBrowser) document.removeEventListener('keydown', this._onKeyDown);
 
     this.dispatchEvent(
-      new CustomEvent('ui-snackbar-dismiss', {
+      new CustomEvent('sil-snackbar-dismiss', {
         bubbles: true,
         composed: true,
         detail: {
@@ -689,16 +689,16 @@ export class UiSnackbar extends HTMLElementBase {
 // ============================================================================
 
 export function defineSnackbar() {
-  if (isBrowser && 'customElements' in window && !customElements.get('ui-snackbar')) {
-    customElements.define('ui-snackbar', UiSnackbar);
+  if (isBrowser && 'customElements' in window && !customElements.get('sil-snackbar')) {
+    customElements.define('sil-snackbar', SilSnackbar);
   }
 }
 
 function ensureSnackbar() {
   if (!isBrowser) return null;
-  let dock = document.querySelector('ui-snackbar:not([inline])');
+  let dock = document.querySelector('sil-snackbar:not([inline])');
   if (!dock) {
-    dock = document.createElement('ui-snackbar');
+    dock = document.createElement('sil-snackbar');
     dock.setAttribute('position', 'bottom-center');
     document.body.appendChild(dock);
   }
@@ -718,7 +718,14 @@ export const Snackbar = {
     return dock;
   },
   dismiss() {
-    const dock = isBrowser ? document.querySelector('ui-snackbar:not([inline])') : null;
+    const dock = isBrowser ? document.querySelector('sil-snackbar:not([inline])') : null;
     if (dock) dock.dismiss('programmatic');
   }
 };
+
+defineAttributeProperties(SilSnackbar, {
+  "inline": {
+    "attribute": "inline",
+    "type": "boolean"
+  }
+});

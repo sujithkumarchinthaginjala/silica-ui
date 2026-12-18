@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Table · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <script type="module">import { defineTable } from '../src/patterns/ui-table.js'; defineTable();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · table</span></a>
+        <h1>Tabular clarity without clutter.</h1>
+        <p>Standard, interactive (search, sort, filter, selection, density, pagination), and grouped tables.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-TABLE</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} table specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">15</span><h3>Interactive data table</h3><span class="spec-code">sil-table</span></div>
+          <sil-table id="${t}-members" caption="Workspace members" searchable sortable selectable paginated page-size="4" filter-column="status" filter-label="All statuses"></sil-table>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    for (const t of ['light', 'dark']) {
+      const tbl = document.getElementById(`${t}-members`);
+      tbl.columns = [
+        { key: 'name', label: 'Name' },
+        { key: 'role', label: 'Role', sortable: false },
+        { key: 'status', label: 'Status', sortable: false },
+        { key: 'projects', label: 'Projects', numeric: true, sortable: false }
+      ];
+      tbl.rows = [
+        ['Alex Morgan', 'Owner', { badge: 'Active', tone: 'success' }, 12],
+        ['Casey Chen', 'Editor', { badge: 'Active', tone: 'success' }, 8],
+        ['Drew Patel', 'Viewer', { badge: 'Invited', tone: 'warning' }, 0],
+        ['Jamie Park', 'Editor', { badge: 'Active', tone: 'success' }, 6],
+        ['Jordan Lee', 'Admin', { badge: 'Active', tone: 'success' }, 9],
+        ['Sam Rivera', 'Editor', { badge: 'Active', tone: 'success' }, 4]
+      ].map(([name, role, status, projects], id) => ({ id, name, role, status, projects }));
+    }
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

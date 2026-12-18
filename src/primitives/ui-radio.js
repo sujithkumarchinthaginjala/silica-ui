@@ -1,9 +1,10 @@
+import { defineAttributeProperties } from '../utils/attribute-properties.js';
 /**
  * @file ui-radio.js
  * @description Standalone, repo-ready ES module unifying Optical Specular
- * Radio Option (<ui-radio>) and Form-Associated Radio Group (<ui-radio-group>).
- * Differentiate via <ui-radio> (`variant="default"|"card"` or `.card` class)
- * standalone or inside `<ui-radio-group>` (`orientation="vertical"|"horizontal"`,
+ * Radio Option (<sil-radio>) and Form-Associated Radio Group (<sil-radio-group>).
+ * Differentiate via <sil-radio> (`variant="default"|"card"` or `.card` class)
+ * standalone or inside `<sil-radio-group>` (`orientation="vertical"|"horizontal"`,
  * `variant="default"|"cards"` / `.cards`).
  */
 
@@ -21,6 +22,7 @@ import {
   getSpatialGlassEngine,
   vec2,
 } from '../utils/spatial-glass.js';
+import { REQUIRED_INDICATOR_CSS, syncRequiredIndicator } from '../utils/required-indicator.js';
 
 // ============================================================================
 // 1. COMPONENT-LEVEL WEBGL OPTICAL RADIO SHADER & EFFECTS
@@ -100,7 +102,7 @@ const radioGlass = {
       fragmentShader: RADIO_FRAGMENT_SHADER,
       defaultRadius: 12,
       minSize: 8,
-      accentProps: ['--rb-primary', '--c-primary', '--ui-primary', '--ui-accent'],
+      accentProps: ['--rb-primary', '--c-primary', '--sil-primary', '--sil-accent'],
       uniforms: () => ({
         uResolution: { value: vec2(20, 20) },
         uHover: { value: 0.0 },
@@ -192,7 +194,7 @@ const radioGlass = {
 };
 
 // ============================================================================
-// 2. <ui-radio> & <ui-radio-group> STYLESHEETS
+// 2. <sil-radio> & <sil-radio-group> STYLESHEETS
 // ============================================================================
 
 const RADIO_STYLES = /* css */ `
@@ -204,15 +206,15 @@ const RADIO_STYLES = /* css */ `
     flex-direction: column;
     vertical-align: middle;
     box-sizing: border-box;
-    font-family: var(--font-family-sans);
-    color: var(--text);
+    font-family: var(--sil-font-family-sans);
+    color: var(--sil-text);
 
     --rb-orb: 20px;
     --rb-dot: 8.5px;
-    --rb-primary: var(--accent);
-    --rb-soft: var(--accent-soft);
-    --rb-ring: var(--accent);
-    --rb-danger: var(--color-status-danger);
+    --rb-primary: var(--sil-accent);
+    --rb-soft: var(--sil-accent-soft);
+    --rb-ring: var(--sil-accent);
+    --rb-danger: var(--sil-color-status-danger);
   }
 
   :host([size="sm"]),
@@ -242,7 +244,7 @@ const RADIO_STYLES = /* css */ `
 
   :host([disabled]),
   :host(:state(disabled)) {
-    color: var(--muted);
+    color: var(--sil-muted);
     cursor: not-allowed;
   }
 
@@ -261,17 +263,17 @@ const RADIO_STYLES = /* css */ `
   :host([data-variant="cards"]) .option-shell {
     display: flex;
     width: 100%;
-    padding: var(--space-xs) var(--space-sm);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-    border: 1px solid var(--line);
+    padding: var(--sil-space-xs) var(--sil-space-sm);
+    border-radius: var(--sil-radius-card);
+    background: var(--sil-surface);
+    border: 1px solid var(--sil-line);
     transition: background-color 160ms ease, border-color 160ms ease;
   }
 
   :host([variant="card"]) .option-shell:hover,
   :host(.card) .option-shell:hover,
   :host([data-variant="cards"]) .option-shell:hover {
-    border-color: var(--muted);
+    border-color: var(--sil-muted);
   }
 
   :host([variant="card"][checked]) .option-shell,
@@ -280,16 +282,16 @@ const RADIO_STYLES = /* css */ `
   :host(.card:state(checked)) .option-shell,
   :host([data-variant="cards"][checked]) .option-shell,
   :host([data-variant="cards"]:state(checked)) .option-shell {
-    border-color: var(--accent);
+    border-color: var(--sil-accent);
   }
 
   .control {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xs);
-    min-height: max(var(--_ui-height), var(--touch-target-min));
-    padding: var(--space-micro) var(--space-xs) var(--space-micro) var(--space-micro);
-    border-radius: var(--_ui-radius);
+    gap: var(--sil-space-xs);
+    min-height: max(var(--_sil-height), var(--sil-touch-target-min));
+    padding: var(--sil-space-micro) var(--sil-space-xs) var(--sil-space-micro) var(--sil-space-micro);
+    border-radius: var(--_sil-radius);
     cursor: pointer;
     outline: none;
     user-select: none;
@@ -315,7 +317,7 @@ const RADIO_STYLES = /* css */ `
   }
 
   .control:hover .orb {
-    border-color: var(--muted);
+    border-color: var(--sil-muted);
   }
 
   .control:active .orb {
@@ -323,21 +325,26 @@ const RADIO_STYLES = /* css */ `
   }
 
   .control:focus-visible .orb {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--sil-focus);
+    box-shadow: var(--sil-focus-shadow);
   }
 
   :host([variant="card"]) .control:focus-visible,
   :host(.card) .control:focus-visible,
   :host([data-variant="cards"]) .control:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--sil-focus);
+    box-shadow: var(--sil-focus-shadow);
   }
 
   :host([variant="card"]) .control:focus-visible .orb,
   :host(.card) .control:focus-visible .orb,
   :host([data-variant="cards"]) .control:focus-visible .orb {
     outline: none;
+    box-shadow: none;
   }
 
   .orb {
@@ -350,8 +357,8 @@ const RADIO_STYLES = /* css */ `
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--sil-surface);
+    border: 1px solid var(--sil-line);
     overflow: hidden;
     transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
   }
@@ -373,8 +380,8 @@ const RADIO_STYLES = /* css */ `
 
   :host([disabled]) .orb,
   :host(:state(disabled)) .orb {
-    background: var(--canvas);
-    border-color: var(--line);
+    background: var(--sil-canvas);
+    border-color: var(--sil-line);
   }
 
   :host([checked]) .orb-fill,
@@ -413,11 +420,11 @@ const RADIO_STYLES = /* css */ `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
   }
 
   .label {
-    font-size: var(--_ui-font-size);
+    font-size: var(--_sil-font-size);
     font-weight: 500;
     line-height: 1.35;
     color: var(--g-text);
@@ -425,8 +432,8 @@ const RADIO_STYLES = /* css */ `
 
   .badge {
     display: none;
-    padding: 0 var(--space-xs);
-    border-radius: var(--radius-pill);
+    padding: 0 var(--sil-space-xs);
+    border-radius: var(--sil-radius-pill);
     font-size: 0.7rem;
     font-weight: 600;
     background: var(--rb-soft);
@@ -453,10 +460,10 @@ const RADIO_STYLES = /* css */ `
   .sub-options {
     display: none;
     flex-direction: column;
-    gap: var(--space-micro);
-    margin-top: var(--space-xs);
-    margin-inline-start: calc(var(--rb-orb) + var(--space-xs));
-    padding-inline-start: var(--space-xs);
+    gap: var(--sil-space-micro);
+    margin-top: var(--sil-space-xs);
+    margin-inline-start: calc(var(--rb-orb) + var(--sil-space-xs));
+    padding-inline-start: var(--sil-space-xs);
     border-inline-start: 1px solid var(--g-divider);
   }
 
@@ -472,8 +479,8 @@ const RADIO_STYLES = /* css */ `
   :host([variant="card"]) .sub-options,
   :host(.card) .sub-options,
   :host([data-variant="cards"]) .sub-options {
-    margin-top: var(--space-xs);
-    padding-top: var(--space-xs);
+    margin-top: var(--sil-space-xs);
+    padding-top: var(--sil-space-xs);
     border-top: 1px solid var(--g-divider);
   }
 
@@ -488,7 +495,7 @@ const RADIO_STYLES = /* css */ `
     :host([variant="card"]) .option-shell,
     :host(.card) .option-shell,
     :host([data-variant="cards"]) .option-shell {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 
@@ -517,11 +524,11 @@ const GROUP_STYLES = /* css */ `
 
   :host {
     display: block;
-    font-family: var(--font-family-sans);
+    font-family: var(--sil-font-family-sans);
     color: var(--g-text);
     width: 100%;
     box-sizing: border-box;
-    --rg-danger: var(--color-status-danger);
+    --rg-danger: var(--sil-color-status-danger);
   }
 
   *, *::before, *::after {
@@ -531,7 +538,7 @@ const GROUP_STYLES = /* css */ `
   .fieldset {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
   }
 
   .group-label {
@@ -541,13 +548,13 @@ const GROUP_STYLES = /* css */ `
     color: var(--g-text);
   }
 
-  .group-label[data-visible="true"] {
+  .group-label[data-visible="true"] { justify-content: space-between; display: flex;
     display: flex;
     align-items: center;
-    gap: var(--space-micro);
+    gap: var(--sil-space-micro);
   }
 
-  .req-mark {
+  ${REQUIRED_INDICATOR_CSS} .req-mark {
     display: none;
     color: var(--rg-danger);
   }
@@ -559,13 +566,13 @@ const GROUP_STYLES = /* css */ `
   .options {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
   }
 
   :host([orientation="horizontal"]) .options {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: var(--space-sm);
+    gap: var(--sil-space-sm);
     align-items: flex-start;
   }
 
@@ -573,7 +580,7 @@ const GROUP_STYLES = /* css */ `
   :host(.cards[orientation="horizontal"]) .options {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
   }
 
   .hint {
@@ -612,22 +619,22 @@ function getRadioGroupSheet() {
 }
 
 // ============================================================================
-// 3. <ui-radio> CUSTOM ELEMENT
+// 3. <sil-radio> CUSTOM ELEMENT
 // ============================================================================
 
 /**
- * `<ui-radio>` — Optical Spatial Glass radio option for `<ui-radio-group>` or standalone selection.
+ * `<sil-radio>` — Optical Spatial Glass radio option for `<sil-radio-group>` or standalone selection.
  *
- * @element ui-radio
+ * @element sil-radio
  * @slot - Custom label markup when `label` attribute is omitted.
  * @csspart control - Interactive radio wrapper.
  * @csspart orb - Circular WebGL-backed radio orb indicator.
  * @csspart dot - Animated central jewel dot.
  * @csspart label - Label container.
- * @fires ui-radio-change - Emitted when checked standalone.
+ * @fires sil-radio-change - Emitted when checked standalone.
  * @fires change - Standard bubbling change event when checked standalone.
  */
-export class UiRadio extends HTMLElementBase {
+export class SilRadio extends HTMLElementBase {
   static get observedAttributes() {
     return ['value', 'label', 'description', 'badge', 'checked', 'disabled', 'collapsible', 'size', 'variant', 'name', 'class'];
   }
@@ -662,7 +669,7 @@ export class UiRadio extends HTMLElementBase {
     this._control = this._shadow.querySelector('.control');
     this._orb = this._shadow.querySelector('.orb');
     this._dot = this._shadow.querySelector('.core-dot');
-    this._labelText = this._shadow.querySelector('.label-text');
+    this._labelText = this._shadow.querySelector('.label-text'); this._reqIndicator = this._shadow.querySelector('.req-indicator');
     this._badgeEl = this._shadow.querySelector('.badge');
     this._descEl = this._shadow.querySelector('.description');
     this._subOptions = this._shadow.querySelector('.sub-options');
@@ -685,9 +692,9 @@ export class UiRadio extends HTMLElementBase {
     this._onClick = (e) => {
       e.preventDefault();
       if (this.isEffectivelyDisabled()) return;
-      const group = this.closest('ui-radio-group');
+      const group = this.closest('sil-radio-group');
       if (group) {
-        this.dispatchEvent(new CustomEvent('ui-radio-select-request', {
+        this.dispatchEvent(new CustomEvent('sil-radio-select-request', {
           bubbles: true,
           composed: true,
           detail: { radio: this },
@@ -697,13 +704,13 @@ export class UiRadio extends HTMLElementBase {
         if (this.name) {
           const root = this.getRootNode();
           if (root && root.querySelectorAll) {
-            root.querySelectorAll(`ui-radio[name="${CSS.escape(this.name)}"]`).forEach((other) => {
-              if (other !== this && !other.closest('ui-radio-group')) other.checked = false;
+            root.querySelectorAll(`sil-radio[name="${CSS.escape(this.name)}"]`).forEach((other) => {
+              if (other !== this && !other.closest('sil-radio-group')) other.checked = false;
             });
           }
         }
         this._pulseSelect();
-        this.dispatchEvent(new CustomEvent('ui-radio-change', {
+        this.dispatchEvent(new CustomEvent('sil-radio-change', {
           bubbles: true,
           composed: true,
           detail: { value: this.value, checked: true },
@@ -713,7 +720,7 @@ export class UiRadio extends HTMLElementBase {
     };
 
     this._onKeyDown = (e) => {
-      if (this.closest('ui-radio-group')) return;
+      if (this.closest('sil-radio-group')) return;
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         this._onClick(e);
@@ -761,7 +768,7 @@ export class UiRadio extends HTMLElementBase {
     };
 
     this._onFocus = () => {
-      this.dispatchEvent(new CustomEvent('ui-radio-focus', {
+      this.dispatchEvent(new CustomEvent('sil-radio-focus', {
         bubbles: true,
         composed: true,
         detail: { radio: this },
@@ -820,12 +827,12 @@ export class UiRadio extends HTMLElementBase {
     else this.removeAttribute('collapsible');
   }
 
-  /** Direct child `<ui-checkbox>` elements nested inside this radio option. */
+  /** Direct child `<sil-checkbox>` elements nested inside this radio option. */
   get childCheckboxes() {
-    return Array.from(this.children).filter((el) => el.tagName === 'UI-CHECKBOX');
+    return Array.from(this.children).filter((el) => el.tagName === 'SIL-CHECKBOX');
   }
 
-  /** Values of checked child `<ui-checkbox>` controls (empty array when parent radio is unchecked). */
+  /** Values of checked child `<sil-checkbox>` controls (empty array when parent radio is unchecked). */
   get childValues() {
     if (!this.checked) return [];
     return this.childCheckboxes
@@ -840,8 +847,8 @@ export class UiRadio extends HTMLElementBase {
 
   isEffectivelyDisabled() {
     if (this.disabled) return true;
-    const group = this.closest('ui-radio-group');
-    return Boolean(group && group.disabled);
+    const group = this.closest('sil-radio-group');
+    return Boolean(group && (group.disabled || group._formDisabled));
   }
 
   setRovingTabIndex(active) {
@@ -1001,24 +1008,24 @@ export class UiRadio extends HTMLElementBase {
 }
 
 // ============================================================================
-// 4. <ui-radio-group> FORM-ASSOCIATED RADIOGROUP
+// 4. <sil-radio-group> FORM-ASSOCIATED RADIOGROUP
 // ============================================================================
 
 /**
- * `<ui-radio-group>` — Form-associated WAI-ARIA radiogroup managing `<ui-radio>`
+ * `<sil-radio-group>` — Form-associated WAI-ARIA radiogroup managing `<sil-radio>`
  * options with roving tabindex, arrow-key wraparound, `default` / `cards`
  * layouts, and native constraint validation.
  *
- * @element ui-radio-group
- * @slot - Child `<ui-radio>` options.
- * @fires ui-radio-change - Emitted when selected value changes (`{ value, previousValue, selectedOption }`).
+ * @element sil-radio-group
+ * @slot - Child `<sil-radio>` options.
+ * @fires sil-radio-change - Emitted when selected value changes (`{ value, previousValue, selectedOption }`).
  * @fires change - Native-compatible bubbling change event.
  */
-export class UiRadioGroup extends HTMLElementBase {
+export class SilRadioGroup extends HTMLElementBase {
   static formAssociated = true;
 
   static get observedAttributes() {
-    return ['name', 'value', 'label', 'hint', 'error', 'required', 'disabled', 'orientation', 'size', 'variant', 'speed', 'class'];
+    return ['name', 'value', 'label', 'hint', 'error', 'required', 'required-indicator', 'disabled', 'orientation', 'size', 'variant', 'speed', 'class'];
   }
 
   constructor() {
@@ -1029,17 +1036,17 @@ export class UiRadioGroup extends HTMLElementBase {
 
     this._shadow.innerHTML = `
       <div class="fieldset">
-        <div class="group-label" part="label"><span class="label-text"></span><span class="req-mark" aria-hidden="true">*</span></div>
+        <div class="group-label" part="label"><span class="label-text"></span><span class="req-indicator" part="required-indicator" aria-hidden="true" hidden></span></div>
         <div class="options" part="options" role="radiogroup">
           <slot></slot>
         </div>
-        <div class="hint" id="ui-rg-hint"></div>
-        <div class="error" id="ui-rg-err" role="alert"></div>
+        <div class="hint" id="sil-rg-hint"></div>
+        <div class="error" id="sil-rg-err" role="alert"></div>
       </div>
     `;
 
     this._labelWrap = this._shadow.querySelector('.group-label');
-    this._labelText = this._shadow.querySelector('.label-text');
+    this._labelText = this._shadow.querySelector('.label-text'); this._reqIndicator = this._shadow.querySelector('.req-indicator');
     this._optionsEl = this._shadow.querySelector('.options');
     this._hintEl = this._shadow.querySelector('.hint');
     this._errorEl = this._shadow.querySelector('.error');
@@ -1157,12 +1164,12 @@ export class UiRadioGroup extends HTMLElementBase {
     else this.removeAttribute('collapsible');
   }
 
-  /** Direct child `<ui-checkbox>` elements nested inside this radio option. */
+  /** Direct child `<sil-checkbox>` elements nested inside this radio option. */
   get childCheckboxes() {
-    return Array.from(this.children).filter((el) => el.tagName === 'UI-CHECKBOX');
+    return Array.from(this.children).filter((el) => el.tagName === 'SIL-CHECKBOX');
   }
 
-  /** Values of checked child `<ui-checkbox>` controls (empty array when parent radio is unchecked). */
+  /** Values of checked child `<sil-checkbox>` controls (empty array when parent radio is unchecked). */
   get childValues() {
     if (!this.checked) return [];
     return this.childCheckboxes
@@ -1193,11 +1200,11 @@ export class UiRadioGroup extends HTMLElementBase {
   }
 
   connectedCallback() {
-    for (const prop of ['name', 'value', 'label', 'hint', 'error', 'required', 'disabled', 'orientation', 'size', 'variant']) {
+    for (const prop of ['name', 'value', 'label', 'hint', 'error', 'required', 'requiredIndicator', 'disabled', 'orientation', 'size', 'variant']) {
       upgradeProperty(this, prop);
     }
 
-    this.addEventListener('ui-radio-select-request', this._onSelectRequest);
+    this.addEventListener('sil-radio-select-request', this._onSelectRequest);
     this.addEventListener('keydown', this._onKeyDown);
     this._slot.addEventListener('slotchange', this._onSlotChange);
 
@@ -1212,7 +1219,7 @@ export class UiRadioGroup extends HTMLElementBase {
   }
 
   disconnectedCallback() {
-    this.removeEventListener('ui-radio-select-request', this._onSelectRequest);
+    this.removeEventListener('sil-radio-select-request', this._onSelectRequest);
     this.removeEventListener('keydown', this._onKeyDown);
     this._slot.removeEventListener('slotchange', this._onSlotChange);
   }
@@ -1230,13 +1237,16 @@ export class UiRadioGroup extends HTMLElementBase {
       this._propagateSettings();
       this._updateRovingTabIndex();
       this._updateFormState();
-    } else if (name === 'required' || name === 'orientation' || name === 'name') {
+    } else if (name === 'required' || name === 'required-indicator') { this._syncChrome(); if (name === 'required') this._updateFormState(); } else if (name === 'orientation' || name === 'name') {
       this._updateFormState();
     }
   }
 
   formDisabledCallback(disabled) {
-    this.disabled = disabled;
+    this._formDisabled = Boolean(disabled);
+    this._propagateSettings();
+    this._updateRovingTabIndex();
+    this._updateFormState();
   }
 
   formResetCallback() {
@@ -1262,7 +1272,7 @@ export class UiRadioGroup extends HTMLElementBase {
   }
 
   _getRadios() {
-    const radios = Array.from(this.querySelectorAll('ui-radio'));
+    const radios = Array.from(this.querySelectorAll('sil-radio'));
     if (typeof customElements !== 'undefined' && typeof customElements.upgrade === 'function') {
       for (const r of radios) {
         if (typeof r._syncState !== 'function') customElements.upgrade(r);
@@ -1335,7 +1345,7 @@ export class UiRadioGroup extends HTMLElementBase {
     this._updateFormState();
 
     if (emit) {
-      this.dispatchEvent(new CustomEvent('ui-radio-change', {
+      this.dispatchEvent(new CustomEvent('sil-radio-change', {
         bubbles: true,
         composed: true,
         detail: { value: nextVal, previousValue: prev, selectedOption: radio },
@@ -1346,8 +1356,8 @@ export class UiRadioGroup extends HTMLElementBase {
 
   _syncChrome() {
     const label = this.label;
-    this._labelText.textContent = label;
-    this._labelWrap.dataset.visible = label ? 'true' : 'false';
+    this._labelText.textContent = label; syncRequiredIndicator(this, this._reqIndicator);
+    this._labelWrap.dataset.visible = (label || !this._reqIndicator.hidden) ? 'true' : 'false';
     if (label) this._optionsEl.setAttribute('aria-label', label);
     else this._optionsEl.removeAttribute('aria-label');
 
@@ -1367,13 +1377,13 @@ export class UiRadioGroup extends HTMLElementBase {
     if (showInvalid) {
       this.setAttribute('invalid', '');
       this._optionsEl.setAttribute('aria-invalid', 'true');
-      if (msg) this._optionsEl.setAttribute('aria-describedby', 'ui-rg-err');
-      else if (this.hint) this._optionsEl.setAttribute('aria-describedby', 'ui-rg-hint');
+      if (msg) this._optionsEl.setAttribute('aria-describedby', 'sil-rg-err');
+      else if (this.hint) this._optionsEl.setAttribute('aria-describedby', 'sil-rg-hint');
       else this._optionsEl.removeAttribute('aria-describedby');
     } else {
       this.removeAttribute('invalid');
       this._optionsEl.removeAttribute('aria-invalid');
-      if (this.hint) this._optionsEl.setAttribute('aria-describedby', 'ui-rg-hint');
+      if (this.hint) this._optionsEl.setAttribute('aria-describedby', 'sil-rg-hint');
       else this._optionsEl.removeAttribute('aria-describedby');
     }
 
@@ -1402,11 +1412,32 @@ export class UiRadioGroup extends HTMLElementBase {
 
 export function defineRadio() {
   if (typeof customElements !== 'undefined') {
-    if (!customElements.get('ui-radio')) {
-      customElements.define('ui-radio', UiRadio);
+    if (!customElements.get('sil-radio')) {
+      customElements.define('sil-radio', SilRadio);
     }
-    if (!customElements.get('ui-radio-group')) {
-      customElements.define('ui-radio-group', UiRadioGroup);
+    if (!customElements.get('sil-radio-group')) {
+      customElements.define('sil-radio-group', SilRadioGroup);
     }
   }
 }
+
+defineAttributeProperties(SilRadio, {
+  "class": {
+    "attribute": "class",
+    "type": "string"
+  }
+});
+defineAttributeProperties(SilRadioGroup, {
+  "requiredIndicator": {
+    "attribute": "required-indicator",
+    "type": "string"
+  },
+  "speed": {
+    "attribute": "speed",
+    "type": "string"
+  },
+  "class": {
+    "attribute": "class",
+    "type": "string"
+  }
+});

@@ -1,0 +1,6917 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "README.md",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "dist/activity-grid.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilActivityGrid",
+          "tagName": "sil-activity-grid",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "subtitle"
+            },
+            {
+              "name": "month"
+            },
+            {
+              "name": "values"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "title"
+            },
+            {
+              "kind": "field",
+              "name": "subtitle"
+            },
+            {
+              "kind": "field",
+              "name": "month"
+            },
+            {
+              "kind": "field",
+              "name": "values"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-activity-select",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "card"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-activity-grid",
+          "declaration": {
+            "name": "SilActivityGrid",
+            "module": "dist/activity-grid.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/alert.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilAlert",
+          "tagName": "sil-alert",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "variant"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "dismissible"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "dismiss"
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "title"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            },
+            {
+              "kind": "field",
+              "name": "dismissible"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-alert-dismiss",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-alert",
+          "declaration": {
+            "name": "SilAlert",
+            "module": "dist/alert.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/avatar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilAvatar",
+          "tagName": "sil-avatar",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "initials"
+            },
+            {
+              "name": "src"
+            },
+            {
+              "name": "tone"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "initials"
+            },
+            {
+              "kind": "field",
+              "name": "src"
+            },
+            {
+              "kind": "field",
+              "name": "tone"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "avatar"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "SilAvatarGroup",
+          "tagName": "sil-avatar-group",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "heading"
+            },
+            {
+              "name": "caption"
+            },
+            {
+              "name": "overflow"
+            },
+            {
+              "name": "expanded"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "expanded"
+            },
+            {
+              "kind": "field",
+              "name": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "caption"
+            },
+            {
+              "kind": "field",
+              "name": "overflow"
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": ""
+            },
+            {
+              "name": "details"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "row"
+            },
+            {
+              "name": "overflow"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "caption"
+            },
+            {
+              "name": "details"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-avatar",
+          "declaration": {
+            "name": "SilAvatar",
+            "module": "dist/avatar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-avatar-group",
+          "declaration": {
+            "name": "SilAvatarGroup",
+            "module": "dist/avatar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/badge.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilBadge",
+          "tagName": "sil-badge",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "variant"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "dot"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "dot"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-badge",
+          "declaration": {
+            "name": "SilBadge",
+            "module": "dist/badge.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/bar-chart.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilBarChart",
+          "tagName": "sil-bar-chart",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "subtitle"
+            },
+            {
+              "name": "target"
+            },
+            {
+              "name": "target-label"
+            },
+            {
+              "name": "note"
+            },
+            {
+              "name": "items"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "title"
+            },
+            {
+              "kind": "field",
+              "name": "subtitle"
+            },
+            {
+              "kind": "field",
+              "name": "target"
+            },
+            {
+              "kind": "field",
+              "name": "targetLabel"
+            },
+            {
+              "kind": "field",
+              "name": "note"
+            },
+            {
+              "kind": "field",
+              "name": "items"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "card"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-bar-chart",
+          "declaration": {
+            "name": "SilBarChart",
+            "module": "dist/bar-chart.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/button.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilButton",
+          "tagName": "sil-button",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "size"
+            },
+            {
+              "name": "variant"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "type"
+            },
+            {
+              "name": "aria-label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "type"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "loading"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-click",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-button",
+          "declaration": {
+            "name": "SilButton",
+            "module": "dist/button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/card.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilCard",
+          "tagName": "sil-card",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "variant"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "tone"
+            },
+            {
+              "name": "orientation"
+            },
+            {
+              "name": "padding"
+            },
+            {
+              "name": "interactive"
+            },
+            {
+              "name": "selectable"
+            },
+            {
+              "name": "selected"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "tilt"
+            },
+            {
+              "name": "card-id"
+            },
+            {
+              "name": "speed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "tone"
+            },
+            {
+              "kind": "field",
+              "name": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "padding"
+            },
+            {
+              "kind": "field",
+              "name": "interactive"
+            },
+            {
+              "kind": "field",
+              "name": "selectable"
+            },
+            {
+              "kind": "field",
+              "name": "selected"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "tilt"
+            },
+            {
+              "kind": "field",
+              "name": "cardId"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "method",
+              "name": "pulseSweep"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-card-select",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-card-click",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "media"
+            },
+            {
+              "name": "header"
+            },
+            {
+              "name": ""
+            },
+            {
+              "name": "footer"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "media"
+            },
+            {
+              "name": "header"
+            },
+            {
+              "name": "body"
+            },
+            {
+              "name": "footer"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-card",
+          "declaration": {
+            "name": "SilCard",
+            "module": "dist/card.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/checkbox.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilCheckbox",
+          "tagName": "sil-checkbox",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "checked"
+            },
+            {
+              "name": "indeterminate"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "variant"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "badge"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "error"
+            },
+            {
+              "name": "speed"
+            },
+            {
+              "name": "class"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "checked"
+            },
+            {
+              "kind": "field",
+              "name": "indeterminate"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "badge"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            },
+            {
+              "kind": "field",
+              "name": "error"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity"
+            },
+            {
+              "kind": "field",
+              "name": "class"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-checkbox-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "box"
+            },
+            {
+              "name": "glyph"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "badge"
+            },
+            {
+              "name": "description"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-checkbox",
+          "declaration": {
+            "name": "SilCheckbox",
+            "module": "dist/checkbox.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/empty.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilEmpty",
+          "tagName": "sil-empty",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "heading"
+            },
+            {
+              "name": "description"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-empty",
+          "declaration": {
+            "name": "SilEmpty",
+            "module": "dist/empty.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/file-picker.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilFilePicker",
+          "tagName": "sil-file-picker",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "accept"
+            },
+            {
+              "name": "multiple"
+            },
+            {
+              "name": "max-files"
+            },
+            {
+              "name": "max-size"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "button-label"
+            },
+            {
+              "name": "disabled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "removeAt"
+            },
+            {
+              "kind": "method",
+              "name": "clear"
+            },
+            {
+              "kind": "field",
+              "name": "files",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "accept"
+            },
+            {
+              "kind": "field",
+              "name": "multiple"
+            },
+            {
+              "kind": "field",
+              "name": "maxFiles"
+            },
+            {
+              "kind": "field",
+              "name": "maxSize"
+            },
+            {
+              "kind": "field",
+              "name": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            },
+            {
+              "kind": "field",
+              "name": "buttonLabel"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-file-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "dropzone"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "button"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "status"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-file-picker",
+          "declaration": {
+            "name": "SilFilePicker",
+            "module": "dist/file-picker.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/icon.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilIcon",
+          "tagName": "sil-icon",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "stroke-width"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "tile"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "strokeWidth"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "tile"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-icon",
+          "declaration": {
+            "name": "SilIcon",
+            "module": "dist/icon.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/input-group.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilInputGroup",
+          "tagName": "sil-input-group",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "prefix"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "action-label"
+            },
+            {
+              "name": "pattern"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "required-indicator"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "prefix"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "actionLabel"
+            },
+            {
+              "kind": "field",
+              "name": "pattern"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "requiredIndicator"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-input-group-input",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-input-group-action",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "required-indicator"
+            },
+            {
+              "name": "cluster"
+            },
+            {
+              "name": "prefix"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "action"
+            },
+            {
+              "name": "helper"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-input-group",
+          "declaration": {
+            "name": "SilInputGroup",
+            "module": "dist/input-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/input.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilInput",
+          "tagName": "sil-input",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "type"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "speed"
+            },
+            {
+              "name": "dial-code"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "required-indicator"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "readonly"
+            },
+            {
+              "name": "clearable"
+            },
+            {
+              "name": "rows"
+            },
+            {
+              "name": "minlength"
+            },
+            {
+              "name": "maxlength"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "step"
+            },
+            {
+              "name": "pattern"
+            },
+            {
+              "name": "restrict"
+            },
+            {
+              "name": "allowed-domains"
+            },
+            {
+              "name": "blocked-domains"
+            },
+            {
+              "name": "require-upper"
+            },
+            {
+              "name": "require-lower"
+            },
+            {
+              "name": "require-number"
+            },
+            {
+              "name": "require-symbol"
+            },
+            {
+              "name": "show-strength"
+            },
+            {
+              "name": "show-count"
+            },
+            {
+              "name": "error"
+            },
+            {
+              "name": "error-required"
+            },
+            {
+              "name": "error-email"
+            },
+            {
+              "name": "error-domain"
+            },
+            {
+              "name": "error-blocked-domain"
+            },
+            {
+              "name": "error-password"
+            },
+            {
+              "name": "error-url"
+            },
+            {
+              "name": "error-tel"
+            },
+            {
+              "name": "error-number"
+            },
+            {
+              "name": "error-min"
+            },
+            {
+              "name": "error-max"
+            },
+            {
+              "name": "error-minlength"
+            },
+            {
+              "name": "error-maxlength"
+            },
+            {
+              "name": "error-pattern"
+            },
+            {
+              "name": "error-restrict"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "dialCode",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "setErrorMessages"
+            },
+            {
+              "kind": "method",
+              "name": "setError"
+            },
+            {
+              "kind": "method",
+              "name": "clearError"
+            },
+            {
+              "kind": "method",
+              "name": "reset"
+            },
+            {
+              "kind": "method",
+              "name": "closePopover"
+            },
+            {
+              "kind": "method",
+              "name": "validate"
+            },
+            {
+              "kind": "field",
+              "name": "type"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "requiredIndicator"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "readonly"
+            },
+            {
+              "kind": "field",
+              "name": "clearable"
+            },
+            {
+              "kind": "field",
+              "name": "rows"
+            },
+            {
+              "kind": "field",
+              "name": "minlength"
+            },
+            {
+              "kind": "field",
+              "name": "maxlength"
+            },
+            {
+              "kind": "field",
+              "name": "min"
+            },
+            {
+              "kind": "field",
+              "name": "max"
+            },
+            {
+              "kind": "field",
+              "name": "step"
+            },
+            {
+              "kind": "field",
+              "name": "pattern"
+            },
+            {
+              "kind": "field",
+              "name": "restrict"
+            },
+            {
+              "kind": "field",
+              "name": "allowedDomains"
+            },
+            {
+              "kind": "field",
+              "name": "blockedDomains"
+            },
+            {
+              "kind": "field",
+              "name": "requireUpper"
+            },
+            {
+              "kind": "field",
+              "name": "requireLower"
+            },
+            {
+              "kind": "field",
+              "name": "requireNumber"
+            },
+            {
+              "kind": "field",
+              "name": "requireSymbol"
+            },
+            {
+              "kind": "field",
+              "name": "showStrength"
+            },
+            {
+              "kind": "field",
+              "name": "showCount"
+            },
+            {
+              "kind": "field",
+              "name": "error"
+            },
+            {
+              "kind": "field",
+              "name": "errorRequired"
+            },
+            {
+              "kind": "field",
+              "name": "errorEmail"
+            },
+            {
+              "kind": "field",
+              "name": "errorDomain"
+            },
+            {
+              "kind": "field",
+              "name": "errorBlockedDomain"
+            },
+            {
+              "kind": "field",
+              "name": "errorPassword"
+            },
+            {
+              "kind": "field",
+              "name": "errorUrl"
+            },
+            {
+              "kind": "field",
+              "name": "errorTel"
+            },
+            {
+              "kind": "field",
+              "name": "errorNumber"
+            },
+            {
+              "kind": "field",
+              "name": "errorMin"
+            },
+            {
+              "kind": "field",
+              "name": "errorMax"
+            },
+            {
+              "kind": "field",
+              "name": "errorMinlength"
+            },
+            {
+              "kind": "field",
+              "name": "errorMaxlength"
+            },
+            {
+              "kind": "field",
+              "name": "errorPattern"
+            },
+            {
+              "kind": "field",
+              "name": "errorRestrict"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-input",
+          "declaration": {
+            "name": "SilInput",
+            "module": "dist/input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/loader.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilLoader",
+          "tagName": "sil-loader",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "size"
+            },
+            {
+              "name": "variant"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "description"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-loader",
+          "declaration": {
+            "name": "SilLoader",
+            "module": "dist/loader.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/number-field.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilNumberField",
+          "tagName": "sil-number-field",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "step"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "readonly"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "min"
+            },
+            {
+              "kind": "field",
+              "name": "max"
+            },
+            {
+              "kind": "field",
+              "name": "step"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "readonly"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-number-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "shell"
+            },
+            {
+              "name": "decrement"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "increment"
+            },
+            {
+              "name": "helper"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-number-field",
+          "declaration": {
+            "name": "SilNumberField",
+            "module": "dist/number-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/otp.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilOtp",
+          "tagName": "sil-otp",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "length"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "aria-label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "clear"
+            },
+            {
+              "kind": "field",
+              "name": "length"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-otp-input",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-otp-complete",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "wrapper"
+            },
+            {
+              "name": "boxes"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "helper"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-otp",
+          "declaration": {
+            "name": "SilOtp",
+            "module": "dist/otp.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/progress.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilProgress",
+          "tagName": "sil-progress",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "show-value"
+            },
+            {
+              "name": "indeterminate"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "variant"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "max"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "showValue"
+            },
+            {
+              "kind": "field",
+              "name": "indeterminate"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-progress",
+          "declaration": {
+            "name": "SilProgress",
+            "module": "dist/progress.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/radio.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilRadio",
+          "tagName": "sil-radio",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "badge"
+            },
+            {
+              "name": "checked"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "collapsible"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "variant"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "class"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            },
+            {
+              "kind": "field",
+              "name": "badge"
+            },
+            {
+              "kind": "field",
+              "name": "checked"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "collapsible"
+            },
+            {
+              "kind": "field",
+              "name": "childCheckboxes",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "childValues",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "method",
+              "name": "isEffectivelyDisabled"
+            },
+            {
+              "kind": "method",
+              "name": "setRovingTabIndex"
+            },
+            {
+              "kind": "method",
+              "name": "focusOption"
+            },
+            {
+              "kind": "field",
+              "name": "class"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-radio-select-request",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-radio-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-radio-focus",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            },
+            {
+              "name": "children"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "shell"
+            },
+            {
+              "name": "control"
+            },
+            {
+              "name": "orb"
+            },
+            {
+              "name": "dot"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "children"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "SilRadioGroup",
+          "tagName": "sil-radio-group",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "hint"
+            },
+            {
+              "name": "error"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "required-indicator"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "orientation"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "variant"
+            },
+            {
+              "name": "speed"
+            },
+            {
+              "name": "class"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "hint"
+            },
+            {
+              "kind": "field",
+              "name": "error"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "collapsible"
+            },
+            {
+              "kind": "field",
+              "name": "childCheckboxes",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "childValues",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity"
+            },
+            {
+              "kind": "field",
+              "name": "requiredIndicator"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "field",
+              "name": "class"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-radio-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "required-indicator"
+            },
+            {
+              "name": "options"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-radio",
+          "declaration": {
+            "name": "SilRadio",
+            "module": "dist/radio.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-radio-group",
+          "declaration": {
+            "name": "SilRadioGroup",
+            "module": "dist/radio.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/ring-chart.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilRingChart",
+          "tagName": "sil-ring-chart",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "subtitle"
+            },
+            {
+              "name": "total-label"
+            },
+            {
+              "name": "center-value"
+            },
+            {
+              "name": "center-unit"
+            },
+            {
+              "name": "center-caption"
+            },
+            {
+              "name": "segments"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "title"
+            },
+            {
+              "kind": "field",
+              "name": "subtitle"
+            },
+            {
+              "kind": "field",
+              "name": "totalLabel"
+            },
+            {
+              "kind": "field",
+              "name": "segments"
+            },
+            {
+              "kind": "field",
+              "name": "centerValue"
+            },
+            {
+              "kind": "field",
+              "name": "centerUnit"
+            },
+            {
+              "kind": "field",
+              "name": "centerCaption"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "card"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-ring-chart",
+          "declaration": {
+            "name": "SilRingChart",
+            "module": "dist/ring-chart.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/skeleton.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilSkeleton",
+          "tagName": "sil-skeleton",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "variant"
+            },
+            {
+              "name": "rows"
+            },
+            {
+              "name": "revealed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "rows"
+            },
+            {
+              "kind": "field",
+              "name": "revealed"
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "stage"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "content"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-skeleton",
+          "declaration": {
+            "name": "SilSkeleton",
+            "module": "dist/skeleton.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/slider.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilSlider",
+          "tagName": "sil-slider",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "step"
+            },
+            {
+              "name": "unit"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "ticks"
+            },
+            {
+              "name": "show-output"
+            },
+            {
+              "name": "disabled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "min"
+            },
+            {
+              "kind": "field",
+              "name": "max"
+            },
+            {
+              "kind": "field",
+              "name": "step"
+            },
+            {
+              "kind": "field",
+              "name": "unit"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            },
+            {
+              "kind": "field",
+              "name": "showOutput"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "ticks"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-slider-input",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-slider-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "header"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "output"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "ticks"
+            },
+            {
+              "name": "helper"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-slider",
+          "declaration": {
+            "name": "SilSlider",
+            "module": "dist/slider.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/snackbar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilSnackbar",
+          "tagName": "sil-snackbar",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "position"
+            },
+            {
+              "name": "variant"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "message"
+            },
+            {
+              "name": "duration"
+            },
+            {
+              "name": "open"
+            },
+            {
+              "name": "inline"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "position"
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "message"
+            },
+            {
+              "kind": "field",
+              "name": "duration"
+            },
+            {
+              "kind": "field",
+              "name": "open"
+            },
+            {
+              "kind": "method",
+              "name": "show"
+            },
+            {
+              "kind": "method",
+              "name": "dismiss"
+            },
+            {
+              "kind": "field",
+              "name": "inline"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-snackbar-dismiss",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "left"
+            },
+            {
+              "name": "filament"
+            },
+            {
+              "name": "message"
+            },
+            {
+              "name": "right"
+            },
+            {
+              "name": "close"
+            },
+            {
+              "name": "timer"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-snackbar",
+          "declaration": {
+            "name": "SilSnackbar",
+            "module": "dist/snackbar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/tag-input.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilTagInput",
+          "tagName": "sil-tag-input",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "maxlength"
+            },
+            {
+              "name": "allow-duplicates"
+            },
+            {
+              "name": "disabled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "addTag"
+            },
+            {
+              "kind": "method",
+              "name": "removeTagAt"
+            },
+            {
+              "kind": "field",
+              "name": "tags"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            },
+            {
+              "kind": "field",
+              "name": "max"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "maxlength"
+            },
+            {
+              "kind": "field",
+              "name": "allowDuplicates"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-tag-add",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-tag-remove",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-tag-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "shell"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "status"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-tag-input",
+          "declaration": {
+            "name": "SilTagInput",
+            "module": "dist/tag-input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/textarea.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilTextarea",
+          "tagName": "sil-textarea",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "error"
+            },
+            {
+              "name": "rows"
+            },
+            {
+              "name": "maxlength"
+            },
+            {
+              "name": "show-count"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "readonly"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "required-indicator"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            },
+            {
+              "kind": "field",
+              "name": "error"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "readonly"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "showCount"
+            },
+            {
+              "kind": "field",
+              "name": "rows"
+            },
+            {
+              "kind": "field",
+              "name": "maxlength"
+            },
+            {
+              "kind": "field",
+              "name": "requiredIndicator"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-textarea-input",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-textarea-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "required-indicator"
+            },
+            {
+              "name": "textarea"
+            },
+            {
+              "name": "footer"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "count"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-textarea",
+          "declaration": {
+            "name": "SilTextarea",
+            "module": "dist/textarea.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/toast.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilToast",
+          "tagName": "sil-toast",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "variant"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "duration"
+            },
+            {
+              "name": "dismissible"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "title"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            },
+            {
+              "kind": "field",
+              "name": "duration"
+            },
+            {
+              "kind": "field",
+              "name": "dismissible"
+            },
+            {
+              "kind": "method",
+              "name": "configure"
+            },
+            {
+              "kind": "method",
+              "name": "morph"
+            },
+            {
+              "kind": "method",
+              "name": "dismiss"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-toast-morph",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-toast-open",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-toast-dismiss",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            },
+            {
+              "name": "action"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "blade"
+            },
+            {
+              "name": "timer"
+            },
+            {
+              "name": "pin"
+            },
+            {
+              "name": "body"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "close"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "SilToastStack",
+          "tagName": "sil-toast-stack",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "position"
+            },
+            {
+              "name": "mode"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "position"
+            },
+            {
+              "kind": "field",
+              "name": "mode"
+            },
+            {
+              "kind": "method",
+              "name": "show"
+            },
+            {
+              "kind": "method",
+              "name": "dismissAll"
+            },
+            {
+              "kind": "method",
+              "name": "relayout"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-toast",
+          "declaration": {
+            "name": "SilToast",
+            "module": "dist/toast.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-toast-stack",
+          "declaration": {
+            "name": "SilToastStack",
+            "module": "dist/toast.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/toggle.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilSwitch",
+          "tagName": "sil-switch",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "checked"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "shape"
+            },
+            {
+              "name": "speed"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "error"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "label-position"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "checked"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "shape"
+            },
+            {
+              "kind": "field",
+              "name": "labelPosition"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity"
+            },
+            {
+              "kind": "method",
+              "name": "toggle"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "field",
+              "name": "error"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-switch-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "track"
+            },
+            {
+              "name": "channel"
+            },
+            {
+              "name": "thumb"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "description"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-switch",
+          "declaration": {
+            "name": "SilSwitch",
+            "module": "dist/toggle.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/tooltip.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilTooltip",
+          "tagName": "sil-tooltip",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "placement"
+            },
+            {
+              "name": "open"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "solid-edges"
+            },
+            {
+              "name": "contour"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "show"
+            },
+            {
+              "kind": "method",
+              "name": "hide"
+            },
+            {
+              "kind": "field",
+              "name": "text"
+            },
+            {
+              "kind": "field",
+              "name": "placement"
+            },
+            {
+              "kind": "field",
+              "name": "open"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "solidEdges"
+            },
+            {
+              "kind": "field",
+              "name": "contour"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-tooltip-open",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-tooltip-close",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            },
+            {
+              "name": "content"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "wrapper"
+            },
+            {
+              "name": "trigger"
+            },
+            {
+              "name": "bubble"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-tooltip",
+          "declaration": {
+            "name": "SilTooltip",
+            "module": "dist/tooltip.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/accordion.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilAccordion",
+          "tagName": "sil-accordion",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "variant"
+            },
+            {
+              "name": "multiple"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "speed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "multiple"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-accordion-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": []
+        },
+        {
+          "kind": "class",
+          "name": "SilAccordionItem",
+          "tagName": "sil-accordion-item",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "open"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "meta"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "data-variant"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "meta"
+            },
+            {
+              "kind": "method",
+              "name": "focusTrigger"
+            },
+            {
+              "kind": "field",
+              "name": "dataVariant"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-accordion-item-request",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-accordion-item-hover",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "heading"
+            },
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "trigger"
+            },
+            {
+              "name": "meta"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "icon"
+            },
+            {
+              "name": "panel"
+            },
+            {
+              "name": "content"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-accordion",
+          "declaration": {
+            "name": "SilAccordion",
+            "module": "dist/accordion.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-accordion-item",
+          "declaration": {
+            "name": "SilAccordionItem",
+            "module": "dist/accordion.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/breadcrumb.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilBreadcrumb",
+          "tagName": "sil-breadcrumb",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "items"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "items"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-breadcrumb-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "nav"
+            },
+            {
+              "name": "list"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "SilBreadcrumbItem",
+          "tagName": "sil-breadcrumb-item",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value"
+            },
+            {
+              "name": "href"
+            },
+            {
+              "name": "current"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "href"
+            },
+            {
+              "kind": "field",
+              "name": "current"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-breadcrumb",
+          "declaration": {
+            "name": "SilBreadcrumb",
+            "module": "dist/breadcrumb.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-breadcrumb-item",
+          "declaration": {
+            "name": "SilBreadcrumbItem",
+            "module": "dist/breadcrumb.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/carousel.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilCarousel",
+          "tagName": "sil-carousel",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "index"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "loop"
+            },
+            {
+              "name": "autoplay"
+            },
+            {
+              "name": "interval"
+            },
+            {
+              "name": "speed"
+            },
+            {
+              "name": "label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "index"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "loop"
+            },
+            {
+              "kind": "field",
+              "name": "autoplay"
+            },
+            {
+              "kind": "field",
+              "name": "interval"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "method",
+              "name": "goTo"
+            },
+            {
+              "kind": "method",
+              "name": "next"
+            },
+            {
+              "kind": "method",
+              "name": "prev"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-carousel-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "stage"
+            },
+            {
+              "name": "prev"
+            },
+            {
+              "name": "scrubber"
+            },
+            {
+              "name": "scrub-lens"
+            },
+            {
+              "name": "next"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "SilCarouselSlide",
+          "tagName": "sil-carousel-slide",
+          "customElement": true,
+          "attributes": [],
+          "members": [],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-carousel",
+          "declaration": {
+            "name": "SilCarousel",
+            "module": "dist/carousel.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-carousel-slide",
+          "declaration": {
+            "name": "SilCarouselSlide",
+            "module": "dist/carousel.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/combobox.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilCombobox",
+          "tagName": "sil-combobox",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "helper"
+            },
+            {
+              "name": "empty-text"
+            },
+            {
+              "name": "options"
+            },
+            {
+              "name": "disabled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "focus"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "options"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "helper"
+            },
+            {
+              "kind": "field",
+              "name": "emptyText"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-combobox-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "helper"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-combobox",
+          "declaration": {
+            "name": "SilCombobox",
+            "module": "dist/combobox.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/command.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilCommand",
+          "tagName": "sil-command",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "empty-text"
+            },
+            {
+              "name": "items"
+            },
+            {
+              "name": "solid-edges"
+            },
+            {
+              "name": "contour"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "items"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "emptyText"
+            },
+            {
+              "kind": "field",
+              "name": "solidEdges"
+            },
+            {
+              "kind": "field",
+              "name": "contour"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-command-query",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-command-select",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "surface"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "empty"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "SilCommandItem",
+          "tagName": "sil-command-item",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value"
+            },
+            {
+              "name": "shortcut"
+            },
+            {
+              "name": "disabled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "shortcut"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-command",
+          "declaration": {
+            "name": "SilCommand",
+            "module": "dist/command.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-command-item",
+          "declaration": {
+            "name": "SilCommandItem",
+            "module": "dist/command.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/conversation.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilConversation",
+          "tagName": "sil-conversation",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "session-title"
+            },
+            {
+              "name": "session-subtitle"
+            },
+            {
+              "name": "show-header"
+            },
+            {
+              "name": "show-reset"
+            },
+            {
+              "name": "reset-label"
+            },
+            {
+              "name": "busy"
+            },
+            {
+              "name": "empty-title"
+            },
+            {
+              "name": "empty-description"
+            },
+            {
+              "name": "suggestions"
+            },
+            {
+              "name": "auto-scroll"
+            },
+            {
+              "name": "scroll-button-label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoScroll"
+            },
+            {
+              "kind": "field",
+              "name": "showHeader"
+            },
+            {
+              "kind": "field",
+              "name": "showReset"
+            },
+            {
+              "kind": "field",
+              "name": "busy"
+            },
+            {
+              "kind": "field",
+              "name": "suggestions"
+            },
+            {
+              "kind": "field",
+              "name": "messages"
+            },
+            {
+              "kind": "method",
+              "name": "scrollToBottom"
+            },
+            {
+              "kind": "field",
+              "name": "sessionTitle"
+            },
+            {
+              "kind": "field",
+              "name": "sessionSubtitle"
+            },
+            {
+              "kind": "field",
+              "name": "resetLabel"
+            },
+            {
+              "kind": "field",
+              "name": "emptyTitle"
+            },
+            {
+              "kind": "field",
+              "name": "emptyDescription"
+            },
+            {
+              "kind": "field",
+              "name": "scrollButtonLabel"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-conversation-reset",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-suggestion-select",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "header"
+            },
+            {
+              "name": ""
+            },
+            {
+              "name": "composer"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "shell"
+            },
+            {
+              "name": "header"
+            },
+            {
+              "name": "viewport"
+            },
+            {
+              "name": "empty"
+            },
+            {
+              "name": "suggestions"
+            },
+            {
+              "name": "scroll-button"
+            },
+            {
+              "name": "composer"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-conversation",
+          "declaration": {
+            "name": "SilConversation",
+            "module": "dist/conversation.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/drawer.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilDrawer",
+          "tagName": "sil-drawer",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "open"
+            },
+            {
+              "name": "placement"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "persistent"
+            },
+            {
+              "name": "solid-edges"
+            },
+            {
+              "name": "contour"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "show"
+            },
+            {
+              "kind": "method",
+              "name": "close"
+            },
+            {
+              "kind": "method",
+              "name": "hide"
+            },
+            {
+              "kind": "field",
+              "name": "open"
+            },
+            {
+              "kind": "field",
+              "name": "placement"
+            },
+            {
+              "kind": "field",
+              "name": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            },
+            {
+              "kind": "field",
+              "name": "persistent"
+            },
+            {
+              "kind": "field",
+              "name": "solidEdges"
+            },
+            {
+              "kind": "field",
+              "name": "contour"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-drawer-open",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-drawer-close",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "heading"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": ""
+            },
+            {
+              "name": "footer"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "dialog"
+            },
+            {
+              "name": "header"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "close"
+            },
+            {
+              "name": "body"
+            },
+            {
+              "name": "footer"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-drawer",
+          "declaration": {
+            "name": "SilDrawer",
+            "module": "dist/drawer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/dropdown.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilSelect",
+          "tagName": "sil-select",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "size"
+            },
+            {
+              "name": "variant"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "error"
+            },
+            {
+              "name": "speed"
+            },
+            {
+              "name": "fill-direction"
+            },
+            {
+              "name": "stamp"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "field",
+              "name": "fillDirection"
+            },
+            {
+              "kind": "field",
+              "name": "stamp"
+            },
+            {
+              "kind": "method",
+              "name": "toggle"
+            },
+            {
+              "kind": "method",
+              "name": "open"
+            },
+            {
+              "kind": "method",
+              "name": "close"
+            },
+            {
+              "kind": "field",
+              "name": "error"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-select-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-select",
+          "declaration": {
+            "name": "SilSelect",
+            "module": "dist/dropdown.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/footer.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilFooter",
+          "tagName": "sil-footer",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "headline"
+            },
+            {
+              "name": "wordmark"
+            },
+            {
+              "name": "tagline"
+            },
+            {
+              "name": "copyright"
+            },
+            {
+              "name": "note"
+            },
+            {
+              "name": "top-label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "headline"
+            },
+            {
+              "kind": "field",
+              "name": "wordmark"
+            },
+            {
+              "kind": "field",
+              "name": "tagline"
+            },
+            {
+              "kind": "field",
+              "name": "copyright"
+            },
+            {
+              "kind": "field",
+              "name": "note"
+            },
+            {
+              "kind": "field",
+              "name": "topLabel"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-footer-top",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "footer"
+            },
+            {
+              "name": "headline"
+            },
+            {
+              "name": "top-button"
+            },
+            {
+              "name": "links"
+            },
+            {
+              "name": "wordmark"
+            },
+            {
+              "name": "meta"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-footer",
+          "declaration": {
+            "name": "SilFooter",
+            "module": "dist/footer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/header.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilHeader",
+          "tagName": "sil-header",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "brand"
+            },
+            {
+              "name": "active"
+            },
+            {
+              "name": "context"
+            },
+            {
+              "name": "meta"
+            },
+            {
+              "name": "items"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "brand"
+            },
+            {
+              "kind": "field",
+              "name": "active"
+            },
+            {
+              "kind": "field",
+              "name": "items"
+            },
+            {
+              "kind": "field",
+              "name": "context"
+            },
+            {
+              "kind": "field",
+              "name": "meta"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-header-navigate",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "actions"
+            },
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "header"
+            },
+            {
+              "name": "bar"
+            },
+            {
+              "name": "brand"
+            },
+            {
+              "name": "menu-toggle"
+            },
+            {
+              "name": "nav"
+            },
+            {
+              "name": "subbar"
+            },
+            {
+              "name": "content"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-header",
+          "declaration": {
+            "name": "SilHeader",
+            "module": "dist/header.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/line-chart.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilLineChart",
+          "tagName": "sil-line-chart",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "subtitle"
+            },
+            {
+              "name": "unit"
+            },
+            {
+              "name": "period"
+            },
+            {
+              "name": "series"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "title"
+            },
+            {
+              "kind": "field",
+              "name": "subtitle"
+            },
+            {
+              "kind": "field",
+              "name": "unit"
+            },
+            {
+              "kind": "field",
+              "name": "period"
+            },
+            {
+              "kind": "field",
+              "name": "series"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-chart-period",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "card"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "tabs"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-line-chart",
+          "declaration": {
+            "name": "SilLineChart",
+            "module": "dist/line-chart.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/login.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilLogin",
+          "tagName": "sil-login",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "mode"
+            },
+            {
+              "name": "allow-register"
+            },
+            {
+              "name": "login-title"
+            },
+            {
+              "name": "login-accent"
+            },
+            {
+              "name": "register-title"
+            },
+            {
+              "name": "register-accent"
+            },
+            {
+              "name": "login-intro"
+            },
+            {
+              "name": "register-intro"
+            },
+            {
+              "name": "login-button-label"
+            },
+            {
+              "name": "register-button-label"
+            },
+            {
+              "name": "name-label"
+            },
+            {
+              "name": "name-placeholder"
+            },
+            {
+              "name": "email-label"
+            },
+            {
+              "name": "email-placeholder"
+            },
+            {
+              "name": "password-label"
+            },
+            {
+              "name": "remember-label"
+            },
+            {
+              "name": "show-remember"
+            },
+            {
+              "name": "forgot-label"
+            },
+            {
+              "name": "show-forgot"
+            },
+            {
+              "name": "terms-label"
+            },
+            {
+              "name": "terms-summary"
+            },
+            {
+              "name": "terms-detail"
+            },
+            {
+              "name": "show-strength"
+            },
+            {
+              "name": "min-password-length"
+            },
+            {
+              "name": "required-indicator"
+            },
+            {
+              "name": "footnote"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "status"
+            },
+            {
+              "name": "status-variant"
+            },
+            {
+              "name": "demo-preview"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "mode"
+            },
+            {
+              "kind": "field",
+              "name": "allowRegister"
+            },
+            {
+              "kind": "field",
+              "name": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "minPasswordLength"
+            },
+            {
+              "kind": "method",
+              "name": "setStatus"
+            },
+            {
+              "kind": "method",
+              "name": "setFieldError"
+            },
+            {
+              "kind": "method",
+              "name": "clearErrors"
+            },
+            {
+              "kind": "method",
+              "name": "clearPasswords"
+            },
+            {
+              "kind": "method",
+              "name": "submit"
+            },
+            {
+              "kind": "method",
+              "name": "reset"
+            },
+            {
+              "kind": "field",
+              "name": "loginTitle"
+            },
+            {
+              "kind": "field",
+              "name": "loginAccent"
+            },
+            {
+              "kind": "field",
+              "name": "registerTitle"
+            },
+            {
+              "kind": "field",
+              "name": "registerAccent"
+            },
+            {
+              "kind": "field",
+              "name": "loginIntro"
+            },
+            {
+              "kind": "field",
+              "name": "registerIntro"
+            },
+            {
+              "kind": "field",
+              "name": "loginButtonLabel"
+            },
+            {
+              "kind": "field",
+              "name": "registerButtonLabel"
+            },
+            {
+              "kind": "field",
+              "name": "nameLabel"
+            },
+            {
+              "kind": "field",
+              "name": "namePlaceholder"
+            },
+            {
+              "kind": "field",
+              "name": "emailLabel"
+            },
+            {
+              "kind": "field",
+              "name": "emailPlaceholder"
+            },
+            {
+              "kind": "field",
+              "name": "passwordLabel"
+            },
+            {
+              "kind": "field",
+              "name": "rememberLabel"
+            },
+            {
+              "kind": "field",
+              "name": "showRemember"
+            },
+            {
+              "kind": "field",
+              "name": "forgotLabel"
+            },
+            {
+              "kind": "field",
+              "name": "showForgot"
+            },
+            {
+              "kind": "field",
+              "name": "termsLabel"
+            },
+            {
+              "kind": "field",
+              "name": "termsSummary"
+            },
+            {
+              "kind": "field",
+              "name": "termsDetail"
+            },
+            {
+              "kind": "field",
+              "name": "showStrength"
+            },
+            {
+              "kind": "field",
+              "name": "requiredIndicator"
+            },
+            {
+              "kind": "field",
+              "name": "footnote"
+            },
+            {
+              "kind": "field",
+              "name": "status"
+            },
+            {
+              "kind": "field",
+              "name": "statusVariant"
+            },
+            {
+              "kind": "field",
+              "name": "demoPreview"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-login-recover",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-login-submit",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-login-mode-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-login",
+          "declaration": {
+            "name": "SilLogin",
+            "module": "dist/login.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/message.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilMessage",
+          "tagName": "sil-message",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "from"
+            },
+            {
+              "name": "author"
+            },
+            {
+              "name": "timestamp"
+            },
+            {
+              "name": "model"
+            },
+            {
+              "name": "content"
+            },
+            {
+              "name": "markdown"
+            },
+            {
+              "name": "streaming"
+            },
+            {
+              "name": "show-actions"
+            },
+            {
+              "name": "show-avatar"
+            },
+            {
+              "name": "editable"
+            },
+            {
+              "name": "liked"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "from"
+            },
+            {
+              "kind": "field",
+              "name": "markdown"
+            },
+            {
+              "kind": "field",
+              "name": "streaming"
+            },
+            {
+              "kind": "field",
+              "name": "showActions"
+            },
+            {
+              "kind": "field",
+              "name": "showAvatar"
+            },
+            {
+              "kind": "field",
+              "name": "editable"
+            },
+            {
+              "kind": "field",
+              "name": "attachments"
+            },
+            {
+              "kind": "field",
+              "name": "sources"
+            },
+            {
+              "kind": "field",
+              "name": "liked"
+            },
+            {
+              "kind": "method",
+              "name": "getTextContent"
+            },
+            {
+              "kind": "field",
+              "name": "author"
+            },
+            {
+              "kind": "field",
+              "name": "timestamp"
+            },
+            {
+              "kind": "field",
+              "name": "model"
+            },
+            {
+              "kind": "field",
+              "name": "content"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-message-action",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "avatar"
+            },
+            {
+              "name": "reasoning"
+            },
+            {
+              "name": "tools"
+            },
+            {
+              "name": ""
+            },
+            {
+              "name": "actions"
+            },
+            {
+              "name": "footer"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "row"
+            },
+            {
+              "name": "avatar"
+            },
+            {
+              "name": "main"
+            },
+            {
+              "name": "header"
+            },
+            {
+              "name": "attachments"
+            },
+            {
+              "name": "content"
+            },
+            {
+              "name": "sources"
+            },
+            {
+              "name": "actions"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-message",
+          "declaration": {
+            "name": "SilMessage",
+            "module": "dist/message.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/modal.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilDialog",
+          "tagName": "sil-dialog",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "open"
+            },
+            {
+              "name": "view"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "placement"
+            },
+            {
+              "name": "tone"
+            },
+            {
+              "name": "persistent"
+            },
+            {
+              "name": "speed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "placement"
+            },
+            {
+              "kind": "field",
+              "name": "tone"
+            },
+            {
+              "kind": "field",
+              "name": "view"
+            },
+            {
+              "kind": "field",
+              "name": "persistent"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "method",
+              "name": "setView"
+            },
+            {
+              "kind": "method",
+              "name": "show"
+            },
+            {
+              "kind": "method",
+              "name": "close"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-dialog-view",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-dialog-open",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-dialog-close",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-dialog-blocked",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "backdrop"
+            },
+            {
+              "name": "surface"
+            },
+            {
+              "name": "content"
+            },
+            {
+              "name": "handle"
+            },
+            {
+              "name": "close"
+            },
+            {
+              "name": "body"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "SilDialogView",
+          "tagName": "sil-dialog-view",
+          "customElement": true,
+          "attributes": [],
+          "members": [],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-dialog",
+          "declaration": {
+            "name": "SilDialog",
+            "module": "dist/modal.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-dialog-view",
+          "declaration": {
+            "name": "SilDialogView",
+            "module": "dist/modal.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/navigation-menu.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilNavigationItem",
+          "tagName": "sil-navigation-item",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "href"
+            },
+            {
+              "name": "icon"
+            },
+            {
+              "name": "layout"
+            },
+            {
+              "name": "active"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "active"
+            },
+            {
+              "kind": "field",
+              "name": "links"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "href"
+            },
+            {
+              "kind": "field",
+              "name": "icon"
+            },
+            {
+              "kind": "field",
+              "name": "layout"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        },
+        {
+          "kind": "class",
+          "name": "SilNavigationLink",
+          "tagName": "sil-navigation-link",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "href"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "icon"
+            },
+            {
+              "name": "badge"
+            },
+            {
+              "name": "featured"
+            },
+            {
+              "name": "active"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "featured"
+            },
+            {
+              "kind": "field",
+              "name": "active"
+            },
+            {
+              "kind": "field",
+              "name": "title"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            },
+            {
+              "kind": "field",
+              "name": "href"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "icon"
+            },
+            {
+              "kind": "field",
+              "name": "badge"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        },
+        {
+          "kind": "class",
+          "name": "SilNavigationMenu",
+          "tagName": "sil-navigation-menu",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "brand"
+            },
+            {
+              "name": "brand-href"
+            },
+            {
+              "name": "active"
+            },
+            {
+              "name": "trigger"
+            },
+            {
+              "name": "items"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "trigger"
+            },
+            {
+              "kind": "field",
+              "name": "active"
+            },
+            {
+              "kind": "field",
+              "name": "items"
+            },
+            {
+              "kind": "method",
+              "name": "close"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "brand"
+            },
+            {
+              "kind": "field",
+              "name": "brandHref"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-navigation-open-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-navigation-select",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "brand"
+            },
+            {
+              "name": "actions"
+            },
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "nav"
+            },
+            {
+              "name": "brand"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "actions"
+            },
+            {
+              "name": "viewport"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-navigation-item",
+          "declaration": {
+            "name": "SilNavigationItem",
+            "module": "dist/navigation-menu.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-navigation-link",
+          "declaration": {
+            "name": "SilNavigationLink",
+            "module": "dist/navigation-menu.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-navigation-menu",
+          "declaration": {
+            "name": "SilNavigationMenu",
+            "module": "dist/navigation-menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/prompt-input.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilPromptInput",
+          "tagName": "sil-prompt-input",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "status"
+            },
+            {
+              "name": "model"
+            },
+            {
+              "name": "models"
+            },
+            {
+              "name": "allow-attachments"
+            },
+            {
+              "name": "paste-threshold"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "maxlength"
+            },
+            {
+              "name": "submit-label"
+            },
+            {
+              "name": "stop-label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "status"
+            },
+            {
+              "kind": "field",
+              "name": "model"
+            },
+            {
+              "kind": "field",
+              "name": "models"
+            },
+            {
+              "kind": "field",
+              "name": "attachments"
+            },
+            {
+              "kind": "field",
+              "name": "allowAttachments"
+            },
+            {
+              "kind": "field",
+              "name": "pasteThreshold"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "method",
+              "name": "focus"
+            },
+            {
+              "kind": "method",
+              "name": "addAttachment"
+            },
+            {
+              "kind": "method",
+              "name": "clear"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "maxlength"
+            },
+            {
+              "kind": "field",
+              "name": "submitLabel"
+            },
+            {
+              "kind": "field",
+              "name": "stopLabel"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-prompt-input",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-prompt-model-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-prompt-stop",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-prompt-submit",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-prompt-attachments-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "tools"
+            },
+            {
+              "name": "attachments"
+            },
+            {
+              "name": "actions"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "composer"
+            },
+            {
+              "name": "seam"
+            },
+            {
+              "name": "model"
+            },
+            {
+              "name": "attachments"
+            },
+            {
+              "name": "entry"
+            },
+            {
+              "name": "textarea"
+            },
+            {
+              "name": "actions"
+            },
+            {
+              "name": "submit"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-prompt-input",
+          "declaration": {
+            "name": "SilPromptInput",
+            "module": "dist/prompt-input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/reasoning.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilReasoning",
+          "tagName": "sil-reasoning",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "open"
+            },
+            {
+              "name": "streaming"
+            },
+            {
+              "name": "duration"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "text"
+            },
+            {
+              "name": "auto-collapse"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open"
+            },
+            {
+              "kind": "field",
+              "name": "streaming"
+            },
+            {
+              "kind": "field",
+              "name": "autoCollapse"
+            },
+            {
+              "kind": "field",
+              "name": "steps"
+            },
+            {
+              "kind": "field",
+              "name": "duration"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "text"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-reasoning-toggle",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "root"
+            },
+            {
+              "name": "trigger"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "duration"
+            },
+            {
+              "name": "body"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-reasoning",
+          "declaration": {
+            "name": "SilReasoning",
+            "module": "dist/reasoning.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/resizable.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilResizable",
+          "tagName": "sil-resizable",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "min"
+            },
+            {
+              "kind": "field",
+              "name": "max"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-resizable-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "container"
+            },
+            {
+              "name": "start"
+            },
+            {
+              "name": "handle"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-resizable",
+          "declaration": {
+            "name": "SilResizable",
+            "module": "dist/resizable.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/stepper.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilStep",
+          "tagName": "sil-step",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "step-id"
+            },
+            {
+              "name": "status"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "error"
+            },
+            {
+              "name": "completed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "status"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "description"
+            },
+            {
+              "kind": "field",
+              "name": "stepId"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "error"
+            },
+            {
+              "kind": "field",
+              "name": "completed"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-step-update",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        },
+        {
+          "kind": "class",
+          "name": "SilStepPanel",
+          "tagName": "sil-step-panel",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "step-id"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "stepId"
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": []
+        },
+        {
+          "kind": "class",
+          "name": "SilStepper",
+          "tagName": "sil-stepper",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "active"
+            },
+            {
+              "name": "orientation"
+            },
+            {
+              "name": "layout"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "linear"
+            },
+            {
+              "name": "speed"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "disabled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "active"
+            },
+            {
+              "kind": "field",
+              "name": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "layout"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "linear"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            },
+            {
+              "kind": "method",
+              "name": "goTo"
+            },
+            {
+              "kind": "method",
+              "name": "next"
+            },
+            {
+              "kind": "method",
+              "name": "prev"
+            },
+            {
+              "kind": "method",
+              "name": "setStepState"
+            },
+            {
+              "kind": "method",
+              "name": "reset"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-complete",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-step-blocked",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-step-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-step",
+          "declaration": {
+            "name": "SilStep",
+            "module": "dist/stepper.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-step-panel",
+          "declaration": {
+            "name": "SilStepPanel",
+            "module": "dist/stepper.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-stepper",
+          "declaration": {
+            "name": "SilStepper",
+            "module": "dist/stepper.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/table.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilTable",
+          "tagName": "sil-table",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "caption"
+            },
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "searchable"
+            },
+            {
+              "name": "sortable"
+            },
+            {
+              "name": "selectable"
+            },
+            {
+              "name": "paginated"
+            },
+            {
+              "name": "page-size"
+            },
+            {
+              "name": "page"
+            },
+            {
+              "name": "compact"
+            },
+            {
+              "name": "striped"
+            },
+            {
+              "name": "full-width"
+            },
+            {
+              "name": "sticky-header"
+            },
+            {
+              "name": "max-height"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "filter-column"
+            },
+            {
+              "name": "filter-label"
+            },
+            {
+              "name": "filter"
+            },
+            {
+              "name": "search"
+            },
+            {
+              "name": "sort-by"
+            },
+            {
+              "name": "sort-dir"
+            },
+            {
+              "name": "row-key"
+            },
+            {
+              "name": "selected-ids"
+            },
+            {
+              "name": "empty-text"
+            },
+            {
+              "name": "empty-heading"
+            },
+            {
+              "name": "empty-description"
+            },
+            {
+              "name": "empty-action"
+            },
+            {
+              "name": "columns"
+            },
+            {
+              "name": "rows"
+            },
+            {
+              "name": "data"
+            },
+            {
+              "name": "groups"
+            },
+            {
+              "name": "footer"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "refresh"
+            },
+            {
+              "kind": "field",
+              "name": "columns"
+            },
+            {
+              "kind": "field",
+              "name": "rows"
+            },
+            {
+              "kind": "field",
+              "name": "data"
+            },
+            {
+              "kind": "field",
+              "name": "groups"
+            },
+            {
+              "kind": "field",
+              "name": "footer"
+            },
+            {
+              "kind": "field",
+              "name": "caption"
+            },
+            {
+              "kind": "field",
+              "name": "searchable"
+            },
+            {
+              "kind": "field",
+              "name": "sortable"
+            },
+            {
+              "kind": "field",
+              "name": "selectable"
+            },
+            {
+              "kind": "field",
+              "name": "paginated"
+            },
+            {
+              "kind": "field",
+              "name": "compact"
+            },
+            {
+              "kind": "field",
+              "name": "striped"
+            },
+            {
+              "kind": "field",
+              "name": "fullWidth"
+            },
+            {
+              "kind": "field",
+              "name": "stickyHeader"
+            },
+            {
+              "kind": "field",
+              "name": "maxHeight"
+            },
+            {
+              "kind": "field",
+              "name": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "pageSize"
+            },
+            {
+              "kind": "field",
+              "name": "page"
+            },
+            {
+              "kind": "field",
+              "name": "search"
+            },
+            {
+              "kind": "field",
+              "name": "filter"
+            },
+            {
+              "kind": "field",
+              "name": "sortBy"
+            },
+            {
+              "kind": "field",
+              "name": "sortDir"
+            },
+            {
+              "kind": "field",
+              "name": "rowKey"
+            },
+            {
+              "kind": "field",
+              "name": "filterColumn"
+            },
+            {
+              "kind": "field",
+              "name": "filterLabel"
+            },
+            {
+              "kind": "field",
+              "name": "emptyText"
+            },
+            {
+              "kind": "field",
+              "name": "selectedIds"
+            },
+            {
+              "kind": "field",
+              "name": "selectedRows",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "sort"
+            },
+            {
+              "kind": "method",
+              "name": "clearFilters"
+            },
+            {
+              "kind": "method",
+              "name": "clearSelection"
+            },
+            {
+              "kind": "method",
+              "name": "selectAll"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-table-filter",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-table-page",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-table-empty-action",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-table-sort",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-table-row-click",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-table-select",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "shell"
+            },
+            {
+              "name": "toolbar"
+            },
+            {
+              "name": "search"
+            },
+            {
+              "name": "filter"
+            },
+            {
+              "name": "density"
+            },
+            {
+              "name": "selection"
+            },
+            {
+              "name": "scroll"
+            },
+            {
+              "name": "table"
+            },
+            {
+              "name": "footer"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-table",
+          "declaration": {
+            "name": "SilTable",
+            "module": "dist/table.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/tabs.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilTabPanel",
+          "tagName": "sil-tab-panel",
+          "customElement": true,
+          "attributes": [],
+          "members": [],
+          "events": [],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "root"
+            },
+            {
+              "name": "tablist"
+            },
+            {
+              "name": "lens"
+            },
+            {
+              "name": "panels"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "SilTabs",
+          "tagName": "sil-tabs",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "value"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "orientation"
+            },
+            {
+              "name": "speed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "size"
+            },
+            {
+              "kind": "field",
+              "name": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "speed"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-tabs-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-tab-panel",
+          "declaration": {
+            "name": "SilTabPanel",
+            "module": "dist/tabs.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-tabs",
+          "declaration": {
+            "name": "SilTabs",
+            "module": "dist/tabs.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/tool-call.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SilToolCall",
+          "tagName": "sil-tool-call",
+          "customElement": true,
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "status"
+            },
+            {
+              "name": "variant"
+            },
+            {
+              "name": "duration"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "output"
+            },
+            {
+              "name": "error"
+            },
+            {
+              "name": "reason"
+            },
+            {
+              "name": "open"
+            },
+            {
+              "name": "approve-label"
+            },
+            {
+              "name": "deny-label"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "open"
+            },
+            {
+              "kind": "field",
+              "name": "status"
+            },
+            {
+              "kind": "field",
+              "name": "input"
+            },
+            {
+              "kind": "field",
+              "name": "output"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "title"
+            },
+            {
+              "kind": "field",
+              "name": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "duration"
+            },
+            {
+              "kind": "field",
+              "name": "error"
+            },
+            {
+              "kind": "field",
+              "name": "reason"
+            },
+            {
+              "kind": "field",
+              "name": "approveLabel"
+            },
+            {
+              "kind": "field",
+              "name": "denyLabel"
+            }
+          ],
+          "events": [
+            {
+              "name": "sil-tool-toggle",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-tool-approve",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "sil-tool-deny",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": ""
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "panel"
+            },
+            {
+              "name": "trigger"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "duration"
+            },
+            {
+              "name": "body"
+            },
+            {
+              "name": "confirmation"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sil-tool-call",
+          "declaration": {
+            "name": "SilToolCall",
+            "module": "dist/tool-call.js"
+          }
+        }
+      ]
+    }
+  ]
+}

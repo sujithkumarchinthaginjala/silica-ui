@@ -2,122 +2,222 @@
 :root {
 
   /* 01 / Chalk (Light) Surface & Chromatic Scale */
-  --raw-chalk-canvas: #f2f3f5;
-  --raw-chalk-surface: #fcfcfd;
-  --raw-chalk-raised: #ffffff;
-  --raw-chalk-paper: #e9e6ef;
-  --raw-chalk-line: #cdd1d9;
-  --raw-chalk-edge-solid: #c8cdd9;
-  --raw-chalk-text: #252936;
-  --raw-chalk-muted: #646c7d;
-  --raw-chalk-accent: #5854b4;
-  --raw-chalk-accent-hover: #474395;
-  --raw-chalk-accent-soft: #eeecf8;
-  --raw-chalk-on-accent: #ffffff;
-  --raw-chalk-focus: #6469df;
-  --raw-chalk-index: #827bbd;
+  --sil-raw-chalk-canvas: #f2f3f5;
+  --sil-raw-chalk-surface: #fcfcfd;
+  --sil-raw-chalk-raised: #ffffff;
+  --sil-raw-chalk-paper: #e9e6ef;
+  --sil-raw-chalk-line: #cdd1d9;
+  --sil-raw-chalk-edge-solid: #c8cdd9;
+  --sil-raw-chalk-text: #252936;
+  --sil-raw-chalk-muted: #646c7d;
+  --sil-raw-chalk-accent: #5854b4;
+  --sil-raw-chalk-accent-hover: #474395;
+  --sil-raw-chalk-accent-soft: #eeecf8;
+  --sil-raw-chalk-on-accent: #ffffff;
+  --sil-raw-chalk-focus: #6469df;
+  --sil-raw-chalk-focus-halo: rgba(100, 105, 223, 0.22);
+  --sil-raw-chalk-index: #827bbd;
 
-  --raw-chalk-sleeve: rgba(193, 198, 213, 0.45);
-  --raw-chalk-membrane: rgba(152, 145, 182, 0.22);
-  --raw-chalk-scrim: rgba(31, 36, 55, 0.18);
-  --raw-chalk-backdrop: rgba(15, 19, 30, 0.48);
+  --sil-raw-chalk-sleeve: rgba(193, 198, 213, 0.45);
+  --sil-raw-chalk-membrane: rgba(152, 145, 182, 0.22);
+  --sil-raw-chalk-scrim: rgba(31, 36, 55, 0.18);
+  --sil-raw-chalk-backdrop: rgba(15, 19, 30, 0.48);
 
-  --raw-chalk-contour-a: rgba(133, 117, 196, 0.72);
-  --raw-chalk-contour-b: rgba(103, 143, 163, 0.52);
-  --raw-chalk-contour-soft: rgba(142, 128, 194, 0.36);
-  --raw-chalk-shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+  --sil-raw-chalk-contour-a: rgba(133, 117, 196, 0.72);
+  --sil-raw-chalk-contour-b: rgba(103, 143, 163, 0.52);
+  --sil-raw-chalk-contour-soft: rgba(142, 128, 194, 0.36);
+  --sil-raw-chalk-shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+  --sil-raw-chalk-overlay-edge: rgba(80, 85, 104, 0.24);
+  --sil-raw-chalk-overlay-lip: rgba(255, 255, 255, 0.90);
+  --sil-raw-chalk-overlay-shadow: 0 7px 22px rgba(26, 30, 44, 0.13);
+  --sil-raw-chalk-table-head: #e7e9ee;
+  --sil-raw-chalk-table-rule: #b8beca;
+  --sil-raw-chalk-table-group: #eff0f4;
 
-  --raw-chalk-success: #26745a;
-  --raw-chalk-success-soft: rgba(38, 116, 90, 0.12);
-  --raw-chalk-success-ring: rgba(38, 116, 90, 0.38);
-  --raw-chalk-warning: #886418;
-  --raw-chalk-warning-soft: rgba(136, 100, 24, 0.12);
-  --raw-chalk-warning-ring: rgba(136, 100, 24, 0.38);
-  --raw-chalk-danger: #9e3446;
-  --raw-chalk-danger-soft: rgba(158, 52, 70, 0.10);
-  --raw-chalk-danger-ring: rgba(158, 52, 70, 0.42);
+  --sil-raw-chalk-success: #26745a;
+  --sil-raw-chalk-success-soft: rgba(38, 116, 90, 0.12);
+  --sil-raw-chalk-success-ring: rgba(38, 116, 90, 0.38);
+  --sil-raw-chalk-warning: #886418;
+  --sil-raw-chalk-warning-soft: rgba(136, 100, 24, 0.12);
+  --sil-raw-chalk-warning-ring: rgba(136, 100, 24, 0.38);
+  --sil-raw-chalk-danger: #9e3446;
+  --sil-raw-chalk-danger-soft: rgba(158, 52, 70, 0.10);
+  --sil-raw-chalk-danger-ring: rgba(158, 52, 70, 0.42);
 
   /* 02 / Graphite (Dark) Surface & Chromatic Scale */
-  --raw-graphite-canvas: #19191e;
-  --raw-graphite-surface: #24242b;
-  --raw-graphite-raised: #2d2c35;
-  --raw-graphite-paper: #34303e;
-  --raw-graphite-line: #4b4857;
-  --raw-graphite-edge-solid: #596176;
-  --raw-graphite-text: #eef0f6;
-  --raw-graphite-muted: #a4acbd;
-  --raw-graphite-accent: #c7bdf2;
-  --raw-graphite-accent-hover: #dacffb;
-  --raw-graphite-accent-soft: #373140;
-  --raw-graphite-on-accent: #242143;
-  --raw-graphite-focus: #b8b7ff;
-  --raw-graphite-index: #b6a7cf;
+  --sil-raw-graphite-canvas: #19191e;
+  --sil-raw-graphite-surface: #24242b;
+  --sil-raw-graphite-raised: #2d2c35;
+  --sil-raw-graphite-paper: #34303e;
+  --sil-raw-graphite-line: #4b4857;
+  --sil-raw-graphite-edge-solid: #596176;
+  --sil-raw-graphite-text: #eef0f6;
+  --sil-raw-graphite-muted: #a4acbd;
+  --sil-raw-graphite-accent: #c7bdf2;
+  --sil-raw-graphite-accent-hover: #dacffb;
+  --sil-raw-graphite-accent-soft: #373140;
+  --sil-raw-graphite-on-accent: #242143;
+  --sil-raw-graphite-focus: #b8b7ff;
+  --sil-raw-graphite-focus-halo: rgba(184, 183, 255, 0.25);
+  --sil-raw-graphite-index: #b6a7cf;
 
-  --raw-graphite-sleeve: rgba(162, 174, 206, 0.23);
-  --raw-graphite-membrane: rgba(180, 162, 207, 0.18);
-  --raw-graphite-scrim: rgba(0, 0, 0, 0.23);
-  --raw-graphite-backdrop: rgba(10, 12, 18, 0.56);
+  --sil-raw-graphite-sleeve: rgba(162, 174, 206, 0.23);
+  --sil-raw-graphite-membrane: rgba(180, 162, 207, 0.18);
+  --sil-raw-graphite-scrim: rgba(7, 7, 11, 0.68);
+  --sil-raw-graphite-backdrop: rgba(10, 12, 18, 0.56);
 
-  --raw-graphite-contour-a: rgba(207, 187, 255, 0.75);
-  --raw-graphite-contour-b: rgba(158, 205, 213, 0.52);
-  --raw-graphite-contour-soft: rgba(179, 153, 229, 0.38);
-  --raw-graphite-shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+  --sil-raw-graphite-contour-a: rgba(207, 187, 255, 0.75);
+  --sil-raw-graphite-contour-b: rgba(158, 205, 213, 0.52);
+  --sil-raw-graphite-contour-soft: rgba(179, 153, 229, 0.38);
+  --sil-raw-graphite-shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+  --sil-raw-graphite-overlay-edge: #52505e;
+  --sil-raw-graphite-overlay-lip: rgba(220, 215, 237, 0.30);
+  --sil-raw-graphite-overlay-shadow: 0 9px 26px rgba(0, 0, 0, 0.28);
+  --sil-raw-graphite-table-head: #36343f;
+  --sil-raw-graphite-table-rule: #615d70;
+  --sil-raw-graphite-table-group: #2b2933;
 
-  --raw-graphite-success: #8cd1b3;
-  --raw-graphite-success-soft: rgba(140, 209, 179, 0.14);
-  --raw-graphite-success-ring: rgba(140, 209, 179, 0.40);
-  --raw-graphite-warning: #e7c77f;
-  --raw-graphite-warning-soft: rgba(231, 199, 127, 0.14);
-  --raw-graphite-warning-ring: rgba(231, 199, 127, 0.40);
-  --raw-graphite-danger: #f3a4b1;
-  --raw-graphite-danger-soft: rgba(243, 164, 177, 0.14);
-  --raw-graphite-danger-ring: rgba(243, 164, 177, 0.42);
+  --sil-raw-graphite-success: #8cd1b3;
+  --sil-raw-graphite-success-soft: rgba(140, 209, 179, 0.14);
+  --sil-raw-graphite-success-ring: rgba(140, 209, 179, 0.40);
+  --sil-raw-graphite-warning: #e7c77f;
+  --sil-raw-graphite-warning-soft: rgba(231, 199, 127, 0.14);
+  --sil-raw-graphite-warning-ring: rgba(231, 199, 127, 0.40);
+  --sil-raw-graphite-danger: #f3a4b1;
+  --sil-raw-graphite-danger-soft: rgba(243, 164, 177, 0.14);
+  --sil-raw-graphite-danger-ring: rgba(243, 164, 177, 0.42);
+
+  /* 03 / Atelier (Warm Mineral Palette: Limestone, Walnut, Fired Clay & Aged Brass) */
+  --sil-raw-atelier-canvas: #f0eae0;
+  --sil-raw-atelier-surface: #faf6ef;
+  --sil-raw-atelier-raised: #fffaf2;
+  --sil-raw-atelier-paper: #e3d8c9;
+  --sil-raw-atelier-line: #c9beb0;
+  --sil-raw-atelier-edge-solid: #b7a28a;
+  --sil-raw-atelier-text: #362e29;
+  --sil-raw-atelier-muted: #706358;
+  --sil-raw-atelier-accent: #974c38;
+  --sil-raw-atelier-accent-hover: #7d3e2d;
+  --sil-raw-atelier-accent-soft: #f0ded2;
+  --sil-raw-atelier-on-accent: #fffaf5;
+  --sil-raw-atelier-focus: #815b27;
+  --sil-raw-atelier-focus-halo: rgba(129, 91, 39, 0.22);
+  --sil-raw-atelier-index: #976b42;
+
+  --sil-raw-atelier-sleeve: rgba(173, 143, 109, 0.32);
+  --sil-raw-atelier-membrane: rgba(183, 153, 117, 0.24);
+  --sil-raw-atelier-scrim: rgba(56, 42, 30, 0.20);
+  --sil-raw-atelier-backdrop: rgba(38, 28, 20, 0.48);
+
+  --sil-raw-atelier-contour-a: rgba(179, 115, 65, 0.72);
+  --sil-raw-atelier-contour-b: rgba(131, 151, 119, 0.55);
+  --sil-raw-atelier-contour-soft: rgba(180, 137, 87, 0.34);
+  --sil-raw-atelier-shadow: 0 9px 18px rgba(61, 43, 27, 0.10);
+  --sil-raw-atelier-overlay-edge: #c2b19d;
+  --sil-raw-atelier-overlay-lip: rgba(255, 253, 245, 0.92);
+  --sil-raw-atelier-overlay-shadow: 0 7px 22px rgba(62, 43, 26, 0.14);
+  --sil-raw-atelier-table-head: #e6dacb;
+  --sil-raw-atelier-table-rule: #b5a18a;
+  --sil-raw-atelier-table-group: #f0e6d9;
+
+  --sil-raw-atelier-success: #476344;
+  --sil-raw-atelier-success-soft: rgba(71, 99, 68, 0.13);
+  --sil-raw-atelier-success-ring: rgba(71, 99, 68, 0.38);
+  --sil-raw-atelier-warning: #805c1e;
+  --sil-raw-atelier-warning-soft: rgba(128, 92, 30, 0.12);
+  --sil-raw-atelier-warning-ring: rgba(128, 92, 30, 0.38);
+  --sil-raw-atelier-danger: #a13642;
+  --sil-raw-atelier-danger-soft: rgba(161, 54, 66, 0.11);
+  --sil-raw-atelier-danger-ring: rgba(161, 54, 66, 0.40);
+
+  /* 04 / Nocturne (Warm Dark Mineral Palette: Smoked Walnut, Cool Slate & Patinated Teal) */
+  --sil-raw-nocturne-canvas: #1c1a17;
+  --sil-raw-nocturne-surface: #232928;
+  --sil-raw-nocturne-raised: #2b3433;
+  --sil-raw-nocturne-paper: #2d3b37;
+  --sil-raw-nocturne-line: #4b605c;
+  --sil-raw-nocturne-edge-solid: #6d9188;
+  --sil-raw-nocturne-text: #e5f0ec;
+  --sil-raw-nocturne-muted: #a6beb7;
+  --sil-raw-nocturne-accent: #83d2c3;
+  --sil-raw-nocturne-accent-hover: #a4e6d9;
+  --sil-raw-nocturne-accent-soft: #253f3a;
+  --sil-raw-nocturne-on-accent: #102e28;
+  --sil-raw-nocturne-focus: #a6e3d6;
+  --sil-raw-nocturne-focus-halo: rgba(166, 227, 214, 0.25);
+  --sil-raw-nocturne-index: #8ebcb0;
+
+  --sil-raw-nocturne-sleeve: rgba(139, 201, 187, 0.19);
+  --sil-raw-nocturne-membrane: rgba(132, 189, 176, 0.17);
+  --sil-raw-nocturne-scrim: rgba(10, 8, 6, 0.58);
+  --sil-raw-nocturne-backdrop: rgba(10, 12, 11, 0.58);
+
+  --sil-raw-nocturne-contour-a: rgba(217, 186, 126, 0.50);
+  --sil-raw-nocturne-contour-b: rgba(176, 195, 155, 0.30);
+  --sil-raw-nocturne-contour-soft: rgba(217, 186, 126, 0.16);
+  --sil-raw-nocturne-shadow: 0 9px 18px rgba(0, 0, 0, 0.18);
+  --sil-raw-nocturne-overlay-edge: #59796f;
+  --sil-raw-nocturne-overlay-lip: rgba(195, 237, 224, 0.30);
+  --sil-raw-nocturne-overlay-shadow: 0 9px 26px rgba(0, 0, 0, 0.30);
+  --sil-raw-nocturne-table-head: #2e3d38;
+  --sil-raw-nocturne-table-rule: #5e8075;
+  --sil-raw-nocturne-table-group: #27332e;
+
+  --sil-raw-nocturne-success: #b8cea0;
+  --sil-raw-nocturne-success-soft: rgba(184, 206, 160, 0.14);
+  --sil-raw-nocturne-success-ring: rgba(184, 206, 160, 0.40);
+  --sil-raw-nocturne-warning: #dfc58f;
+  --sil-raw-nocturne-warning-soft: rgba(223, 197, 143, 0.14);
+  --sil-raw-nocturne-warning-ring: rgba(223, 197, 143, 0.40);
+  --sil-raw-nocturne-danger: #efa9b6;
+  --sil-raw-nocturne-danger-soft: rgba(239, 169, 182, 0.14);
+  --sil-raw-nocturne-danger-ring: rgba(239, 169, 182, 0.42);
 
   /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
-  --raw-space-0: 0px;
-  --raw-space-1: 4px;
-  --raw-space-2: 8px;
-  --raw-space-3: 12px;
-  --raw-space-4: 16px;
-  --raw-space-6: 24px;
-  --raw-space-8: 32px;
-  --raw-space-10: 40px;
-  --raw-space-12: 48px;
-  --raw-space-16: 64px;
+  --sil-raw-space-0: 0px;
+  --sil-raw-space-1: 4px;
+  --sil-raw-space-2: 8px;
+  --sil-raw-space-3: 12px;
+  --sil-raw-space-4: 16px;
+  --sil-raw-space-6: 24px;
+  --sil-raw-space-8: 32px;
+  --sil-raw-space-10: 40px;
+  --sil-raw-space-12: 48px;
+  --sil-raw-space-16: 64px;
 
   /* Asymmetric Corner Geometry & Control Heights (36 / 44 / 52) */
-  --raw-radius-sm: 10px 4px 10px 4px;
-  --raw-radius-md: 12px 5px 12px 5px;
-  --raw-radius-lg: 15px 6px 15px 6px;
-  --raw-radius-card: 18px 6px 18px 6px;
-  --raw-radius-raised: 17px 7px 17px 7px;
-  --raw-radius-raised-outer: 20px 10px 21px 10px;
-  --raw-radius-contour: 19px 9px 19px 9px;
-  --raw-radius-item: 9px 3px 9px 3px;
-  --raw-radius-icon: 10px 3px 10px 3px;
-  --raw-radius-xl: 17px 7px 17px 7px;
-  --raw-radius-pill: 9999px;
+  --sil-raw-radius-sm: 10px 4px 10px 4px;
+  --sil-raw-radius-md: 12px 5px 12px 5px;
+  --sil-raw-radius-lg: 15px 6px 15px 6px;
+  --sil-raw-radius-card: 18px 6px 18px 6px;
+  --sil-raw-radius-raised: 17px 7px 17px 7px;
+  --sil-raw-radius-raised-outer: 20px 10px 21px 10px;
+  --sil-raw-radius-contour: 19px 9px 19px 9px;
+  --sil-raw-radius-item: 9px 3px 9px 3px;
+  --sil-raw-radius-icon: 10px 3px 10px 3px;
+  --sil-raw-radius-xl: 17px 7px 17px 7px;
+  --sil-raw-radius-pill: 9999px;
 
-  --raw-height-sm: 36px;
-  --raw-height-md: 44px;
-  --raw-height-lg: 52px;
+  --sil-raw-height-sm: 36px;
+  --sil-raw-height-md: 44px;
+  --sil-raw-height-lg: 52px;
 
   /* Icon Scale */
-  --raw-icon-sm: 14px;
-  --raw-icon-md: 16px;
-  --raw-icon-lg: 18px;
+  --sil-raw-icon-sm: 14px;
+  --sil-raw-icon-md: 16px;
+  --sil-raw-icon-lg: 18px;
 
   /* Typography */
-  --raw-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --raw-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-  --raw-font-size-xs: 0.6875rem;   /* 11px */
-  --raw-font-size-sm: 0.6875rem;   /* 11px small control */
-  --raw-font-size-md: 0.75rem;     /* 12px default control */
-  --raw-font-size-lg: 0.875rem;    /* 14px large control & body */
-  --raw-font-size-body: 0.875rem;  /* 14px body */
-  --raw-font-size-dialog: 1.1875rem; /* 19px dialog heading */
-  --raw-font-weight-regular: 400;
-  --raw-font-weight-medium: 550;
-  --raw-font-weight-semibold: 600;
+  --sil-raw-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sil-raw-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --sil-raw-font-size-xs: 0.6875rem;   /* 11px */
+  --sil-raw-font-size-sm: 0.6875rem;   /* 11px small control */
+  --sil-raw-font-size-md: 0.75rem;     /* 12px default control */
+  --sil-raw-font-size-lg: 0.875rem;    /* 14px large control & body */
+  --sil-raw-font-size-body: 0.875rem;  /* 14px body */
+  --sil-raw-font-size-dialog: 1.1875rem; /* 19px dialog heading */
+  --sil-raw-font-weight-regular: 400;
+  --sil-raw-font-weight-medium: 550;
+  --sil-raw-font-weight-semibold: 600;
 
 }

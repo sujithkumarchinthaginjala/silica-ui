@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Breadcrumb · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <script type="module">import { defineBreadcrumb } from '../src/patterns/ui-breadcrumb.js'; defineBreadcrumb();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · breadcrumb</span></a>
+        <h1>Clear workspace orientation.</h1>
+        <p>Accessible hierarchical navigation list with interactive path selection.</p>
+      </div>
+      <div class="board-id">SILICA UI / STUDY 10<br>SIL-BREADCRUMB</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Chalk / light</button>
+      <button type="button" data-view="dark" aria-pressed="false">Graphite / dark</button>
+      <button type="button" data-view="atelier" aria-pressed="false">Atelier / warm</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} breadcrumb">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">38</span><h3>Breadcrumb / location</h3><span class="spec-code">sil-breadcrumb</span></div>
+          <sil-breadcrumb aria-label="${t} breadcrumb path">
+            <sil-breadcrumb-item value="workspace">Workspace</sil-breadcrumb-item>
+            <sil-breadcrumb-item value="projects">Projects</sil-breadcrumb-item>
+            <sil-breadcrumb-item current>Silica Studio</sil-breadcrumb-item>
+          </sil-breadcrumb>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT') + panel('dark', '02 / Graphite', 'DARK') + panel('atelier', '03 / Atelier', 'WARM');
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

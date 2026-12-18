@@ -1,6 +1,8 @@
 # Silica UI
 
-Framework-agnostic Spatial Optical Glass custom elements powered by scissor-tested Three.js shaders, GSAP kinematics, and `ElementInternals` native forms — ready for Vanilla JS, React (18 & 19), Vue 3, and Angular (17+).
+Framework-agnostic custom elements with shared theme tokens, matte surfaces, GSAP motion, and form-associated controls. Includes adapters for React (18 & 19), Vue 3, and Angular (17+).
+
+> Unreleased breaking migration: tags now use `sil-*`, wrappers use `Sil*`, and theme tokens use `--sil-*`. See [migration guide](docs/migration-sil-prefix.md).
 
 ## Installation
 
@@ -8,9 +10,9 @@ Framework-agnostic Spatial Optical Glass custom elements powered by scissor-test
 npm install silica-ui
 ```
 
-> Runtime dependencies (`three` and `gsap`) install automatically. React, Vue, and Angular adapters are tree-shakable subpath imports with optional peer dependencies.
+> The runtime dependency (`gsap`) installs automatically. Framework adapters are separate subpath imports with optional peer dependencies.
 
-Set `data-theme="light"` or `data-theme="dark"` on `<html>` to sync all optical surfaces automatically.
+Set `data-theme="light"`, `"dark"`, `"atelier"`, or `"nocturne"` on `<html>` or a containing element. Components install their shared theme tokens automatically. Import `silica-ui/tokens.css` if application styles need the tokens before any component mounts.
 
 ---
 
@@ -18,22 +20,35 @@ Set `data-theme="light"` or `data-theme="dark"` on `<html>` to sync all optical 
 
 ### Vanilla JS / HTML
 
-Import the entire library or individual components:
+Choose automatic registration for convenience, or explicit registration for control:
 
 ```js
-// Option A: register all 22 elements
-import { registerAll, Snackbar, Toast } from 'silica-ui';
-registerAll();
+// Option A: automatically register the components you use
+import 'silica-ui/register/button';
+import 'silica-ui/register/input';
+import 'silica-ui/register/switch';
 
-// Option B: import individual components
-import 'silica-ui/button';
-import 'silica-ui/input';
-import 'silica-ui/toggle';
+// Option B: explicitly register a component
+import { defineButton } from 'silica-ui/button';
+defineButton();
+
+// Option C: automatically register the entire library
+import 'silica-ui/register';
+
+// Or explicitly register everything:
+// import { registerAll } from 'silica-ui';
+// registerAll();
 ```
 
+Use one option as appropriate for your application. Registration is safe to repeat.
+Component-family registration includes its compound children: for example,
+`silica-ui/register/tabs` defines both `sil-tabs` and `sil-tab-panel`.
+Bare component imports such as `import 'silica-ui/button'` intentionally do not
+register elements; they expose classes and `define*()` functions without registration side effects.
+
 ```html
-<ui-button variant="accent" size="md">Deploy Build</ui-button>
-<ui-toggle name="approval" checked>Human-in-the-Loop Gate</ui-toggle>
+<sil-button variant="accent" size="md">Deploy Build</sil-button>
+<sil-switch name="approval" checked>Human-in-the-Loop Gate</sil-switch>
 ```
 
 ---
@@ -44,21 +59,21 @@ The React adapter forwards refs, syncs boolean/object properties, and maps custo
 
 ```tsx
 import { useRef } from 'react';
-import { UiButton, UiCheckbox, UiInput, UiModal, Toast, type UiModalElement } from 'silica-ui/react';
+import { SilButton, SilCheckbox, SilInput, SilDialog, Toast, type SilDialogElement } from 'silica-ui/react';
 
 export function App() {
-  const modalRef = useRef<UiModalElement>(null);
+  const modalRef = useRef<SilDialogElement>(null);
 
   return (
     <>
-      <UiInput label="Workspace" required clearable onChange={(e) => console.log(e.detail.value)} />
-      <UiCheckbox label="Enable telemetry" onUiCheckboxChange={(e) => console.log(e.detail.checked)} />
-      <UiButton variant="accent" onClick={() => modalRef.current?.show()}>
+      <SilInput label="Workspace" required clearable onChange={(e) => console.log(e.detail.value)} />
+      <SilCheckbox label="Enable telemetry" onSilCheckboxChange={(e) => console.log(e.detail.checked)} />
+      <SilButton variant="accent" onClick={() => modalRef.current?.show()}>
         Open Modal
-      </UiButton>
-      <UiModal ref={modalRef} placement="center">
+      </SilButton>
+      <SilDialog ref={modalRef} placement="center">
         <p>Spatial Glass Top-Layer Dialog</p>
-      </UiModal>
+      </SilDialog>
     </>
   );
 }
@@ -70,7 +85,7 @@ export function App() {
 
 Register elements globally with the `SilicaUI` plugin (or import `v-model`-ready wrappers):
 
-**`vite.config.js`** (required only when writing native `<ui-*>` tags in templates):
+**`vite.config.js`** (required only when writing native `<sil-*>` tags in templates):
 
 ```js
 import { defineConfig } from 'vite';
@@ -102,16 +117,16 @@ createApp(App).use(SilicaUI).mount('#app');
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { UiToggle, UiInput } from 'silica-ui/vue';
+import { SilSwitch, SilInput } from 'silica-ui/vue';
 
 const enabled = ref(true);
 const name = ref('');
 </script>
 
 <template>
-  <UiInput v-model="name" label="Project Name" clearable />
-  <UiToggle v-model="enabled">Auto-sync shaders</UiToggle>
-  <ui-button variant="accent">Native Custom Element</ui-button>
+  <SilInput v-model="name" label="Project Name" clearable />
+  <SilSwitch v-model="enabled">Auto-sync shaders</SilSwitch>
+  <sil-button variant="accent">Native Custom Element</sil-button>
 </template>
 ```
 
@@ -119,10 +134,9 @@ const name = ref('');
 
 ### Angular (17+)
 
-> Three.js + GSAP pushed an eager import over Angular CLI's default 1 MB initial-bundle budget in our smoke test.
-> Prefer a lazy-loaded route for Silica UI workflows, or adjust the budgets in `angular.json` to suit your application.
+> Measure your application's production bundle when choosing between full-library registration and individual component imports.
 
-Import `CUSTOM_ELEMENTS_SCHEMA`, `SILICA_UI_DIRECTIVES` (providing native `ControlValueAccessor` support for `formControlName` and `[(ngModel)]` across `ui-input`, `ui-checkbox`, `ui-radio`, `ui-radio-group`, `ui-toggle`, and `ui-dropdown`):
+Import `CUSTOM_ELEMENTS_SCHEMA`, `SILICA_UI_DIRECTIVES` (providing native `ControlValueAccessor` support for `formControlName` and `[(ngModel)]` across `sil-input`, `sil-checkbox`, `sil-radio`, `sil-radio-group`, `sil-switch`, and `sil-select`):
 
 ```ts
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -136,14 +150,14 @@ import { SILICA_UI_DIRECTIVES } from 'silica-ui/angular';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <form [formGroup]="form">
-      <ui-input formControlName="workspace" label="Workspace" clearable></ui-input>
-      <ui-checkbox formControlName="agreed" label="Accept SLA"></ui-checkbox>
-      <ui-toggle formControlName="notifications">Live Alerts</ui-toggle>
-      <ui-radio-group formControlName="tier" label="Tier">
-        <ui-radio value="edge" label="Edge"></ui-radio>
-        <ui-radio value="prism" label="Optical Prism"></ui-radio>
-      </ui-radio-group>
-      <ui-button type="submit" variant="accent">Save</ui-button>
+      <sil-input formControlName="workspace" label="Workspace" clearable></sil-input>
+      <sil-checkbox formControlName="agreed" label="Accept SLA"></sil-checkbox>
+      <sil-switch formControlName="notifications">Live Alerts</sil-switch>
+      <sil-radio-group formControlName="tier" label="Tier">
+        <sil-radio value="edge" label="Edge"></sil-radio>
+        <sil-radio value="prism" label="Optical Prism"></sil-radio>
+      </sil-radio-group>
+      <sil-button type="submit" variant="accent">Save</sil-button>
     </form>
   `,
 })
@@ -168,6 +182,18 @@ Requires Node.js 20+.
 - `npm run check` — syntax-verify all source modules and adapters
 - `npm test` — run Playwright browser specs (`playwright.config.js`)
 
-Available elements: `ui-accordion`, `ui-accordion-item`, `ui-button`, `ui-card`, `ui-carousel`, `ui-carousel-slide`, `ui-checkbox`, `ui-dropdown`, `ui-input`, `ui-modal`, `ui-modal-view`, `ui-radio`, `ui-radio-group`, `ui-snackbar`, `ui-step`, `ui-step-panel`, `ui-stepper`, `ui-tab-panel`, `ui-tabs`, `ui-toast`, `ui-toast-stack`, and `ui-toggle`.
+The library currently defines 53 elements, including compound children. The complete registration inventory is exported as `SILICA_ELEMENTS` from `silica-ui`. Run the Component Studio with `npm run dev` to explore the components.
 
-See [docs/component-api.md](docs/component-api.md) and [docs/standards-audit.md](docs/standards-audit.md) for API contracts and ongoing accessibility audits.
+Consumer API hardening is tracked in [docs/implementation-plan.md](docs/implementation-plan.md).
+
+## Consumer verification
+
+After building, run `npm run test:registration`, `npm run test:api`, `npm run test:consumers`, and `npm run test:bundles`. Framework wrappers automatically register only their component family; unused wrappers are removable by production bundlers. Whole-library registration remains explicit. See [verification status](docs/implementation-plan.md) and [bundle measurements](docs/bundle-sizes.md).
+
+### Verification code input
+
+```html
+<sil-otp name="code" length="6" label="Verification code" required></sil-otp>
+```
+
+Import `silica-ui/register/otp` to register the component. Set `length` (or the JavaScript `length` property) to an integer from 1 to 12; the default is 6. The input accepts digits, supports paste and one-time-code autofill, and emits `sil-otp-input` and `sil-otp-complete`. A required code must contain the configured number of digits to pass form validation.

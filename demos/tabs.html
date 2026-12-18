@@ -16,7 +16,7 @@
         <h1>Gliding matte lens over peer views.</h1>
         <p>Horizontal and vertical orientations, keyboard Arrow/Home/End navigation, and disabled tab skipping.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-TABS</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-TABS</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -30,22 +30,22 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} tabs specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">10</span><h3>Peer sections</h3><span class="spec-code">ui-tabs</span></div>
-          <ui-tabs ${t === 'light' ? 'id="playground"' : ''} value="overview">
-            <ui-tab-panel value="overview" label="Overview">
+          <div class="spec-heading"><span class="num">10</span><h3>Peer sections</h3><span class="spec-code">sil-tabs</span></div>
+          <sil-tabs ${t === 'light' ? 'id="playground"' : ''} value="overview">
+            <sil-tab-panel value="overview" label="Overview">
               <h4 style="font-size:14px;font-weight:550;margin-bottom:6px">Your workspace, together.</h4>
-              <p style="font-size:12px;color:var(--muted)">Manage the shared space for your team and keep project defaults consistent.</p>
-            </ui-tab-panel>
-            <ui-tab-panel value="members" label="Members">
+              <p style="font-size:12px;color:var(--sil-muted)">Manage the shared space for your team and keep project defaults consistent.</p>
+            </sil-tab-panel>
+            <sil-tab-panel value="members" label="Members">
               <h4 style="font-size:14px;font-weight:550;margin-bottom:6px">8 members</h4>
-              <p style="font-size:12px;color:var(--muted)">Two owners and six collaborators have access to this workspace.</p>
-            </ui-tab-panel>
-            <ui-tab-panel value="activity" label="Activity">
+              <p style="font-size:12px;color:var(--sil-muted)">Two owners and six collaborators have access to this workspace.</p>
+            </sil-tab-panel>
+            <sil-tab-panel value="activity" label="Activity">
               <h4 style="font-size:14px;font-weight:550;margin-bottom:6px">Everything is up to date.</h4>
-              <p style="font-size:12px;color:var(--muted)">The workspace settings were updated today.</p>
-            </ui-tab-panel>
-            <ui-tab-panel value="audit" label="Audit" disabled></ui-tab-panel>
-          </ui-tabs>
+              <p style="font-size:12px;color:var(--sil-muted)">The workspace settings were updated today.</p>
+            </sil-tab-panel>
+            <sil-tab-panel value="audit" label="Audit" disabled></sil-tab-panel>
+          </sil-tabs>
         </section>
       </section>`;
     const cols = document.getElementById('board-columns');

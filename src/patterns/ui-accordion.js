@@ -1,7 +1,8 @@
+import { defineAttributeProperties } from '../utils/attribute-properties.js';
 /**
  * @file ui-accordion.js
  * @description Standalone, repo-ready ES module for the Optical Split-Deck &
- * Elevated Flush Stack Accordion (<ui-accordion> and <ui-accordion-item>).
+ * Elevated Flush Stack Accordion (<sil-accordion> and <sil-accordion-item>).
  *
  * Signature Features:
  * - Split Deck (`variant="separated"`) & Elevated Flush Stack (`variant="flush"`)
@@ -130,7 +131,7 @@ const accordionGlass = {
       fragmentShader: ACCORDION_FRAGMENT_SHADER,
       defaultRadius: 11,
       minSize: 8,
-      accentProps: ['--a-primary', '--ui-primary'],
+      accentProps: ['--a-primary', '--sil-primary'],
       uniforms: () => ({
         uResolution: { value: vec2(600, 46) },
         uHover: { value: 0.0 },
@@ -217,7 +218,7 @@ const accordionGlass = {
 let uidCounter = 0;
 
 // ============================================================================
-// 2. <ui-accordion-item> — INDIVIDUAL OPTICAL GLASS PLATE
+// 2. <sil-accordion-item> — INDIVIDUAL OPTICAL GLASS PLATE
 // ============================================================================
 
 const ITEM_CSS = /* css */ `
@@ -227,18 +228,18 @@ const ITEM_CSS = /* css */ `
     width: 100%;
     box-sizing: border-box;
 
-    --a-font: var(--font-family-sans);
-    --a-mono: var(--font-family-mono);
-    --a-radius: var(--ui-accordion-radius, var(--_acc-radius, var(--radius-md)));
-    --a-header-h: var(--ui-accordion-header-height, var(--_acc-header-h, var(--control-height-md)));
-    --a-pad-x: var(--ui-accordion-pad-x, var(--_acc-pad-x, var(--space-sm)));
-    --a-title-size: var(--ui-accordion-title-size, var(--_acc-title-size, var(--font-size-md)));
+    --a-font: var(--sil-font-family-sans);
+    --a-mono: var(--sil-font-family-mono);
+    --a-radius: var(--sil-accordion-radius, var(--_acc-radius, var(--sil-radius-md)));
+    --a-header-h: var(--sil-accordion-header-height, var(--_acc-header-h, var(--sil-control-height-md, var(--sil-raw-height-md))));
+    --a-pad-x: var(--sil-accordion-pad-x, var(--_acc-pad-x, var(--sil-space-sm)));
+    --a-title-size: var(--sil-accordion-title-size, var(--_acc-title-size, var(--sil-font-size-md)));
 
-    --a-primary: var(--accent);
-    --a-primary-soft: var(--accent-soft);
-    --a-primary-ring: var(--accent);
+    --a-primary: var(--sil-accent);
+    --a-primary-soft: var(--sil-accent-soft);
+    --a-primary-ring: var(--sil-accent);
 
-    --g-bg-open: var(--raised);
+    --g-bg-open: var(--sil-raised);
     --g-shadow-open: none;
   }
 
@@ -250,12 +251,12 @@ const ITEM_CSS = /* css */ `
     position: relative;
     width: 100%;
     border-radius: var(--a-radius);
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--sil-surface);
+    border: 1px solid var(--sil-line);
     box-shadow: none;
     overflow: hidden;
     font-family: var(--a-font);
-    color: var(--text);
+    color: var(--sil-text);
     transition:
       background-color 160ms ease,
       border-color 160ms ease,
@@ -265,7 +266,7 @@ const ITEM_CSS = /* css */ `
   :host([open]) .item-plate,
   :host(:state(open)) .item-plate {
     background: var(--g-bg-open);
-    border-color: var(--accent);
+    border-color: var(--sil-accent);
     box-shadow: none;
   }
 
@@ -288,7 +289,7 @@ const ITEM_CSS = /* css */ `
   :host([data-variant="flush"]) .item-plate {
     border-radius: 0;
     border: 1px solid transparent;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--sil-line);
     background: transparent;
     box-shadow: none;
     z-index: 1;
@@ -302,21 +303,21 @@ const ITEM_CSS = /* css */ `
     position: relative;
     z-index: 4;
     border-radius: var(--a-radius);
-    background: var(--raised);
-    border: 1px solid var(--accent);
+    background: var(--sil-raised);
+    border: 1px solid var(--sil-accent);
     box-shadow: none;
   }
 
   :host([disabled]) .item-plate,
   :host(:state(disabled)) .item-plate {
-    background: var(--canvas);
-    color: var(--muted);
+    background: var(--sil-canvas);
+    color: var(--sil-muted);
   }
 
   .trigger {
     width: 100%;
     min-height: var(--a-header-h);
-    padding: var(--space-micro) var(--a-pad-x);
+    padding: var(--sil-space-micro) var(--a-pad-x);
     border: none;
     background: transparent;
     color: var(--g-text);
@@ -329,7 +330,7 @@ const ITEM_CSS = /* css */ `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -341,9 +342,9 @@ const ITEM_CSS = /* css */ `
   }
 
   .trigger:focus-visible {
-    outline: 2px solid var(--a-primary);
-    outline-offset: -2px;
+    outline: 2px solid transparent;
     border-radius: var(--a-radius);
+    box-shadow: inset 0 0 0 1.5px var(--sil-focus), var(--sil-focus-shadow);
   }
 
   .trigger:disabled {
@@ -353,7 +354,7 @@ const ITEM_CSS = /* css */ `
   .trigger-left {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     min-width: 0;
     flex: 1;
   }
@@ -363,7 +364,7 @@ const ITEM_CSS = /* css */ `
     font-size: 0.72rem;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.04em;
-    color: var(--text);
+    color: var(--sil-text);
     flex-shrink: 0;
     transition: color 0.22s ease;
   }
@@ -440,14 +441,14 @@ const ITEM_CSS = /* css */ `
   }
 
   .panel-inner {
-    padding: var(--space-micro) var(--a-pad-x) var(--space-md);
+    padding: var(--sil-space-micro) var(--a-pad-x) var(--sil-space-md);
     will-change: transform, opacity;
   }
 
   .panel-divider {
     height: 1px;
     background: var(--g-divider);
-    margin-bottom: var(--space-sm);
+    margin-bottom: var(--sil-space-sm);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -459,13 +460,13 @@ const ITEM_CSS = /* css */ `
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .item-plate,
     :host([data-variant="flush"][open]) .item-plate {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :host([variant="flush"]) .stack {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 
@@ -482,13 +483,13 @@ const ITEM_CSS = /* css */ `
 const itemSheet = createSheet(ITEM_CSS);
 
 /**
- * @tag ui-accordion-item
- * @summary Individual optical glass plate inside <ui-accordion>.
+ * @tag sil-accordion-item
+ * @summary Individual optical glass plate inside <sil-accordion>.
  *
  * @slot - Expandable body content.
  * @slot heading - Optional rich heading content (overrides the `heading` attribute).
  *
- * @attr {string} value - Unique identifier included in `ui-accordion-change` event details.
+ * @attr {string} value - Unique identifier included in `sil-accordion-change` event details.
  * @attr {string} heading - Header label text.
  * @attr {string} meta - Optional leading monospace metadata (e.g. "01", "42 ms", "Awaiting").
  * @attr {boolean} open - Reflects whether the item is currently expanded.
@@ -508,7 +509,7 @@ const itemSheet = createSheet(ITEM_CSS);
  * @csspart panel - Collapsible ARIA region container.
  * @csspart content - Inner padded content container.
  */
-export class UiAccordionItem extends HTMLElementBase {
+export class SilAccordionItem extends HTMLElementBase {
   static get observedAttributes() {
     return ['open', 'heading', 'meta', 'disabled', 'value', 'data-variant'];
   }
@@ -612,8 +613,8 @@ export class UiAccordionItem extends HTMLElementBase {
       upgradeProperty(this, prop);
     }
 
-    const triggerId = `ui-acc-trg-${this._uid}`;
-    const panelId = `ui-acc-pnl-${this._uid}`;
+    const triggerId = `sil-acc-trg-${this._uid}`;
+    const panelId = `sil-acc-pnl-${this._uid}`;
     this._trigger.id = triggerId;
     this._trigger.setAttribute('aria-controls', panelId);
     this._panelClip.id = panelId;
@@ -697,7 +698,7 @@ export class UiAccordionItem extends HTMLElementBase {
     this._trigger.addEventListener('click', () => {
       if (this.disabled) return;
       this.dispatchEvent(
-        new CustomEvent('ui-accordion-item-request', {
+        new CustomEvent('sil-accordion-item-request', {
           bubbles: true,
           composed: true,
           detail: { item: this, value: this.value, nextOpen: !this.open }
@@ -709,7 +710,7 @@ export class UiAccordionItem extends HTMLElementBase {
       if (this.disabled) return;
       if (this._glassEntry) accordionGlass.setHover(this._glassEntry, true);
       this.dispatchEvent(
-        new CustomEvent('ui-accordion-item-hover', {
+        new CustomEvent('sil-accordion-item-hover', {
           bubbles: true,
           composed: true,
           detail: { item: this }
@@ -883,7 +884,7 @@ export class UiAccordionItem extends HTMLElementBase {
 }
 
 // ============================================================================
-// 3. <ui-accordion> — MASTER OPTICAL SPLIT-DECK / FLUSH STACK ORCHESTRATOR
+// 3. <sil-accordion> — MASTER OPTICAL SPLIT-DECK / FLUSH STACK ORCHESTRATOR
 // ============================================================================
 
 const ACCORDION_CSS = /* css */ `
@@ -895,28 +896,28 @@ const ACCORDION_CSS = /* css */ `
     width: 100%;
     box-sizing: border-box;
 
-    --_acc-radius: var(--ui-accordion-radius, var(--_ui-radius));
-    --_acc-header-h: var(--ui-accordion-header-height, var(--_ui-height));
-    --_acc-pad-x: var(--ui-accordion-pad-x, var(--space-sm));
-    --_acc-title-size: var(--ui-accordion-title-size, var(--_ui-font-size));
+    --_acc-radius: var(--sil-accordion-radius, var(--_sil-radius));
+    --_acc-header-h: var(--sil-accordion-header-height, var(--_sil-height));
+    --_acc-pad-x: var(--sil-accordion-pad-x, var(--sil-space-sm));
+    --_acc-title-size: var(--sil-accordion-title-size, var(--_sil-font-size));
 
-    --_acc-primary: var(--color-action-primary);
-    --_acc-primary-soft: var(--color-action-primary-soft);
+    --_acc-primary: var(--sil-color-action-primary);
+    --_acc-primary-soft: var(--sil-color-action-primary-soft);
 
-    --g-flush-bg: var(--surface);
-    --g-flush-border: var(--line);
+    --g-flush-bg: var(--sil-surface);
+    --g-flush-border: var(--sil-line);
     --g-flush-shadow: none;
   }
 
-  :host([size="sm"]) { --_acc-header-h: var(--ui-accordion-header-height, var(--control-height-sm)); --_acc-pad-x: var(--ui-accordion-pad-x, var(--space-3)); }
-  :host([size="md"]) { --_acc-header-h: var(--ui-accordion-header-height, var(--control-height-md)); --_acc-pad-x: var(--ui-accordion-pad-x, var(--space-sm)); }
-  :host([size="lg"]) { --_acc-header-h: var(--ui-accordion-header-height, var(--control-height-lg)); --_acc-pad-x: var(--ui-accordion-pad-x, var(--space-md)); }
+  :host([size="sm"]) { --_acc-header-h: var(--sil-accordion-header-height, var(--sil-control-height-sm, var(--sil-raw-height-sm))); --_acc-pad-x: var(--sil-accordion-pad-x, var(--sil-space-3)); }
+  :host([size="md"]) { --_acc-header-h: var(--sil-accordion-header-height, var(--sil-control-height-md, var(--sil-raw-height-md))); --_acc-pad-x: var(--sil-accordion-pad-x, var(--sil-space-sm)); }
+  :host([size="lg"]) { --_acc-header-h: var(--sil-accordion-header-height, var(--sil-control-height-lg, var(--sil-raw-height-lg))); --_acc-pad-x: var(--sil-accordion-pad-x, var(--sil-space-md)); }
 
   .stack {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     width: 100%;
   }
 
@@ -957,7 +958,7 @@ const ACCORDION_CSS = /* css */ `
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :host([variant="flush"]) .stack {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 
@@ -976,35 +977,35 @@ const ACCORDION_CSS = /* css */ `
 const accordionSheet = createSheet(ACCORDION_CSS);
 
 /**
- * @tag ui-accordion
+ * @tag sil-accordion
  * @summary Optical Split-Deck & Elevated Flush Stack Accordion orchestrator.
  *
- * @slot - Accepts <ui-accordion-item> child elements.
+ * @slot - Accepts <sil-accordion-item> child elements.
  *
  * @attr {'separated'|'flush'} variant - Visual layout mode (default: 'separated').
  * @attr {'sm'|'md'|'lg'} size - Shared control density & typography tier: 38px / 46px / 54px (default: 'md').
  * @attr {boolean} multiple - Allows multiple items to remain expanded simultaneously.
- * @attr {number|string} speed - GSAP motion speed multiplier (default: inherits `--ui-motion-speed` or 0.8).
+ * @attr {number|string} speed - GSAP motion speed multiplier (default: inherits `--sil-motion-speed` or 0.8).
  *
  * @prop {'separated'|'flush'} variant - Gets or sets the layout variant.
  * @prop {'sm'|'md'|'lg'} size - Gets or sets the size tier.
  * @prop {boolean} multiple - Gets or sets multi-expand mode.
  * @prop {string} speed - Gets or sets the motion speed override attribute.
- * @prop {UiAccordionItem[]} items - Returns direct child <ui-accordion-item> elements.
+ * @prop {SilAccordionItem[]} items - Returns direct child <sil-accordion-item> elements.
  *
- * @fires {CustomEvent<{accordionId: string, value: string, open: boolean, openValues: string[]}>} ui-accordion-change - Fired whenever an item is expanded or collapsed.
+ * @fires {CustomEvent<{accordionId: string, value: string, open: boolean, openValues: string[]}>} sil-accordion-change - Fired whenever an item is expanded or collapsed.
  *
  * @csspart base - Outer accordion stack container.
  *
- * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
- * @cssprop [--ui-primary-soft] - Soft hover highlight tint.
- * @cssprop [--ui-primary-ring] - Active plate border ring tint.
- * @cssprop [--ui-accordion-radius] - Corner radius of plates and flush container (defaults to `--_ui-radius`).
- * @cssprop [--ui-accordion-header-height] - Minimum header button height (defaults to `--_ui-height`: 38 / 46 / 54px).
- * @cssprop [--ui-accordion-title-size] - Trigger title font size (defaults to `--_ui-font-size`).
- * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
+ * @cssprop [--sil-primary-soft] - Soft hover highlight tint.
+ * @cssprop [--sil-primary-ring] - Active plate border ring tint.
+ * @cssprop [--sil-accordion-radius] - Corner radius of plates and flush container (defaults to `--_sil-radius`).
+ * @cssprop [--sil-accordion-header-height] - Minimum header button height (defaults to `--_sil-height`: 38 / 46 / 54px).
+ * @cssprop [--sil-accordion-title-size] - Trigger title font size (defaults to `--_sil-font-size`).
+ * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  */
-export class UiAccordion extends HTMLElementBase {
+export class SilAccordion extends HTMLElementBase {
   static get observedAttributes() {
     return ['variant', 'multiple', 'size', 'speed'];
   }
@@ -1048,7 +1049,7 @@ export class UiAccordion extends HTMLElementBase {
   }
 
   get items() {
-    return Array.from(this.querySelectorAll(':scope > ui-accordion-item'));
+    return Array.from(this.querySelectorAll(':scope > sil-accordion-item'));
   }
 
   _buildDom() {
@@ -1119,7 +1120,7 @@ export class UiAccordion extends HTMLElementBase {
     });
 
     // Magnetic Optical Hover Glide across closed accordion items
-    this.addEventListener('ui-accordion-item-hover', (e) => {
+    this.addEventListener('sil-accordion-item-hover', (e) => {
       e.stopPropagation();
       const item = e.detail?.item;
       if (!item || item.disabled || item.open) {
@@ -1131,7 +1132,7 @@ export class UiAccordion extends HTMLElementBase {
 
     this._stack.addEventListener('pointerleave', () => this._hideHoverGlide());
 
-    this.addEventListener('ui-accordion-item-request', (e) => {
+    this.addEventListener('sil-accordion-item-request', (e) => {
       e.stopPropagation();
       const { item, value, nextOpen } = e.detail;
       if (!this.multiple && nextOpen) {
@@ -1144,7 +1145,7 @@ export class UiAccordion extends HTMLElementBase {
       this._syncFocusDimming();
 
       this.dispatchEvent(
-        new CustomEvent('ui-accordion-change', {
+        new CustomEvent('sil-accordion-change', {
           bubbles: true,
           composed: true,
           detail: {
@@ -1164,8 +1165,8 @@ export class UiAccordion extends HTMLElementBase {
 
       const path = e.composedPath ? e.composedPath() : [];
       const activeItem =
-        path.find((el) => el instanceof Element && el.tagName === 'UI-ACCORDION-ITEM') ||
-        (e.target instanceof Element ? e.target.closest('ui-accordion-item') : null);
+        path.find((el) => el instanceof Element && el.tagName === 'SIL-ACCORDION-ITEM') ||
+        (e.target instanceof Element ? e.target.closest('sil-accordion-item') : null);
       const curIdx = enabled.indexOf(activeItem);
       if (curIdx < 0) return;
 
@@ -1249,11 +1250,18 @@ export class UiAccordion extends HTMLElementBase {
 
 export function defineAccordion() {
   if (isBrowser && 'customElements' in window) {
-    if (!customElements.get('ui-accordion-item')) {
-      customElements.define('ui-accordion-item', UiAccordionItem);
+    if (!customElements.get('sil-accordion-item')) {
+      customElements.define('sil-accordion-item', SilAccordionItem);
     }
-    if (!customElements.get('ui-accordion')) {
-      customElements.define('ui-accordion', UiAccordion);
+    if (!customElements.get('sil-accordion')) {
+      customElements.define('sil-accordion', SilAccordion);
     }
   }
 }
+
+defineAttributeProperties(SilAccordionItem, {
+  "dataVariant": {
+    "attribute": "data-variant",
+    "type": "string"
+  }
+});

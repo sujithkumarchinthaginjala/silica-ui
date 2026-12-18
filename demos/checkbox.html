@@ -16,7 +16,7 @@
         <h1>Binary &amp; mixed choices.</h1>
         <p>Form-associated checkboxes with checked, unchecked, indeterminate, and disabled states.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-CHECKBOX</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-CHECKBOX</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -30,19 +30,19 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} checkbox specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">08</span><h3>Checkbox group</h3><span class="spec-code">ui-checkbox</span></div>
+          <div class="spec-heading"><span class="num">08</span><h3>Checkbox group</h3><span class="spec-code">sil-checkbox</span></div>
           ${t === 'light' ? '<form id="demoForm" novalidate>' : ''}
           <fieldset class="choice-group">
             <legend>Workspace notifications</legend>
-            <ui-checkbox id="${t === 'light' ? 'mdCheck' : `${t}-check-1`}" name="terms" value="accepted" required>Accept workspace terms</ui-checkbox>
-            <ui-checkbox id="${t === 'light' ? 'teleCheck' : `${t}-check-2`}" name="telemetry" value="opt-in" checked>Product updates</ui-checkbox>
-            <ui-checkbox id="${t === 'light' ? 'indetCheck' : `${t}-check-3`}" indeterminate>Some projects selected</ui-checkbox>
-            <ui-checkbox disabled>Security alerts (managed)</ui-checkbox>
+            <sil-checkbox id="${t === 'light' ? 'mdCheck' : `${t}-check-1`}" name="terms" value="accepted" required>Accept workspace terms</sil-checkbox>
+            <sil-checkbox id="${t === 'light' ? 'teleCheck' : `${t}-check-2`}" name="telemetry" value="opt-in" checked>Product updates</sil-checkbox>
+            <sil-checkbox id="${t === 'light' ? 'indetCheck' : `${t}-check-3`}" indeterminate>Some projects selected</sil-checkbox>
+            <sil-checkbox disabled>Security alerts (managed)</sil-checkbox>
           </fieldset>
           ${t === 'light' ? `
             <div style="display:flex;gap:8px;margin-top:16px">
-              <button type="submit" id="submitForm" style="min-height:36px;padding:0 14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px 4px;font:12px inherit;cursor:pointer">Validate &amp; submit</button>
-              <button type="reset" style="min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px 4px;font:12px inherit;cursor:pointer">Reset</button>
+              <button type="submit" id="submitForm" style="min-height:36px;padding:0 14px;border:1px solid var(--sil-accent);background:var(--sil-accent);color:var(--sil-on-accent);border-radius:10px 4px;font:12px inherit;cursor:pointer">Validate &amp; submit</button>
+              <button type="reset" style="min-height:36px;padding:0 14px;border:1px solid var(--sil-line);background:var(--sil-surface);color:var(--sil-text);border-radius:10px 4px;font:12px inherit;cursor:pointer">Reset</button>
             </div>
             <p class="board-status" id="formOut" role="status"></p>
           </form>` : ''}
