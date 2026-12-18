@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/checkbox.html');
-  await page.evaluate(() => customElements.whenDefined('ui-checkbox'));
+  await page.evaluate(() => customElements.whenDefined('sil-checkbox'));
 });
 
 test('checkbox toggles checked/indeterminate, submits & resets FormData, and cleans up', async ({ page }) => {
@@ -30,8 +30,8 @@ test('checkbox toggles checked/indeterminate, submits & resets FormData, and cle
   await expect(terms).not.toHaveAttribute('checked', '');
 
   const cleanedUp = await page.evaluate(() => {
-    for (const el of document.querySelectorAll('ui-checkbox')) el.remove();
-    return !document.querySelector('[data-ui-glass-overlay="surface"]');
+    for (const el of document.querySelectorAll('sil-checkbox')) el.remove();
+    return !document.querySelector('[data-sil-glass-overlay="surface"]');
   });
   expect(cleanedUp).toBe(true);
 });

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/card.html');
-  await page.evaluate(() => customElements.whenDefined('ui-card'));
+  await page.evaluate(() => customElements.whenDefined('sil-card'));
 });
 
 test('card supports interactive click, selectable toggle, nested-control isolation, and cleanup', async ({ page }) => {
@@ -14,10 +14,10 @@ test('card supports interactive click, selectable toggle, nested-control isolati
   await page.locator('#nested-action').click();
   await expect(page.locator('#light-card-status')).toContainText('Card action inspected.');
 
-  // Selectable card toggles selected state via keyboard Enter and emits ui-card-select
+  // Selectable card toggles selected state via keyboard Enter and emits sil-card-select
   await card.evaluate((el) => {
     window.__cardSelectCount = 0;
-    el.addEventListener('ui-card-select', () => { window.__cardSelectCount += 1; });
+    el.addEventListener('sil-card-select', () => { window.__cardSelectCount += 1; });
   });
   const shell = card.locator('[part="base"]');
   await shell.press('Enter');
@@ -27,8 +27,8 @@ test('card supports interactive click, selectable toggle, nested-control isolati
   expect(await page.evaluate(() => window.__cardSelectCount)).toBe(2);
 
   const cleanedUp = await page.evaluate(() => {
-    for (const el of document.querySelectorAll('ui-card')) el.remove();
-    return !document.querySelector('[data-ui-glass-overlay="surface"]');
+    for (const el of document.querySelectorAll('sil-card')) el.remove();
+    return !document.querySelector('[data-sil-glass-overlay="surface"]');
   });
   expect(cleanedUp).toBe(true);
 });

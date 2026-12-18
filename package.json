@@ -20,14 +20,20 @@
   "types": "./dist/types/index.d.ts",
   "files": [
     "dist",
+    "docs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "custom-elements.json",
+    "vscode.html-data.json"
   ],
   "sideEffects": [
     "**/*.css",
     "./src/register.js",
     "./dist/register.js",
-    "./dist/register.cjs"
+    "./dist/register.cjs",
+    "./src/register/*.js",
+    "./dist/register/*.js",
+    "./dist/register/*.cjs"
   ],
   "browserslist": [
     "defaults",
@@ -66,20 +72,34 @@
       "types": "./dist/types/*.d.ts",
       "import": "./dist/*.js",
       "require": "./dist/*.cjs"
-    }
+    },
+    "./register/*": {
+      "types": "./dist/types/register/*.d.ts",
+      "import": "./dist/register/*.js",
+      "require": "./dist/register/*.cjs"
+    },
+    "./custom-elements.json": "./custom-elements.json",
+    "./vscode.html-data.json": "./vscode.html-data.json"
   },
   "scripts": {
+    "test:registration": "node scripts/test-registration.mjs",
     "showcases": "node scripts/build-showcases.mjs",
     "predev": "node scripts/build-showcases.mjs",
     "dev": "vite --host 127.0.0.1",
     "css": "node scripts/build-css.mjs",
-    "build": "vite build && node scripts/build-css.mjs && node scripts/build-types.mjs",
+    "build": "node scripts/build-registrations.mjs && vite build && node scripts/build-css.mjs && node scripts/build-types.mjs && node scripts/build-metadata.mjs",
     "types": "node scripts/build-types.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "prepublishOnly": "npm run build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test",
-    "check": "node --check index.js && node --check src/index.js && node --check src/register.js && node --check src/tokens/tokens.js && node --check src/tokens/index.js && node --check src/tokens/control-sizes.js && node --check src/tokens/iris-palette.js && node --check src/adapters/react.js && node --check src/adapters/vue.js && node --check src/adapters/angular.js && node --check scripts/build-css.mjs && node --check scripts/build-types.mjs && node --check src/utils/spatial-glass.js && node --check src/utils/notify-glass.js && node --check src/patterns/ui-accordion.js && node --check src/primitives/ui-button.js && node --check src/primitives/ui-card.js && node --check src/patterns/ui-carousel.js && node --check src/primitives/ui-checkbox.js && node --check src/patterns/ui-dropdown.js && node --check src/primitives/ui-input.js && node --check src/patterns/ui-modal.js && node --check src/primitives/ui-radio.js && node --check src/patterns/ui-tabs.js && node --check src/patterns/ui-stepper.js && node --check src/primitives/ui-snackbar.js && node --check src/primitives/ui-toast.js && node --check src/primitives/ui-toggle.js"
+    "check": "node scripts/check.mjs",
+    "registrations": "node scripts/build-registrations.mjs",
+    "metadata": "node scripts/build-metadata.mjs",
+    "test:api": "node scripts/test-api.mjs",
+    "test:consumers": "node scripts/test-consumers.mjs",
+    "typecheck:consumers": "tsc -p tsconfig.consumer.json",
+    "test:bundles": "node scripts/measure-bundles.mjs"
   },
   "dependencies": {
     "gsap": "3.12.5"
@@ -113,5 +133,6 @@
     "@playwright/test": "1.65.2",
     "typescript": "^7.0.2",
     "vite": "6.4.6"
-  }
+  },
+  "customElements": "./custom-elements.json"
 }

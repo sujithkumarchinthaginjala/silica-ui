@@ -16,7 +16,7 @@
         <h1>Disclosures on matte surfaces.</h1>
         <p>ArrowUp, ArrowDown, Home, and End navigation skipping disabled plates with shared 36 / 44 / 52 px trigger height.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-ACCORDION</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-ACCORDION</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -30,21 +30,21 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} accordion specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">06</span><h3>Disclosure items</h3><span class="spec-code">ui-accordion</span></div>
-          <ui-accordion ${t === 'light' ? 'id="playground"' : ''} variant="separated" size="md">
-            <ui-accordion-item value="access" heading="Who can access this workspace?" meta="01" open>
+          <div class="spec-heading"><span class="num">06</span><h3>Disclosure items</h3><span class="spec-code">sil-accordion</span></div>
+          <sil-accordion ${t === 'light' ? 'id="playground"' : ''} variant="separated" size="md">
+            <sil-accordion-item value="access" heading="Who can access this workspace?" meta="01" open>
               <p>Invited members can view shared projects. Owners manage permissions and billing.</p>
-            </ui-accordion-item>
-            <ui-accordion-item value="plan" heading="Can I change my plan later?" meta="02">
+            </sil-accordion-item>
+            <sil-accordion-item value="plan" heading="Can I change my plan later?" meta="02">
               <p>Yes. You can change the plan from workspace settings whenever your team needs to.</p>
-            </ui-accordion-item>
-            <ui-accordion-item value="storage" heading="Where is my data stored?" meta="03">
+            </sil-accordion-item>
+            <sil-accordion-item value="storage" heading="Where is my data stored?" meta="03">
               <p>This is a local specimen preview. Changes remain in your current tab.</p>
-            </ui-accordion-item>
-            <ui-accordion-item value="archive" heading="Locked compliance archive" meta="04" disabled>
+            </sil-accordion-item>
+            <sil-accordion-item value="archive" heading="Locked compliance archive" meta="04" disabled>
               <p>Managed by organization policy.</p>
-            </ui-accordion-item>
-          </ui-accordion>
+            </sil-accordion-item>
+          </sil-accordion>
         </section>
       </section>`;
     const cols = document.getElementById('board-columns');

@@ -21,7 +21,7 @@
         <h1>Mutually exclusive groups.</h1>
         <p>Roving tabindex, arrow navigation, optional collapsible details, and clean matte frames.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-RADIO</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-RADIO</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -35,16 +35,16 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} radio specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">09</span><h3>Project visibility</h3><span class="spec-code">ui-radio</span></div>
-          <ui-radio-group id="${t === 'light' ? 'planGroup' : `${t}-plan-group`}" name="${t}-visibility" value="private" label="Default project visibility">
-            <ui-radio value="private">Private to invited members</ui-radio>
-            <ui-radio value="workspace" collapsible>
+          <div class="spec-heading"><span class="num">09</span><h3>Project visibility</h3><span class="spec-code">sil-radio</span></div>
+          <sil-radio-group id="${t === 'light' ? 'planGroup' : `${t}-plan-group`}" name="${t}-visibility" value="private" label="Default project visibility">
+            <sil-radio value="private">Private to invited members</sil-radio>
+            <sil-radio value="workspace" collapsible>
               Everyone in the workspace
-              <ui-checkbox slot="children" id="${t === 'light' ? 'nestedCheck' : `${t}-nested-check`}">Allow guest read access</ui-checkbox>
-            </ui-radio>
-            <ui-radio value="custom">Custom policy</ui-radio>
-            <ui-radio value="public" disabled>Public link (unavailable)</ui-radio>
-          </ui-radio-group>
+              <sil-checkbox slot="children" id="${t === 'light' ? 'nestedCheck' : `${t}-nested-check`}">Allow guest read access</sil-checkbox>
+            </sil-radio>
+            <sil-radio value="custom">Custom policy</sil-radio>
+            <sil-radio value="public" disabled>Public link (unavailable)</sil-radio>
+          </sil-radio-group>
         </section>
       </section>`;
     const cols = document.getElementById('board-columns');

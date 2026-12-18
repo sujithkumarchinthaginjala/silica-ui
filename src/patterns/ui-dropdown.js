@@ -1,6 +1,7 @@
+import { defineAttributeProperties } from '../utils/attribute-properties.js';
 /**
  * ============================================================================
- * <ui-dropdown> — Clean Refractive Optical Glass Web Component
+ * <sil-select> — Clean Refractive Optical Glass Web Component
  * ============================================================================
  * Dependencies: three, gsap (install via `npm i three gsap`)
  * Font: 'Liter' (load via Google Fonts or self-host in your app)
@@ -8,7 +9,7 @@
  * Usage (HTML / React / Vue / Angular):
  *   import './ui-dropdown.js';
  *
- *   <ui-dropdown
+ *   <sil-select
  *     size="md"
  *     variant="default"
  *     speed="0.8"
@@ -19,7 +20,7 @@
  *   >
  *     <option value="gemini-3-pro" data-meta="Reasoning">Gemini 3.1 Pro</option>
  *     <option value="gemini-3-flash" data-meta="Fast">Gemini 3 Flash</option>
- *   </ui-dropdown>
+ *   </sil-select>
  *
  * Attributes:
  *   - size: "sm" | "md" (default) | "lg"
@@ -36,8 +37,8 @@
  *
  * Theme & Token Sync:
  *   - Tracks `<html data-theme="dark">` / `<html data-theme="light">` automatically.
- *   - Inherits `--ui-primary`, `--ui-primary-soft`, `--ui-primary-ring`, and
- *     `--ui-motion-speed` from CSS (defaults to Iris Blue & 0.8x speed).
+ *   - Inherits `--sil-primary`, `--sil-primary-soft`, `--sil-primary-ring`, and
+ *     `--sil-motion-speed` from CSS (defaults to Iris Blue & 0.8x speed).
  * ============================================================================
  */
 
@@ -53,6 +54,7 @@ import {
   getSpatialGlassEngine,
   vec2
 } from '../utils/spatial-glass.js';
+import { renderIconSvg } from '../utils/icons.js';
 
 // ============================================================================
 // 1. Component-Level Optical Glass Surface Shader & Effects
@@ -167,14 +169,14 @@ const dropdownGlass = {
 };
 
 /**
- * Returns the shared SpatialGlassEngine instance used by <ui-dropdown>.
+ * Returns the shared SpatialGlassEngine instance used by <sil-select>.
  */
 export function getDropdownGlassEngine() {
   return getSpatialGlassEngine('surface');
 }
 
 // ============================================================================
-// 2. <ui-dropdown> Custom Element
+// 2. <sil-select> Custom Element
 // ============================================================================
 
 const DROPDOWN_TEMPLATE_HTML = `
@@ -186,20 +188,20 @@ const DROPDOWN_TEMPLATE_HTML = `
       position: relative;
       display: inline-block;
       min-width: 224px;
-      --dd-font: var(--font-family-sans);
+      --dd-font: var(--sil-font-family-sans);
 
-      --g-menu-bg: var(--raised);
-      --g-menu-shadow: var(--shadow-raised);
+      --g-menu-bg: var(--sil-raised);
+      --g-menu-shadow: var(--sil-shadow-raised);
 
-      --item-hover: var(--accent-soft);
-      --item-selected-bg: var(--accent-soft);
-      --item-selected-ring: var(--accent);
-      --item-indicator: var(--accent);
+      --item-hover: var(--sil-accent-soft);
+      --item-selected-bg: var(--sil-accent-soft);
+      --item-selected-ring: var(--sil-accent);
+      --item-indicator: var(--sil-accent);
 
-      --g-accent-text: var(--accent);
-      --g-accent-bg: var(--accent-soft);
-      --g-accent-border: var(--accent);
-      --g-accent-check: var(--accent);
+      --g-accent-text: var(--sil-accent);
+      --g-accent-bg: var(--sil-accent-soft);
+      --g-accent-border: var(--sil-accent);
+      --g-accent-check: var(--sil-accent);
     }
 
     :host([size="sm"]) {
@@ -216,17 +218,17 @@ const DROPDOWN_TEMPLATE_HTML = `
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
       font-family: var(--dd-font);
       font-weight: 550;
       letter-spacing: -0.15px;
       line-height: 1;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--_ui-radius);
-      padding: 0 var(--_ui-field-pad-x);
-      font-size: var(--_ui-font-size);
+      color: var(--sil-text);
+      background: var(--sil-surface);
+      border: 1px solid var(--sil-line);
+      border-radius: var(--_sil-radius);
+      padding: 0 var(--_sil-field-pad-x);
+      font-size: var(--_sil-font-size);
       cursor: pointer;
       user-select: none;
       -webkit-appearance: none;
@@ -237,12 +239,12 @@ const DROPDOWN_TEMPLATE_HTML = `
         background 160ms ease,
         border-color 160ms ease;
       box-sizing: border-box;
-      min-height: var(--_ui-height);
+      min-height: var(--_sil-height);
     }
 
     .trigger:hover:not(:disabled) {
-      background: var(--accent-soft);
-      border-color: var(--muted);
+      background: var(--sil-accent-soft);
+      border-color: var(--sil-muted);
     }
 
     .trigger:active:not(:disabled) {
@@ -254,24 +256,26 @@ const DROPDOWN_TEMPLATE_HTML = `
       position: absolute;
       inset: 50% auto auto 50%;
       transform: translate(-50%, -50%);
-      min-width: max(100%, var(--touch-target-min));
-      min-height: max(100%, var(--touch-target-min));
+      min-width: max(100%, var(--sil-touch-target-min));
+      min-height: max(100%, var(--sil-touch-target-min));
     }
 
     :host([error]) .trigger {
-      border-color: var(--color-status-danger);
+      border-color: var(--sil-color-status-danger);
     }
 
     .trigger:focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      border-color: var(--sil-focus);
+      box-shadow: var(--sil-focus-shadow);
     }
 
     .trigger:disabled {
       cursor: not-allowed;
-      background: var(--canvas);
-      color: var(--muted);
-      border-color: var(--line);
+      background: var(--sil-canvas);
+      color: var(--sil-muted);
+      border-color: var(--sil-line);
     }
 
     .trigger-label {
@@ -281,7 +285,7 @@ const DROPDOWN_TEMPLATE_HTML = `
     }
 
     .trigger-label.is-placeholder {
-      color: var(--muted);
+      color: var(--sil-muted);
     }
 
     .chevron {
@@ -294,40 +298,40 @@ const DROPDOWN_TEMPLATE_HTML = `
 
     /* Sizes */
     :host([size="sm"]) .trigger {
-      padding: 0 var(--_ui-field-pad-x);
-      font-size: var(--_ui-font-size);
-      border-radius: var(--_ui-radius);
+      padding: 0 var(--_sil-field-pad-x);
+      font-size: var(--_sil-font-size);
+      border-radius: var(--_sil-radius);
     }
 
     :host([size="lg"]) .trigger {
-      padding: 0 var(--_ui-field-pad-x);
-      font-size: var(--_ui-font-size);
-      border-radius: var(--_ui-radius);
+      padding: 0 var(--_sil-field-pad-x);
+      font-size: var(--_sil-font-size);
+      border-radius: var(--_sil-radius);
     }
 
     /* Accent Variant */
     :host([variant="accent"]) .trigger {
-      color: var(--accent);
-      border-color: var(--accent);
+      color: var(--sil-accent);
+      border-color: var(--sil-accent);
     }
 
     :host([variant="accent"]) .option-indicator {
-      color: var(--accent);
+      color: var(--sil-accent);
     }
 
     /* Raised Popover Menu with Exposed Translucent Perimeter & Contour Light */
     .menu {
       position: absolute;
-      top: calc(100% + var(--space-xs));
+      top: calc(100% + var(--sil-space-xs));
       inset-inline-start: 0;
       width: 100%;
       box-sizing: border-box;
       z-index: 200;
-      padding: var(--space-xs);
-      border-radius: var(--radius-raised);
-      background: var(--raised);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-raised);
+      padding: var(--sil-space-xs);
+      border-radius: var(--sil-radius-raised);
+      background: var(--sil-raised);
+      border: 1px solid var(--sil-overlay-edge);
+      box-shadow: var(--sil-overlay-shadow);
       display: none;
       opacity: 0;
       overflow: visible;
@@ -340,16 +344,16 @@ const DROPDOWN_TEMPLATE_HTML = `
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
       width: 100%;
       min-height: 40px;
       padding: 0 10px;
       border: none;
-      border-radius: var(--radius-item);
+      border-radius: var(--sil-radius-item);
       background: transparent;
-      color: var(--text);
+      color: var(--sil-text);
       font-family: var(--dd-font);
-      font-size: var(--font-size-md);
+      font-size: var(--sil-font-size-md);
       letter-spacing: 0;
       text-align: start;
       -webkit-appearance: none;
@@ -362,20 +366,20 @@ const DROPDOWN_TEMPLATE_HTML = `
     :host([size="sm"]) .option {
       min-height: 36px;
       padding: 0 10px;
-      font-size: var(--font-size-sm);
+      font-size: var(--sil-font-size-sm);
     }
 
     :host([size="lg"]) .option {
       min-height: 44px;
       padding: 0 12px;
-      font-size: var(--font-size-lg);
+      font-size: var(--sil-font-size-lg);
     }
 
     .option:hover,
     .option.is-active,
     .option:focus-visible {
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--sil-accent-soft);
+      color: var(--sil-accent);
       outline: none;
     }
 
@@ -513,7 +517,7 @@ const DROPDOWN_TEMPLATE_HTML = `
 
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .trigger, .menu {
-        background: var(--color-surface-solid);
+        background: var(--sil-color-surface-solid);
       }
     }
   </style>
@@ -526,15 +530,7 @@ const DROPDOWN_TEMPLATE_HTML = `
     aria-expanded="false"
   >
     <span class="trigger-label"></span>
-    <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M4 6.25L8 10.25L12 6.25"
-        stroke="currentColor"
-        stroke-width="1.4"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
+    ${renderIconSvg('chevron-down', { className: 'chevron', ariaHidden: true })}
   </button>
 
   <div class="menu raised-layer" part="menu" role="listbox"><span class="contour-light" aria-hidden="true"></span></div>
@@ -550,7 +546,7 @@ function getDropdownTemplate() {
   return _dropdownTemplate;
 }
 
-export class UiDropdown extends HTMLElementBase {
+export class SilSelect extends HTMLElementBase {
   static get observedAttributes() {
     return ['size', 'variant', 'placeholder', 'value', 'disabled', 'error', 'speed', 'fill-direction', 'stamp'];
   }
@@ -673,8 +669,8 @@ export class UiDropdown extends HTMLElementBase {
       if (!Number.isNaN(parsed) && parsed > 0) return parsed;
     }
     const cssVal = parseFloat(
-      getComputedStyle(this).getPropertyValue('--ui-motion-speed') ||
-      getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed')
+      getComputedStyle(this).getPropertyValue('--sil-motion-speed') ||
+      getComputedStyle(document.documentElement).getPropertyValue('--sil-motion-speed')
     );
     return !Number.isNaN(cssVal) && cssVal > 0 ? cssVal : 0.8;
   }
@@ -909,7 +905,7 @@ export class UiDropdown extends HTMLElementBase {
       label: selected ? selected.label : value
     };
     this.dispatchEvent(
-      new CustomEvent('ui-dropdown-change', {
+      new CustomEvent('sil-select-change', {
         bubbles: true,
         composed: true,
         detail
@@ -1163,8 +1159,8 @@ export class UiDropdown extends HTMLElementBase {
     if (this._selectTl) this._selectTl.kill();
     this._trigger.setAttribute('aria-expanded', 'true');
 
-    // Close any other open <ui-dropdown> instances on the page
-    document.querySelectorAll('ui-dropdown').forEach((dd) => {
+    // Close any other open <sil-select> instances on the page
+    document.querySelectorAll('sil-select').forEach((dd) => {
       if (dd !== this && dd._isOpen) dd.close();
     });
 
@@ -1384,7 +1380,16 @@ export class UiDropdown extends HTMLElementBase {
 
 // Safe registration (prevents duplicate-define errors during HMR or micro-frontends)
 export function defineDropdown() {
-  if (typeof customElements !== 'undefined' && !customElements.get('ui-dropdown')) {
-    customElements.define('ui-dropdown', UiDropdown);
+  if (typeof customElements !== 'undefined' && !customElements.get('sil-select')) {
+    customElements.define('sil-select', SilSelect);
   }
 }
+
+defineAttributeProperties(SilSelect, {
+  "error": {
+    "attribute": "error",
+    "type": "boolean"
+  }
+});
+
+export const defineSelect = defineDropdown;

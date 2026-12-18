@@ -7,27 +7,34 @@ const boardCss = read('demos/board.css');
 const tokensModule = read('src/tokens/tokens.js');
 const paletteModule = read('src/tokens/iris-palette.js');
 const controlSizesModule = read('src/tokens/control-sizes.js');
+const iconsModule = read('src/utils/icons.js');
+const requiredIndicatorModule = read('src/utils/required-indicator.js');
 const spatialGlass = tokensModule + '\n' + read('src/utils/spatial-glass.js')
   .replace("import gsap from 'gsap';", "import gsap from 'https://esm.sh/gsap@3.12.5';")
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/tokens\.js';\s*/g, '');
 
 const stripInternalImports = (code) => code
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/attribute-properties\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/required-indicator\.js';\s*/g, '')
   .replace(/import\s+gsap\s+from\s+'gsap';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/tokens\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/control-sizes\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/iris-palette\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/spatial-glass\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/notify-glass\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/icons\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/spatial-glass\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/control-sizes\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/iris-palette\.js';\s*/g, '')
-  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/notify-glass\.js';\s*/g, '');
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/notify-glass\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/required-indicator\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/icons\.js';\s*/g, '');
 
 const notifyGlass = stripInternalImports(read('src/utils/notify-glass.js'))
   .replace(/export\s*\{[^}]*\};\s*/, '');
 
 const bundleSingleDemo = (htmlPath, sourcePaths, defineCalls, { notify = false, importMap = false } = {}) => {
-  const parts = [spatialGlass, paletteModule, controlSizesModule];
+  const parts = [spatialGlass, paletteModule, controlSizesModule, iconsModule, requiredIndicatorModule, read('src/utils/attribute-properties.js')];
   if (notify) parts.push(notifyGlass);
   for (const p of sourcePaths) parts.push(stripInternalImports(read(p)));
   parts.push(...defineCalls.map((call) => `${call};`));
@@ -44,7 +51,7 @@ const bundleSingleDemo = (htmlPath, sourcePaths, defineCalls, { notify = false, 
 };
 
 const components = [
-  ['button', ['src/primitives/ui-button.js'], ['defineButton()'], {}],
+  ['button', ['src/primitives/ui-button.js', 'src/primitives/ui-icon.js'], ['defineButton()', 'defineIcon()'], {}],
   ['input', ['src/primitives/ui-input.js'], ['defineInput()'], {}],
   ['card', ['src/primitives/ui-card.js'], ['defineCard()'], {}],
   ['dropdown', ['src/patterns/ui-dropdown.js'], ['defineDropdown()'], {}],
@@ -58,6 +65,34 @@ const components = [
   ['snackbar', ['src/primitives/ui-snackbar.js'], ['defineSnackbar()'], { notify: true }],
   ['toast', ['src/primitives/ui-toast.js'], ['defineToast()'], { notify: true }],
   ['toggle', ['src/primitives/ui-toggle.js'], ['defineToggle()'], {}],
+  ['alert', ['src/primitives/ui-alert.js'], ['defineAlert()'], {}],
+  ['badge', ['src/primitives/ui-badge.js'], ['defineBadge()'], {}],
+  ['command', ['src/patterns/ui-command.js'], ['defineCommand()'], {}],
+  ['drawer', ['src/primitives/ui-button.js', 'src/patterns/ui-drawer.js'], ['defineButton()', 'defineDrawer()'], {}],
+  ['empty', ['src/primitives/ui-empty.js'], ['defineEmpty()'], {}],
+  ['file-picker', ['src/primitives/ui-file-picker.js'], ['defineFilePicker()'], {}],
+  ['loader', ['src/primitives/ui-loader.js'], ['defineLoader()'], {}],
+  ['number-field', ['src/primitives/ui-number-field.js'], ['defineNumberField()'], {}],
+  ['progress', ['src/primitives/ui-progress.js'], ['defineProgress()'], {}],
+  ['skeleton', ['src/primitives/ui-skeleton.js'], ['defineSkeleton()'], {}],
+  ['slider', ['src/primitives/ui-slider.js'], ['defineSlider()'], {}],
+  ['table', ['src/patterns/ui-table.js'], ['defineTable()'], {}],
+  ['tag-input', ['src/primitives/ui-tag-input.js'], ['defineTagInput()'], {}],
+  ['textarea', ['src/primitives/ui-textarea.js'], ['defineTextarea()'], {}],
+  ['tooltip', ['src/primitives/ui-button.js', 'src/primitives/ui-tooltip.js'], ['defineButton()', 'defineTooltip()'], {}],
+  ['activity-grid', ['src/primitives/ui-activity-grid.js'], ['defineActivityGrid()'], {}],
+  ['avatar', ['src/primitives/ui-avatar.js'], ['defineAvatarGroup()'], {}],
+  ['bar-chart', ['src/primitives/ui-bar-chart.js'], ['defineBarChart()'], {}],
+  ['breadcrumb', ['src/patterns/ui-breadcrumb.js'], ['defineBreadcrumb()'], {}],
+  ['combobox', ['src/patterns/ui-combobox.js'], ['defineCombobox()'], {}],
+  ['footer', ['src/patterns/ui-footer.js'], ['defineFooter()'], {}],
+  ['header', ['src/patterns/ui-header.js'], ['defineHeader()'], {}],
+  ['icon', ['src/primitives/ui-button.js', 'src/primitives/ui-icon.js'], ['defineButton()', 'defineIcon()'], {}],
+  ['input-group', ['src/primitives/ui-input-group.js'], ['defineInputGroup()'], {}],
+  ['line-chart', ['src/patterns/ui-line-chart.js'], ['defineLineChart()'], {}],
+  ['otp', ['src/primitives/ui-otp.js'], ['defineOtp()'], {}],
+  ['resizable', ['src/patterns/ui-resizable.js'], ['defineResizable()'], {}],
+  ['ring-chart', ['src/primitives/ui-ring-chart.js'], ['defineRingChart()'], {}],
 ];
 
 for (const [key, sources, defines, opts] of components) {

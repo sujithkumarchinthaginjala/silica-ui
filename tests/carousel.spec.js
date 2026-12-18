@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/carousel.html');
   await page.evaluate(() => Promise.all([
-    customElements.whenDefined('ui-carousel'),
-    customElements.whenDefined('ui-carousel-slide')
+    customElements.whenDefined('sil-carousel'),
+    customElements.whenDefined('sil-carousel-slide')
   ]));
 });
 
@@ -15,7 +15,7 @@ test('carousel navigates via buttons, keyboard, loop wrapping, and cleans up', a
 
   await carousel.evaluate((el) => {
     window.__carouselChanges = 0;
-    el.addEventListener('ui-carousel-change', () => { window.__carouselChanges += 1; });
+    el.addEventListener('sil-carousel-change', () => { window.__carouselChanges += 1; });
   });
 
   await carousel.evaluate((el) => el.next());
@@ -30,8 +30,8 @@ test('carousel navigates via buttons, keyboard, loop wrapping, and cleans up', a
   await expect(carousel).toHaveAttribute('index', '0');
 
   const cleanedUp = await page.evaluate(() => {
-    for (const el of document.querySelectorAll('ui-carousel')) el.remove();
-    return !document.querySelector('[data-ui-glass-overlay="surface"]');
+    for (const el of document.querySelectorAll('sil-carousel')) el.remove();
+    return !document.querySelector('[data-sil-glass-overlay="surface"]');
   });
   expect(cleanedUp).toBe(true);
 });

@@ -1,7 +1,7 @@
 /**
  * @file ui-stepper.js
  * @description Standalone, repo-ready ES module for the Optical Stepper Deck
- * (<ui-stepper>, <ui-step>, <ui-step-panel>).
+ * (<sil-stepper>, <sil-step>, <sil-step-panel>).
  *
  * Standards:
  * - W3C Custom Elements v1 + Open Shadow DOM + adoptedStyleSheets
@@ -209,7 +209,7 @@ const glassEngine = {
       defaultRadius: isStage ? 12 : 8,
       minSize: 2,
       contourGlow: true,
-      accentProps: ['--_primary', '--ui-primary'],
+      accentProps: ['--_primary', '--sil-primary'],
       defaultAccent: 'oklch(1 0 0)',
       uniforms: () => isStage
         ? ({
@@ -323,7 +323,7 @@ const glassEngine = {
 let instanceCounter = 0;
 
 // ============================================================================
-// 3. <ui-step> CHILD COMPONENT
+// 3. <sil-step> CHILD COMPONENT
 // ============================================================================
 
 const STEP_STYLES = /* css */ `
@@ -335,9 +335,9 @@ const STEP_STYLES = /* css */ `
 const stepSheet = createSheet(STEP_STYLES);
 
 /**
- * @tag ui-step
- * @summary Declarative step definition inside <ui-stepper>.
- * @fires {CustomEvent} ui-step-update - Reflected step metadata or state changed.
+ * @tag sil-step
+ * @summary Declarative step definition inside <sil-stepper>.
+ * @fires {CustomEvent} sil-step-update - Reflected step metadata or state changed.
  *
  * @attr {string} label - Primary title of the step (always visible on the plate).
  * @attr {string} description - Secondary subtitle displayed in md/lg tiers.
@@ -354,7 +354,7 @@ const stepSheet = createSheet(STEP_STYLES);
  * @prop {boolean} completed - Reflected completion state.
  * @attr {boolean} completed - Marks the step as completed with an animated checkmark.
  */
-export class UiStep extends HTMLElementBase {
+export class SilStep extends HTMLElementBase {
   static get observedAttributes() {
     return ['label', 'description', 'step-id', 'status', 'disabled', 'error', 'completed'];
   }
@@ -375,7 +375,7 @@ export class UiStep extends HTMLElementBase {
   attributeChangedCallback(name, oldValue, value) {
     this._syncStates();
     this._notifyParent();
-    if (oldValue !== value && this.isConnected) this.dispatchEvent(new CustomEvent('ui-step-update', { detail: { stepId: this.stepId, attribute: name, value }, bubbles: true, composed: true }));
+    if (oldValue !== value && this.isConnected) this.dispatchEvent(new CustomEvent('sil-step-update', { detail: { stepId: this.stepId, attribute: name, value }, bubbles: true, composed: true }));
   }
 
   get status() { return this.getAttribute('status') || 'pending'; }
@@ -435,7 +435,7 @@ export class UiStep extends HTMLElementBase {
   }
 
   _notifyParent() {
-    const stepper = this.closest('ui-stepper');
+    const stepper = this.closest('sil-stepper');
     if (stepper && typeof stepper._scheduleSync === 'function') {
       stepper._scheduleSync();
     }
@@ -443,7 +443,7 @@ export class UiStep extends HTMLElementBase {
 }
 
 // ============================================================================
-// 4. <ui-step-panel> CONTENT STAGE PANEL
+// 4. <sil-step-panel> CONTENT STAGE PANEL
 // ============================================================================
 
 const PANEL_STYLES = /* css */ `
@@ -452,8 +452,8 @@ const PANEL_STYLES = /* css */ `
   :host {
     display: block;
     box-sizing: border-box;
-    font-family: var(--font-family-sans);
-    color: var(--color-text-primary);
+    font-family: var(--sil-font-family-sans);
+    color: var(--sil-color-text-primary);
   }
 
   :host([hidden]) {
@@ -469,15 +469,15 @@ const PANEL_STYLES = /* css */ `
 const panelSheet = createSheet(PANEL_STYLES);
 
 /**
- * @tag ui-step-panel
- * @summary Content container paired with a corresponding <ui-step> by index or `step-id`.
+ * @tag sil-step-panel
+ * @summary Content container paired with a corresponding <sil-step> by index or `step-id`.
  *
  * @slot - Content rendered inside the frosted optical glass stage when the paired step is active.
- * @attr {string} step-id - Optional identifier matching a <ui-step step-id="...">.
+ * @attr {string} step-id - Optional identifier matching a <sil-step step-id="...">.
  * @prop {string} stepId - Reflected matching identifier.
  * @csspart content - Inner wrapper around the slotted panel content.
  */
-export class UiStepPanel extends HTMLElementBase {
+export class SilStepPanel extends HTMLElementBase {
   static get observedAttributes() {
     return ['step-id'];
   }
@@ -500,13 +500,13 @@ export class UiStepPanel extends HTMLElementBase {
     }
     this.setAttribute('role', 'region');
     if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
-    const stepper = this.closest('ui-stepper');
+    const stepper = this.closest('sil-stepper');
     if (stepper && typeof stepper._scheduleSync === 'function') {
       stepper._scheduleSync();
     }
   }
 
-  attributeChangedCallback() { this.closest('ui-stepper')?._scheduleSync?.(); }
+  attributeChangedCallback() { this.closest('sil-stepper')?._scheduleSync?.(); }
 
   get stepId() {
     return this.getAttribute('step-id') || '';
@@ -518,69 +518,69 @@ export class UiStepPanel extends HTMLElementBase {
 }
 
 // ============================================================================
-// 5. <ui-stepper> OPTICAL STEPPER DECK
+// 5. <sil-stepper> OPTICAL STEPPER DECK
 // ============================================================================
 
 const STEPPER_STYLES = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
 
   :host {
-    --_font-family: var(--font-family-sans);
-    --_font-mono: var(--font-family-mono);
+    --_font-family: var(--sil-font-family-sans);
+    --_font-mono: var(--sil-font-family-mono);
 
-    --_primary: var(--color-action-primary);
-    --_primary-soft: var(--color-action-primary-soft);
-    --_primary-ring: var(--color-action-primary-ring);
-    --_success: var(--color-status-success);
-    --_success-soft: var(--color-status-success-soft);
-    --_success-ring: var(--color-status-success-ring);
-    --_danger: var(--color-status-danger);
-    --_danger-soft: var(--color-status-danger-soft);
-    --_danger-ring: var(--color-status-danger-ring);
+    --_primary: var(--sil-color-action-primary);
+    --_primary-soft: var(--sil-color-action-primary-soft);
+    --_primary-ring: var(--sil-color-action-primary-ring);
+    --_success: var(--sil-color-status-success);
+    --_success-soft: var(--sil-color-status-success-soft);
+    --_success-ring: var(--sil-color-status-success-ring);
+    --_danger: var(--sil-color-status-danger);
+    --_danger-soft: var(--sil-color-status-danger-soft);
+    --_danger-ring: var(--sil-color-status-danger-ring);
 
-    --_surface-rail: var(--ui-surface-rail, var(--color-surface-recessed));
-    --_surface-stage: var(--ui-surface-stage, var(--color-surface-glass));
-    --_surface-lens: var(--ui-surface-lens, var(--color-surface-lens));
-    --_border: var(--color-border-subtle);
-    --_border-strong: var(--color-border-strong);
-    --_divider: var(--color-divider);
-    --_text: var(--color-text-primary);
-    --_text-muted: var(--color-text-secondary);
-    --_text-subtle: var(--color-text-muted);
+    --_surface-rail: var(--sil-surface-rail, var(--sil-color-surface-recessed));
+    --_surface-stage: var(--sil-surface-stage, var(--sil-color-surface-glass));
+    --_surface-lens: var(--sil-surface-lens, var(--sil-color-surface-lens));
+    --_border: var(--sil-color-border-subtle);
+    --_border-strong: var(--sil-color-border-strong);
+    --_divider: var(--sil-color-divider);
+    --_text: var(--sil-color-text-primary);
+    --_text-muted: var(--sil-color-text-secondary);
+    --_text-subtle: var(--sil-color-text-muted);
 
-    --_stepper-radius: var(--ui-stepper-radius, var(--radius-card));
-    --_plate-radius: var(--ui-plate-radius, var(--radius-md));
-    --_plate-height: var(--ui-plate-height, var(--control-height-md));
-    --_vertical-rail-width: var(--ui-vertical-rail-width, 288px);
-    --_node-size: var(--space-md);
+    --_stepper-radius: var(--sil-stepper-radius, var(--sil-radius-card));
+    --_plate-radius: var(--sil-plate-radius, var(--sil-radius-md));
+    --_plate-height: var(--sil-plate-height, var(--sil-control-height-md, var(--sil-raw-height-md)));
+    --_vertical-rail-width: var(--sil-vertical-rail-width, 288px);
+    --_node-size: var(--sil-space-md);
 
     display: block;
     box-sizing: border-box;
     font-family: var(--_font-family);
-    color: var(--text);
+    color: var(--sil-text);
     container-type: inline-size;
-    --_font-size: var(--font-size-md);
+    --_font-size: var(--sil-font-size-md);
   }
 
   :host([size="sm"]) {
-    --_font-size: var(--font-size-sm);
-    --_stepper-radius: var(--ui-stepper-radius, var(--radius-card));
-    --_plate-radius: var(--ui-plate-radius, var(--radius-sm));
-    --_plate-height: var(--ui-plate-height, var(--control-height-sm));
-    --_node-size: var(--space-md);
+    --_font-size: var(--sil-font-size-sm);
+    --_stepper-radius: var(--sil-stepper-radius, var(--sil-radius-card));
+    --_plate-radius: var(--sil-plate-radius, var(--sil-radius-sm));
+    --_plate-height: var(--sil-plate-height, var(--sil-control-height-sm, var(--sil-raw-height-sm)));
+    --_node-size: var(--sil-space-md);
   }
 
   :host([size="md"]) {
-    --_plate-height: var(--ui-plate-height, var(--control-height-md));
-    --_node-size: var(--space-md);
+    --_plate-height: var(--sil-plate-height, var(--sil-control-height-md, var(--sil-raw-height-md)));
+    --_node-size: var(--sil-space-md);
   }
 
   :host([size="lg"]) {
-    --_font-size: var(--font-size-lg);
-    --_stepper-radius: var(--ui-stepper-radius, var(--radius-card));
-    --_plate-radius: var(--ui-plate-radius, var(--radius-lg));
-    --_plate-height: var(--ui-plate-height, var(--control-height-lg));
-    --_node-size: var(--space-lg);
+    --_font-size: var(--sil-font-size-lg);
+    --_stepper-radius: var(--sil-stepper-radius, var(--sil-radius-card));
+    --_plate-radius: var(--sil-plate-radius, var(--sil-radius-lg));
+    --_plate-height: var(--sil-plate-height, var(--sil-control-height-lg, var(--sil-raw-height-lg)));
+    --_node-size: var(--sil-space-lg);
   }
 
   *, *::before, *::after {
@@ -591,14 +591,14 @@ const STEPPER_STYLES = /* css */ `
   .deck {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    gap: var(--sil-space-md);
     width: 100%;
   }
 
   :host([orientation="vertical"]:not([layout="inline"])) .deck {
     display: grid;
     grid-template-columns: var(--_vertical-rail-width) minmax(0, 1fr);
-    gap: var(--space-md);
+    gap: var(--sil-space-md);
     align-items: start;
   }
 
@@ -635,7 +635,7 @@ const STEPPER_STYLES = /* css */ `
     border-radius: 0;
     pointer-events: none;
     z-index: 4;
-    background: var(--accent);
+    background: var(--sil-accent);
     border: none;
     box-shadow: none;
     transform-origin: center center;
@@ -654,7 +654,7 @@ const STEPPER_STYLES = /* css */ `
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -663,7 +663,7 @@ const STEPPER_STYLES = /* css */ `
   :host([orientation="vertical"]) .step-list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
   }
 
   .step-item {
@@ -671,7 +671,7 @@ const STEPPER_STYLES = /* css */ `
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     min-width: 0;
     align-items: stretch;
   }
@@ -679,7 +679,7 @@ const STEPPER_STYLES = /* css */ `
   :host([orientation="vertical"]) .step-item {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     align-items: stretch;
   }
 
@@ -687,7 +687,7 @@ const STEPPER_STYLES = /* css */ `
     grid-column: 1;
     grid-row: 1;
     border-top: 0;
-    border-inline-start: 2px solid var(--line);
+    border-inline-start: 2px solid var(--sil-line);
     padding: 8px 12px;
   }
 
@@ -716,16 +716,16 @@ const STEPPER_STYLES = /* css */ `
     justify-content: center;
     width: var(--_node-size);
     height: var(--_node-size);
-    border-radius: var(--radius-pill);
-    background: var(--surface);
-    border: 1.5px solid var(--line);
+    border-radius: var(--sil-radius-pill);
+    background: var(--sil-surface);
+    border: 1.5px solid var(--sil-line);
     box-shadow: none;
-    color: var(--muted);
+    color: var(--sil-muted);
     overflow: hidden;
     transition:
-      border-color calc(.22s / var(--_speed,var(--ui-motion-speed,.8))) ease,
-      background-color calc(.22s / var(--_speed,var(--ui-motion-speed,.8))) ease,
-      transform calc(.22s / var(--_speed,var(--ui-motion-speed,.8))) cubic-bezier(0.22, 1, 0.36, 1);
+      border-color calc(.22s / var(--_speed,var(--sil-motion-speed,.8))) ease,
+      background-color calc(.22s / var(--_speed,var(--sil-motion-speed,.8))) ease,
+      transform calc(.22s / var(--_speed,var(--sil-motion-speed,.8))) cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .step-node::before {
@@ -735,7 +735,7 @@ const STEPPER_STYLES = /* css */ `
     border-radius: inherit;
     opacity: 0;
     pointer-events: none;
-    transition: opacity calc(.22s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+    transition: opacity calc(.22s / var(--_speed,var(--sil-motion-speed,.8))) ease;
   }
 
   .step-node > * {
@@ -782,16 +782,16 @@ const STEPPER_STYLES = /* css */ `
   }
 
   .node-ring {
-    width: var(--space-xs);
-    height: var(--space-xs);
-    border-radius: var(--radius-pill);
+    width: var(--sil-space-xs);
+    height: var(--sil-space-xs);
+    border-radius: var(--sil-radius-pill);
     background: var(--_border-strong);
   }
 
   .node-core {
-    width: var(--space-xs);
-    height: var(--space-xs);
-    border-radius: var(--radius-pill);
+    width: var(--sil-space-xs);
+    height: var(--sil-space-xs);
+    border-radius: var(--sil-radius-pill);
     background: var(--_primary);
   }
 
@@ -811,7 +811,7 @@ const STEPPER_STYLES = /* css */ `
 
   .node-error {
     font-family: var(--_font-mono);
-    font-size: var(--font-size-xs);
+    font-size: var(--sil-font-size-xs);
     font-weight: 700;
     line-height: 1;
     color: var(--_danger);
@@ -827,10 +827,10 @@ const STEPPER_STYLES = /* css */ `
     min-height: var(--_plate-height);
     padding: 4px 6px;
     border: 0;
-    border-top: 2px solid var(--line);
+    border-top: 2px solid var(--sil-line);
     border-radius: 0;
     background: transparent;
-    color: var(--muted);
+    color: var(--sil-muted);
     font: inherit;
     text-align: start;
     cursor: pointer;
@@ -838,8 +838,8 @@ const STEPPER_STYLES = /* css */ `
     -webkit-appearance: none;
     appearance: none;
     transition:
-      color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease,
-      border-color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+      color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease,
+      border-color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -854,7 +854,7 @@ const STEPPER_STYLES = /* css */ `
     inset-inline: 0;
     top: 50%;
     height: 100%;
-    min-height: var(--touch-target-min);
+    min-height: var(--sil-touch-target-min);
     transform: translateY(-50%);
     pointer-events: auto;
   }
@@ -873,8 +873,9 @@ const STEPPER_STYLES = /* css */ `
   }
 
   .plate:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--sil-focus-shadow);
     z-index: 4;
   }
 
@@ -904,7 +905,7 @@ const STEPPER_STYLES = /* css */ `
     flex-shrink: 0;
     width: 24px;
     height: 24px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--sil-line);
     border-radius: 7px 2px 7px 2px;
     display: grid;
     place-items: center;
@@ -913,12 +914,12 @@ const STEPPER_STYLES = /* css */ `
     font-weight: 550;
     font-variant-numeric: tabular-nums;
     color: var(--_text-subtle);
-    transition: color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease, border-color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease, background-color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+    transition: color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease, border-color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease, background-color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease;
   }
 
   .plate:hover:not(:disabled) .plate-index {
     color: var(--_text);
-    border-color: var(--muted);
+    border-color: var(--sil-muted);
   }
 
   .plate[data-status="completed"] .plate-index {
@@ -927,8 +928,8 @@ const STEPPER_STYLES = /* css */ `
   }
 
   .plate[aria-current="step"] .plate-index {
-    background: var(--accent-soft);
-    border-color: var(--accent);
+    background: var(--sil-accent-soft);
+    border-color: var(--sil-accent);
     color: var(--_primary);
   }
 
@@ -958,14 +959,14 @@ const STEPPER_STYLES = /* css */ `
   }
 
   .plate-subtitle {
-    font-size: var(--font-size-xs);
+    font-size: var(--sil-font-size-xs);
     font-weight: 400;
     line-height: 1.25;
     color: var(--_text-subtle);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: color calc(.18s / var(--_speed,var(--ui-motion-speed,.8))) ease;
+    transition: color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease;
   }
 
   .plate[aria-current="step"] .plate-subtitle {
@@ -982,23 +983,23 @@ const STEPPER_STYLES = /* css */ `
   }
 
   .glyph-ring {
-    width: var(--space-xs);
-    height: var(--space-xs);
-    border-radius: var(--radius-pill);
+    width: var(--sil-space-xs);
+    height: var(--sil-space-xs);
+    border-radius: var(--sil-radius-pill);
     border: 1.5px solid var(--_border-strong);
   }
 
   .glyph-active {
-    width: var(--space-xs);
-    height: var(--space-xs);
-    border-radius: var(--radius-pill);
+    width: var(--sil-space-xs);
+    height: var(--sil-space-xs);
+    border-radius: var(--sil-radius-pill);
     background: var(--_primary);
     box-shadow: 0 0 0 3px var(--_primary-soft);
   }
 
   .glyph-check {
-    width: var(--space-sm);
-    height: var(--space-sm);
+    width: var(--sil-space-sm);
+    height: var(--sil-space-sm);
     color: var(--_success);
   }
 
@@ -1014,13 +1015,13 @@ const STEPPER_STYLES = /* css */ `
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--space-sm);
-    height: var(--space-sm);
-    border-radius: var(--radius-pill);
+    width: var(--sil-space-sm);
+    height: var(--sil-space-sm);
+    border-radius: var(--sil-radius-pill);
     background: var(--_danger-soft);
     color: var(--_danger);
     font-family: var(--_font-mono);
-    font-size: var(--font-size-xs);
+    font-size: var(--sil-font-size-xs);
     font-weight: 700;
     line-height: 1;
   }
@@ -1028,9 +1029,9 @@ const STEPPER_STYLES = /* css */ `
   /* ---- Matte Content Body (.stage matching .step-body) ---- */
   .stage {
     position: relative;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
+    background: var(--sil-surface);
+    border: 1px solid var(--sil-line);
+    border-radius: var(--sil-radius-md);
     padding: 20px;
     box-shadow: none;
     min-height: 112px;
@@ -1047,7 +1048,7 @@ const STEPPER_STYLES = /* css */ `
 
   .stage-kicker {
     font-family: var(--_font-mono);
-    font-size: var(--font-size-xs);
+    font-size: var(--sil-font-size-xs);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1057,14 +1058,14 @@ const STEPPER_STYLES = /* css */ `
   .stage-badge {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-micro);
-    padding-block: var(--space-micro);
-    padding-inline: var(--space-xs);
-    border-radius: var(--radius-pill);
+    gap: var(--sil-space-micro);
+    padding-block: var(--sil-space-micro);
+    padding-inline: var(--sil-space-xs);
+    border-radius: var(--sil-radius-pill);
     border: 1px solid var(--_border);
-    background: var(--color-action-hover);
+    background: var(--sil-color-action-hover);
     font-family: var(--_font-mono);
-    font-size: var(--font-size-xs);
+    font-size: var(--sil-font-size-xs);
     font-weight: 600;
     line-height: 1;
     color: var(--_text);
@@ -1092,26 +1093,26 @@ const STEPPER_STYLES = /* css */ `
   .inline-panel-host {
     position: relative;
     overflow: hidden;
-    padding-block: var(--space-micro) 0;
-    padding-inline: var(--space-sm) 0;
+    padding-block: var(--sil-space-micro) 0;
+    padding-inline: var(--sil-space-sm) 0;
   }
 
   .inline-panel-host::before {
     content: "";
     position: absolute;
-    inset-block: var(--space-xs) var(--space-sm);
+    inset-block: var(--sil-space-xs) var(--sil-space-sm);
     inset-inline-start: 0;
     width: 2px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--sil-radius-pill);
     background: linear-gradient(180deg, var(--_primary-ring), var(--_divider));
     pointer-events: none;
   }
 
   .inline-panel-inner {
     padding: 16px 20px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
+    background: var(--sil-surface);
+    border: 1px solid var(--sil-line);
+    border-radius: var(--sil-radius-md);
     box-shadow: none;
   }
 
@@ -1140,12 +1141,12 @@ const STEPPER_STYLES = /* css */ `
     .step-list {
       display: flex;
       flex-direction: column;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
     }
     .step-item {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
       align-items: stretch;
     }
     .plate {
@@ -1186,7 +1187,7 @@ const STEPPER_STYLES = /* css */ `
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .plate, .stage, .lens, .inline-panel-inner {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 `;
@@ -1194,11 +1195,11 @@ const STEPPER_STYLES = /* css */ `
 const stepperSheet = createSheet(STEPPER_STYLES);
 
 /**
- * @tag ui-stepper
+ * @tag sil-stepper
  * @summary Low-height Optical Stepper Deck with Three.js glass lens refraction,
  * continuous 2px optical fiber conduit, and Horizontal / Vertical Split / Vertical Inline stages.
  *
- * @slot - Accepts <ui-step> definitions and corresponding <ui-step-panel> content blocks.
+ * @slot - Accepts <sil-step> definitions and corresponding <sil-step-panel> content blocks.
  *
  * @attr {number} active - Zero-based index of the currently active step (default: 0).
  * @attr {'horizontal'|'vertical'} orientation - Rail orientation (default: 'horizontal').
@@ -1218,9 +1219,9 @@ const stepperSheet = createSheet(STEPPER_STYLES);
  * @prop {boolean} linear - Gets or sets linear progression enforcement.
  * @prop {number} speed - Gets or sets GSAP animation speed multiplier.
  *
- * @fires {CustomEvent<{index: number, previousIndex: number, stepId: string, step: UiStep, direction: number}>} ui-step-change - Fired when the active step changes.
- * @fires {CustomEvent<{index: number, stepId: string, reason: string}>} ui-step-blocked - Fired when linear mode or disabled state blocks navigation.
- * @fires {CustomEvent<{totalSteps: number}>} ui-complete - Fired when calling next() past the final step.
+ * @fires {CustomEvent<{index: number, previousIndex: number, stepId: string, step: SilStep, direction: number}>} sil-step-change - Fired when the active step changes.
+ * @fires {CustomEvent<{index: number, stepId: string, reason: string}>} sil-step-blocked - Fired when linear mode or disabled state blocks navigation.
+ * @fires {CustomEvent<{totalSteps: number}>} sil-complete - Fired when calling next() past the final step.
  *
  * @csspart rail - Open milestone timeline navigation container.
  * @csspart conduit - Continuous node-to-node optical fiber track.
@@ -1235,19 +1236,19 @@ const stepperSheet = createSheet(STEPPER_STYLES);
  * @csspart stage - Elevated Obsidian Spatial Glass content panel stage.
  * @csspart stage-header - Structured telemetry header strip inside the stage.
  *
- * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Active primary accent token.
- * @cssprop [--ui-font-sans=Liter] - Inherited library font.
- * @cssprop [--ui-motion-speed=0.8] - Inherited motion multiplier.
- * @cssprop [--ui-control-height-sm=38px] - Small plate height.
- * @cssprop [--ui-control-height-md=46px] - Medium plate height.
- * @cssprop [--ui-control-height-lg=54px] - Large plate height.
- * @cssprop [--ui-danger=oklch(0.60 0.20 25)] - Error state accent token.
- * @cssprop [--ui-surface-rail] - Recessed rail glass background.
- * @cssprop [--ui-surface-stage] - Frosted content stage background.
- * @cssprop [--ui-plate-height=46px] - Height of each step plate.
- * @cssprop [--ui-vertical-rail-width=264px] - Width of the vertical left spine in split layout.
+ * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Active primary accent token.
+ * @cssprop [--sil-font-sans=Liter] - Inherited library font.
+ * @cssprop [--sil-motion-speed=0.8] - Inherited motion multiplier.
+ * @cssprop [--sil-control-height-sm=38px] - Small plate height.
+ * @cssprop [--sil-control-height-md=46px] - Medium plate height.
+ * @cssprop [--sil-control-height-lg=54px] - Large plate height.
+ * @cssprop [--sil-danger=oklch(0.60 0.20 25)] - Error state accent token.
+ * @cssprop [--sil-surface-rail] - Recessed rail glass background.
+ * @cssprop [--sil-surface-stage] - Frosted content stage background.
+ * @cssprop [--sil-plate-height=46px] - Height of each step plate.
+ * @cssprop [--sil-vertical-rail-width=264px] - Width of the vertical left spine in split layout.
  */
-export class UiStepper extends HTMLElementBase {
+export class SilStepper extends HTMLElementBase {
   static get observedAttributes() {
     return ['active', 'orientation', 'layout', 'size', 'linear', 'speed', 'label', 'disabled'];
   }
@@ -1257,7 +1258,7 @@ export class UiStepper extends HTMLElementBase {
     this.attachShadow({ mode: 'open', delegatesFocus: true });
     this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
 
-    this._instanceId = `ui-stepper-${++instanceCounter}`;
+    this._instanceId = `sil-stepper-${++instanceCounter}`;
     this._stageId = `${this._instanceId}:stage`;
     this._activeIndex = 0;
     this._prevIndex = 0;
@@ -1448,7 +1449,7 @@ export class UiStepper extends HTMLElementBase {
 
   get speed() {
     const s = parseFloat(this.getAttribute('speed'));
-    const inherited = this.isConnected ? parseFloat(getComputedStyle(this).getPropertyValue('--ui-motion-speed')) : .8;
+    const inherited = this.isConnected ? parseFloat(getComputedStyle(this).getPropertyValue('--sil-motion-speed')) : .8;
     return Number.isFinite(s) && s > 0 ? s : Number.isFinite(inherited) && inherited > 0 ? inherited : .8;
   }
   set speed(val) {
@@ -1469,10 +1470,10 @@ export class UiStepper extends HTMLElementBase {
     if (next < this._steps.length && this._steps[next].disabled) { this._blocked(next, 'disabled'); return false; }
     current.completed = true;
     if (next < this._steps.length) return this._setActiveInternal(next, true);
-    if (!this._completed) { this._completed = true; this.dispatchEvent(new CustomEvent('ui-complete', { detail: { totalSteps: this._steps.length }, bubbles: true, composed: true })); }
+    if (!this._completed) { this._completed = true; this.dispatchEvent(new CustomEvent('sil-complete', { detail: { totalSteps: this._steps.length }, bubbles: true, composed: true })); }
     this._scheduleSync(); return true;
   }
-  _blocked(index, reason) { if (this._statusEl) this._statusEl.textContent = reason === 'linear' ? 'Complete preceding steps before continuing.' : 'This step is unavailable or needs attention.'; this.dispatchEvent(new CustomEvent('ui-step-blocked', { detail: { index, stepId: this._steps[index]?.stepId || '', reason }, bubbles: true, composed: true })); }
+  _blocked(index, reason) { if (this._statusEl) this._statusEl.textContent = reason === 'linear' ? 'Complete preceding steps before continuing.' : 'This step is unavailable or needs attention.'; this.dispatchEvent(new CustomEvent('sil-step-blocked', { detail: { index, stepId: this._steps[index]?.stepId || '', reason }, bubbles: true, composed: true })); }
 
   prev() {
     if (this._activeIndex > 0) {
@@ -1593,8 +1594,8 @@ export class UiStepper extends HTMLElementBase {
   _syncFromChildren() {
     const prevSteps = this._steps;
     const prevPanels = this._panels;
-    this._steps = Array.from(this.children).filter((el) => el.tagName === 'UI-STEP');
-    this._panels = Array.from(this.children).filter((el) => el.tagName === 'UI-STEP-PANEL');
+    this._steps = Array.from(this.children).filter((el) => el.tagName === 'SIL-STEP');
+    this._panels = Array.from(this.children).filter((el) => el.tagName === 'SIL-STEP-PANEL');
 
     const previous = this._activeIndex;
     const attrActive = parseInt(this.getAttribute('active'), 10);
@@ -1613,7 +1614,7 @@ export class UiStepper extends HTMLElementBase {
     const activeChanged = previous !== this._activeIndex;
 
     if (this._steps.length) this._reflectActive();
-    if (activeChanged) this.dispatchEvent(new CustomEvent('ui-step-change', { detail: { index: this._activeIndex, previousIndex: previous, stepId: this._steps[this._activeIndex]?.stepId || '', direction: Math.sign(this._activeIndex - previous) }, bubbles: true, composed: true }));
+    if (activeChanged) this.dispatchEvent(new CustomEvent('sil-step-change', { detail: { index: this._activeIndex, previousIndex: previous, stepId: this._steps[this._activeIndex]?.stepId || '', direction: Math.sign(this._activeIndex - previous) }, bubbles: true, composed: true }));
     this._syncCustomStates();
 
     if (stepsChanged || this._plateButtons.length !== this._steps.length) {
@@ -1995,7 +1996,7 @@ export class UiStepper extends HTMLElementBase {
     if (this._statusEl) this._statusEl.textContent = '';
     this._positionLens(false, direction);
     this._updateConduit(false);
-    if (emitEvent) this.dispatchEvent(new CustomEvent('ui-step-change', { detail: { index: targetIndex, previousIndex, stepId: targetStep.stepId, step: targetStep, direction }, bubbles: true, composed: true }));
+    if (emitEvent) this.dispatchEvent(new CustomEvent('sil-step-change', { detail: { index: targetIndex, previousIndex, stepId: targetStep.stepId, step: targetStep, direction }, bubbles: true, composed: true }));
     return true;
   }
 
@@ -2222,14 +2223,14 @@ export class UiStepper extends HTMLElementBase {
 
 export function defineStepper() {
   if (isBrowser && 'customElements' in window) {
-    if (!customElements.get('ui-step')) {
-      customElements.define('ui-step', UiStep);
+    if (!customElements.get('sil-step')) {
+      customElements.define('sil-step', SilStep);
     }
-    if (!customElements.get('ui-step-panel')) {
-      customElements.define('ui-step-panel', UiStepPanel);
+    if (!customElements.get('sil-step-panel')) {
+      customElements.define('sil-step-panel', SilStepPanel);
     }
-    if (!customElements.get('ui-stepper')) {
-      customElements.define('ui-stepper', UiStepper);
+    if (!customElements.get('sil-stepper')) {
+      customElements.define('sil-stepper', SilStepper);
     }
   }
 }

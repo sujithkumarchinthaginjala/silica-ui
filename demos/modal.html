@@ -16,7 +16,7 @@
         <h1>Focus containment &amp; raised contour light.</h1>
         <p>Stationary diagonal contour light wraps temporary dialog sheets; closing returns focus cleanly to the trigger.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-MODAL</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-DIALOG</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -33,7 +33,7 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} modal specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">05</span><h3>Raised dialog layer</h3><span class="spec-code">ui-modal</span></div>
+          <div class="spec-heading"><span class="num">05</span><h3>Raised dialog layer</h3><span class="spec-code">sil-dialog</span></div>
           <div class="elevation-stage dialog-stage">
             <div class="raised dialog-sample">
               <span class="contour-light" aria-hidden="true"></span>
@@ -52,22 +52,22 @@
             <button type="button" class="stage-btn" id="${t === 'light' ? 'open-programmatic' : `${t}-open-modal`}" data-open-modal="${t}">Try confirmation</button>
             <span class="state-tag">Focus containment · Escape · return</span>
           </div>
-          <ui-modal id="${t === 'light' ? 'playground' : `${t}-modal`}" size="md" placement="center" view="menu" title="Save workspace changes?">
-            <ui-modal-view name="menu">
-              <p class="modal-copy" style="font-size:13px;color:var(--muted)">Review changes before publishing to everyone in Silica Studio.</p>
+          <sil-dialog id="${t === 'light' ? 'playground' : `${t}-modal`}" size="md" placement="center" view="menu" title="Save workspace changes?">
+            <sil-dialog-view name="menu">
+              <p class="modal-copy" style="font-size:13px;color:var(--sil-muted)">Review changes before publishing to everyone in Silica Studio.</p>
               <div slot="footer" style="display:flex;gap:8px;justify-content:flex-end;width:100%">
                 <button type="button" class="stage-btn" data-close-modal>Cancel</button>
                 <button type="button" class="stage-btn" data-modal-view="confirm">Review details</button>
               </div>
-            </ui-modal-view>
-            <ui-modal-view name="confirm">
-              <p class="modal-copy" style="font-size:13px;color:var(--muted)">Confirm publishing changes to the production workspace.</p>
+            </sil-dialog-view>
+            <sil-dialog-view name="confirm">
+              <p class="modal-copy" style="font-size:13px;color:var(--sil-muted)">Confirm publishing changes to the production workspace.</p>
               <div slot="footer" style="display:flex;gap:8px;justify-content:flex-end;width:100%">
                 <button type="button" class="stage-btn" data-modal-view="menu">Back</button>
                 <button type="button" class="stage-btn primary" data-close-modal>Save changes</button>
               </div>
-            </ui-modal-view>
-          </ui-modal>
+            </sil-dialog-view>
+          </sil-dialog>
         </section>
       </section>`;
     const cols = document.getElementById('board-columns');
@@ -77,8 +77,8 @@
       const isPrimary = btn.classList.contains('primary');
       Object.assign(btn.style, {
         minHeight: '36px', padding: '0 14px', borderRadius: '10px 4px 10px 4px', font: '550 12px inherit', cursor: 'pointer',
-        background: isPrimary ? 'var(--accent)' : 'var(--surface)', color: isPrimary ? 'var(--on-accent)' : 'var(--text)',
-        border: `1px solid ${isPrimary ? 'var(--accent)' : 'var(--line)'}`
+        background: isPrimary ? 'var(--sil-accent)' : 'var(--sil-surface)', color: isPrimary ? 'var(--sil-on-accent)' : 'var(--sil-text)',
+        border: `1px solid ${isPrimary ? 'var(--sil-accent)' : 'var(--sil-line)'}`
       });
     });
     cols.addEventListener('click', e => {
@@ -89,7 +89,7 @@
         if (m) { m._origin = openBtn; m.view = 'menu'; m.open = true; }
       }
       if (e.target.closest('[data-close-modal]')) {
-        const m = e.target.closest('ui-modal');
+        const m = e.target.closest('sil-dialog');
         if (m) m.open = false;
       }
     });

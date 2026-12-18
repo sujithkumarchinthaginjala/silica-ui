@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drawer · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <script type="module">
+    import { defineDrawer } from '../src/patterns/ui-drawer.js';
+    import { defineButton } from '../src/primitives/ui-button.js';
+    defineDrawer();
+    defineButton();
+  </script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · drawer</span></a>
+        <h1>Edge-anchored side sheets.</h1>
+        <p>Raised temporary surface with focus trap, Escape dismissal, and trigger focus return.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-DRAWER</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} drawer specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">22</span><h3>Project drawer</h3><span class="spec-code">sil-drawer</span></div>
+          <div class="drawer-summary">
+            <div><strong>Project preferences</strong><p>Edit details while keeping your place.</p></div>
+            <sil-button size="sm" variant="secondary" data-open-drawer="${t}">Open settings</sil-button>
+          </div>
+          <sil-drawer id="${t}-drawer" heading="Project preferences" description="Changes apply to this project.">
+            <p style="margin:0;font-size:13px;color:var(--sil-muted);">Configure project visibility, release rules, and audit settings.</p>
+            <div slot="footer" style="display:flex;gap:8px;">
+              <sil-button size="sm" variant="secondary" data-close-drawer="${t}">Cancel</sil-button>
+              <sil-button size="sm" variant="primary" data-close-drawer="${t}">Save</sil-button>
+            </div>
+          </sil-drawer>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    cols.addEventListener('click', e => {
+      const openBtn = e.target.closest('[data-open-drawer]');
+      if (openBtn) document.getElementById(`${openBtn.dataset.openDrawer}-drawer`)?.show?.(openBtn);
+      const closeBtn = e.target.closest('[data-close-drawer]');
+      if (closeBtn) document.getElementById(`${closeBtn.dataset.closeDrawer}-drawer`)?.close?.('button');
+    });
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

@@ -14,9 +14,9 @@
       <div>
         <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · card</span></a>
         <h1>Flat at rest. Anchored by a notch.</h1>
-        <p>Matte containers separated by border and surface tone; selection extends the index notch and corner mark.</p>
+        <p>Matte containers separated by border and surface tone; selection extends the index notch.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-CARD</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-CARD</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -32,18 +32,18 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} card specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">03</span><h3>Surface &amp; selection</h3><span class="spec-code">ui-card</span></div>
+          <div class="spec-heading"><span class="num">03</span><h3>Surface &amp; selection</h3><span class="spec-code">sil-card</span></div>
           <div class="card-pair">
-            <ui-card card-id="${t}-default">
+            <sil-card card-id="${t}-default">
               <div class="card-top"><span class="card-icon">${folder}</span><span class="badge">TEAM</span></div>
               <div class="card-body-copy"><h4>Design workspace</h4><p>A shared place for your team’s components and decisions.</p></div>
               <div slot="footer" class="card-foot"><span>8 members</span><button type="button" class="stage-btn" id="${t === 'light' ? 'nested-action' : `${t}-nested`}">Inspect</button></div>
-            </ui-card>
-            <ui-card ${t === 'light' ? 'id="playground"' : ''} card-id="${t}-selected" selectable selected>
+            </sil-card>
+            <sil-card ${t === 'light' ? 'id="playground"' : ''} card-id="${t}-selected" selectable selected>
               <div class="card-top"><span class="card-icon">${folder}</span><span class="selection-mark" aria-hidden="true">${check}</span></div>
-              <div class="card-body-copy"><h4>Design workspace</h4><p>The same surface, with an extended accent notch and corner mark.</p></div>
+              <div class="card-body-copy"><h4>Design workspace</h4><p>The same surface, with an extended accent notch.</p></div>
               <div slot="footer" class="card-foot"><span>Selected</span><span>Press Space or Enter</span></div>
-            </ui-card>
+            </sil-card>
           </div>
           <p class="spec-note">Flat at rest. Selection changes boundary and notch without adding elevation shadows.</p>
           <p class="board-status" id="${t}-card-status" role="status"></p>
@@ -53,7 +53,7 @@
     cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
     document.querySelectorAll('.stage-btn').forEach(btn => {
       Object.assign(btn.style, {
-        background: 'var(--canvas)', color: 'var(--text)', border: '1px solid var(--line)',
+        background: 'var(--sil-canvas)', color: 'var(--sil-text)', border: '1px solid var(--sil-line)',
         borderRadius: '9px 3px 9px 3px', padding: '5px 11px', font: '11px inherit', cursor: 'pointer'
       });
       btn.addEventListener('click', e => {

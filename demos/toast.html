@@ -16,7 +16,7 @@
         <h1>Raised alerts with contour light.</h1>
         <p>Swipe dismissal, async promise morphing in place, and shared raised surface geometry.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-TOAST</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-TOAST</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -32,9 +32,9 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} toast specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">13</span><h3>Raised notification blade</h3><span class="spec-code">ui-toast</span></div>
+          <div class="spec-heading"><span class="num">13</span><h3>Raised notification blade</h3><span class="spec-code">sil-toast</span></div>
           <div class="notice-stage">
-            <ui-toast inline variant="success" duration="0" title="Invitation sent" description="Alex can now join Silica Studio."></ui-toast>
+            <sil-toast inline variant="success" duration="0" title="Invitation sent" description="Alex can now join Silica Studio."></sil-toast>
           </div>
           <div class="notice-demo-actions">
             <button type="button" id="${t === 'light' ? 'push-info' : `${t}-push`}" class="toast-btn" data-push="${t}">Show toast</button>
@@ -43,7 +43,7 @@
               <button type="button" id="dismiss-all" class="toast-btn">Dismiss all</button>
             ` : ''}
           </div>
-          ${t === 'light' ? '<ui-toast-stack id="toast-stack" position="top-right"></ui-toast-stack>' : ''}
+          ${t === 'light' ? '<sil-toast-stack id="toast-stack" position="top-right"></sil-toast-stack>' : ''}
         </section>
       </section>`;
     const cols = document.getElementById('board-columns');
@@ -52,7 +52,7 @@
     document.querySelectorAll('.toast-btn').forEach(btn => {
       Object.assign(btn.style, {
         minHeight: '36px', padding: '0 14px', borderRadius: '10px 4px 10px 4px', font: '550 12px inherit', cursor: 'pointer',
-        background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--line)'
+        background: 'var(--sil-surface)', color: 'var(--sil-text)', border: '1px solid var(--sil-line)'
       });
     });
     const stack = document.getElementById('toast-stack');

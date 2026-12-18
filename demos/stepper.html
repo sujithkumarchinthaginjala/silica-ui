@@ -16,7 +16,7 @@
         <h1>Guided progress on matte plates.</h1>
         <p>Horizontal milestone plates, vertical split &amp; inline layouts, linear progression guards, and RTL arrow keys.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-STEPPER</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-STEPPER</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -30,17 +30,17 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} stepper specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">11</span><h3>Horizontal deck</h3><span class="spec-code">ui-stepper</span></div>
-          <ui-stepper id="${t === 'light' ? 'playground' : `${t}-stepper`}" active="1" linear label="Release progress">
-            <ui-step step-id="scope" label="Scope" completed></ui-step>
-            <ui-step step-id="review" label="Review"></ui-step>
-            <ui-step step-id="approve" label="Approve"></ui-step>
-            <ui-step step-id="deploy" label="Deploy"></ui-step>
-            <ui-step-panel step-id="scope"><h4 style="font-size:14px;margin-bottom:6px">Release scope</h4><p style="font-size:12px;color:var(--muted)">Choose the workspace and environment for this release.</p></ui-step-panel>
-            <ui-step-panel step-id="review"><h4 style="font-size:14px;margin-bottom:6px">Readiness review</h4><p style="font-size:12px;color:var(--muted)">Review the release scope and checks before requesting approval.</p></ui-step-panel>
-            <ui-step-panel step-id="approve"><h4 style="font-size:14px;margin-bottom:6px">Approval</h4><p style="font-size:12px;color:var(--muted)">Confirm the release plan with your team.</p></ui-step-panel>
-            <ui-step-panel step-id="deploy"><h4 style="font-size:14px;margin-bottom:6px">Ready to deploy</h4><p style="font-size:12px;color:var(--muted)">Complete this stage to finish the workflow.</p></ui-step-panel>
-          </ui-stepper>
+          <div class="spec-heading"><span class="num">11</span><h3>Horizontal deck</h3><span class="spec-code">sil-stepper</span></div>
+          <sil-stepper id="${t === 'light' ? 'playground' : `${t}-stepper`}" active="1" linear label="Release progress">
+            <sil-step step-id="scope" label="Scope" completed></sil-step>
+            <sil-step step-id="review" label="Review"></sil-step>
+            <sil-step step-id="approve" label="Approve"></sil-step>
+            <sil-step step-id="deploy" label="Deploy"></sil-step>
+            <sil-step-panel step-id="scope"><h4 style="font-size:14px;margin-bottom:6px">Release scope</h4><p style="font-size:12px;color:var(--sil-muted)">Choose the workspace and environment for this release.</p></sil-step-panel>
+            <sil-step-panel step-id="review"><h4 style="font-size:14px;margin-bottom:6px">Readiness review</h4><p style="font-size:12px;color:var(--sil-muted)">Review the release scope and checks before requesting approval.</p></sil-step-panel>
+            <sil-step-panel step-id="approve"><h4 style="font-size:14px;margin-bottom:6px">Approval</h4><p style="font-size:12px;color:var(--sil-muted)">Confirm the release plan with your team.</p></sil-step-panel>
+            <sil-step-panel step-id="deploy"><h4 style="font-size:14px;margin-bottom:6px">Ready to deploy</h4><p style="font-size:12px;color:var(--sil-muted)">Complete this stage to finish the workflow.</p></sil-step-panel>
+          </sil-stepper>
           <div class="step-actions">
             <button type="button" id="${t === 'light' ? 'back' : `${t}-back`}" class="step-btn" data-back="${t}">Back</button>
             <button type="button" id="${t === 'light' ? 'next' : `${t}-next`}" class="step-btn primary" data-next="${t}">Continue</button>
@@ -48,24 +48,24 @@
           ${t === 'light' ? `
             <div style="margin-top:28px;display:grid;gap:24px">
               <div>
-                <h4 style="font-size:12px;color:var(--muted);margin-bottom:10px">Vertical split stage</h4>
-                <ui-stepper id="split-example" orientation="vertical" active="1" label="Split layout example">
-                  <ui-step step-id="one" label="Identity" completed></ui-step>
-                  <ui-step step-id="two" label="Access"></ui-step>
-                  <ui-step label="Finish" disabled></ui-step>
-                  <ui-step-panel step-id="one">Account details verified.</ui-step-panel>
-                  <ui-step-panel step-id="two">Confirm workspace permissions.</ui-step-panel>
-                </ui-stepper>
+                <h4 style="font-size:12px;color:var(--sil-muted);margin-bottom:10px">Vertical split stage</h4>
+                <sil-stepper id="split-example" orientation="vertical" active="1" label="Split layout example">
+                  <sil-step step-id="one" label="Identity" completed></sil-step>
+                  <sil-step step-id="two" label="Access"></sil-step>
+                  <sil-step label="Finish" disabled></sil-step>
+                  <sil-step-panel step-id="one">Account details verified.</sil-step-panel>
+                  <sil-step-panel step-id="two">Confirm workspace permissions.</sil-step-panel>
+                </sil-stepper>
               </div>
               <div>
-                <h4 style="font-size:12px;color:var(--muted);margin-bottom:10px">Vertical inline stage</h4>
-                <ui-stepper id="inline-example" orientation="vertical" layout="inline" active="1" label="Inline layout example">
-                  <ui-step label="Preflight" completed></ui-step>
-                  <ui-step label="Policy" error></ui-step>
-                  <ui-step label="Deploy" disabled></ui-step>
-                  <ui-step-panel>Checks complete.</ui-step-panel>
-                  <ui-step-panel>Resolve the policy check before continuing.</ui-step-panel>
-                </ui-stepper>
+                <h4 style="font-size:12px;color:var(--sil-muted);margin-bottom:10px">Vertical inline stage</h4>
+                <sil-stepper id="inline-example" orientation="vertical" layout="inline" active="1" label="Inline layout example">
+                  <sil-step label="Preflight" completed></sil-step>
+                  <sil-step label="Policy" error></sil-step>
+                  <sil-step label="Deploy" disabled></sil-step>
+                  <sil-step-panel>Checks complete.</sil-step-panel>
+                  <sil-step-panel>Resolve the policy check before continuing.</sil-step-panel>
+                </sil-stepper>
               </div>
             </div>` : ''}
         </section>
@@ -76,8 +76,8 @@
       const p = btn.classList.contains('primary');
       Object.assign(btn.style, {
         minHeight: '36px', padding: '0 14px', borderRadius: '10px 4px 10px 4px', font: '550 12px inherit', cursor: 'pointer',
-        background: p ? 'var(--accent)' : 'var(--surface)', color: p ? 'var(--on-accent)' : 'var(--text)',
-        border: `1px solid ${p ? 'var(--accent)' : 'var(--line)'}`
+        background: p ? 'var(--sil-accent)' : 'var(--sil-surface)', color: p ? 'var(--sil-on-accent)' : 'var(--sil-text)',
+        border: `1px solid ${p ? 'var(--sil-accent)' : 'var(--sil-line)'}`
       });
     });
     const getFlow = t => document.getElementById(t === 'light' ? 'playground' : `${t}-stepper`);

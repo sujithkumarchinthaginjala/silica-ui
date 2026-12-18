@@ -3,14 +3,14 @@ import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/stepper.html');
-  await page.evaluate(() => customElements.whenDefined('ui-stepper'));
+  await page.evaluate(() => customElements.whenDefined('sil-stepper'));
 });
 
 test('supplied deck uses its plates, stages, API and error guards', async ({ page }) => {
   const flow = page.locator('#playground');
   await flow.evaluate((el) => {
     window.__blockedCount = 0;
-    el.addEventListener('ui-step-blocked', () => { window.__blockedCount += 1; });
+    el.addEventListener('sil-step-blocked', () => { window.__blockedCount += 1; });
   });
 
   await expect(flow.getByRole('button', { name: /2. Review/ })).toHaveAttribute('aria-current', 'step');
@@ -42,8 +42,8 @@ test('vertical split and inline keep one named panel visible', async ({ page }) 
   await expect(flow.locator('.stage')).toBeHidden();
   await page.locator('#next').click();
   await expect(flow.getByRole('region', { name: 'Approve' })).toBeVisible();
-  await expect(flow.locator('ui-step-panel:not([hidden])')).toHaveCount(1);
-  await flow.locator('ui-step').nth(2).evaluate((el) => el.label = 'Updated approval');
+  await expect(flow.locator('sil-step-panel:not([hidden])')).toHaveCount(1);
+  await flow.locator('sil-step').nth(2).evaluate((el) => el.label = 'Updated approval');
   await expect(flow.getByRole('region', { name: 'Updated approval' })).toBeVisible();
 });
 
@@ -69,20 +69,20 @@ test('Silica accent inherits overrides and sizes use the shared 36/44/52 scale',
   const flow = page.locator('#playground');
   const color = () => flow.evaluate((el) => getComputedStyle(el.shadowRoot.querySelector('.plate[aria-current] .plate-index')).color);
   expect(await color()).toBe('rgb(88, 84, 180)');
-  await page.evaluate(() => document.documentElement.style.setProperty('--ui-primary', '#0f7b4b'));
+  await page.evaluate(() => document.documentElement.style.setProperty('--sil-primary', '#0f7b4b'));
   await expect.poll(color).toBe('rgb(15, 123, 75)');
 
   for (const [size, height] of [['sm', 36], ['md', 44], ['lg', 52]]) {
     await flow.evaluate((el, s) => { el.size = s; }, size);
     expect(await flow.evaluate((el) => el.shadowRoot.querySelector('.plate').getBoundingClientRect().height)).toBe(height);
   }
-  await flow.evaluate((el) => el.style.setProperty('--ui-control-height-lg', '62px'));
+  await flow.evaluate((el) => el.style.setProperty('--sil-control-height-lg', '62px'));
   expect(await flow.evaluate((el) => el.shadowRoot.querySelector('.plate').getBoundingClientRect().height)).toBe(62);
 });
 
 test('lazy properties survive upgrade, reflection notifies and text is safe', async ({ page }) => {
   const result = await page.evaluate(() => {
-    const C = customElements.get('ui-stepper'), S = customElements.get('ui-step');
+    const C = customElements.get('sil-stepper'), S = customElements.get('sil-step');
     const host = document.createElement('test-deck');
     host.active = 1;
     host.label = 'Upgrade flow';
@@ -96,13 +96,13 @@ test('lazy properties survive upgrade, reflection notifies and text is safe', as
     const preserved = host.firstElementChild.label;
     host.replaceChildren();
     for (let i = 0; i < 2; i++) {
-      const step = document.createElement('ui-step');
+      const step = document.createElement('sil-step');
       step.label = i ? 'Second' : preserved;
       host.append(step);
     }
     customElements.define('test-deck', class extends C {});
     let event;
-    host.addEventListener('ui-step-change', (e) => event = e.detail.index);
+    host.addEventListener('sil-step-change', (e) => event = e.detail.index);
     host.active = 0;
     return { preserved, event, active: host.getAttribute('active'), images: host.shadowRoot.querySelectorAll('img').length, label: host.label, focus: host.shadowRoot.delegatesFocus };
   });
@@ -120,9 +120,9 @@ test('reduced motion, forced colors, shared styles and removal cleanup', async (
   expect(await flow.evaluate((el) => getComputedStyle(el.shadowRoot.querySelector('.plate[aria-current]')).outlineStyle)).toBe('solid');
   expect(await flow.evaluate((el) => getComputedStyle(el.shadowRoot.querySelector('.plate')).transitionDuration)).toBe('0s');
   const cleanup = await page.evaluate(() => {
-    const elements = [...document.querySelectorAll('ui-stepper')], first = elements[0];
+    const elements = [...document.querySelectorAll('sil-stepper')], first = elements[0];
     elements.forEach((el) => el.remove());
-    const gone = !document.querySelector('[data-ui-glass-overlay="surface"]');
+    const gone = !document.querySelector('[data-sil-glass-overlay="surface"]');
     document.body.append(first);
     return { gone, navs: first.shadowRoot.querySelectorAll('nav').length, styles: first.shadowRoot.adoptedStyleSheets.length };
   });

@@ -4,38 +4,59 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Silica UI — Component System</title>
-    <link rel="stylesheet" href="./demos/board.css">
+    <link rel="stylesheet" href="./demos/board.css?v=9">
     <script type="module" src="./demos/board.js"></script>
   </head>
   <body>
-    <div id="root" class="silica-board">
+    <div id="root" class="silica-board" data-tone="light">
       <header class="board-head">
         <div>
           <div class="board-brand"><i aria-hidden="true">s</i><span>silica ui</span></div>
-          <h1>Matte by nature. Light at the edge.</h1>
-          <p>All 14 live Silica Web Components · Light (Chalk) and Dark (Graphite).</p>
+          <h1>One design language. Four atmospheres.</h1>
+          <p>Chalk &amp; Atelier in light · Graphite &amp; Nocturne in dark · 42 live Silica Web Components across Studies 01–10.</p>
         </div>
-        <div class="board-id">
-          SILICA UI / CONTOUR<br>
-          CHALK &amp; GRAPHITE<br>
-          LIVE WEB COMPONENTS
+        <div class="board-head-right">
+          <div class="tone-toggle" role="group" aria-label="Theme tone">
+            <button type="button" data-tone="light" aria-pressed="true">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+              Light
+            </button>
+            <button type="button" data-tone="dark" aria-pressed="false">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.4A5.5 5.5 0 0 1 5.6 2.8a5.5 5.5 0 1 0 7.6 7.6Z"/></svg>
+              Dark
+            </button>
+          </div>
+          <div class="board-id">
+            SILICA UI / EDGE<br>
+            CHALK · ATELIER · GRAPHITE · NOCTURNE<br>
+            LIVE WEB COMPONENTS
+          </div>
         </div>
       </header>
 
       <div class="board-tools" role="toolbar" aria-label="Board controls">
-        <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
-        <button type="button" data-view="light" aria-pressed="false">Light only</button>
-        <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+        <button type="button" data-view="compare" aria-pressed="true">Compare themes</button>
+        <button type="button" data-view="light" aria-pressed="false" data-tone-group="light">Chalk only</button>
+        <button type="button" data-view="atelier" aria-pressed="false" data-tone-group="light">Atelier only</button>
+        <button type="button" data-view="dark" aria-pressed="false" data-tone-group="dark" hidden>Graphite only</button>
+        <button type="button" data-view="nocturne" aria-pressed="false" data-tone-group="dark" hidden>Nocturne only</button>
         <button type="button" data-fallback aria-pressed="false">Solid edge fallback: off</button>
         <button type="button" data-contour aria-pressed="true">Contour light: on</button>
+        <button type="button" data-jump="data">Data &amp; loading</button>
+        <button type="button" data-jump="utility">Navigation &amp; input</button>
+        <button type="button" data-jump="visual">Charts &amp; structure</button>
+        <button type="button" data-jump="composable">More controls</button>
+        <button type="button" data-jump="auth">Login &amp; registration</button>
+        <button type="button" data-jump="ai">AI components</button>
+        <button type="button" data-jump="nav">Navigation menu</button>
       </div>
 
       <main class="board-columns" id="board-columns"></main>
 
       <footer class="board-bottom">
-        <strong>Silica / Contour — live component specimen board.</strong>
-        Contour light belongs only to temporary raised layers: Dropdown, Modal, Snackbar, and Toast. Controls and structural containers remain matte.<br>
-        Shared asymmetric diagonal radii, consistent 36 / 44 / 52 px control scale, and Solid Edge fallback support connect all 14 custom elements.
+        <strong>Silica / Edge — live component specimen board.</strong>
+        Precise single boundary, upper-edge highlight lip, and one diffuse shadow belong only to floating overlays: Dropdown, Modal, Drawer, Command, Combobox, Tooltip, Snackbar, and Toast. Controls and structural containers remain matte.<br>
+        Shared asymmetric diagonal radii, 36 / 44 / 52 px control scale, and Chalk, Atelier, Graphite, and Nocturne palettes connect every custom element.
       </footer>
     </div>
   </body>

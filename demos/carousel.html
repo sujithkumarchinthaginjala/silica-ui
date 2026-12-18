@@ -16,7 +16,7 @@
         <h1>Quiet matte frames with loop scrub.</h1>
         <p>Swipe gestures, peeking background slides, and ArrowLeft/ArrowRight navigation.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-CAROUSEL</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-CAROUSEL</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -30,18 +30,18 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} carousel specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">07</span><h3>Slide deck</h3><span class="spec-code">ui-carousel</span></div>
-          <ui-carousel ${t === 'light' ? 'id="playground"' : ''} loop label="${t} surface principles">
-            <ui-carousel-slide>
+          <div class="spec-heading"><span class="num">07</span><h3>Slide deck</h3><span class="spec-code">sil-carousel</span></div>
+          <sil-carousel ${t === 'light' ? 'id="playground"' : ''} loop label="${t} surface principles">
+            <sil-carousel-slide>
               <div class="slide-box"><span class="slide-index">01 / SURFACE</span><h4>Make room for the work.</h4><p>Matte surfaces support readable content without visual noise.</p></div>
-            </ui-carousel-slide>
-            <ui-carousel-slide>
+            </sil-carousel-slide>
+            <sil-carousel-slide>
               <div class="slide-box"><span class="slide-index">02 / SHAPE</span><h4>A familiar silhouette.</h4><p>Asymmetric corners connect every component in the family.</p></div>
-            </ui-carousel-slide>
-            <ui-carousel-slide>
+            </sil-carousel-slide>
+            <sil-carousel-slide>
               <div class="slide-box"><span class="slide-index">03 / ELEVATION</span><h4>A trace of light.</h4><p>Temporary layers reveal their lift through a restrained contour.</p></div>
-            </ui-carousel-slide>
-          </ui-carousel>
+            </sil-carousel-slide>
+          </sil-carousel>
         </section>
       </section>`;
     const cols = document.getElementById('board-columns');

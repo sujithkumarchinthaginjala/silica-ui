@@ -1,8 +1,20 @@
+import { defineInput } from '../primitives/ui-input.js';
+import { defineCheckbox } from '../primitives/ui-checkbox.js';
+import { defineRadio } from '../primitives/ui-radio.js';
+import { defineToggle } from '../primitives/ui-toggle.js';
+import { defineDropdown } from '../patterns/ui-dropdown.js';
+import { defineSlider } from '../primitives/ui-slider.js';
+import { defineNumberField } from '../primitives/ui-number-field.js';
+import { defineTextarea } from '../primitives/ui-textarea.js';
+import { defineTagInput } from '../primitives/ui-tag-input.js';
+import { defineCombobox } from '../patterns/ui-combobox.js';
+import { defineOtp } from '../primitives/ui-otp.js';
+import { defineInputGroup } from '../primitives/ui-input-group.js';
 import * as ngCore from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ensureElementDefined, registerAll, Snackbar, Toast } from '../index.js';
+import { registerAll, registerIcons, setIconResolver, Snackbar, Toast } from '../index.js';
 
-function createValueAccessor({ selector, prop, events, mapWrite, mapRead, radioMode = false }) {
+function createValueAccessor({ register, selector, prop, events, mapWrite, mapRead, radioMode = false }) {
   class SilicaValueAccessor {
     constructor(elementRef, renderer) {
       this._el = elementRef;
@@ -10,17 +22,16 @@ function createValueAccessor({ selector, prop, events, mapWrite, mapRead, radioM
       this._onChange = () => {};
       this._onTouched = () => {};
       this._writing = false;
+      this._cleanups = [];
 
       const node = elementRef?.nativeElement;
       if (node?.tagName) {
-        const tag = node.tagName.toLowerCase();
-        ensureElementDefined(tag);
-        if (tag === 'ui-radio-group') ensureElementDefined('ui-radio');
+        register();
       }
       if (node && typeof node.addEventListener === 'function') {
         const handleValue = (e) => {
           if (this._writing) return;
-          if (radioMode && node.tagName === 'UI-RADIO') {
+          if (radioMode && node.tagName === 'SIL-RADIO') {
             if (node.checked) {
               this._onChange(e?.detail?.value ?? node.value);
             }
@@ -32,17 +43,22 @@ function createValueAccessor({ selector, prop, events, mapWrite, mapRead, radioM
 
         for (const evt of events) {
           node.addEventListener(evt, handleValue);
+          this._cleanups.push(() => node.removeEventListener(evt, handleValue));
         }
-        node.addEventListener('blur', () => this._onTouched());
+        const touched = () => this._onTouched();
+        node.addEventListener('blur', touched);
+        this._cleanups.push(() => node.removeEventListener('blur', touched));
       }
     }
+
+    ngOnDestroy() { this._cleanups.forEach(cleanup => cleanup()); }
 
     writeValue(value) {
       const node = this._el?.nativeElement;
       if (!node) return;
       this._writing = true;
       try {
-        if (radioMode && node.tagName === 'UI-RADIO') {
+        if (radioMode && node.tagName === 'SIL-RADIO') {
           node.checked = value === node.value;
           return;
         }
@@ -111,54 +127,128 @@ function createValueAccessor({ selector, prop, events, mapWrite, mapRead, radioM
   return SilicaValueAccessor;
 }
 
-export const UiInputValueAccessor = createValueAccessor({
-  selector: 'ui-input[formControlName],ui-input[formControl],ui-input[ngModel]',
+export const SilInputValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineInput(); },
+  selector: 'sil-input[formControlName],sil-input[formControl],sil-input[ngModel]',
   prop: 'value',
-  events: ['ui-input', 'ui-input-change', 'input', 'change'],
+  events: ['sil-input'],
   mapWrite: (v) => (v == null ? '' : String(v)),
   mapRead: (el) => el.value,
 });
 
-export const UiCheckboxValueAccessor = createValueAccessor({
-  selector: 'ui-checkbox[formControlName],ui-checkbox[formControl],ui-checkbox[ngModel]',
+export const SilCheckboxValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineCheckbox(); },
+  selector: 'sil-checkbox[formControlName],sil-checkbox[formControl],sil-checkbox[ngModel]',
   prop: 'checked',
-  events: ['ui-checkbox-change', 'change'],
+  events: ['sil-checkbox-change'],
   mapWrite: (v) => Boolean(v),
   mapRead: (el) => Boolean(el.checked),
 });
 
-export const UiRadioValueAccessor = createValueAccessor({
-  selector:
-    'ui-radio-group[formControlName],ui-radio-group[formControl],ui-radio-group[ngModel],ui-radio[formControlName],ui-radio[formControl],ui-radio[ngModel]',
+export const SilRadioValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineRadio(); },
+  selector: 'sil-radio-group[formControlName],sil-radio-group[formControl],sil-radio-group[ngModel],sil-radio[formControlName],sil-radio[formControl],sil-radio[ngModel]',
   prop: 'value',
-  events: ['ui-radio-change', 'change'],
+  events: ['sil-radio-change'],
   radioMode: true,
   mapWrite: (v) => (v == null ? '' : String(v)),
   mapRead: (el, e) => e?.detail?.value ?? el.value,
 });
 
-export const UiToggleValueAccessor = createValueAccessor({
-  selector: 'ui-toggle[formControlName],ui-toggle[formControl],ui-toggle[ngModel]',
+export const SilSwitchValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineToggle(); },
+  selector: 'sil-switch[formControlName],sil-switch[formControl],sil-switch[ngModel]',
   prop: 'checked',
-  events: ['ui-toggle-change', 'change'],
+  events: ['sil-switch-change'],
   mapWrite: (v) => Boolean(v),
   mapRead: (el) => Boolean(el.checked),
 });
 
-export const UiDropdownValueAccessor = createValueAccessor({
-  selector: 'ui-dropdown[formControlName],ui-dropdown[formControl],ui-dropdown[ngModel]',
+export const SilSelectValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineDropdown(); },
+  selector: 'sil-select[formControlName],sil-select[formControl],sil-select[ngModel]',
   prop: 'value',
-  events: ['ui-dropdown-change', 'change'],
+  events: ['sil-select-change'],
   mapWrite: (v) => (v == null ? '' : String(v)),
   mapRead: (el, e) => e?.detail?.value ?? el.value,
 });
 
+export const SilSliderValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineSlider(); },
+  selector: 'sil-slider[formControlName],sil-slider[formControl],sil-slider[ngModel]',
+  prop: 'value',
+  events: ['sil-slider-input'],
+  mapWrite: (v) => (v == null ? 0 : Number(v)),
+  mapRead: (el) => Number(el.value),
+});
+
+export const SilNumberFieldValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineNumberField(); },
+  selector: 'sil-number-field[formControlName],sil-number-field[formControl],sil-number-field[ngModel]',
+  prop: 'value',
+  events: ['sil-number-change'],
+  mapWrite: (v) => (v == null ? 0 : Number(v)),
+  mapRead: (el) => Number(el.value),
+});
+
+export const SilTextareaValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineTextarea(); },
+  selector: 'sil-textarea[formControlName],sil-textarea[formControl],sil-textarea[ngModel]',
+  prop: 'value',
+  events: ['sil-textarea-input'],
+  mapWrite: (v) => (v == null ? '' : String(v)),
+  mapRead: (el) => el.value,
+});
+
+export const SilTagInputValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineTagInput(); },
+  selector: 'sil-tag-input[formControlName],sil-tag-input[formControl],sil-tag-input[ngModel]',
+  prop: 'tags',
+  events: ['sil-tag-change'],
+  mapWrite: (v) => (Array.isArray(v) ? v : (v == null ? '' : String(v))),
+  mapRead: (el) => el.tags,
+});
+
+export const SilComboboxValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineCombobox(); },
+  selector: 'sil-combobox[formControlName],sil-combobox[formControl],sil-combobox[ngModel]',
+  prop: 'value',
+  events: ['sil-combobox-change'],
+  mapWrite: (v) => (v == null ? '' : String(v)),
+  mapRead: (el) => el.value,
+});
+
+export const SilOtpValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineOtp(); },
+  selector: 'sil-otp[formControlName],sil-otp[formControl],sil-otp[ngModel]',
+  prop: 'value',
+  events: ['sil-otp-input'],
+  mapWrite: (v) => (v == null ? '' : String(v)),
+  mapRead: (el) => el.value,
+});
+
+export const SilInputGroupValueAccessor = /* @__PURE__ */ createValueAccessor({
+  register: () => { defineInputGroup(); },
+  selector: 'sil-input-group[formControlName],sil-input-group[formControl],sil-input-group[ngModel]',
+  prop: 'value',
+  events: ['sil-input-group-input'],
+  mapWrite: (v) => (v == null ? '' : String(v)),
+  mapRead: (el) => el.value,
+});
+
 export const SILICA_UI_DIRECTIVES = [
-  UiInputValueAccessor,
-  UiCheckboxValueAccessor,
-  UiRadioValueAccessor,
-  UiToggleValueAccessor,
-  UiDropdownValueAccessor,
+  SilInputValueAccessor,
+  SilCheckboxValueAccessor,
+  SilRadioValueAccessor,
+  SilSwitchValueAccessor,
+  SilSelectValueAccessor,
+  SilSliderValueAccessor,
+  SilNumberFieldValueAccessor,
+  SilTextareaValueAccessor,
+  SilTagInputValueAccessor,
+  SilComboboxValueAccessor,
+  SilOtpValueAccessor,
+  SilInputGroupValueAccessor,
 ];
 
-export { registerAll, Snackbar, Toast };
+export { registerAll, registerIcons, setIconResolver, Snackbar, Toast };

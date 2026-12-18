@@ -16,7 +16,7 @@
         <h1>Immediate settings switches.</h1>
         <p>Form-associated switch controls with keyboard Space/Enter toggling and disabled state isolation.</p>
       </div>
-      <div class="board-id">SILICA UI / CONTOUR<br>UI-TOGGLE</div>
+      <div class="board-id">SILICA UI / CONTOUR<br>SIL-SWITCH</div>
     </header>
     <div class="board-tools" role="toolbar" aria-label="Board controls">
       <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
@@ -30,17 +30,17 @@
       <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} toggle specimens">
         <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
         <section class="spec">
-          <div class="spec-heading"><span class="num">14</span><h3>Preference switches</h3><span class="spec-code">ui-toggle</span></div>
+          <div class="spec-heading"><span class="num">14</span><h3>Preference switches</h3><span class="spec-code">sil-switch</span></div>
           ${t === 'light' ? '<form id="toggleForm" novalidate>' : ''}
           <div class="toggle-stack">
-            <ui-toggle id="${t === 'light' ? 'mdToggle' : `${t}-t1`}" name="guardrail" value="enabled" required description="Require policy verification before deployment.">Production guardrail</ui-toggle>
-            <ui-toggle id="${t === 'light' ? 'autoToggle' : `${t}-t2`}" name="autosync" value="on" checked description="Receive important workspace updates.">Email notifications</ui-toggle>
-            <ui-toggle checked disabled description="Managed by your organization.">Audit logging</ui-toggle>
+            <sil-switch id="${t === 'light' ? 'mdToggle' : `${t}-t1`}" name="guardrail" value="enabled" required description="Require policy verification before deployment.">Production guardrail</sil-switch>
+            <sil-switch id="${t === 'light' ? 'autoToggle' : `${t}-t2`}" name="autosync" value="on" checked description="Receive important workspace updates.">Email notifications</sil-switch>
+            <sil-switch checked disabled description="Managed by your organization.">Audit logging</sil-switch>
           </div>
           ${t === 'light' ? `
             <div style="display:flex;gap:8px;margin-top:16px">
-              <button type="submit" style="min-height:36px;padding:0 14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px 4px;font:12px inherit;cursor:pointer">Validate &amp; submit</button>
-              <button type="reset" style="min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px 4px;font:12px inherit;cursor:pointer">Reset</button>
+              <button type="submit" style="min-height:36px;padding:0 14px;border:1px solid var(--sil-accent);background:var(--sil-accent);color:var(--sil-on-accent);border-radius:10px 4px;font:12px inherit;cursor:pointer">Validate &amp; submit</button>
+              <button type="reset" style="min-height:36px;padding:0 14px;border:1px solid var(--sil-line);background:var(--sil-surface);color:var(--sil-text);border-radius:10px 4px;font:12px inherit;cursor:pointer">Reset</button>
             </div>
             <p class="board-status" id="formOut" role="status"></p>
           </form>` : ''}

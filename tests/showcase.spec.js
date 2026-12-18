@@ -2,20 +2,20 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 for (const [name, tag, action] of [
-  ['button', 'ui-button', async (page) => {
+  ['button', 'sil-button', async (page) => {
     await expect(page.locator('#playground')).toBeVisible();
   }],
-  ['input', 'ui-input', async (page) => {
+  ['input', 'sil-input', async (page) => {
     const field = page.locator('#playground input.native-control');
     await field.fill('Atlas Studio');
     await expect(field).toHaveValue('Atlas Studio');
   }],
-  ['dropdown', 'ui-dropdown', async (page) => {
+  ['dropdown', 'sil-select', async (page) => {
     await page.locator('#playground [part="trigger"]').click();
     await page.locator('#playground [role="option"]', { hasText: 'Business' }).click();
     await expect(page.locator('#playground')).toHaveAttribute('value', 'business');
   }],
-  ['tabs', 'ui-tabs', async (page) => {
+  ['tabs', 'sil-tabs', async (page) => {
     await page.locator('#playground').getByRole('tab', { name: 'Members' }).click();
     await expect(page.locator('#playground').getByRole('heading', { name: '8 members' })).toBeVisible();
   }]

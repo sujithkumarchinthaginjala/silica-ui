@@ -16,7 +16,7 @@ mkdirSync(distDir, { recursive: true });
 
 const primitivesCss = `/* Generated from src/tokens/tokens.js — Tier 1 Primitives */\n:root {\n${PRIMITIVES_TOKEN_BODY}\n}\n`;
 const semanticCss = `/* Generated from src/tokens/tokens.js — Tier 2 Semantic Tokens */\n:root {\n${SEMANTIC_TOKEN_BODY}\n}\n`;
-const stylesCss = `/* Silica UI — Compiled Base Theme & Semantic Tokens */\n${ROOT_TOKENS_CSS}\n:root {\n  background-color: var(--color-surface-canvas);\n  color: var(--color-text-primary);\n  font-family: var(--font-family-sans);\n}\n`;
+const stylesCss = `/* Silica UI — Compiled Base Theme & Semantic Tokens */\n${ROOT_TOKENS_CSS}\n:root {\n  background-color: var(--sil-color-surface-canvas);\n  color: var(--sil-color-text-primary);\n  font-family: var(--sil-font-family-sans);\n}\n`;
 
 writeFileSync(resolve(srcTokensDir, 'primitives.css'), primitivesCss, 'utf8');
 writeFileSync(resolve(srcTokensDir, 'semantic.css'), semanticCss, 'utf8');

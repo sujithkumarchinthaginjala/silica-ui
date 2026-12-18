@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 test.beforeEach(async ({ page }) => {
   await page.goto('/demos/toast.html');
   await page.evaluate(() => Promise.all([
-    customElements.whenDefined('ui-toast'),
-    customElements.whenDefined('ui-toast-stack')
+    customElements.whenDefined('sil-toast'),
+    customElements.whenDefined('sil-toast-stack')
   ]));
 });
 
@@ -13,23 +13,23 @@ test('toast stack shows blades, morphs async promise in-place, and dismisses', a
   const stack = page.locator('#toast-stack');
   await stack.evaluate((el) => {
     window.__toastEvents = [];
-    for (const ev of ['ui-toast-open', 'ui-toast-morph']) {
+    for (const ev of ['sil-toast-open', 'sil-toast-morph']) {
       el.addEventListener(ev, () => window.__toastEvents.push(ev));
     }
   });
 
   await page.locator('#push-info').click();
-  await expect(stack.locator('ui-toast')).toHaveCount(1);
-  expect(await page.evaluate(() => window.__toastEvents)).toContain('ui-toast-open');
+  await expect(stack.locator('sil-toast')).toHaveCount(1);
+  expect(await page.evaluate(() => window.__toastEvents)).toContain('sil-toast-open');
 
   await page.locator('#run-promise').click();
-  await expect(stack.locator('ui-toast')).toHaveCount(2);
-  await expect(stack.locator('ui-toast[variant="pending"]')).toHaveCount(1);
-  await expect(stack.locator('ui-toast[variant="success"]')).toHaveCount(1);
-  expect(await page.evaluate(() => window.__toastEvents)).toContain('ui-toast-morph');
+  await expect(stack.locator('sil-toast')).toHaveCount(2);
+  await expect(stack.locator('sil-toast[variant="pending"]')).toHaveCount(1);
+  await expect(stack.locator('sil-toast[variant="success"]')).toHaveCount(1);
+  expect(await page.evaluate(() => window.__toastEvents)).toContain('sil-toast-morph');
 
   await page.locator('#dismiss-all').click();
-  await expect(stack.locator('ui-toast')).toHaveCount(0);
+  await expect(stack.locator('sil-toast')).toHaveCount(0);
 });
 
 test('standalone generated toast demo works with CSSStyleSheet and WebGL fallbacks', async ({ page }) => {
@@ -58,7 +58,7 @@ test('standalone generated toast demo works with CSSStyleSheet and WebGL fallbac
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(new URL('../demos/ui-toast-demo.html', import.meta.url).href);
   await page.locator('#push-info').click();
-  await expect(page.locator('#toast-stack ui-toast')).toHaveCount(1);
+  await expect(page.locator('#toast-stack sil-toast')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
@@ -66,11 +66,11 @@ test('toast shares identical raised contour surface with snackbar across Chalk L
   await page.goto('/tests/fixtures/smoke.html');
   const styles = await page.evaluate(async () => {
     await import('/src/register.js');
-    const snack = document.createElement('ui-snackbar');
+    const snack = document.createElement('sil-snackbar');
     snack.setAttribute('inline', '');
     snack.setAttribute('open', '');
     snack.setAttribute('message', 'Saved');
-    const toast = document.createElement('ui-toast');
+    const toast = document.createElement('sil-toast');
     toast.setAttribute('inline', '');
     toast.setAttribute('title', 'Saved');
     document.body.append(snack, toast);

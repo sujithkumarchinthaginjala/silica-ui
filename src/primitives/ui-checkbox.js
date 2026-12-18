@@ -1,7 +1,8 @@
+import { defineAttributeProperties } from '../utils/attribute-properties.js';
 /**
  * @file ui-checkbox.js
  * @description Standalone, repo-ready ES module for the Optical Specular
- * Checkbox (<ui-checkbox>) with crystalline diamond/check geometry, indeterminate
+ * Checkbox (<sil-checkbox>) with crystalline diamond/check geometry, indeterminate
  * state, native form association, and Three.js Fresnel bevels.
  *
  * Standards:
@@ -105,7 +106,7 @@ const checkboxGlass = {
       fragmentShader: CHECKBOX_FRAGMENT_SHADER,
       defaultRadius: 6,
       minSize: 8,
-      accentProps: ['--cb-primary', '--c-primary', '--ui-primary', '--ui-accent'],
+      accentProps: ['--cb-primary', '--c-primary', '--sil-primary', '--sil-accent'],
       uniforms: () => ({
         uResolution: { value: vec2(20, 20) },
         uHover: { value: 0.0 },
@@ -197,7 +198,7 @@ const checkboxGlass = {
 };
 
 // ============================================================================
-// 2. <ui-checkbox> STYLESHEET
+// 2. <sil-checkbox> STYLESHEET
 // ============================================================================
 
 const CHECKBOX_CSS = /* css */ `
@@ -207,18 +208,18 @@ const CHECKBOX_CSS = /* css */ `
   :host {
     display: inline-flex;
     flex-direction: column;
-    gap: var(--space-micro);
+    gap: var(--sil-space-micro);
     vertical-align: middle;
     box-sizing: border-box;
-    font-family: var(--font-family-sans);
-    color: var(--text);
+    font-family: var(--sil-font-family-sans);
+    color: var(--sil-text);
 
     --cb-box: 20px;
     --cb-radius: 6px 2px 6px 2px;
-    --cb-primary: var(--accent);
-    --cb-soft: var(--accent-soft);
-    --cb-ring: var(--accent);
-    --cb-danger: var(--color-status-danger);
+    --cb-primary: var(--sil-accent);
+    --cb-soft: var(--sil-accent-soft);
+    --cb-ring: var(--sil-accent);
+    --cb-danger: var(--sil-color-status-danger);
   }
 
   :host([variant="card"]),
@@ -244,7 +245,7 @@ const CHECKBOX_CSS = /* css */ `
 
   :host([disabled]),
   :host(:state(disabled)) {
-    color: var(--muted);
+    color: var(--sil-muted);
     cursor: not-allowed;
   }
 
@@ -255,10 +256,10 @@ const CHECKBOX_CSS = /* css */ `
   .control-row {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xs);
-    min-height: max(var(--_ui-height), var(--touch-target-min));
-    padding: var(--space-micro) var(--space-xs) var(--space-micro) var(--space-micro);
-    border-radius: var(--_ui-radius);
+    gap: var(--sil-space-xs);
+    min-height: max(var(--_sil-height), var(--sil-touch-target-min));
+    padding: var(--sil-space-micro) var(--sil-space-xs) var(--sil-space-micro) var(--sil-space-micro);
+    border-radius: var(--_sil-radius);
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -268,17 +269,17 @@ const CHECKBOX_CSS = /* css */ `
   :host([variant="card"]) .control-row,
   :host(.card) .control-row {
     width: 100%;
-    padding: var(--space-xs) var(--space-sm);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
+    padding: var(--sil-space-xs) var(--sil-space-sm);
+    background: var(--sil-surface);
+    border: 1px solid var(--sil-line);
+    border-radius: var(--sil-radius-card);
   }
 
   :host([variant="card"]:state(checked)) .control-row,
   :host([variant="card"][checked]) .control-row,
   :host(.card:state(checked)) .control-row,
   :host(.card[checked]) .control-row {
-    border-color: var(--accent);
+    border-color: var(--sil-accent);
   }
 
   :host([disabled]) .control-row,
@@ -288,7 +289,7 @@ const CHECKBOX_CSS = /* css */ `
   }
 
   .control-row:hover .box {
-    border-color: var(--muted);
+    border-color: var(--sil-muted);
   }
 
   .control-row:active .box {
@@ -300,8 +301,8 @@ const CHECKBOX_CSS = /* css */ `
     width: var(--cb-box);
     height: var(--cb-box);
     border-radius: var(--cb-radius);
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--sil-surface);
+    border: 1px solid var(--sil-line);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -328,7 +329,7 @@ const CHECKBOX_CSS = /* css */ `
   .box-fill {
     position: absolute;
     inset: 0;
-    background: var(--accent);
+    background: var(--sil-accent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 160ms ease;
@@ -338,7 +339,7 @@ const CHECKBOX_CSS = /* css */ `
   :host(:state(checked)) .box,
   :host([indeterminate]) .box,
   :host(:state(indeterminate)) .box {
-    border-color: var(--accent);
+    border-color: var(--sil-accent);
   }
 
   :host([checked]) .box-fill,
@@ -350,8 +351,8 @@ const CHECKBOX_CSS = /* css */ `
 
   :host([disabled]) .box,
   :host(:state(disabled)) .box {
-    background: var(--canvas);
-    border-color: var(--line);
+    background: var(--sil-canvas);
+    border-color: var(--sil-line);
   }
 
   :host(:state(invalid)) .box,
@@ -361,15 +362,19 @@ const CHECKBOX_CSS = /* css */ `
 
   @supports selector(:has(*)) {
     .box:has(.native-input:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      border-color: var(--sil-focus);
+      box-shadow: var(--sil-focus-shadow);
     }
   }
 
   @supports not selector(:has(*)) {
     .control-row:focus-within .box {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      border-color: var(--sil-focus);
+      box-shadow: var(--sil-focus-shadow);
     }
   }
 
@@ -378,7 +383,7 @@ const CHECKBOX_CSS = /* css */ `
     z-index: 1;
     width: 72%;
     height: 72%;
-    color: var(--on-accent);
+    color: var(--sil-on-accent);
     pointer-events: none;
     overflow: visible;
   }
@@ -425,12 +430,12 @@ const CHECKBOX_CSS = /* css */ `
   .title-row {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     min-width: 0;
   }
 
   .label-text {
-    font-size: var(--_ui-font-size);
+    font-size: var(--_sil-font-size);
     line-height: 1.35;
     color: var(--g-text);
   }
@@ -441,8 +446,8 @@ const CHECKBOX_CSS = /* css */ `
 
   .badge {
     display: none;
-    padding: 0 var(--space-xs);
-    border-radius: var(--radius-pill);
+    padding: 0 var(--sil-space-xs);
+    border-radius: var(--sil-radius-pill);
     font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -469,7 +474,7 @@ const CHECKBOX_CSS = /* css */ `
   .error-text {
     font-size: 0.76rem;
     color: var(--cb-danger);
-    padding-inline-start: calc(var(--cb-box) + var(--space-sm));
+    padding-inline-start: calc(var(--cb-box) + var(--sil-space-sm));
     display: none;
   }
 
@@ -488,7 +493,7 @@ const CHECKBOX_CSS = /* css */ `
     .box,
     :host([variant="card"]) .control-row,
     :host(.card) .control-row {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 
@@ -509,11 +514,11 @@ const CHECKBOX_CSS = /* css */ `
 const checkboxSheet = createSheet(CHECKBOX_CSS);
 
 // ============================================================================
-// 3. <ui-checkbox> CUSTOM ELEMENT
+// 3. <sil-checkbox> CUSTOM ELEMENT
 // ============================================================================
 
 /**
- * @tag ui-checkbox
+ * @tag sil-checkbox
  * @summary Optical glass form-associated checkbox with crystalline check and
  * indeterminate states, constraint validation, and Three.js Fresnel bevels.
  *
@@ -533,7 +538,7 @@ const checkboxSheet = createSheet(CHECKBOX_CSS);
  * @attr {string} error - Custom validation error message.
  * @attr {number|string} speed - GSAP motion speed multiplier.
  *
- * @fires {CustomEvent<{checked: boolean, indeterminate: boolean, value: string, name: string}>} ui-checkbox-change - Fired on user toggle.
+ * @fires {CustomEvent<{checked: boolean, indeterminate: boolean, value: string, name: string}>} sil-checkbox-change - Fired on user toggle.
  * @fires {Event} change - Standard bubbling change event for form integrations.
  *
  * @csspart base - Interactive row wrapper.
@@ -544,7 +549,7 @@ const checkboxSheet = createSheet(CHECKBOX_CSS);
  * @csspart description - Description text span.
  * @csspart error - Validation feedback message.
  */
-export class UiCheckbox extends HTMLElementBase {
+export class SilCheckbox extends HTMLElementBase {
   static formAssociated = true;
 
   static get observedAttributes() {
@@ -963,14 +968,21 @@ export class UiCheckbox extends HTMLElementBase {
         value: this.value,
         name: this.name
       };
-      this.dispatchEvent(new CustomEvent('ui-checkbox-change', { bubbles: true, composed: true, detail }));
+      this.dispatchEvent(new CustomEvent('sil-checkbox-change', { bubbles: true, composed: true, detail }));
       this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
     });
   }
 }
 
 export function defineCheckbox() {
-  if (typeof customElements !== 'undefined' && !customElements.get('ui-checkbox')) {
-    customElements.define('ui-checkbox', UiCheckbox);
+  if (typeof customElements !== 'undefined' && !customElements.get('sil-checkbox')) {
+    customElements.define('sil-checkbox', SilCheckbox);
   }
 }
+
+defineAttributeProperties(SilCheckbox, {
+  "class": {
+    "attribute": "class",
+    "type": "string"
+  }
+});

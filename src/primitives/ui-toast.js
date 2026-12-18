@@ -1,6 +1,6 @@
 /**
  * @file ui-toast.js
- * @description Standalone, repo-ready ES module for <ui-toast>, <ui-toast-stack>,
+ * @description Standalone, repo-ready ES module for <sil-toast>, <sil-toast-stack>,
  * and the zero-setup programmatic `Toast` facade.
  *
  * Dependencies: three, gsap (`npm i three gsap`)
@@ -18,9 +18,10 @@ import {
   NOTIFY_GLASS_TOKENS,
   glassEngine
 } from '../utils/notify-glass.js';
+import { renderIconSvg } from '../utils/icons.js';
 
 // ============================================================================
-// 1. <ui-toast> — KINETIC APERTURE SLIP
+// 1. <sil-toast> — KINETIC APERTURE SLIP
 // ============================================================================
 
 const TOAST_CSS = /* css */ `
@@ -66,25 +67,25 @@ const TOAST_CSS = /* css */ `
   .toast-blade {
     position: relative;
     width: 100%;
-    min-height: calc(var(--_ui-height) + var(--space-xs));
-    padding: var(--space-xs) var(--space-sm);
-    border-radius: var(--ui-toast-radius, var(--radius-raised));
-    background: var(--raised);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-raised);
+    min-height: calc(var(--_sil-height) + var(--sil-space-xs));
+    padding: var(--sil-space-xs) var(--sil-space-sm);
+    border-radius: var(--sil-toast-radius, var(--sil-radius-raised));
+    background: var(--sil-raised);
+    border: 1px solid var(--sil-overlay-edge);
+    box-shadow: var(--sil-overlay-shadow);
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
+    gap: var(--sil-space-xs);
     overflow: visible;
     font-family: var(--_notify-font);
-    color: var(--text);
+    color: var(--sil-text);
     touch-action: pan-y;
     user-select: none;
     will-change: transform, opacity, clip-path;
   }
 
   .toast-blade:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--sil-focus);
     outline-offset: 3px;
   }
 
@@ -95,7 +96,7 @@ const TOAST_CSS = /* css */ `
     left: 12px;
     right: 12px;
     height: 1.5px;
-    background: var(--line);
+    background: var(--sil-line);
     pointer-events: none;
   }
 
@@ -131,11 +132,11 @@ const TOAST_CSS = /* css */ `
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-micro);
+    gap: var(--sil-space-micro);
   }
 
   .title {
-    font-size: var(--_ui-font-size);
+    font-size: var(--_sil-font-size);
     font-weight: 600;
     line-height: 1.28;
     color: var(--g-text);
@@ -145,7 +146,7 @@ const TOAST_CSS = /* css */ `
   }
 
   .desc {
-    font-size: calc(var(--_ui-font-size) * 0.86);
+    font-size: calc(var(--_sil-font-size) * 0.86);
     line-height: 1.38;
     color: var(--g-muted);
     display: -webkit-box;
@@ -166,13 +167,13 @@ const TOAST_CSS = /* css */ `
     position: relative;
     -webkit-appearance: none;
     appearance: none;
-    width: calc(var(--_ui-height) * 0.6);
-    height: calc(var(--_ui-height) * 0.6);
+    width: calc(var(--_sil-height) * 0.6);
+    height: calc(var(--_sil-height) * 0.6);
     min-width: 24px;
     min-height: 24px;
     align-self: center;
     border: none;
-    border-radius: calc(var(--_ui-radius) * 0.65);
+    border-radius: calc(var(--_sil-radius) * 0.65);
     background: transparent;
     color: var(--g-muted);
     display: inline-flex;
@@ -189,8 +190,8 @@ const TOAST_CSS = /* css */ `
     position: absolute;
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
+    min-width: var(--sil-touch-target-min);
+    min-height: var(--sil-touch-target-min);
   }
 
   .close-btn:hover {
@@ -243,7 +244,7 @@ const TOAST_CSS = /* css */ `
 const toastSheet = createSheet(TOAST_CSS);
 
 /**
- * @tag ui-toast
+ * @tag sil-toast
  * @summary Kinetic Aperture Slip toast blade with 2px optical edge slit entrance,
  * 1.5px top decay filament, swipe-to-dismiss, and in-place async promise morphing.
  *
@@ -265,9 +266,9 @@ const toastSheet = createSheet(TOAST_CSS);
  * @prop {number} duration - Auto-dismiss duration in milliseconds.
  * @prop {boolean} dismissible - Whether the close button is enabled.
  *
- * @fires {CustomEvent<{id: string, variant: string, title: string, role: string, ariaLive: string}>} ui-toast-open - Fired when the toast blade mounts and opens.
- * @fires {CustomEvent<{id: string, variant: string, title: string, ariaLive: string}>} ui-toast-morph - Fired when morph() updates an active toast in-place.
- * @fires {CustomEvent<{id: string, variant: string, reason: string}>} ui-toast-dismiss - Fired when the toast begins dismissing.
+ * @fires {CustomEvent<{id: string, variant: string, title: string, role: string, ariaLive: string}>} sil-toast-open - Fired when the toast blade mounts and opens.
+ * @fires {CustomEvent<{id: string, variant: string, title: string, ariaLive: string}>} sil-toast-morph - Fired when morph() updates an active toast in-place.
+ * @fires {CustomEvent<{id: string, variant: string, reason: string}>} sil-toast-dismiss - Fired when the toast begins dismissing.
  *
  * @csspart blade - Main optical glass toast container.
  * @csspart timer - Top 1.5px decay filament track.
@@ -277,16 +278,16 @@ const toastSheet = createSheet(TOAST_CSS);
  * @csspart description - Secondary two-line clamped message.
  * @csspart close - Centered minimalist close icon button.
  *
- * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Default info accent color (Iris/Sapphire).
- * @cssprop [--ui-success] - Success accent color.
- * @cssprop [--ui-warning] - Warning accent color.
- * @cssprop [--ui-danger] - Error accent color.
- * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
- * @cssprop [--ui-control-height-sm=38px] - Shared small height base.
- * @cssprop [--ui-control-height-md=46px] - Shared medium height base.
- * @cssprop [--ui-control-height-lg=54px] - Shared large height base.
+ * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Default info accent color (Iris/Sapphire).
+ * @cssprop [--sil-success] - Success accent color.
+ * @cssprop [--sil-warning] - Warning accent color.
+ * @cssprop [--sil-danger] - Error accent color.
+ * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--sil-control-height-sm=38px] - Shared small height base.
+ * @cssprop [--sil-control-height-md=46px] - Shared medium height base.
+ * @cssprop [--sil-control-height-lg=54px] - Shared large height base.
  */
-export class UiToast extends HTMLElementBase {
+export class SilToast extends HTMLElementBase {
   static get observedAttributes() {
     return ['variant', 'size', 'title', 'description', 'duration', 'dismissible'];
   }
@@ -395,9 +396,7 @@ export class UiToast extends HTMLElementBase {
         </div>
         <slot name="action"></slot>
         <button type="button" class="close-btn" part="close" aria-label="Dismiss notification">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          ${renderIconSvg('close', { size: '15' })}
         </button>
       </div>
     `;
@@ -452,7 +451,7 @@ export class UiToast extends HTMLElementBase {
     this.configure({ ...this._config, ...nextOpts });
     glassEngine.pulseSweep(this._glassEntry, 0.54 / getMotionSpeed(this));
     this.dispatchEvent(
-      new CustomEvent('ui-toast-morph', {
+      new CustomEvent('sil-toast-morph', {
         bubbles: true,
         composed: true,
         detail: {
@@ -619,7 +618,7 @@ export class UiToast extends HTMLElementBase {
     }
 
     this.dispatchEvent(
-      new CustomEvent('ui-toast-open', {
+      new CustomEvent('sil-toast-open', {
         bubbles: true,
         composed: true,
         detail: {
@@ -681,7 +680,7 @@ export class UiToast extends HTMLElementBase {
     if (this._internals?.states) this._internals.states.delete('open');
 
     this.dispatchEvent(
-      new CustomEvent('ui-toast-dismiss', {
+      new CustomEvent('sil-toast-dismiss', {
         bubbles: true,
         composed: true,
         detail: { id: this._config.id, variant: this._config.variant, reason }
@@ -689,7 +688,7 @@ export class UiToast extends HTMLElementBase {
     );
 
     const finish = () => {
-      const stack = this.closest('ui-toast-stack');
+      const stack = this.closest('sil-toast-stack');
       this.remove();
       if (stack && typeof stack.relayout === 'function') stack.relayout();
     };
@@ -713,7 +712,7 @@ export class UiToast extends HTMLElementBase {
 }
 
 // ============================================================================
-// 2. <ui-toast-stack> — MAGNETIC OPTICAL CARD DECK
+// 2. <sil-toast-stack> — MAGNETIC OPTICAL CARD DECK
 // ============================================================================
 
 const STACK_CSS = /* css */ `
@@ -770,11 +769,11 @@ const STACK_CSS = /* css */ `
 const stackSheet = createSheet(STACK_CSS);
 
 /**
- * @tag ui-toast-stack
- * @summary Viewport-anchored container managing stacked <ui-toast> blades in a
+ * @tag sil-toast-stack
+ * @summary Viewport-anchored container managing stacked <sil-toast> blades in a
  * Magnetic 3D Card Deck (fans open on hover/focus) or Expanded list mode.
  *
- * @slot - Accepts <ui-toast> elements.
+ * @slot - Accepts <sil-toast> elements.
  *
  * @attr {'top-right'|'bottom-right'|'top-center'|'bottom-left'} position - Viewport anchor (default: 'top-right').
  * @attr {'deck'|'expanded'} mode - Stacking layout mode (default: 'deck').
@@ -782,9 +781,9 @@ const stackSheet = createSheet(STACK_CSS);
  * @prop {'top-right'|'bottom-right'|'top-center'|'bottom-left'} position - Gets or sets viewport anchor.
  * @prop {'deck'|'expanded'} mode - Gets or sets stacking mode.
  *
- * @csspart stage - Inner flex stack container hosting slotted <ui-toast> blades.
+ * @csspart stage - Inner flex stack container hosting slotted <sil-toast> blades.
  */
-export class UiToastStack extends HTMLElementBase {
+export class SilToastStack extends HTMLElementBase {
   static get observedAttributes() {
     return ['position', 'mode'];
   }
@@ -863,7 +862,7 @@ export class UiToastStack extends HTMLElementBase {
       this.removeEventListener('focusout', this._onLeave);
       this._bound = false;
     }
-    gsap.killTweensOf(Array.from(this.querySelectorAll('ui-toast')));
+    gsap.killTweensOf(Array.from(this.querySelectorAll('sil-toast')));
   }
 
   attributeChangedCallback() {
@@ -871,7 +870,7 @@ export class UiToastStack extends HTMLElementBase {
   }
 
   show(opts = {}) {
-    const toast = document.createElement('ui-toast');
+    const toast = document.createElement('sil-toast');
     toast.configure(opts);
     this.prepend(toast);
     this.relayout();
@@ -879,11 +878,11 @@ export class UiToastStack extends HTMLElementBase {
   }
 
   dismissAll() {
-    Array.from(this.querySelectorAll('ui-toast')).forEach((t) => t.dismiss('clear-all'));
+    Array.from(this.querySelectorAll('sil-toast')).forEach((t) => t.dismiss('clear-all'));
   }
 
   relayout() {
-    const toasts = Array.from(this.querySelectorAll('ui-toast'));
+    const toasts = Array.from(this.querySelectorAll('sil-toast'));
     const isDeck = this.mode === 'deck' && !this._hovered;
     if (this._internals?.states) {
       if (isDeck) this._internals.states.delete('expanded');
@@ -930,16 +929,16 @@ export class UiToastStack extends HTMLElementBase {
 
 export function defineToast() {
   if (isBrowser && 'customElements' in window) {
-    if (!customElements.get('ui-toast')) customElements.define('ui-toast', UiToast);
-    if (!customElements.get('ui-toast-stack')) customElements.define('ui-toast-stack', UiToastStack);
+    if (!customElements.get('sil-toast')) customElements.define('sil-toast', SilToast);
+    if (!customElements.get('sil-toast-stack')) customElements.define('sil-toast-stack', SilToastStack);
   }
 }
 
 function ensureToastStack() {
   if (!isBrowser) return null;
-  let stack = document.querySelector('ui-toast-stack');
+  let stack = document.querySelector('sil-toast-stack');
   if (!stack) {
-    stack = document.createElement('ui-toast-stack');
+    stack = document.createElement('sil-toast-stack');
     stack.setAttribute('position', 'top-right');
     stack.setAttribute('mode', 'deck');
     document.body.appendChild(stack);
@@ -959,7 +958,7 @@ export const Toast = {
     return stack ? stack.show(opts) : null;
   },
   dismissAll() {
-    const stack = isBrowser ? document.querySelector('ui-toast-stack') : null;
+    const stack = isBrowser ? document.querySelector('sil-toast-stack') : null;
     if (stack) stack.dismissAll();
   },
   promise(asyncFn, { pending = {}, resolved = {}, error = {} } = {}) {

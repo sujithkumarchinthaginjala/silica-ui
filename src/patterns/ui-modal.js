@@ -1,11 +1,11 @@
 /**
  * @file ui-modal.js
  * @description Standalone, repo-ready ES module for the Morphing Optical Glass
- * Modal (<ui-modal> and <ui-modal-view>).
+ * Modal (<sil-dialog> and <sil-dialog-view>).
  *
  * Signature Interactions:
  * - Geometry-Clipped Trigger-to-Modal Morph (1:1 rect morph with zero text stretch)
- * - Multi-View Fluid Height Morphing (<ui-modal-view name="...">)
+ * - Multi-View Fluid Height Morphing (<sil-dialog-view name="...">)
  * - Interactive Pull-to-Rewind Handle (with rubber-band resistance on persistent modals)
  * - Native Top-Layer <dialog> + In-Layer Three.js Fresnel Glass via SpatialGlassEngine
  *
@@ -32,6 +32,7 @@ import {
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS
 } from '../utils/spatial-glass.js';
+import { renderIconSvg } from '../utils/icons.js';
 
 // ============================================================================
 // 1. NON-BREAKING MODAL LIFECYCLE STUB (CONTOUR LIGHT VIA CSS RAISED_CONTOUR_CSS)
@@ -56,24 +57,24 @@ class ModalGlassController {
 }
 
 // ============================================================================
-// 2. <ui-modal-view> SUB-VIEW ELEMENT (MULTI-VIEW HEIGHT MORPHING)
+// 2. <sil-dialog-view> SUB-VIEW ELEMENT (MULTI-VIEW HEIGHT MORPHING)
 // ============================================================================
 
 /**
- * @tag ui-modal-view
- * @summary Declarative sub-view panel inside <ui-modal> for fluid height morphing.
+ * @tag sil-dialog-view
+ * @summary Declarative sub-view panel inside <sil-dialog> for fluid height morphing.
  *
- * @attr {string} name - Unique view identifier referenced by <ui-modal view="..."> or `data-modal-view`.
- * @attr {boolean} active - Managed automatically by the parent <ui-modal>.
+ * @attr {string} name - Unique view identifier referenced by <sil-dialog view="..."> or `data-modal-view`.
+ * @attr {boolean} active - Managed automatically by the parent <sil-dialog>.
  */
-export class UiModalView extends HTMLElementBase {
+export class SilDialogView extends HTMLElementBase {
   connectedCallback() {
     this.style.display = this.hasAttribute('active') ? 'block' : 'none';
   }
 }
 
 // ============================================================================
-// 3. <ui-modal> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
+// 3. <sil-dialog> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
 // ============================================================================
 
 const MODAL_CSS = /* css */ `
@@ -81,37 +82,37 @@ const MODAL_CSS = /* css */ `
   ${RAISED_CONTOUR_CSS}
   :host {
     display: contents;
-    --m-font: var(--font-family-sans);
-    --m-radius: var(--ui-modal-radius, var(--radius-raised));
+    --m-font: var(--sil-font-family-sans);
+    --m-radius: var(--sil-dialog-radius, var(--sil-radius-raised));
     --m-w: 480px;
 
-    --m-primary: var(--accent);
-    --m-primary-soft: var(--accent-soft);
-    --m-primary-ring: var(--accent);
+    --m-primary: var(--sil-accent);
+    --m-primary-soft: var(--sil-accent-soft);
+    --m-primary-ring: var(--sil-accent);
 
-    --g-handle: var(--muted);
-    --g-backdrop: var(--color-backdrop);
-    --g-bg: var(--raised);
-    --g-shadow: var(--shadow-raised);
+    --g-handle: var(--sil-muted);
+    --g-backdrop: var(--sil-color-backdrop);
+    --g-bg: var(--sil-raised);
+    --g-shadow: var(--sil-overlay-shadow);
   }
 
-  :host([size="sm"]) { --m-w: 390px; --m-radius: var(--radius-raised); }
-  :host([size="md"]) { --m-w: 480px; --m-radius: var(--radius-raised); }
-  :host([size="lg"]) { --m-w: 660px; --m-radius: var(--radius-raised); }
+  :host([size="sm"]) { --m-w: 390px; --m-radius: var(--sil-radius-raised); }
+  :host([size="md"]) { --m-w: 480px; --m-radius: var(--sil-radius-raised); }
+  :host([size="lg"]) { --m-w: 660px; --m-radius: var(--sil-radius-raised); }
 
   :host([tone="danger"]) {
-    --m-tone: var(--color-status-danger);
-    --m-tone-ring: var(--color-status-danger-ring);
+    --m-tone: var(--sil-color-status-danger);
+    --m-tone-ring: var(--sil-color-status-danger-ring);
   }
 
   :host([tone="warning"]) {
-    --m-tone: var(--color-status-warning);
-    --m-tone-ring: var(--color-status-warning-ring);
+    --m-tone: var(--sil-color-status-warning);
+    --m-tone-ring: var(--sil-color-status-warning-ring);
   }
 
   :host([tone="success"]) {
-    --m-tone: var(--color-status-success);
-    --m-tone-ring: var(--color-status-success-ring);
+    --m-tone: var(--sil-color-status-success);
+    --m-tone-ring: var(--sil-color-status-success-ring);
   }
 
   *, *::before, *::after {
@@ -161,9 +162,9 @@ const MODAL_CSS = /* css */ `
     z-index: 1;
     border-radius: var(--m-radius);
     background: var(--g-bg);
-    border: 1px solid var(--m-tone-ring, var(--line));
+    border: 1px solid var(--m-tone-ring, var(--sil-overlay-edge));
     box-shadow: var(--g-shadow);
-    color: var(--text);
+    color: var(--sil-text);
     font-family: var(--m-font);
     overflow: visible;
     opacity: 0;
@@ -187,7 +188,7 @@ const MODAL_CSS = /* css */ `
     justify-content: center;
     position: relative;
     height: 36px;
-    padding: 0 var(--space-sm);
+    padding: 0 var(--sil-space-sm);
     cursor: grab;
     user-select: none;
     touch-action: none;
@@ -214,13 +215,13 @@ const MODAL_CSS = /* css */ `
 
   .close-btn {
     position: absolute;
-    inset-inline-end: var(--space-sm);
+    inset-inline-end: var(--sil-space-sm);
     top: 50%;
     transform: translateY(-50%);
     width: 28px;
     height: 28px;
     border: none;
-    border-radius: var(--radius-sm);
+    border-radius: var(--sil-radius-sm);
     background: transparent;
     color: var(--g-muted);
     display: inline-flex;
@@ -238,8 +239,8 @@ const MODAL_CSS = /* css */ `
     position: absolute;
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
+    min-width: var(--sil-touch-target-min);
+    min-height: var(--sil-touch-target-min);
   }
 
   .close-btn:hover {
@@ -252,12 +253,12 @@ const MODAL_CSS = /* css */ `
   }
 
   .close-btn:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
+    outline: 2px solid var(--sil-color-focus-ring);
     outline-offset: 2px;
   }
 
   .body-viewport {
-    padding: var(--space-micro) var(--space-md) var(--space-md);
+    padding: var(--sil-space-micro) var(--sil-space-md) var(--sil-space-md);
     max-height: calc(100vh - 84px);
     max-height: calc(100dvh - 84px);
     overflow-y: auto;
@@ -271,7 +272,7 @@ const MODAL_CSS = /* css */ `
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .backdrop-layer, .morph-shell {
-      background: var(--color-surface-solid);
+      background: var(--sil-color-surface-solid);
     }
   }
 
@@ -299,16 +300,16 @@ const MODAL_CSS = /* css */ `
 const modalSheet = createSheet(MODAL_CSS);
 
 // ============================================================================
-// 4. <ui-modal> CUSTOM ELEMENT
+// 4. <sil-dialog> CUSTOM ELEMENT
 // ============================================================================
 
 /**
- * @tag ui-modal
+ * @tag sil-dialog
  * @summary Native Top-Layer <dialog> modal featuring 1:1 geometry-clipped trigger morphing,
- * multi-view fluid height morphing (<ui-modal-view>), interactive pull-to-rewind dismissal,
+ * multi-view fluid height morphing (<sil-dialog-view>), interactive pull-to-rewind dismissal,
  * and an in-layer Three.js Fresnel optical bevel shader powered by SpatialGlassEngine.
  *
- * @slot - Modal content or multiple <ui-modal-view name="..."> sub-views.
+ * @slot - Modal content or multiple <sil-dialog-view name="..."> sub-views.
  *         Any descendant with `data-modal-view="target"` switches views smoothly;
  *         any descendant with `data-modal-close="reason"` closes the modal.
  *
@@ -316,9 +317,9 @@ const modalSheet = createSheet(MODAL_CSS);
  * @attr {'sm'|'md'|'lg'} size - Width tier: sm (390px), md (480px), lg (660px) (default: 'md').
  * @attr {'center'|'sheet'} placement - Modal position: centered dialog or right floating sheet (default: 'center').
  * @attr {'warning'|'danger'|'success'} tone - Optional semantic border & Fresnel highlight tone.
- * @attr {string} view - Active <ui-modal-view> name for multi-view height morphing.
+ * @attr {string} view - Active <sil-dialog-view> name for multi-view height morphing.
  * @attr {boolean} persistent - Prevents dismissal via backdrop click, Escape key, or pull-to-rewind.
- * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--ui-motion-speed` or 0.8).
+ * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--sil-motion-speed` or 0.8).
  *
  * @prop {boolean} open - Gets or sets open state.
  * @prop {'sm'|'md'|'lg'} size - Gets or sets size tier.
@@ -328,10 +329,10 @@ const modalSheet = createSheet(MODAL_CSS);
  * @prop {boolean} persistent - Gets or sets persistent mode.
  * @prop {string} speed - Gets or sets speed attribute override.
  *
- * @fires {CustomEvent<{id: string, placement: string}>} ui-modal-open - Fired when the modal opens.
- * @fires {CustomEvent<{id: string, view: string}>} ui-modal-view - Fired when switching between <ui-modal-view> panels.
- * @fires {CustomEvent<{id: string, reason: string}>} ui-modal-close - Fired when the modal finishes closing.
- * @fires {CustomEvent<{id: string, trigger: string}>} ui-modal-blocked - Fired when persistent mode blocks dismissal.
+ * @fires {CustomEvent<{id: string, placement: string}>} sil-dialog-open - Fired when the modal opens.
+ * @fires {CustomEvent<{id: string, view: string}>} sil-dialog-view - Fired when switching between <sil-dialog-view> panels.
+ * @fires {CustomEvent<{id: string, reason: string}>} sil-dialog-close - Fired when the modal finishes closing.
+ * @fires {CustomEvent<{id: string, trigger: string}>} sil-dialog-blocked - Fired when persistent mode blocks dismissal.
  *
  * @csspart dialog - Native top-layer <dialog> container.
  * @csspart backdrop - Blurred ambient backdrop layer.
@@ -341,11 +342,11 @@ const modalSheet = createSheet(MODAL_CSS);
  * @csspart close - Minimalist close (x) icon button.
  * @csspart body - Scrollable modal body viewport.
  *
- * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
- * @cssprop [--ui-modal-radius=20px] - Modal outer corner radius.
- * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
+ * @cssprop [--sil-dialog-radius=20px] - Modal outer corner radius.
+ * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  */
-export class UiModal extends HTMLElementBase {
+export class SilDialog extends HTMLElementBase {
   static get observedAttributes() {
     return ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'speed'];
   }
@@ -445,9 +446,7 @@ export class UiModal extends HTMLElementBase {
           <div class="grab-bar" part="handle" title="Drag to rewind and close">
             <span class="grab-pill" aria-hidden="true"></span>
             <button type="button" class="close-btn" part="close" aria-label="Close modal">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+              ${renderIconSvg('close', { size: '15' })}
             </button>
           </div>
           <div class="body-viewport" part="body">
@@ -617,12 +616,12 @@ export class UiModal extends HTMLElementBase {
     this._glass?.scheduleSync();
   }
 
-  /** Switch to a named <ui-modal-view> with fluid optical glass height morphing. */
+  /** Switch to a named <sil-dialog-view> with fluid optical glass height morphing. */
   setView(viewName) {
     if (!viewName || this.getAttribute('view') === viewName) return;
     this.setAttribute('view', viewName);
     this.dispatchEvent(
-      new CustomEvent('ui-modal-view', {
+      new CustomEvent('sil-dialog-view', {
         bubbles: true,
         composed: true,
         detail: { id: this.id || '', view: viewName }
@@ -631,7 +630,7 @@ export class UiModal extends HTMLElementBase {
   }
 
   _syncViews(animate = false) {
-    const views = Array.from(this.querySelectorAll(':scope > ui-modal-view'));
+    const views = Array.from(this.querySelectorAll(':scope > sil-dialog-view'));
     if (!views.length) return;
 
     const targetName = this.getAttribute('view') || views[0].getAttribute('name');
@@ -931,7 +930,7 @@ export class UiModal extends HTMLElementBase {
     }
 
     this.dispatchEvent(
-      new CustomEvent('ui-modal-open', {
+      new CustomEvent('sil-dialog-open', {
         bubbles: true,
         composed: true,
         detail: { id: this.id || '', placement: this.placement }
@@ -954,7 +953,7 @@ export class UiModal extends HTMLElementBase {
       this._restoreSourceElement(true);
 
       this.dispatchEvent(
-        new CustomEvent('ui-modal-close', {
+        new CustomEvent('sil-dialog-close', {
           bubbles: true,
           composed: true,
           detail: { id: this.id || '', reason }
@@ -1035,7 +1034,7 @@ export class UiModal extends HTMLElementBase {
     }
 
     this.dispatchEvent(
-      new CustomEvent('ui-modal-blocked', {
+      new CustomEvent('sil-dialog-blocked', {
         bubbles: true,
         composed: true,
         detail: { id: this.id || '', trigger }
@@ -1050,11 +1049,13 @@ export class UiModal extends HTMLElementBase {
 
 export function defineModal() {
   if (isBrowser && 'customElements' in window) {
-    if (!customElements.get('ui-modal-view')) {
-      customElements.define('ui-modal-view', UiModalView);
+    if (!customElements.get('sil-dialog-view')) {
+      customElements.define('sil-dialog-view', SilDialogView);
     }
-    if (!customElements.get('ui-modal')) {
-      customElements.define('ui-modal', UiModal);
+    if (!customElements.get('sil-dialog')) {
+      customElements.define('sil-dialog', SilDialog);
     }
   }
 }
+
+export const defineDialog = defineModal;

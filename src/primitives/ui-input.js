@@ -1,6 +1,7 @@
+import { defineAttributeProperties } from '../utils/attribute-properties.js';
 /**
  * ============================================================================
- * <ui-input> — Clean Refractive Optical Glass Form Input Web Component
+ * <sil-input> — Clean Refractive Optical Glass Form Input Web Component
  * ============================================================================
  * Dependencies: three, gsap (install via `npm i three gsap`)
  * Font: 'Liter' (load via Google Fonts or self-host in your app)
@@ -9,7 +10,7 @@
  *   import './ui-input.js';
  *
  *   <!-- Email with domain restrictions & custom error messages -->
- *   <ui-input
+ *   <sil-input
  *     type="email"
  *     name="email"
  *     label="Work Email"
@@ -20,10 +21,10 @@
  *     blocked-domains="tempmail.com,mailinator.com"
  *     error-required="Work email is required."
  *     error-domain="Please use an approved company domain."
- *   ></ui-input>
+ *   ></sil-input>
  *
  *   <!-- Password with strength meter & live policy pills -->
- *   <ui-input
+ *   <sil-input
  *     type="password"
  *     name="password"
  *     label="Vault Password"
@@ -34,10 +35,10 @@
  *     require-number
  *     require-symbol
  *     show-strength
- *   ></ui-input>
+ *   ></sil-input>
  *
  *   <!-- Mobile number with searchable optical glass dial-code picker -->
- *   <ui-input
+ *   <sil-input
  *     type="tel"
  *     name="mobile"
  *     dial-code="+91"
@@ -47,11 +48,11 @@
  *     maxlength="12"
  *     required
  *     clearable
- *   ></ui-input>
+ *   ></sil-input>
  *
  *   <!-- Custom optical glass Calendar & Time pickers -->
- *   <ui-input type="date" name="deploy-date" label="Release Date" value="2026-12-15"></ui-input>
- *   <ui-input type="time" name="deploy-time" label="Maintenance Window" value="14:30"></ui-input>
+ *   <sil-input type="date" name="deploy-date" label="Release Date" value="2026-12-15"></sil-input>
+ *   <sil-input type="time" name="deploy-time" label="Maintenance Window" value="14:30"></sil-input>
  *
  * Dynamic Error API (JavaScript):
  *   inputEl.setErrorMessages({ required: 'Custom required text', domain: 'Custom domain text' });
@@ -80,8 +81,8 @@
  *
  * Theme & Token Sync:
  *   - Automatically tracks `<html data-theme="dark">` / `<html data-theme="light">`.
- *   - Inherits `--ui-primary`, `--ui-primary-soft`, `--ui-primary-ring`, `--ui-danger`,
- *     `--ui-danger-soft`, `--ui-danger-ring`, `--ui-success`, `--ui-warning`, and `--ui-motion-speed`.
+ *   - Inherits `--sil-primary`, `--sil-primary-soft`, `--sil-primary-ring`, `--sil-danger`,
+ *     `--sil-danger-soft`, `--sil-danger-ring`, `--sil-success`, `--sil-warning`, and `--sil-motion-speed`.
  * ============================================================================
  */
 
@@ -98,9 +99,11 @@ import {
   ensureThemeTokens,
   vec2
 } from '../utils/spatial-glass.js';
+import { renderIconSvg } from '../utils/icons.js';
+import { REQUIRED_INDICATOR_CSS, syncRequiredIndicator } from '../utils/required-indicator.js';
 
 // ============================================================================
-// 1. Component-Level Optical Glass Effects for <ui-input>
+// 1. Component-Level Optical Glass Effects for <sil-input>
 //    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
 // ============================================================================
 
@@ -308,7 +311,7 @@ const inputGlass = {
 };
 
 /**
- * Returns the shared SpatialGlassEngine instance used by <ui-input>.
+ * Returns the shared SpatialGlassEngine instance used by <sil-input>.
  */
 export function getInputGlassEngine() {
   return getSpatialGlassEngine('surface');
@@ -374,19 +377,19 @@ const MONTH_SHORT = [
 const DAY_HEADERS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 const ICONS = {
-  email: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M4 7L12 13L20 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  password: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2.2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V7.8A4 4 0 0 1 16 7.8V11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-  search: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M16 16L20.5 20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-  tel: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6.5 4.5H9.5L11 8.5L9 10C10.1 12.2 11.8 13.9 14 15L15.5 13L19.5 14.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5C10.6 19.1 4.9 13.4 4.5 6.5C4.5 5.4 5.4 4.5 6.5 4.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
-  url: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.8 12H20.2M12 3.5C14.3 6 15.5 8.9 15.5 12C15.5 15.1 14.3 18 12 20.5C9.7 18 8.5 15.1 8.5 12C8.5 8.9 9.7 6 12 3.5Z" stroke="currentColor" stroke-width="1.5"/></svg>`,
-  date: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9.5H20.5M8 3.2V6.2M16 3.2V6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-  time: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5V12L15 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  valid: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1.6L14.4 8L8 14.4L1.6 8L8 1.6Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>`,
-  error: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.35"/><path d="M8 4.8V8.5M8 10.9V11.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`
+  email: renderIconSvg('mail', { size: '15' }),
+  password: renderIconSvg('lock', { size: '15' }),
+  search: renderIconSvg('search', { size: '15' }),
+  tel: renderIconSvg('phone', { size: '15' }),
+  url: renderIconSvg('globe', { size: '15' }),
+  date: renderIconSvg('calendar', { size: '15' }),
+  time: renderIconSvg('clock', { size: '15' }),
+  valid: renderIconSvg('valid', { size: '15' }),
+  error: renderIconSvg('danger', { size: '15' })
 };
 
 // ============================================================================
-// 3. <ui-input> Custom Element Template & Class
+// 3. <sil-input> Custom Element Template & Class
 // ============================================================================
 
 const INPUT_TEMPLATE_HTML = `
@@ -398,30 +401,30 @@ const INPUT_TEMPLATE_HTML = `
       display: block;
       width: 100%;
       position: relative;
-      --input-font: var(--font-family-sans);
+      --input-font: var(--sil-font-family-sans);
 
-      --g-text: var(--text);
-      --g-muted: var(--muted);
-      --g-placeholder: var(--muted);
-      --g-bg: var(--surface);
-      --g-popover-bg: var(--raised);
-      --g-border: var(--line);
+      --g-text: var(--sil-text);
+      --g-muted: var(--sil-muted);
+      --g-placeholder: var(--sil-muted);
+      --g-bg: var(--sil-surface);
+      --g-popover-bg: var(--sil-raised);
+      --g-border: var(--sil-line);
       --g-shadow: none;
       --g-shadow-focus: none;
-      --g-popover-shadow: var(--shadow-raised);
+      --g-popover-shadow: var(--sil-shadow-raised);
 
-      --i-primary: var(--accent);
-      --i-primary-soft: var(--accent-soft);
-      --i-primary-ring: var(--accent);
+      --i-primary: var(--sil-accent);
+      --i-primary-soft: var(--sil-accent-soft);
+      --i-primary-ring: var(--sil-accent);
 
-      --i-danger: var(--color-status-danger);
-      --i-danger-soft: var(--color-status-danger-soft);
-      --i-danger-ring: var(--color-status-danger);
+      --i-danger: var(--sil-color-status-danger);
+      --i-danger-soft: var(--sil-color-status-danger-soft);
+      --i-danger-ring: var(--sil-color-status-danger);
 
-      --i-success: var(--color-status-success);
-      --i-warning: var(--color-status-warning);
-      --i-icon-hover: var(--accent-soft);
-      --i-divider: var(--line);
+      --i-success: var(--sil-color-status-success);
+      --i-warning: var(--sil-color-status-warning);
+      --i-icon-hover: var(--sil-accent-soft);
+      --i-divider: var(--sil-line);
     }
 
     :host(.has-popover-open) {
@@ -431,7 +434,7 @@ const INPUT_TEMPLATE_HTML = `
     .field-root {
       display: flex;
       flex-direction: column;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
       width: 100%;
       font-family: var(--input-font);
     }
@@ -445,7 +448,7 @@ const INPUT_TEMPLATE_HTML = `
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
       min-height: 1.15rem;
     }
 
@@ -457,28 +460,25 @@ const INPUT_TEMPLATE_HTML = `
       font-size: 12px;
       font-weight: 550;
       letter-spacing: 0;
-      color: var(--text);
+      color: var(--sil-text);
       display: inline-flex;
       align-items: center;
-      gap: var(--space-micro);
+      gap: var(--sil-space-micro);
       transition: color 160ms ease;
     }
 
-    .req-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--i-primary);
-      display: none;
-      opacity: 0.85;
+    .label-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sil-space-xs);
+      margin-inline-start: auto;
+      flex-shrink: 0;
     }
 
-    :host([required]) .req-dot {
-      display: inline-block;
-    }
+    ${REQUIRED_INDICATOR_CSS}
 
     .char-count {
-      font-size: var(--font-size-xs);
+      font-size: var(--sil-font-size-xs);
       color: var(--g-muted);
       display: none;
       font-variant-numeric: tabular-nums;
@@ -494,16 +494,16 @@ const INPUT_TEMPLATE_HTML = `
       position: relative;
       display: flex;
       align-items: center;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
       width: 100%;
-      font-size: var(--_ui-font-size);
-      border-radius: var(--_ui-radius);
-      padding: 0 var(--_ui-field-pad-x);
+      font-size: var(--_sil-font-size);
+      border-radius: var(--_sil-radius);
+      padding: 0 var(--_sil-field-pad-x);
       padding-inline-start: 14px;
-      height: var(--_ui-height);
-      min-height: var(--_ui-height);
-      background: var(--surface);
-      border: 1px solid var(--line);
+      height: var(--_sil-height);
+      min-height: var(--_sil-height);
+      background: var(--sil-surface);
+      border: 1px solid var(--sil-line);
       box-shadow: none;
       overflow: hidden;
       transition:
@@ -517,44 +517,46 @@ const INPUT_TEMPLATE_HTML = `
       width: 4px;
       height: 13px;
       border-radius: 2px;
-      background: var(--line);
+      background: var(--sil-line);
       flex-shrink: 0;
       transition: background-color 150ms ease, height 150ms ease;
     }
 
     .input-shell.is-focused::after,
     .input-shell:focus-within::after {
-      background: var(--accent);
+      background: var(--sil-accent);
       height: 20px;
     }
 
     .input-shell.is-error::after {
-      background: var(--color-status-danger);
+      background: var(--sil-color-status-danger);
       height: 7px;
     }
 
     .input-shell.is-valid::after {
-      background: var(--color-status-success);
+      background: var(--sil-color-status-success);
       height: 13px;
     }
 
     .input-shell.is-disabled::after {
       background: transparent;
-      border: 1px solid var(--line);
+      border: 1px solid var(--sil-line);
     }
 
     .input-shell:not(.is-disabled):not(.is-focused):hover {
-      border-color: var(--muted);
+      border-color: var(--sil-muted);
     }
 
     .input-shell:focus-within {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      border-color: var(--sil-focus);
+      box-shadow: var(--sil-focus-shadow);
     }
 
     :host([type="textarea"]) .input-shell {
       align-items: flex-start;
-      padding: var(--space-3) var(--_ui-field-pad-x);
+      padding: var(--sil-space-3) var(--_sil-field-pad-x);
       height: auto;
       min-height: 92px;
     }
@@ -566,64 +568,72 @@ const INPUT_TEMPLATE_HTML = `
 
     /* Sizes */
     :host([size="sm"]) .input-shell {
-      height: var(--_ui-height);
-      min-height: var(--_ui-height);
-      padding: 0 var(--_ui-field-pad-x);
-      border-radius: var(--_ui-radius);
+      height: var(--_sil-height);
+      min-height: var(--_sil-height);
+      padding: 0 var(--_sil-field-pad-x);
+      border-radius: var(--_sil-radius);
     }
 
     :host([size="sm"]) .native-control {
-      font-size: var(--_ui-font-size);
+      font-size: var(--_sil-font-size);
     }
 
     :host([size="lg"]) .input-shell {
-      height: var(--_ui-height);
-      min-height: var(--_ui-height);
-      padding: 0 var(--_ui-field-pad-x);
-      border-radius: var(--_ui-radius);
+      height: var(--_sil-height);
+      min-height: var(--_sil-height);
+      padding: 0 var(--_sil-field-pad-x);
+      border-radius: var(--_sil-radius);
     }
 
     :host([size="lg"]) .native-control {
-      font-size: var(--_ui-font-size);
+      font-size: var(--_sil-font-size);
     }
 
     .input-shell.is-focused {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      border-color: var(--sil-focus);
+      box-shadow: var(--sil-focus-shadow);
     }
 
     .input-shell.is-error {
-      border-color: var(--color-status-danger);
+      border-color: var(--sil-color-status-danger);
+    }
+
+    .input-shell.is-error:focus-within,
+    .input-shell.is-error.is-focused {
+      border-color: var(--sil-color-status-danger);
+      box-shadow: 0 0 0 1px var(--sil-color-status-danger), 0 0 0 4px var(--sil-color-status-danger-soft);
     }
 
     .input-shell.is-valid {
-      border-color: var(--color-status-success);
+      border-color: var(--sil-color-status-success);
     }
 
     .input-shell.is-disabled {
-      background: var(--canvas);
+      background: var(--sil-canvas);
       cursor: not-allowed;
     }
 
     .input-shell.is-disabled .native-control {
-      color: var(--muted);
+      color: var(--sil-muted);
     }
 
     /* Integrated Dial Code Trigger for Mobile Number Field */
     .dial-trigger {
       display: none;
       align-items: center;
-      gap: var(--space-micro);
-      padding: var(--space-micro) var(--space-xs);
-      margin-inline-start: calc(var(--space-micro) * -1);
+      gap: var(--sil-space-micro);
+      padding: var(--sil-space-micro) var(--sil-space-xs);
+      margin-inline-start: calc(var(--sil-space-micro) * -1);
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: var(--sil-radius-sm);
       -webkit-appearance: none;
       appearance: none;
       background: transparent;
       color: var(--g-text);
       font-family: var(--input-font);
-      font-size: calc(var(--_ui-font-size) * 0.9333);
+      font-size: calc(var(--_sil-font-size) * 0.9333);
       cursor: pointer;
       flex-shrink: 0;
       transition: background-color 0.16s ease, color 0.16s ease;
@@ -685,8 +695,8 @@ const INPUT_TEMPLATE_HTML = `
       justify-content: center;
       color: var(--g-muted);
       flex-shrink: 0;
-      width: var(--_ui-icon-size);
-      height: var(--_ui-icon-size);
+      width: var(--_sil-icon-size);
+      height: var(--_sil-icon-size);
       transition: color 0.2s ease;
     }
 
@@ -717,13 +727,13 @@ const INPUT_TEMPLATE_HTML = `
       border: none;
       outline: none;
       background: transparent;
-      color: var(--text);
+      color: var(--sil-text);
       font-family: var(--input-font);
-      font-size: var(--_ui-font-size);
+      font-size: var(--_sil-font-size);
       letter-spacing: 0;
       line-height: 1.4;
       padding: 0;
-      caret-color: var(--accent);
+      caret-color: var(--sil-accent);
       -webkit-appearance: none;
       appearance: none;
     }
@@ -766,10 +776,10 @@ const INPUT_TEMPLATE_HTML = `
       display: none;
       align-items: center;
       justify-content: center;
-      width: var(--space-md);
-      height: var(--space-md);
+      width: var(--sil-space-md);
+      height: var(--sil-space-md);
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: var(--sil-radius-sm);
       background: transparent;
       color: var(--g-muted);
       cursor: pointer;
@@ -784,8 +794,8 @@ const INPUT_TEMPLATE_HTML = `
       position: absolute;
       inset: 50% auto auto 50%;
       transform: translate(-50%, -50%);
-      min-width: var(--touch-target-min);
-      min-height: var(--touch-target-min);
+      min-width: var(--sil-touch-target-min);
+      min-height: var(--sil-touch-target-min);
     }
 
     .icon-btn.is-visible {
@@ -802,16 +812,17 @@ const INPUT_TEMPLATE_HTML = `
     }
 
     .icon-btn:focus-visible {
-      outline: 2px solid var(--color-focus-ring);
-      outline-offset: var(--space-micro);
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      box-shadow: var(--sil-focus-shadow);
     }
 
     .status-icon {
       display: none;
       align-items: center;
       justify-content: center;
-      width: var(--_ui-icon-size);
-      height: var(--_ui-icon-size);
+      width: var(--_sil-icon-size);
+      height: var(--_sil-icon-size);
       flex-shrink: 0;
     }
 
@@ -828,16 +839,16 @@ const INPUT_TEMPLATE_HTML = `
     /* Raised Floating Popover (Dial Code, Calendar, Time Picker) */
     .glass-popover {
       position: absolute;
-      top: calc(100% + var(--space-xs));
+      top: calc(100% + var(--sil-space-xs));
       inset-inline-start: 0;
       z-index: 160;
       display: none;
       opacity: 0;
-      border-radius: var(--radius-raised);
-      background: var(--raised);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-raised);
-      padding: var(--space-xs);
+      border-radius: var(--sil-radius-raised);
+      background: var(--sil-raised);
+      border: 1px solid var(--sil-line);
+      box-shadow: var(--sil-shadow-raised);
+      padding: var(--sil-space-xs);
       transform-origin: top left;
       will-change: transform, opacity;
     }
@@ -849,9 +860,9 @@ const INPUT_TEMPLATE_HTML = `
     .dial-search {
       width: 100%;
       box-sizing: border-box;
-      padding: var(--space-xs);
-      margin-bottom: var(--space-xs);
-      border-radius: var(--radius-sm);
+      padding: var(--sil-space-xs);
+      margin-bottom: var(--sil-space-xs);
+      border-radius: var(--sil-radius-sm);
       border: 1px solid var(--i-divider);
       background: transparent;
       color: var(--g-text);
@@ -877,11 +888,11 @@ const INPUT_TEMPLATE_HTML = `
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
       width: 100%;
-      padding: var(--space-xs);
+      padding: var(--sil-space-xs);
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: var(--sil-radius-sm);
       background: transparent;
       color: var(--g-text);
       font-family: var(--input-font);
@@ -928,14 +939,14 @@ const INPUT_TEMPLATE_HTML = `
     /* Custom Optical Glass Calendar Popover */
     .calendar-popover {
       width: 292px;
-      padding: var(--space-sm);
+      padding: var(--sil-space-sm);
     }
 
     .cal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: var(--space-xs);
+      margin-bottom: var(--sil-space-xs);
     }
 
     .cal-month-title {
@@ -966,8 +977,8 @@ const INPUT_TEMPLATE_HTML = `
       position: absolute;
       inset: 50% auto auto 50%;
       transform: translate(-50%, -50%);
-      min-width: var(--touch-target-min);
-      min-height: var(--touch-target-min);
+      min-width: var(--sil-touch-target-min);
+      min-height: var(--sil-touch-target-min);
     }
 
     .cal-nav-btn:hover {
@@ -1062,13 +1073,13 @@ const INPUT_TEMPLATE_HTML = `
     /* Custom Optical Glass Time Picker Popover */
     .time-popover {
       width: 268px;
-      padding: var(--space-sm);
+      padding: var(--sil-space-sm);
     }
 
     .time-columns {
       display: grid;
       grid-template-columns: 1fr 1fr 0.85fr;
-      gap: var(--space-xs);
+      gap: var(--sil-space-xs);
     }
 
     .time-col-head {
@@ -1086,7 +1097,7 @@ const INPUT_TEMPLATE_HTML = `
       display: flex;
       flex-direction: column;
       gap: 0.2rem;
-      padding-inline-end: var(--space-micro);
+      padding-inline-end: var(--sil-space-micro);
       scrollbar-width: thin;
     }
 
@@ -1117,8 +1128,8 @@ const INPUT_TEMPLATE_HTML = `
     .strength-wrap {
       display: none;
       flex-direction: column;
-      gap: var(--space-xs);
-      margin-top: var(--space-micro);
+      gap: var(--sil-space-xs);
+      margin-top: var(--sil-space-micro);
     }
 
     .strength-wrap.is-visible {
@@ -1128,7 +1139,7 @@ const INPUT_TEMPLATE_HTML = `
     .strength-bars {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: var(--space-micro);
+      gap: var(--sil-space-micro);
       height: 4px;
     }
 
@@ -1147,7 +1158,7 @@ const INPUT_TEMPLATE_HTML = `
     }
 
     .strength-label {
-      font-size: var(--font-size-xs);
+      font-size: var(--sil-font-size-xs);
       color: var(--g-muted);
     }
 
@@ -1158,9 +1169,9 @@ const INPUT_TEMPLATE_HTML = `
     }
 
     .rule-pill {
-      font-size: var(--font-size-xs);
+      font-size: var(--sil-font-size-xs);
       padding: 0.16rem 0.52rem;
-      border-radius: var(--radius-pill);
+      border-radius: var(--sil-radius-pill);
       border: 1px solid var(--g-border);
       color: var(--g-muted);
       transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
@@ -1168,7 +1179,7 @@ const INPUT_TEMPLATE_HTML = `
 
     .rule-pill.is-met {
       color: var(--i-success);
-      border-color: var(--color-status-success-ring);
+      border-color: var(--sil-color-status-success-ring);
     }
 
     /* Helper & Dynamic Error Message Row */
@@ -1176,7 +1187,7 @@ const INPUT_TEMPLATE_HTML = `
       min-height: 1.1rem;
       display: flex;
       align-items: flex-start;
-      gap: var(--space-micro);
+      gap: var(--sil-space-micro);
       overflow: hidden;
     }
 
@@ -1186,13 +1197,13 @@ const INPUT_TEMPLATE_HTML = `
 
     .helper-text {
       font-size: 11px;
-      color: var(--muted);
+      color: var(--sil-muted);
       line-height: 1.45;
     }
 
     .error-text {
       font-size: 11px;
-      color: var(--color-status-danger);
+      color: var(--sil-color-status-danger);
       line-height: 1.45;
       display: none;
       will-change: transform, opacity;
@@ -1220,9 +1231,11 @@ const INPUT_TEMPLATE_HTML = `
     <div class="label-row">
       <label class="field-label" part="label" for="control">
         <span class="label-text"></span>
-        <span class="req-dot" aria-hidden="true"></span>
       </label>
-      <span class="char-count" part="count"></span>
+      <span class="label-meta">
+        <span class="req-indicator" part="required-indicator" aria-hidden="true" hidden></span>
+        <span class="char-count" part="count"></span>
+      </span>
     </div>
 
     <div class="field-anchor">
@@ -1230,37 +1243,22 @@ const INPUT_TEMPLATE_HTML = `
         <button type="button" class="dial-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Select country dial code">
           <span class="dial-iso">IN</span>
           <span class="dial-code-val">+91</span>
-          <svg class="dial-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          ${renderIconSvg('chevron-down', { className: 'dial-chevron', ariaHidden: true })}
         </button>
         <span class="dial-divider" aria-hidden="true"></span>
         <span class="leading-icon" aria-hidden="true"></span>
         <div class="control-mount" style="display: contents;"></div>
         <span class="trailing-group">
           <button type="button" class="icon-btn btn-clear" aria-label="Clear input">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-              <path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
+            ${renderIconSvg('close', { size: '14' })}
           </button>
           <button type="button" class="icon-btn btn-eye" aria-label="Toggle password visibility" aria-pressed="false">
-            <svg class="eye-open" width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z" stroke="currentColor" stroke-width="1.6"/>
-              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/>
-            </svg>
-            <svg class="eye-closed" width="15" height="15" viewBox="0 0 24 24" fill="none" style="display:none;">
-              <path d="M3 3L21 21M10.5 10.67A2 2 0 0 0 13.33 13.5M6.71 6.72C4.64 8.05 3.1 9.88 2 12C4.5 16.5 8 18.5 12 18.5C14.04 18.5 15.92 17.98 17.55 17.07M14.12 5.79C13.43 5.6 12.72 5.5 12 5.5C10.95 5.5 9.94 5.67 9 5.99M20.36 14.5C21.02 13.75 21.57 12.92 22 12C20.47 9.25 18.35 7.36 15.85 6.38" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
+            ${renderIconSvg('eye', { className: 'eye-open', size: '15' })}
+            ${renderIconSvg('eye-off', { className: 'eye-closed', size: '15', style: 'display:none;' })}
           </button>
           <button type="button" class="icon-btn btn-picker" aria-label="Open picker">
-            <svg class="picker-cal" width="15" height="15" viewBox="0 0 24 24" fill="none" style="display:none;">
-              <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M3.5 9.5H20.5M8 3.2V6.2M16 3.2V6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <svg class="picker-clock" width="15" height="15" viewBox="0 0 24 24" fill="none" style="display:none;">
-              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M12 7.5V12L15 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            ${renderIconSvg('calendar', { className: 'picker-cal', size: '15', style: 'display:none;' })}
+            ${renderIconSvg('clock', { className: 'picker-clock', size: '15', style: 'display:none;' })}
           </button>
           <span class="status-icon" aria-hidden="true"></span>
         </span>
@@ -1300,13 +1298,13 @@ function getInputTemplate() {
   return _inputTemplate;
 }
 
-export class UiInput extends HTMLElementBase {
+export class SilInput extends HTMLElementBase {
   static formAssociated = true;
 
   static get observedAttributes() {
     return [
       'type', 'name', 'label', 'placeholder', 'value', 'helper', 'size', 'speed', 'dial-code',
-      'required', 'disabled', 'readonly', 'clearable', 'rows',
+      'required', 'required-indicator', 'disabled', 'readonly', 'clearable', 'rows',
       'minlength', 'maxlength', 'min', 'max', 'step', 'pattern', 'restrict',
       'allowed-domains', 'blocked-domains',
       'require-upper', 'require-lower', 'require-number', 'require-symbol', 'show-strength', 'show-count',
@@ -1327,6 +1325,7 @@ export class UiInput extends HTMLElementBase {
 
     this._shell = this.shadowRoot.querySelector('.input-shell');
     this._labelText = this.shadowRoot.querySelector('.label-text');
+    this._reqIndicator = this.shadowRoot.querySelector('.req-indicator');
     this._countEl = this.shadowRoot.querySelector('.char-count');
     this._dialTrigger = this.shadowRoot.querySelector('.dial-trigger');
     this._dialIsoEl = this.shadowRoot.querySelector('.dial-iso');
@@ -1569,8 +1568,8 @@ export class UiInput extends HTMLElementBase {
       if (!Number.isNaN(parsed) && parsed > 0) return parsed;
     }
     const cssVal = parseFloat(
-      getComputedStyle(this).getPropertyValue('--ui-motion-speed') ||
-      getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed')
+      getComputedStyle(this).getPropertyValue('--sil-motion-speed') ||
+      getComputedStyle(document.documentElement).getPropertyValue('--sil-motion-speed')
     );
     return !Number.isNaN(cssVal) && cssVal > 0 ? cssVal : 0.8;
   }
@@ -1719,8 +1718,8 @@ export class UiInput extends HTMLElementBase {
   }
 
   _openPopover(mode) {
-    // Close any other open <ui-input> popovers on the page
-    document.querySelectorAll('ui-input').forEach((el) => {
+    // Close any other open <sil-input> popovers on the page
+    document.querySelectorAll('sil-input').forEach((el) => {
       if (el !== this && typeof el.closePopover === 'function') {
         el.closePopover();
       }
@@ -1903,11 +1902,11 @@ export class UiInput extends HTMLElementBase {
       <span class="contour-light" aria-hidden="true"></span>
       <div class="cal-header">
         <button type="button" class="cal-nav-btn" data-cal-nav="-1" aria-label="Previous month">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          ${renderIconSvg('chevron-left', { size: '14' })}
         </button>
         <span class="cal-month-title">${MONTH_NAMES[month]} ${year}</span>
         <button type="button" class="cal-nav-btn" data-cal-nav="1" aria-label="Next month">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          ${renderIconSvg('chevron-right', { size: '14' })}
         </button>
       </div>
       <div class="cal-weekdays">
@@ -2066,6 +2065,7 @@ export class UiInput extends HTMLElementBase {
     const hasDial = type === 'tel' && this.hasAttribute('dial-code');
 
     this._labelText.textContent = label;
+    syncRequiredIndicator(this, this._reqIndicator);
     this._helperEl.textContent = helper;
 
     this._dialTrigger.classList.toggle('is-visible', hasDial);
@@ -2185,7 +2185,7 @@ export class UiInput extends HTMLElementBase {
           restrictedBlocked = true;
         }
       } catch (err) {
-        console.warn('[ui-input] Invalid restrict RegExp pattern:', restrictMode, err);
+        console.warn('[sil-input] Invalid restrict RegExp pattern:', restrictMode, err);
       }
     }
 
@@ -2391,7 +2391,7 @@ export class UiInput extends HTMLElementBase {
             errKey = 'pattern';
           }
         } catch (err) {
-          console.warn('[ui-input] Invalid pattern attribute:', err);
+          console.warn('[sil-input] Invalid pattern attribute:', err);
         }
       }
     }
@@ -2514,7 +2514,7 @@ export class UiInput extends HTMLElementBase {
         detail
       })
     );
-    const uiEventName = eventName === 'input' ? 'ui-input' : eventName === 'change' ? 'ui-input-change' : '';
+    const uiEventName = eventName === 'input' ? 'sil-input' : eventName === 'change' ? 'sil-input-change' : '';
     if (uiEventName) {
       this.dispatchEvent(
         new CustomEvent(uiEventName, {
@@ -2529,7 +2529,176 @@ export class UiInput extends HTMLElementBase {
 
 // Safe registration (prevents duplicate-define errors during HMR or micro-frontends)
 export function defineInput() {
-  if (typeof customElements !== 'undefined' && !customElements.get('ui-input')) {
-    customElements.define('ui-input', UiInput);
+  if (typeof customElements !== 'undefined' && !customElements.get('sil-input')) {
+    customElements.define('sil-input', SilInput);
   }
 }
+
+defineAttributeProperties(SilInput, {
+  "type": {
+    "attribute": "type",
+    "type": "string"
+  },
+  "name": {
+    "attribute": "name",
+    "type": "string"
+  },
+  "label": {
+    "attribute": "label",
+    "type": "string"
+  },
+  "placeholder": {
+    "attribute": "placeholder",
+    "type": "string"
+  },
+  "helper": {
+    "attribute": "helper",
+    "type": "string"
+  },
+  "size": {
+    "attribute": "size",
+    "type": "string"
+  },
+  "speed": {
+    "attribute": "speed",
+    "type": "string"
+  },
+  "required": {
+    "attribute": "required",
+    "type": "boolean"
+  },
+  "requiredIndicator": {
+    "attribute": "required-indicator",
+    "type": "string"
+  },
+  "disabled": {
+    "attribute": "disabled",
+    "type": "boolean"
+  },
+  "readonly": {
+    "attribute": "readonly",
+    "type": "boolean"
+  },
+  "clearable": {
+    "attribute": "clearable",
+    "type": "boolean"
+  },
+  "rows": { "attribute": "rows", "type": "number"
+  },
+  "minlength": { "attribute": "minlength", "type": "number"
+  },
+  "maxlength": { "attribute": "maxlength", "type": "number"
+  },
+  "min": {
+    "attribute": "min",
+    "type": "string"
+  },
+  "max": {
+    "attribute": "max",
+    "type": "string"
+  },
+  "step": {
+    "attribute": "step",
+    "type": "string"
+  },
+  "pattern": {
+    "attribute": "pattern",
+    "type": "string"
+  },
+  "restrict": {
+    "attribute": "restrict",
+    "type": "string"
+  },
+  "allowedDomains": {
+    "attribute": "allowed-domains",
+    "type": "string"
+  },
+  "blockedDomains": {
+    "attribute": "blocked-domains",
+    "type": "string"
+  },
+  "requireUpper": {
+    "attribute": "require-upper",
+    "type": "boolean"
+  },
+  "requireLower": {
+    "attribute": "require-lower",
+    "type": "boolean"
+  },
+  "requireNumber": {
+    "attribute": "require-number",
+    "type": "boolean"
+  },
+  "requireSymbol": {
+    "attribute": "require-symbol",
+    "type": "boolean"
+  },
+  "showStrength": {
+    "attribute": "show-strength",
+    "type": "boolean"
+  },
+  "showCount": {
+    "attribute": "show-count",
+    "type": "boolean"
+  },
+  "error": {
+    "attribute": "error",
+    "type": "string"
+  },
+  "errorRequired": {
+    "attribute": "error-required",
+    "type": "string"
+  },
+  "errorEmail": {
+    "attribute": "error-email",
+    "type": "string"
+  },
+  "errorDomain": {
+    "attribute": "error-domain",
+    "type": "string"
+  },
+  "errorBlockedDomain": {
+    "attribute": "error-blocked-domain",
+    "type": "string"
+  },
+  "errorPassword": {
+    "attribute": "error-password",
+    "type": "string"
+  },
+  "errorUrl": {
+    "attribute": "error-url",
+    "type": "string"
+  },
+  "errorTel": {
+    "attribute": "error-tel",
+    "type": "string"
+  },
+  "errorNumber": {
+    "attribute": "error-number",
+    "type": "string"
+  },
+  "errorMin": {
+    "attribute": "error-min",
+    "type": "string"
+  },
+  "errorMax": {
+    "attribute": "error-max",
+    "type": "string"
+  },
+  "errorMinlength": {
+    "attribute": "error-minlength",
+    "type": "string"
+  },
+  "errorMaxlength": {
+    "attribute": "error-maxlength",
+    "type": "string"
+  },
+  "errorPattern": {
+    "attribute": "error-pattern",
+    "type": "string"
+  },
+  "errorRestrict": {
+    "attribute": "error-restrict",
+    "type": "string"
+  }
+});

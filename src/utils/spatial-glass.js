@@ -10,7 +10,9 @@ import {
   PRIMITIVES_TOKEN_BODY,
   SHADOW_TOKENS_CSS,
   LIGHT_THEME_VARS_CSS,
-  DARK_THEME_VARS_CSS
+  DARK_THEME_VARS_CSS,
+  ATELIER_THEME_VARS_CSS,
+  NOCTURNE_THEME_VARS_CSS
 } from '../tokens/tokens.js';
 
 // ============================================================================
@@ -49,8 +51,8 @@ export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
     const parsed = parseFloat(attr);
     if (!Number.isNaN(parsed) && parsed > 0) return parsed;
   }
-  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--ui-motion-speed') : '';
-  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed');
+  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--sil-motion-speed') : '';
+  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--sil-motion-speed');
   const parsed = parseFloat(hostVal || rootVal);
   return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
 };
@@ -75,7 +77,9 @@ export const ensureThemeTokens = (doc) => {
   style.textContent = [
     `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n}`,
     `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
-    `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`
+    `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`,
+      `html[data-theme="atelier"], [data-theme="atelier"] {\n${ATELIER_THEME_VARS_CSS}\n}`,
+    `html[data-theme="nocturne"], [data-theme="nocturne"] {\n${NOCTURNE_THEME_VARS_CSS}\n}`
   ].join('\n');
   (doc.head || doc.documentElement)?.appendChild(style);
   themedDocs.add(doc);
@@ -126,168 +130,55 @@ export const parseCssColorToRGB = (cssColor, fallback = [0.345, 0.329, 0.706]) =
 export const SPATIAL_GLASS_TOKENS = /* css */ `
   ${SHADOW_TOKENS_CSS}
   :host {
-    --_ui-font: var(--font-family-sans);
-    --_glass-blur: var(--glass-backdrop-filter);
+    --_sil-font: var(--sil-font-family-sans);
+    --_glass-blur: var(--sil-glass-backdrop-filter);
 
-    --c-primary: var(--color-action-primary);
-    --c-primary-soft: var(--color-action-primary-soft);
-    --c-primary-ring: var(--color-action-primary-ring);
+    --c-primary: var(--sil-color-action-primary);
+    --c-primary-soft: var(--sil-color-action-primary-soft);
+    --c-primary-ring: var(--sil-color-action-primary-ring);
 
-    --g-text: var(--color-text-primary);
-    --g-muted: var(--color-text-muted);
-    --g-bg: var(--color-surface-glass);
-    --g-border: var(--color-border-subtle);
-    --g-divider: var(--color-divider);
-    --g-recess: var(--color-surface-recessed);
-    --g-shadow: var(--shadow-glass);
-    --g-shadow-hover: var(--shadow-glass-hover);
-    --g-hover: var(--color-action-hover);
+    --g-text: var(--sil-color-text-primary);
+    --g-muted: var(--sil-color-text-muted);
+    --g-bg: var(--sil-color-surface-glass);
+    --g-border: var(--sil-color-border-subtle);
+    --g-divider: var(--sil-color-divider);
+    --g-recess: var(--sil-color-surface-recessed);
+    --g-shadow: var(--sil-shadow-glass);
+    --g-shadow-hover: var(--sil-shadow-glass-hover);
+    --g-hover: var(--sil-color-action-hover);
   }
 `;
 
 /**
- * Raised-layer perimeter membrane + stationary 1px interrupted contour light.
- * Applied strictly to floating/temporary layers (Dropdown menus, Modals, Toasts, Snackbars).
- * Matte controls on the workspace plane stay flat without glow or shine tracking.
+ * Raised-layer surface treatment (Silica / Edge study 08):
+ * Crisp 1px boundary (--sil-overlay-edge) and one diffuse elevation shadow (--sil-overlay-shadow).
  */
 export const RAISED_CONTOUR_CSS = /* css */ `
   .raised-layer {
     position: relative;
     isolation: isolate;
-    background: var(--raised);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-raised);
-    box-shadow: var(--shadow-raised);
+    background: var(--sil-raised);
+    border: 1px solid var(--sil-overlay-edge);
+    border-radius: 13px 5px 13px 5px;
+    box-shadow: var(--sil-overlay-shadow);
     overflow: visible;
-    --contour-paint: conic-gradient(
-      from 0deg,
-      transparent 0deg 96deg,
-      var(--contour-b) 126deg,
-      transparent 158deg 268deg,
-      var(--contour-a) 307deg,
-      transparent 342deg
-    );
   }
 
-  .raised-layer::before {
-    content: "";
-    position: absolute;
-    inset: -3px -4px -7px -3px;
-    border-radius: var(--radius-raised-outer);
-    padding: 3px 4px 7px 3px;
-    background: var(--edge-solid);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: -1;
-  }
-
+  .raised-layer::before,
   .raised-layer::after {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    padding: 1px;
-    border-radius: var(--radius-contour);
-    background: var(--contour-paint);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: 2;
-    opacity: 0.95;
+    display: none;
   }
 
   .contour-light {
-    position: absolute;
-    inset: -3px;
-    pointer-events: none;
-    border-radius: var(--radius-raised-outer);
-    z-index: 1;
-    filter: blur(1.2px);
-    opacity: 0.32;
-  }
-
-  .contour-light::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 2px;
-    background: var(--contour-paint);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-  }
-
-  @supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
-    .raised-layer::before {
-      background: var(--membrane);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-  }
-
-  @supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
-    .contour-light {
-      display: none;
-    }
-    .raised-layer::after {
-      background: none;
-      border: 1px solid var(--edge-solid);
-      padding: 0;
-      -webkit-mask: none;
-      mask: none;
-    }
-  }
-
-  :host([solid-edges]) .contour-light,
-  :host-context(.solid-edges) .contour-light {
     display: none;
   }
 
-  :host([solid-edges]) .raised-layer::before,
-  :host-context(.solid-edges) .raised-layer::before {
-    background: var(--edge-solid);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  :host([solid-edges]) .raised-layer::after,
-  :host-context(.solid-edges) .raised-layer::after {
-    background: none;
-    border: 1px solid var(--edge-solid);
-    padding: 0;
-    -webkit-mask: none;
-    mask: none;
-    opacity: 1;
-  }
-
-  :host([contour="off"]) .contour-light,
-  :host-context(.contour-off) .contour-light {
-    display: none;
-  }
-
-  :host([contour="off"]) .raised-layer::after,
-  :host-context(.contour-off) .raised-layer::after {
-    opacity: 0;
+  :host([solid-edges]) .raised-layer,
+  :host-context(.solid-edges) .raised-layer {
+    border-color: var(--sil-edge-solid);
   }
 
   @media (forced-colors: active) {
-    .contour-light {
-      display: none;
-    }
-    .raised-layer::before,
-    .raised-layer::after {
-      background: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      -webkit-mask: none;
-      mask: none;
-    }
     .raised-layer {
       border: 1px solid CanvasText;
     }
@@ -334,7 +225,7 @@ export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
 // ============================================================================
 
 export class SpatialGlassEngine {
-  constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
+  constructor({ id = 'sil-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
     this.canvasId = id;
     this.layer = layer;
     this.zIndex = zIndex;
@@ -349,8 +240,8 @@ export class SpatialGlassEngine {
     this.isDark = false;
     this.themeObserver = null;
 
-    this.schedule = () => {};
-    this.scheduleSync = () => {};
+    this.schedule = () => { };
+    this.scheduleSync = () => { };
   }
 
   init() {
@@ -376,9 +267,10 @@ export class SpatialGlassEngine {
 
   _syncTheme() {
     if (!isBrowser) return;
-    this.isDark =
-      document.documentElement.getAttribute('data-theme') === 'dark' ||
-      document.body?.getAttribute('data-theme') === 'dark';
+    const theme =
+      document.documentElement.getAttribute('data-theme') ||
+      document.body?.getAttribute('data-theme');
+    this.isDark = theme === 'dark' || theme === 'nocturne';
   }
 
   register() {
@@ -405,7 +297,7 @@ export class SpatialGlassEngine {
     return gsap.fromTo(target, fromVars, toVars);
   }
 
-  invalidateAccent() {}
+  invalidateAccent() { }
 
   destroy() {
     if (this.themeObserver) {
@@ -416,12 +308,12 @@ export class SpatialGlassEngine {
     this.available = false;
   }
 
-  _render() {}
+  _render() { }
 }
 
 const LAYERS = {
-  surface: { id: 'ui-spatial-glass-surface', layer: 'surface', zIndex: '60' },
-  overlay: { id: 'ui-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+  surface: { id: 'sil-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'sil-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
 };
 
 const engines = new Map();
