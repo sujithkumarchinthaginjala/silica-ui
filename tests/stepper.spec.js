@@ -189,7 +189,7 @@ test('lens slides smoothly without stretch distortion, preserves plates, and ali
       sameNode: before === after,
       noStretch: Math.abs(lens.width - target.width) <= 0.5,
       midFlight: lens.left > startLeft + 5 && lens.left < target.left - 5,
-      lensAnimating: Boolean(stepper._lensTween?.isActive())
+      lensAnimating: stepper.shadowRoot.querySelector('.lens').getAnimations().length > 0
     };
   });
   expect(slideState).toEqual({ sameNode: true, noStretch: true, midFlight: true, lensAnimating: true });
