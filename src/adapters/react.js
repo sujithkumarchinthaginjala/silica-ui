@@ -26,21 +26,31 @@ import { defineSlider } from '../primitives/ui-slider.js';
 import { defineTable } from '../patterns/ui-table.js';
 import { defineTagInput } from '../primitives/ui-tag-input.js';
 import { defineTextarea } from '../primitives/ui-textarea.js';
+import { defineThemeSwitch } from '../primitives/ui-theme-switch.js';
 import { defineTooltip } from '../primitives/ui-tooltip.js';
 import { defineActivityGrid } from '../primitives/ui-activity-grid.js';
 import { defineAvatar, defineAvatarGroup } from '../primitives/ui-avatar.js';
 import { defineBarChart } from '../primitives/ui-bar-chart.js';
 import { defineBreadcrumbItem, defineBreadcrumb } from '../patterns/ui-breadcrumb.js';
+import { definePagination } from '../patterns/ui-pagination.js';
 import { defineCombobox } from '../patterns/ui-combobox.js';
 import { defineFooter } from '../patterns/ui-footer.js';
 import { defineHeader } from '../patterns/ui-header.js';
 import { defineIcon } from '../primitives/ui-icon.js';
 import { defineInputGroup } from '../primitives/ui-input-group.js';
 import { defineLineChart } from '../patterns/ui-line-chart.js';
-import { defineLogin } from '../patterns/ui-login.js';
+import { defineChat } from '../patterns/ui-chat.js';
 import { defineNavigationItem, defineNavigationLink, defineNavigationMenu } from '../patterns/ui-navigation-menu.js';
 import { defineConversation } from '../patterns/ui-conversation.js';
 import { defineMessage } from '../patterns/ui-message.js';
+import { defineMenu } from '../patterns/ui-menu.js';
+import { defineDivider } from '../primitives/ui-divider.js';
+import { defineCopyButton } from '../primitives/ui-copy-button.js';
+import { defineCollapsible } from '../patterns/ui-collapsible.js';
+import { definePopover } from '../patterns/ui-popover.js';
+import { defineKbd } from '../primitives/ui-kbd.js';
+import { defineTimeline } from '../patterns/ui-timeline.js';
+import { defineCodeBlock } from '../patterns/ui-code-block.js';
 import { definePromptInput } from '../patterns/ui-prompt-input.js';
 import { defineReasoning } from '../patterns/ui-reasoning.js';
 import { defineToolCall } from '../patterns/ui-tool-call.js';
@@ -223,7 +233,7 @@ export const SilAccordionItem = /* @__PURE__ */ createReactWrapper('sil-accordio
 
 export const SilButton = /* @__PURE__ */ createReactWrapper('sil-button', { register: () => { defineButton(); },
   displayName: 'SilButton',
-  props: ['size', 'variant', 'loading', 'disabled', 'type'],
+  props: ['size', 'variant', 'loading', 'disabled', 'icon', 'type', 'name', 'value', 'formNoValidate'],
   events: {
     onSilClick: 'sil-click',
   },
@@ -269,7 +279,7 @@ export const SilCheckbox = /* @__PURE__ */ createReactWrapper('sil-checkbox', { 
 
 export const SilSelect = /* @__PURE__ */ createReactWrapper('sil-select', { register: () => { defineDropdown(); },
   displayName: 'SilSelect',
-  props: ['size', 'variant', 'placeholder', 'value', 'disabled', 'error', 'speed', 'fillDirection', 'stamp'],
+  props: ['size', 'variant', 'placeholder', 'value', 'name', 'required', 'disabled', 'error', 'speed', 'fillDirection', 'stamp'],
   events: {
     onSilSelectChange: 'sil-select-change',
     onChange: 'change',
@@ -296,7 +306,7 @@ export const SilInput = /* @__PURE__ */ createReactWrapper('sil-input', { regist
 
 export const SilDialog = /* @__PURE__ */ createReactWrapper('sil-dialog', { register: () => { defineModal(); },
   displayName: 'SilDialog',
-  props: ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'speed'],
+  props: ['open', 'view', 'size', 'placement', 'tone', 'label', 'persistent', 'speed'],
   events: {
     onSilDialogOpen: 'sil-dialog-open',
     onSilDialogClose: 'sil-dialog-close',
@@ -365,7 +375,7 @@ export const SilStepPanel = /* @__PURE__ */ createReactWrapper('sil-step-panel',
 
 export const SilTabs = /* @__PURE__ */ createReactWrapper('sil-tabs', { register: () => { defineTabs(); },
   displayName: 'SilTabs',
-  props: ['value', 'size', 'orientation', 'speed'],
+  props: ['value', 'size', 'orientation', 'speed', 'label'],
   events: {
     onSilTabsChange: 'sil-tabs-change',
     onChange: 'change',
@@ -467,7 +477,7 @@ export const SilNumberField = /* @__PURE__ */ createReactWrapper('sil-number-fie
 
 export const SilProgress = /* @__PURE__ */ createReactWrapper('sil-progress', { register: () => { defineProgress(); },
   displayName: 'SilProgress',
-  props: ['value', 'max', 'label', 'showValue', 'indeterminate', 'size'],
+  props: ['value', 'max', 'label', 'showValue', 'indeterminate', 'variant', 'size'],
 });
 
 export const SilSkeleton = /* @__PURE__ */ createReactWrapper('sil-skeleton', { register: () => { defineSkeleton(); },
@@ -558,13 +568,69 @@ export const SilBarChart = /* @__PURE__ */ createReactWrapper('sil-bar-chart', {
 
 export const SilBreadcrumb = /* @__PURE__ */ createReactWrapper('sil-breadcrumb', { register: () => { defineBreadcrumbItem(); defineBreadcrumb(); },
   displayName: 'SilBreadcrumb',
-  props: ['items'],
+  props: ['items', 'icon'],
   events: { onSilBreadcrumbChange: 'sil-breadcrumb-change' },
 });
 
 export const SilBreadcrumbItem = /* @__PURE__ */ createReactWrapper('sil-breadcrumb-item', { register: () => { defineBreadcrumbItem(); defineBreadcrumb(); },
   displayName: 'SilBreadcrumbItem',
-  props: ['value', 'href', 'current'],
+  props: ['value', 'href', 'icon', 'current'],
+});
+
+export const SilPagination = /* @__PURE__ */ createReactWrapper('sil-pagination', { register: () => { definePagination(); },
+  displayName: 'SilPagination',
+  props: ['page', 'totalPages', 'siblingCount', 'size', 'prevLabel', 'nextLabel', 'disabled', 'hideLabels'],
+  events: { onSilPageChange: 'sil-page-change' },
+});
+
+export const SilThemeSwitch = /* @__PURE__ */ createReactWrapper('sil-theme-switch', { register: () => { defineThemeSwitch(); },
+  displayName: 'SilThemeSwitch',
+  props: ['value', 'mode', 'pair', 'themes', 'size', 'iconOnly', 'noSync', 'noApply', 'disabled'],
+  events: { onSilThemeChange: 'sil-theme-change' },
+});
+
+export const SilMenu = /* @__PURE__ */ createReactWrapper('sil-menu', { register: () => { defineMenu(); },
+  displayName: 'SilMenu',
+  props: ['mode', 'label', 'heading', 'value', 'open', 'align', 'items', 'disabled'],
+  events: { onSilMenuSelect: 'sil-menu-select', onSilMenuToggle: 'sil-menu-toggle', onSilMenuOpenChange: 'sil-menu-open-change' },
+});
+
+export const SilDivider = /* @__PURE__ */ createReactWrapper('sil-divider', { register: () => { defineDivider(); },
+  displayName: 'SilDivider',
+  props: ['orientation', 'label', 'dashed'],
+});
+
+export const SilCopyButton = /* @__PURE__ */ createReactWrapper('sil-copy-button', { register: () => { defineCopyButton(); },
+  displayName: 'SilCopyButton',
+  props: ['value', 'label', 'copiedLabel', 'size', 'iconOnly', 'timeout', 'disabled'],
+  events: { onSilCopy: 'sil-copy' },
+});
+
+export const SilCollapsible = /* @__PURE__ */ createReactWrapper('sil-collapsible', { register: () => { defineCollapsible(); },
+  displayName: 'SilCollapsible',
+  props: ['heading', 'open', 'disabled'],
+  events: { onSilCollapsibleChange: 'sil-collapsible-change' },
+});
+
+export const SilPopover = /* @__PURE__ */ createReactWrapper('sil-popover', { register: () => { definePopover(); },
+  displayName: 'SilPopover',
+  props: ['open', 'placement', 'align', 'label'],
+  events: { onSilPopoverOpenChange: 'sil-popover-open-change' },
+});
+
+export const SilKbd = /* @__PURE__ */ createReactWrapper('sil-kbd', { register: () => { defineKbd(); },
+  displayName: 'SilKbd',
+  props: ['keys', 'size'],
+});
+
+export const SilTimeline = /* @__PURE__ */ createReactWrapper('sil-timeline', { register: () => { defineTimeline(); },
+  displayName: 'SilTimeline',
+  props: ['items', 'compact'],
+});
+
+export const SilCodeBlock = /* @__PURE__ */ createReactWrapper('sil-code-block', { register: () => { defineCodeBlock(); },
+  displayName: 'SilCodeBlock',
+  props: ['filename', 'language', 'code', 'lineNumbers', 'wrap', 'hideCopy', 'maxHeight'],
 });
 
 export const SilCombobox = /* @__PURE__ */ createReactWrapper('sil-combobox', { register: () => { defineCombobox(); },
@@ -602,45 +668,61 @@ export const SilLineChart = /* @__PURE__ */ createReactWrapper('sil-line-chart',
   events: { onSilChartPeriod: 'sil-chart-period' },
 });
 
-export const SilLogin = /* @__PURE__ */ createReactWrapper('sil-login', { register: () => { defineLogin(); },
-  displayName: 'SilLogin',
+export const SilChat = /* @__PURE__ */ createReactWrapper('sil-chat', { register: () => { defineChat(); },
+  displayName: 'SilChat',
   props: [
-    'mode', 'allowRegister',
-    'loginTitle', 'loginAccent', 'registerTitle', 'registerAccent',
-    'loginIntro', 'registerIntro', 'loginButtonLabel', 'registerButtonLabel',
-    'nameLabel', 'namePlaceholder', 'emailLabel', 'emailPlaceholder', 'passwordLabel',
-    'rememberLabel', 'showRemember', 'forgotLabel', 'showForgot',
-    'termsLabel', 'termsSummary', 'termsDetail', 'showStrength', 'minPasswordLength',
-    'requiredIndicator', 'footnote', 'loading', 'disabled', 'status', 'statusVariant', 'demoPreview'
+    'mode', 'open', 'placement', 'title', 'subtitle', 'agentName', 'agentAvatar',
+    'presence', 'unread', 'typing', 'typingLabel', 'placeholder',
+    'allowAttachments', 'allowEmoji', 'showRating', 'rating', 'ratingLabel',
+    'view', 'intakeIntro', 'footer', 'disabled', 'quickReplies', 'messages',
   ],
   events: {
-    onSilLoginSubmit: 'sil-login-submit',
-    onSilLoginRecover: 'sil-login-recover',
-    onSilLoginModeChange: 'sil-login-mode-change'
+    onSilChatSend: 'sil-chat-send',
+    onSilChatQuickReply: 'sil-chat-quick-reply',
+    onSilChatIntake: 'sil-chat-intake',
+    onSilChatRate: 'sil-chat-rate',
+    onSilChatOpen: 'sil-chat-open',
+    onSilChatClose: 'sil-chat-close',
+    onSilChatEnd: 'sil-chat-end',
   },
 });
 
 export const SilConversation = /* @__PURE__ */ createReactWrapper('sil-conversation', { register: () => { defineConversation(); },
   displayName: 'SilConversation',
-  props: ['emptyTitle', 'emptyDescription', 'suggestions', 'autoScroll', 'scrollButtonLabel'],
-  events: { onSilSuggestionSelect: 'sil-suggestion-select' },
+  props: ['sessionTitle', 'sessionSubtitle', 'showHeader', 'showReset', 'resetLabel', 'busy', 'messages', 'emptyTitle', 'emptyDescription', 'suggestions', 'autoScroll', 'scrollButtonLabel'],
+  events: {
+    onSilSuggestionSelect: 'sil-suggestion-select',
+    onSilConversationReset: 'sil-conversation-reset',
+  },
 });
 
 export const SilMessage = /* @__PURE__ */ createReactWrapper('sil-message', { register: () => { defineMessage(); },
   displayName: 'SilMessage',
-  props: ['from', 'author', 'timestamp', 'model', 'content', 'streaming', 'showActions', 'showAvatar', 'liked'],
+  props: ['from', 'author', 'timestamp', 'model', 'content', 'markdown', 'attachments', 'sources', 'streaming', 'showActions', 'showAvatar', 'editable', 'liked'],
   events: { onSilMessageAction: 'sil-message-action' },
 });
 
 export const SilPromptInput = /* @__PURE__ */ createReactWrapper('sil-prompt-input', { register: () => { definePromptInput(); },
   displayName: 'SilPromptInput',
-  props: ['value', 'placeholder', 'status', 'model', 'models', 'attachments', 'allowAttachments', 'disabled', 'maxlength', 'submitLabel', 'stopLabel'],
+  props: [
+    'value', 'placeholder', 'status', 'model', 'models', 'attachments', 'allowAttachments',
+    'pasteThreshold', 'disabled', 'maxlength', 'submitLabel', 'stopLabel',
+    'showReasoning', 'reasoningEffort', 'showWebSearch', 'webSearch',
+    'showDeepResearch', 'deepResearch', 'modes', 'mode',
+    'showVoice', 'recording', 'showEnhance', 'showSettings',
+    'showTokens', 'contextLimit', 'systemPrompt',
+    'temperature', 'maxTokens', 'topP', 'outputFormat', 'commands',
+  ],
   events: {
     onSilPromptSubmit: 'sil-prompt-submit',
     onSilPromptStop: 'sil-prompt-stop',
     onSilPromptInput: 'sil-prompt-input',
     onSilPromptModelChange: 'sil-prompt-model-change',
-    onSilPromptAttachmentsChange: 'sil-prompt-attachments-change'
+    onSilPromptAttachmentsChange: 'sil-prompt-attachments-change',
+    onSilPromptOptionsChange: 'sil-prompt-options-change',
+    onSilPromptCommand: 'sil-prompt-command',
+    onSilPromptEnhance: 'sil-prompt-enhance',
+    onSilPromptVoice: 'sil-prompt-voice',
   },
 });
 

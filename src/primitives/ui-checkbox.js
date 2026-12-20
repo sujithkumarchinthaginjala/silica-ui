@@ -14,7 +14,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * - Unified SpatialGlassEngine core (./spatial-glass.js) with component-level specular sweep
  */
 
-import gsap from 'gsap';
 import { controlSizes } from '../tokens/control-sizes.js';
 import {
   HTMLElementBase,
@@ -168,14 +167,7 @@ const checkboxGlass = {
   pulseSweep(entry, duration = 0.44) {
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
-    u.uSweepPos.value = -0.25;
-
-    entry.engine.animate(entry, u.uSweepPos, {
-      value: 1.25,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uSweepPos.value = 1.25;
 
     entry.engine.fromTo(
       entry,
@@ -781,7 +773,6 @@ export class SilCheckbox extends HTMLElementBase {
   }
 
   disconnectedCallback() {
-    gsap.killTweensOf(this._box);
     checkboxGlass.unregister(this._glassEntry);
     this._glassEntry = null;
   }
@@ -913,22 +904,13 @@ export class SilCheckbox extends HTMLElementBase {
 
     this._row.addEventListener('pointerdown', () => {
       if (this.disabled || prefersReducedMotion()) return;
-      gsap.to(this._box, {
-        scale: 0.9,
-        duration: 0.1 / getMotionSpeed(this),
-        ease: 'power2.out',
-        onUpdate: checkboxGlass.scheduleSync
-      });
+      this._box.style.transition = 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease';
+      this._box.style.transform = 'scale(0.92)';
     });
 
     const resetPress = () => {
       if (prefersReducedMotion()) return;
-      gsap.to(this._box, {
-        scale: 1,
-        duration: 0.36 / getMotionSpeed(this),
-        ease: 'elastic.out(1.1, 0.5)',
-        onUpdate: checkboxGlass.scheduleSync
-      });
+      this._box.style.transform = 'scale(1)';
     };
 
     this._row.addEventListener('pointerup', resetPress);
@@ -947,19 +929,9 @@ export class SilCheckbox extends HTMLElementBase {
         this._renderError(this._internals && !this._internals.validity.valid ? this.validationMessage : '');
       }
 
-      const speed = getMotionSpeed(this);
       if (this.checked && !prefersReducedMotion()) {
-        gsap.fromTo(
-          this._box,
-          { scale: 0.88 },
-          {
-            scale: 1,
-            duration: 0.38 / speed,
-            ease: 'elastic.out(1.15, 0.48)',
-            onUpdate: checkboxGlass.scheduleSync
-          }
-        );
-        checkboxGlass.pulseSweep(this._glassEntry, 0.44 / speed);
+        this._box.style.transition = 'transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease';
+        this._box.style.transform = 'scale(1)';
       }
 
       const detail = {

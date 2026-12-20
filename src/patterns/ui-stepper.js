@@ -13,7 +13,6 @@
  * - WAI-ARIA Navigation + Roving Tabindex Keyboard Support
  */
 
-import gsap from 'gsap';
 import {
   HTMLElementBase,
   upgradeProperty,
@@ -249,12 +248,7 @@ const glassEngine = {
       entry.engine.schedule();
       return;
     }
-    gsap.killTweensOf(u.uHover);
-    entry.engine.animate(entry, u.uHover, {
-      value: hovered ? 1.0 : 0.0,
-      duration: hovered ? 0.26 : 0.38,
-      ease: 'power2.out'
-    });
+    u.uHover.value = hovered ? 1.0 : 0.0;
   },
 
   triggerRipple(id, normX = 0.5, normY = 0.5, duration = 1.05) {
@@ -262,42 +256,23 @@ const glassEngine = {
     if (!entry || prefersReducedMotion()) return;
     const r = entry.material.uniforms.uRipple;
     if (!r) return;
-    gsap.killTweensOf(r.value);
-    r.value.set(normX, normY, 0.0, 1.0);
-    entry.engine.animate(entry, r.value, {
-      z: 1.0,
-      w: 0.0,
-      duration,
-      ease: 'power2.out'
-    });
+    r.value.set(normX, normY, 1.0, 0.0);
   },
 
   triggerSweep(id, direction = 1, duration = 0.46, isVert = false) {
     const entry = stepperItems.get(id);
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf(u.uSweep);
     u.uDir.value = direction >= 0 ? 1.0 : -1.0;
     u.uVert.value = isVert ? 1.0 : 0.0;
-    u.uSweep.value = 0.0;
-    entry.engine.animate(entry, u.uSweep, {
-      value: 1.0,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uSweep.value = 1.0;
   },
 
   triggerStageSweep(id, direction = 1, duration = 0.58) {
     const entry = stepperItems.get(id);
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
-    u.uSweepPos.value = direction >= 0 ? -0.15 : 1.15;
-    entry.engine.animate(entry, u.uSweepPos, {
-      value: direction >= 0 ? 1.15 : -0.15,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uSweepPos.value = direction >= 0 ? 1.15 : -0.15;
     entry.engine.fromTo(
       entry,
       u.uSweep,
@@ -1399,11 +1374,6 @@ export class SilStepper extends HTMLElementBase {
   set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
   _frame(callback) { const id = requestAnimationFrame(() => { this._frames.delete(id); if (this.isConnected) callback(); }); this._frames.add(id); }
   _stopMotion() {
-    if (this._lensTween) {
-      this._lensTween.kill();
-      this._lensTween = null;
-    }
-    gsap.killTweensOf([this._lensEl, this._conduitFill, ...this._plateButtons, ...this._panels].filter(Boolean));
     const entry = stepperItems.get(this._instanceId);
     entry?.sweepTween?.kill();
     for (const panel of this._panels) { panel.style.removeProperty('transform'); panel.style.removeProperty('opacity'); }
@@ -1676,7 +1646,6 @@ export class SilStepper extends HTMLElementBase {
   _renderSteps() {
     if (!this._listEl) return;
     const focused = this.shadowRoot.activeElement; const focusedIndex = Number(focused?.dataset.index);
-    gsap.killTweensOf(this._plateButtons);
     this._listEl.replaceChildren();
     this._plateButtons = [];
     this._stepNodes = [];
@@ -2007,7 +1976,6 @@ export class SilStepper extends HTMLElementBase {
       this._stageEl.hidden = !hasPanels || inlineMode;
     }
     if (!hasPanels) return;
-    gsap.killTweensOf(this._panels);
     for (const panel of this._panels) { panel.style.removeProperty('transform'); panel.style.removeProperty('opacity'); }
 
     const activeStep = this._steps[this._activeIndex];
@@ -2035,25 +2003,14 @@ export class SilStepper extends HTMLElementBase {
     this._syncStageHeader();
 
     if (activePanel && !immediate && !prefersReducedMotion()) {
-      const dur = 0.34 / this.speed;
       const isVert = this.orientation === 'vertical';
-      gsap.fromTo(
-        activePanel,
-        {
-          opacity: 0,
-          x: isVert ? 0 : direction * 14,
-          y: isVert ? direction * 12 : 0,
-        },
-        {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          duration: dur,
-          ease: 'power3.out',
-          force3D: true,
-          clearProps: 'transform,opacity',
-        }
-      );
+      activePanel.style.transition = 'none';
+      activePanel.style.opacity = '0';
+      activePanel.style.transform = isVert ? `translate3d(0, ${direction * 6}px, 0)` : `translate3d(${direction * 6}px, 0, 0)`;
+      void activePanel.offsetWidth;
+      activePanel.style.transition = 'opacity 160ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1)';
+      activePanel.style.opacity = '1';
+      activePanel.style.transform = 'translate3d(0, 0, 0)';
     }
   }
 
@@ -2076,67 +2033,25 @@ export class SilStepper extends HTMLElementBase {
     const targetW = isVert ? 2 : btnRect.width;
     const targetH = isVert ? btnRect.height : 2;
 
-    if (this._lensTween) {
-      this._lensTween.kill();
-      this._lensTween = null;
-    }
-
-    if (immediate || prefersReducedMotion()) {
-      gsap.killTweensOf(this._lensEl);
-      this._lensW = targetW;
-      this._lensH = targetH;
-      this._lensEl.style.width = `${targetW}px`;
-      this._lensEl.style.height = `${targetH}px`;
-      gsap.set(this._lensEl, {
-        x: targetX,
-        y: targetY,
-        scaleX: 1,
-        scaleY: 1,
-        opacity: 1,
-      });
-      glassEngine.scheduleSync();
-      return;
-    }
-
-    const rawW = this._lensW || parseFloat(gsap.getProperty(this._lensEl, 'width'));
-    const rawH = this._lensH || parseFloat(gsap.getProperty(this._lensEl, 'height'));
-    let startScaleX = Number.isFinite(rawW) && rawW > 0 && targetW > 0 ? rawW / targetW : 1;
-    let startScaleY = Number.isFinite(rawH) && rawH > 0 && targetH > 0 ? rawH / targetH : 1;
-    if (Math.abs(rawW - targetW) <= 1.5) startScaleX = 1;
-    if (Math.abs(rawH - targetH) <= 1.5) startScaleY = 1;
     this._lensW = targetW;
     this._lensH = targetH;
-
-    const dur = 0.48 / this.speed;
-    this._lensEl.style.width = `${targetW}px`;
-    this._lensEl.style.height = `${targetH}px`;
-    gsap.set(this._lensEl, {
-      scaleX: startScaleX,
-      scaleY: startScaleY,
-      transformOrigin: '0 0'
+    Object.assign(this._lensEl.style, {
+      transition: (immediate || prefersReducedMotion())
+        ? 'none'
+        : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), width 180ms cubic-bezier(0.16, 1, 0.3, 1), height 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease-out',
+      width: `${targetW}px`,
+      height: `${targetH}px`,
+      transform: `translate3d(${targetX}px, ${targetY}px, 0)`,
+      opacity: '1',
     });
-
-    this._lensTween = gsap.to(this._lensEl, {
-      x: targetX,
-      y: targetY,
-      scaleX: 1,
-      scaleY: 1,
-      opacity: 1,
-      duration: dur,
-      ease: 'expo.out',
-      force3D: true,
-      overwrite: 'auto',
-      onUpdate: () => glassEngine.scheduleSync(),
-    });
-    glassEngine.triggerSweep(this._instanceId, direction, dur * 1.15, isVert);
-    glassEngine.triggerStageSweep(this._stageId, direction, dur * 1.2);
+    glassEngine.scheduleSync();
   }
 
   _updateConduit(immediate = false) {
     if (!this._conduitFill || !this._conduitTrack || !this._railNav) return;
     if (this._steps.length < 2 || !this._stepNodes || this._stepNodes.length < 2) {
       this._conduitTrack.hidden = true;
-      gsap.set(this._conduitFill, { scaleX: 0, scaleY: 0 });
+      this._conduitFill.style.transform = 'scale(0, 0)';
       return;
     }
 
@@ -2188,32 +2103,18 @@ export class SilStepper extends HTMLElementBase {
       props = { scaleX: progress, scaleY: 1 };
     }
 
-    if (immediate || prefersReducedMotion()) {
-      gsap.set(this._conduitFill, props);
-    } else {
-      gsap.to(this._conduitFill, {
-        ...props,
-        duration: 0.46 / this.speed,
-        ease: 'expo.out',
-        force3D: true,
-        overwrite: 'auto',
-      });
-    }
+    this._conduitFill.style.transition = (immediate || prefersReducedMotion())
+      ? 'none'
+      : 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)';
+    this._conduitFill.style.transform = `scale(${props.scaleX}, ${props.scaleY})`;
   }
 
   _shakePlate(index) {
     const btn = this._plateButtons[index];
     if (!btn || prefersReducedMotion()) return;
-    gsap.fromTo(
-      btn,
-      { x: -4 },
-      {
-        x: 0,
-        duration: 0.36 / this.speed,
-        ease: 'elastic.out(1.2, 0.35)',
-        clearProps: 'x',
-      }
-    );
+    btn.style.transition = 'transform 140ms ease-out';
+    btn.style.transform = 'translate3d(-3px, 0, 0)';
+    setTimeout(() => { btn.style.transform = ''; }, 90);
   }
 }
 

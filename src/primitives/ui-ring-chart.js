@@ -11,7 +11,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const DEFAULT_SEGMENTS = [];
 
@@ -46,14 +46,33 @@ const RING_CHART_CSS = /* css */ `
   .ring-layout { display: grid; grid-template-columns: 180px 1fr; align-items: center; gap: 32px; }
   .ring-figure { position: relative; }
   .ring-figure svg { width: 100%; height: auto; display: block; transform: rotate(-90deg); }
-  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .ring-seg { cursor: pointer; pointer-events: stroke; transition: opacity 140ms ease; }
+  .ring-seg:hover, .ring-seg:focus-visible { opacity: 0.86; outline: none; }
+  .ring-tip {
+    position: absolute;
+    pointer-events: none;
+    padding: 5px 9px;
+    font: 500 10.5px/1.3 var(--sil-font-family-mono);
+    color: var(--sil-text);
+    background: var(--sil-raised);
+    border: 1px solid var(--sil-overlay-edge);
+    border-radius: 8px 3px 8px 3px;
+    box-shadow: var(--sil-overlay-shadow);
+    white-space: nowrap;
+    left: 50%;
+    top: -6px;
+    transform: translate(-50%, -100%);
+    z-index: 20;
+  }
+  .ring-tip[hidden] { display: none; }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
   .ring-center strong { font-size: 30px; font-weight: 500; letter-spacing: -1px; line-height: 1.1; }
   .ring-center strong small { font-size: 12px; letter-spacing: 0; }
   .ring-center > small { font-size: 9px; color: var(--sil-muted); margin-top: 6px; letter-spacing: 0.4px; }
 
   .ring-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 20px; }
-  .ring-legend li { display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; font-size: 12px; align-items: center; }
-  .ring-legend i { height: 8px; width: 8px; border-radius: 2px; display: block; }
+  .ring-legend li { display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; font-size: 12px; align-items: center; cursor: default; }
+  .ring-legend i { height: 8px; width: 8px; border-radius: 3px 1px 3px 1px; display: block; }
   .ring-legend b { font-weight: 500; font-variant-numeric: tabular-nums; }
 
   @media (max-width: 600px) {
@@ -79,9 +98,9 @@ export class SilRingChart extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, sheet, RING_CHART_CSS);
     this._segments = DEFAULT_SEGMENTS;
     this.shadowRoot.innerHTML = `<div class="visual-card" part="card"></div>`;
+    applyStyles(this.shadowRoot, sheet, RING_CHART_CSS);
   }
 
   connectedCallback() {
@@ -105,11 +124,15 @@ export class SilRingChart extends HTMLElementBase {
     const card = this.shadowRoot?.querySelector('.visual-card');
     if (!card) return;
     let offset = 0;
-    const circles = this._segments.filter((s) => !s.isRemainder).map((s) => {
-      const pct = Math.max(0, Math.min(100, Number(s.percent) || 0));
+    const activeSegs = this._segments.filter((s) => !s.isRemainder);
+    const totalPct = activeSegs.reduce((sum, s) => sum + Math.max(0, Number(s.percent) || 0), 0);
+    const scale = totalPct > 100 ? 100 / totalPct : 1;
+    const circles = activeSegs.map((s, idx) => {
+      const pct = Math.max(0, Number(s.percent) || 0) * scale;
       const dashOffset = offset === 0 ? '' : ` stroke-dashoffset="-${offset}"`;
-      offset += pct + 2;
-      return `<circle cx="80" cy="80" r="62" pathLength="100" fill="none" stroke="${escapeHtml(s.color || 'var(--sil-chart-1)')}" stroke-width="12" stroke-dasharray="${pct} ${100 - pct}"${dashOffset}/>`;
+      offset += pct;
+      const tipText = `${s.label} · ${s.valueText}`;
+      return `<circle class="ring-seg" data-seg="${idx}" data-tip="${escapeHtml(tipText)}" tabindex="0" role="button" aria-label="${escapeHtml(tipText)}" cx="80" cy="80" r="62" pathLength="100" fill="none" stroke="${escapeHtml(s.color || 'var(--sil-chart-1)')}" stroke-width="12" stroke-dasharray="${pct} ${100 - pct}"${dashOffset}/>`;
     }).join('');
 
     const ariaSummary = this._segments.map((s) => `${s.label} ${s.valueText}`).join(', ') || this.title || 'Composition chart';
@@ -127,7 +150,7 @@ export class SilRingChart extends HTMLElementBase {
       </div>
       <div class="ring-layout">
         <div class="ring-figure">
-          <svg viewBox="0 0 160 160" role="img" aria-label="${escapeHtml(ariaSummary)}">
+          <svg viewBox="0 0 160 160" role="group" aria-label="${escapeHtml(ariaSummary)}">
             <circle cx="80" cy="80" r="62" fill="none" stroke="var(--sil-line)" stroke-width="12"/>
             ${circles}
           </svg>
@@ -135,10 +158,11 @@ export class SilRingChart extends HTMLElementBase {
             <strong>${escapeHtml(cVal)}<small>${escapeHtml(cUnit)}</small></strong>
             <small>${escapeHtml(cCap)}</small>
           </div>
+          <div class="ring-tip" role="tooltip" data-ring-tip hidden></div>
         </div>
         <ul class="ring-legend">
           ${this._segments.map((s) => `
-            <li>
+            <li data-tip="${escapeHtml(`${s.label} · ${s.valueText}`)}">
               <i style="background:${escapeHtml(s.color || 'var(--sil-chart-1)')}"></i>
               <span>${escapeHtml(s.label)}</span>
               <b>${escapeHtml(s.valueText)}</b>
@@ -147,6 +171,20 @@ export class SilRingChart extends HTMLElementBase {
         </ul>
       </div>
     `;
+
+    const tip = card.querySelector('[data-ring-tip]');
+    const showTip = (text) => {
+      if (!tip || !text) return;
+      tip.textContent = text;
+      tip.hidden = false;
+    };
+    const hideTip = () => { if (tip) tip.hidden = true; };
+    card.querySelectorAll('[data-tip]').forEach((el) => {
+      el.addEventListener('pointerenter', () => showTip(el.dataset.tip));
+      el.addEventListener('pointerleave', hideTip);
+      el.addEventListener('focus', () => showTip(el.dataset.tip));
+      el.addEventListener('blur', hideTip);
+    });
   }
 
   get title() { return this.getAttribute('title') || ''; }

@@ -12,7 +12,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { renderIconSvg } from '../utils/icons.js';
 
 const FILE_PICKER_CSS = /* css */ `
@@ -176,7 +176,6 @@ export class SilFilePicker extends HTMLElementBase {
     this._internals = isBrowser && typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this.shadowRoot, filePickerSheet, FILE_PICKER_CSS);
     this.shadowRoot.innerHTML = `
       <div class="upload-zone" part="dropzone">
         <strong class="zone-heading" part="heading"></strong>
@@ -187,6 +186,7 @@ export class SilFilePicker extends HTMLElementBase {
       <ul class="upload-list" part="list" aria-label="Selected files" hidden></ul>
       <p class="status" part="status" role="status"></p>
     `;
+    applyStyles(this.shadowRoot, filePickerSheet, FILE_PICKER_CSS);
 
     this._files = [];
     this._zoneEl = this.shadowRoot.querySelector('.upload-zone');

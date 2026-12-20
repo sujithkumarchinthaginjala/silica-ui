@@ -13,7 +13,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { renderIconSvg } from '../utils/icons.js';
 
 const NUMBER_FIELD_CSS = /* css */ `
@@ -153,7 +153,6 @@ export class SilNumberField extends HTMLElementBase {
     this._internals = isBrowser && typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this.shadowRoot, numberSheet, NUMBER_FIELD_CSS);
     this.shadowRoot.innerHTML = `
       <label class="field-label" part="label" for="num-input" hidden></label>
       <div class="number-shell" part="shell">
@@ -163,6 +162,7 @@ export class SilNumberField extends HTMLElementBase {
       </div>
       <small class="helper" part="helper" hidden></small>
     `;
+    applyStyles(this.shadowRoot, numberSheet, NUMBER_FIELD_CSS);
 
     this._labelEl = this.shadowRoot.querySelector('.field-label');
     this._decBtn = this.shadowRoot.querySelector('[data-dec]');

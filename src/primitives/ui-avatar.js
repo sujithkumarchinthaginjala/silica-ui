@@ -11,7 +11,8 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
+import { sanitizeUrl } from '../utils/url-policy.js';
 
 const AVATAR_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -133,8 +134,8 @@ export class SilAvatar extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, avatarSheet, AVATAR_CSS);
     this.shadowRoot.innerHTML = `<span class="avatar" part="avatar" role="img"></span>`;
+    applyStyles(this.shadowRoot, avatarSheet, AVATAR_CSS);
   }
 
   connectedCallback() {
@@ -142,6 +143,7 @@ export class SilAvatar extends HTMLElementBase {
     upgradeProperty(this, 'name');
     upgradeProperty(this, 'initials');
     upgradeProperty(this, 'src');
+    upgradeProperty(this, 'tone');
     this._sync();
   }
 
@@ -150,12 +152,20 @@ export class SilAvatar extends HTMLElementBase {
   _sync() {
     const el = this.shadowRoot?.querySelector('.avatar');
     if (!el) return;
-    const src = this.getAttribute('src');
+    const rawSrc = this.getAttribute('src');
+    const safeSrc = sanitizeUrl(rawSrc, {
+      allowedSchemes: ['https:', 'http:'],
+      allowRelative: true,
+      allowDataImage: true,
+    });
     const name = this.getAttribute('name') || '';
     const initials = getInitials(name, this.getAttribute('initials'));
     el.setAttribute('aria-label', name || initials);
-    if (src) {
-      el.innerHTML = `<img src="${src}" alt="${name || initials}">`;
+    if (safeSrc) {
+      const img = document.createElement('img');
+      img.src = safeSrc;
+      img.alt = name || initials;
+      el.replaceChildren(img);
     } else {
       el.textContent = initials;
     }
@@ -171,7 +181,6 @@ export class SilAvatarGroup extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, groupSheet, GROUP_CSS);
     this.shadowRoot.innerHTML = `
       <div class="people-row" part="row">
         <div class="people-stack" role="group" aria-label="Team members">
@@ -185,6 +194,7 @@ export class SilAvatarGroup extends HTMLElementBase {
       </div>
       <div class="people-details" id="details" part="details" hidden><slot name="details"></slot></div>
     `;
+    applyStyles(this.shadowRoot, groupSheet, GROUP_CSS);
 
     this._moreBtn = this.shadowRoot.querySelector('.more-btn');
     this._detailsEl = this.shadowRoot.querySelector('.people-details');

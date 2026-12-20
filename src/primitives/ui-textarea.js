@@ -13,7 +13,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { REQUIRED_INDICATOR_CSS, syncRequiredIndicator } from '../utils/required-indicator.js';
 
 const TEXTAREA_CSS = /* css */ `
@@ -125,7 +125,6 @@ export class SilTextarea extends HTMLElementBase {
     this._internals = isBrowser && typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this.shadowRoot, textareaSheet, TEXTAREA_CSS);
     this.shadowRoot.innerHTML = `
       <div class="label-row" hidden>
         <label class="field-label" part="label" for="ta-input"></label>
@@ -137,6 +136,7 @@ export class SilTextarea extends HTMLElementBase {
         <span class="count" part="count" hidden></span>
       </div>
     `;
+    applyStyles(this.shadowRoot, textareaSheet, TEXTAREA_CSS);
 
     this._labelRowEl = this.shadowRoot.querySelector('.label-row');
     this._labelEl = this.shadowRoot.querySelector('.field-label');

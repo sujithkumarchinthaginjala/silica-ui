@@ -28,6 +28,10 @@ export declare const DIAL_CODES: ReadonlyArray<{ code: string; dial: string; lab
 export declare function prefersReducedMotion(hostEl?: HTMLElement | null): boolean;
 export declare function getMotionSpeed(hostEl?: HTMLElement | null, defaultSpeed?: number): number;
 export declare function upgradeProperty(el: object, prop: string): void;
+export declare const SILICA_THEMES: readonly ['light', 'dark', 'atelier', 'nocturne'];
+export declare function setTheme(theme: SilicaTheme | 'system', target?: HTMLElement | Document | null): SilicaTheme;
+export declare function getTheme(target?: HTMLElement | Document | null): SilicaTheme;
+export declare function toggleTheme(target?: HTMLElement | Document | null): SilicaTheme;
 export declare function createSheet(cssText: string): { cssText: string; documents: WeakMap<Document, CSSStyleSheet> };
 export declare function applyStyles(root: ShadowRoot, descriptor: { cssText: string; documents: WeakMap<Document, CSSStyleSheet> }, cssText?: string): void;
 export declare function parseCssColorToRGB(cssColor: string, fallback?: [number, number, number]): [number, number, number];
@@ -106,17 +110,174 @@ export interface SilTableColumn {
   sortValue?: (value: unknown, row: Record<string, unknown>) => unknown;
 }
 export interface SilTagChangeDetail { tags: string[]; value: string; tag?: string }
+export interface SilTagAddRemoveDetail { tag: string; tags: string[] }
 export interface SilTextareaChangeDetail { value: string; length: number }
-export interface SilLoginSubmitDetail { mode: 'login' | 'register'; email: string; password: string; remember?: boolean; name?: string; terms?: boolean }
-export interface SilLoginRecoverDetail { email: string }
-export interface SilLoginModeChangeDetail { mode: 'login' | 'register' }
+export interface SilChatMessage {
+  id?: string;
+  sender?: 'agent' | 'user' | 'system';
+  author?: string;
+  avatar?: string;
+  text?: string;
+  timestamp?: string;
+  date?: string;
+  status?: 'sending' | 'sent' | 'delivered' | 'read' | '';
+  attachments?: Array<string | { name?: string; url?: string; size?: number; file?: File }>;
+}
+export interface SilChatSendDetail { message: SilChatMessage; messages: SilChatMessage[]; value: string; attachments: unknown[] }
+export interface SilChatQuickReplyDetail { label: string; value: string }
+export interface SilChatIntakeDetail { name: string; email: string; message: string }
+export interface SilChatRateDetail { rating: number }
+export interface SilChatEndDetail { messages: SilChatMessage[] }
 export interface SilReasoningToggleDetail { open: boolean }
 export interface SilToolToggleDetail { open: boolean }
 export interface SilToolActionDetail { name: string; input: unknown }
-export interface SilMessageActionDetail { action: 'copy' | 'regenerate' | 'like' | 'dislike'; from: string; content: string; liked: string }
-export interface SilPromptSubmitDetail { value: string; model: string; attachments: Array<{ name: string; size?: number; file?: File }> }
+export interface SilMessageActionDetail { action: 'copy' | 'regenerate' | 'like' | 'dislike' | 'edit'; from: string; content: string; liked?: string; attachments?: unknown[] }
+export interface SilPromptOptions {
+  reasoningEffort: 'off' | 'low' | 'medium' | 'high';
+  webSearch: boolean;
+  deepResearch: boolean;
+  mode: string;
+  temperature: number;
+  maxTokens?: number;
+  topP: number;
+  outputFormat: 'text' | 'markdown' | 'json';
+  systemPrompt: string;
+}
+export interface SilPromptCommand { name: string; label?: string; description?: string; template?: string }
+export interface SilPromptModelOption { value?: string; label?: string; badge?: string; description?: string }
+export interface SilPromptSubmitDetail { value: string; rawValue?: string; fullText?: string; model: string; attachments: Array<{ name: string; size?: number; file?: File }>; options?: SilPromptOptions }
 export interface SilPromptModelChangeDetail { model: string }
+export interface SilPromptInputDetail { value: string }
+export interface SilPromptAttachmentsChangeDetail { attachments: unknown[] }
+export interface SilPromptOptionsChangeDetail { key: string; value: unknown; options: SilPromptOptions }
+export interface SilPromptCommandDetail { command: SilPromptCommand; name: string; template: string }
+export interface SilPromptEnhanceDetail { value: string; model: string; options: SilPromptOptions }
+export interface SilPromptVoiceDetail { active: boolean }
 export interface SilSuggestionSelectDetail { label: string; prompt: string }
+export interface SilButtonClickDetail { variant: string; size: string }
+export interface SilActivitySelectDetail { day: number; count: number; month: string }
+export interface SilBreadcrumbChangeDetail { value: string; label: string; index: number }
+export interface SilPageChangeDetail { page: number; previousPage: number; totalPages: number }
+export interface SilThemeChangeDetail { theme: 'light' | 'dark' | 'atelier' | 'nocturne'; previousTheme: 'light' | 'dark' | 'atelier' | 'nocturne'; tone: 'light' | 'dark' }
+export interface SilMenuItem { id?: string; value?: string; label?: string; icon?: string; shortcut?: string; badge?: string; disabled?: boolean; danger?: boolean; checked?: boolean; expanded?: boolean; type?: 'item' | 'separator' | 'label' | 'checkbox'; children?: SilMenuItem[] }
+export interface SilMenuSelectDetail { value: string; label: string; path: string[]; checked?: boolean; item: SilMenuItem }
+export interface SilMenuToggleDetail { value: string; expanded: boolean; path: string[] }
+export interface SilMenuOpenChangeDetail { open: boolean }
+export interface SilCopyDetail { value: string; ok: boolean }
+export interface SilCollapsibleChangeDetail { open: boolean }
+export interface SilPopoverOpenChangeDetail { open: boolean }
+export interface SilTimelineItem { title: string; description?: string; time?: string; status?: 'default' | 'accent' | 'success' | 'warning' | 'danger'; icon?: string; meta?: string }
+export interface SilComboboxChangeDetail { value: string; label: string }
+export interface SilChartPeriodDetail { period: string }
+export interface SilHeaderNavigateDetail { item: string }
+export interface SilInputGroupInputDetail { value: string }
+export interface SilInputGroupActionDetail { value: string; valid: boolean }
+export interface SilNavigationOpenChangeDetail { openValue: string }
+export interface SilNavigationSelectDetail { value: string; label: string; title: string; href: string }
+export interface SilOtpInputDetail { value: string; complete: boolean }
+export interface SilOtpCompleteDetail { value: string }
+export interface SilResizableChangeDetail { value: number }
+export interface SilAccordionItemRequestDetail { item: SilAccordionItem; value: string; nextOpen: boolean }
+export interface SilAccordionItemHoverDetail { item: SilAccordionItem }
+export interface SilRadioFocusDetail { radio: SilRadio }
+
+export interface SilicaElementEventMap {
+  'sil-accordion-change': CustomEvent<SilAccordionChangeDetail>;
+  'sil-accordion-item-request': CustomEvent<SilAccordionItemRequestDetail>;
+  'sil-accordion-item-hover': CustomEvent<SilAccordionItemHoverDetail>;
+  'sil-activity-select': CustomEvent<SilActivitySelectDetail>;
+  'sil-alert-dismiss': CustomEvent<SilAlertDismissDetail>;
+  'sil-breadcrumb-change': CustomEvent<SilBreadcrumbChangeDetail>;
+  'sil-card-click': CustomEvent<SilCardClickDetail>;
+  'sil-card-select': CustomEvent<SilCardSelectDetail>;
+  'sil-carousel-change': CustomEvent<SilCarouselChangeDetail>;
+  'sil-chart-period': CustomEvent<SilChartPeriodDetail>;
+  'sil-checkbox-change': CustomEvent<SilCheckboxChangeDetail>;
+  'sil-click': CustomEvent<SilButtonClickDetail>;
+  'sil-combobox-change': CustomEvent<SilComboboxChangeDetail>;
+  'sil-command-query': CustomEvent<SilCommandQueryDetail>;
+  'sil-command-select': CustomEvent<SilCommandSelectDetail>;
+  'sil-complete': CustomEvent<SilCompleteDetail>;
+  'sil-conversation-reset': CustomEvent<Record<string, never>>;
+  'sil-dialog-blocked': CustomEvent<SilDialogBlockedDetail>;
+  'sil-dialog-close': CustomEvent<SilDialogCloseDetail>;
+  'sil-dialog-open': CustomEvent<SilDialogOpenDetail>;
+  'sil-dialog-view': CustomEvent<SilDialogViewDetail>;
+  'sil-drawer-close': CustomEvent<SilDrawerCloseDetail>;
+  'sil-drawer-open': CustomEvent<SilDrawerOpenDetail>;
+  'sil-file-change': CustomEvent<SilFileChangeDetail>;
+  'sil-footer-top': CustomEvent<undefined>;
+  'sil-header-navigate': CustomEvent<SilHeaderNavigateDetail>;
+  'sil-input': CustomEvent<SilInputEventDetail>;
+  'sil-input-change': CustomEvent<SilInputEventDetail>;
+  'sil-input-group-action': CustomEvent<SilInputGroupActionDetail>;
+  'sil-input-group-input': CustomEvent<SilInputGroupInputDetail>;
+  'sil-chat-close': CustomEvent<Record<string, never>>;
+  'sil-chat-end': CustomEvent<SilChatEndDetail>;
+  'sil-chat-intake': CustomEvent<SilChatIntakeDetail>;
+  'sil-chat-open': CustomEvent<Record<string, never>>;
+  'sil-chat-quick-reply': CustomEvent<SilChatQuickReplyDetail>;
+  'sil-chat-rate': CustomEvent<SilChatRateDetail>;
+  'sil-chat-send': CustomEvent<SilChatSendDetail>;
+  'sil-message-action': CustomEvent<SilMessageActionDetail>;
+  'sil-navigation-open-change': CustomEvent<SilNavigationOpenChangeDetail>;
+  'sil-navigation-select': CustomEvent<SilNavigationSelectDetail>;
+  'sil-number-change': CustomEvent<SilNumberChangeDetail>;
+  'sil-otp-complete': CustomEvent<SilOtpCompleteDetail>;
+  'sil-otp-input': CustomEvent<SilOtpInputDetail>;
+  'sil-page-change': CustomEvent<SilPageChangeDetail>;
+  'sil-theme-change': CustomEvent<SilThemeChangeDetail>;
+  'sil-menu-select': CustomEvent<SilMenuSelectDetail>;
+  'sil-menu-toggle': CustomEvent<SilMenuToggleDetail>;
+  'sil-menu-open-change': CustomEvent<SilMenuOpenChangeDetail>;
+  'sil-copy': CustomEvent<SilCopyDetail>;
+  'sil-collapsible-change': CustomEvent<SilCollapsibleChangeDetail>;
+  'sil-popover-open-change': CustomEvent<SilPopoverOpenChangeDetail>;
+  'sil-prompt-attachments-change': CustomEvent<SilPromptAttachmentsChangeDetail>;
+  'sil-prompt-command': CustomEvent<SilPromptCommandDetail>;
+  'sil-prompt-enhance': CustomEvent<SilPromptEnhanceDetail>;
+  'sil-prompt-input': CustomEvent<SilPromptInputDetail>;
+  'sil-prompt-model-change': CustomEvent<SilPromptModelChangeDetail>;
+  'sil-prompt-options-change': CustomEvent<SilPromptOptionsChangeDetail>;
+  'sil-prompt-stop': CustomEvent<Record<string, never>>;
+  'sil-prompt-submit': CustomEvent<SilPromptSubmitDetail>;
+  'sil-prompt-voice': CustomEvent<SilPromptVoiceDetail>;
+  'sil-radio-change': CustomEvent<SilRadioChangeDetail>;
+  'sil-radio-focus': CustomEvent<SilRadioFocusDetail>;
+  'sil-reasoning-toggle': CustomEvent<SilReasoningToggleDetail>;
+  'sil-resizable-change': CustomEvent<SilResizableChangeDetail>;
+  'sil-select-change': CustomEvent<SilSelectChangeDetail>;
+  'sil-slider-change': CustomEvent<SilSliderChangeDetail>;
+  'sil-slider-input': CustomEvent<SilSliderChangeDetail>;
+  'sil-snackbar-dismiss': CustomEvent<SilSnackbarEventDetail>;
+  'sil-snackbar-open': CustomEvent<SilSnackbarEventDetail>;
+  'sil-snackbar-replace': CustomEvent<SilSnackbarEventDetail>;
+  'sil-step-blocked': CustomEvent<SilStepBlockedDetail>;
+  'sil-step-change': CustomEvent<SilStepChangeDetail>;
+  'sil-step-update': CustomEvent<SilStepUpdateDetail>;
+  'sil-suggestion-select': CustomEvent<SilSuggestionSelectDetail>;
+  'sil-switch-change': CustomEvent<SilSwitchChangeDetail>;
+  'sil-table-empty-action': CustomEvent<undefined>;
+  'sil-table-filter': CustomEvent<SilTableFilterDetail>;
+  'sil-table-page': CustomEvent<SilTablePageDetail>;
+  'sil-table-row-click': CustomEvent<SilTableRowClickDetail>;
+  'sil-table-select': CustomEvent<SilTableSelectDetail>;
+  'sil-table-sort': CustomEvent<SilTableSortDetail>;
+  'sil-tabs-change': CustomEvent<SilTabsChangeDetail>;
+  'sil-tag-add': CustomEvent<SilTagAddRemoveDetail>;
+  'sil-tag-change': CustomEvent<SilTagChangeDetail>;
+  'sil-tag-remove': CustomEvent<SilTagAddRemoveDetail>;
+  'sil-textarea-change': CustomEvent<SilTextareaChangeDetail>;
+  'sil-textarea-input': CustomEvent<SilTextareaChangeDetail>;
+  'sil-toast-dismiss': CustomEvent<SilToastEventDetail>;
+  'sil-toast-morph': CustomEvent<SilToastEventDetail>;
+  'sil-toast-open': CustomEvent<SilToastEventDetail>;
+  'sil-tool-approve': CustomEvent<SilToolActionDetail>;
+  'sil-tool-deny': CustomEvent<SilToolActionDetail>;
+  'sil-tool-toggle': CustomEvent<SilToolToggleDetail>;
+  'sil-tooltip-close': CustomEvent<undefined>;
+  'sil-tooltip-open': CustomEvent<undefined>;
+}
 
 // ============================================================================
 // Custom Element Classes
@@ -140,12 +301,18 @@ export declare class SilAccordion extends HTMLElement {
 }
 
 export declare class SilButton extends HTMLElement {
+  static formAssociated: true;
   size?: SilicaSize;
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'default' | 'accent';
   loading?: boolean;
   disabled?: boolean;
   icon?: boolean;
   type?: 'button' | 'submit' | 'reset';
+  name: string;
+  value: string;
+  formNoValidate: boolean;
+  readonly form: HTMLFormElement | null;
+  click(): void;
 }
 
 export declare class SilCard extends HTMLElement {
@@ -205,17 +372,34 @@ export declare class SilCheckbox extends HTMLElement {
 }
 
 export declare class SilSelect extends HTMLElement {
+  static formAssociated: true;
   value: string;
+  name: string;
+  required: boolean;
   size?: SilicaSize;
   variant?: 'default' | 'accent';
   placeholder?: string;
   disabled?: boolean;
+  error?: boolean;
   speed?: string;
   fillDirection?: 'vertical' | 'horizontal';
   stamp?: 'on' | 'off';
+  readonly form: HTMLFormElement | null;
+  readonly validity: ValidityState | undefined;
+  readonly validationMessage: string;
+  readonly willValidate: boolean;
+  checkValidity(): boolean;
+  reportValidity(): boolean;
+  setCustomValidity(message?: string): void;
   open(): void;
   close(): void;
   toggle(): void;
+  addEventListener(type: 'change', listener: (this: SilSelect, ev: CustomEvent<SilSelectChangeDetail>) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilSelect, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener(type: 'change', listener: (this: SilSelect, ev: CustomEvent<SilSelectChangeDetail>) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilSelect, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 export declare class SilInput extends HTMLElement {
@@ -262,6 +446,12 @@ export declare class SilInput extends HTMLElement {
   reset(): void;
   closePopover(): void;
   validate(force?: boolean): boolean;
+  addEventListener(type: 'input' | 'change', listener: (this: SilInput, ev: CustomEvent<SilInputEventDetail>) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilInput, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener(type: 'input' | 'change', listener: (this: SilInput, ev: CustomEvent<SilInputEventDetail>) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilInput, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 export declare class SilDialogView extends HTMLElement {
@@ -274,6 +464,7 @@ export declare class SilDialog extends HTMLElement {
   placement: 'center' | 'sheet';
   tone: '' | 'success' | 'warning' | 'danger';
   view: string;
+  label: string;
   persistent: boolean;
   speed: string;
   setView(name: string): void;
@@ -376,6 +567,13 @@ export declare class SilTabs extends HTMLElement {
   size?: SilicaSize;
   orientation?: 'horizontal' | 'vertical';
   speed?: string;
+  label?: string;
+  addEventListener(type: 'change', listener: (this: SilTabs, ev: CustomEvent<SilTabsChangeDetail>) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilTabs, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener(type: 'change', listener: (this: SilTabs, ev: CustomEvent<SilTabsChangeDetail>) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilTabs, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 export declare class SilToast extends HTMLElement {
@@ -418,6 +616,9 @@ export declare class SilSwitch extends HTMLElement {
   labelPosition: 'right' | 'left';
   name: string;
   value: string;
+  speed: string;
+  error: string;
+  description: string;
   readonly form: HTMLFormElement | null;
   readonly validity: ValidityState | undefined;
   readonly validationMessage: string;
@@ -426,6 +627,12 @@ export declare class SilSwitch extends HTMLElement {
   reportValidity(): boolean;
   setCustomValidity(message?: string): void;
   toggle(trigger?: string): void;
+  addEventListener(type: 'change', listener: (this: SilSwitch, ev: CustomEvent<SilSwitchChangeDetail>) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilSwitch, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener(type: 'change', listener: (this: SilSwitch, ev: CustomEvent<SilSwitchChangeDetail>) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilSwitch, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 export declare class SilAlert extends HTMLElement {
@@ -439,6 +646,7 @@ export declare class SilAlert extends HTMLElement {
 export declare class SilBadge extends HTMLElement {
   variant: 'neutral' | 'success' | 'warning' | 'danger' | 'info';
   size: SilicaSize;
+  dot: boolean;
 }
 
 export declare class SilCommandItem extends HTMLElement {
@@ -511,6 +719,7 @@ export declare class SilProgress extends HTMLElement {
   value: number;
   max: number;
   label: string;
+  size: SilicaSize;
   showValue: boolean;
   indeterminate: boolean;
   variant: 'bar' | 'contour';
@@ -532,6 +741,7 @@ export declare class SilSlider extends HTMLElement {
   unit: string;
   label: string;
   helper: string;
+  ticks: boolean | string;
   showOutput: boolean;
   disabled: boolean;
 }
@@ -633,10 +843,107 @@ export declare class SilBarChart extends HTMLElement {
   items: Array<{ label: string; value: number }>;
 }
 
-export declare class SilBreadcrumbItem extends HTMLElement {}
+export declare class SilBreadcrumbItem extends HTMLElement {
+  value: string;
+  href: string;
+  icon: string;
+  current: boolean;
+}
 
 export declare class SilBreadcrumb extends HTMLElement {
-  items: Array<string | { value?: string; label: string; current?: boolean }> | null;
+  items: Array<string | { value?: string; label: string; href?: string; icon?: string; current?: boolean }> | null;
+  icon: string;
+}
+
+export declare class SilPagination extends HTMLElement {
+  page: number;
+  totalPages: number;
+  siblingCount: number;
+  size: 'sm' | 'md';
+  prevLabel: string;
+  nextLabel: string;
+  disabled: boolean;
+  hideLabels: boolean;
+}
+
+export declare class SilThemeSwitch extends HTMLElement {
+  value: 'light' | 'dark' | 'atelier' | 'nocturne';
+  mode: 'polarity' | 'all' | 'pair';
+  pair: 'cool' | 'warm';
+  themes: string[] | string;
+  size: 'sm' | 'md';
+  iconOnly: boolean;
+  noSync: boolean;
+  noApply: boolean;
+  disabled: boolean;
+}
+
+export declare class SilMenu extends HTMLElement {
+  mode: 'menu' | 'tree';
+  label: string;
+  heading: string;
+  value: string;
+  open: boolean;
+  align: 'start' | 'end';
+  items: SilMenuItem[];
+  disabled: boolean;
+  show(): void;
+  close(): void;
+  toggle(): void;
+}
+
+export declare class SilDivider extends HTMLElement {
+  orientation: 'horizontal' | 'vertical';
+  label: string;
+  dashed: boolean;
+}
+
+export declare class SilCopyButton extends HTMLElement {
+  value: string;
+  label: string;
+  copiedLabel: string;
+  size: 'sm' | 'md';
+  iconOnly: boolean;
+  timeout: number;
+  disabled: boolean;
+  copy(): Promise<boolean>;
+}
+
+export declare class SilCollapsible extends HTMLElement {
+  heading: string;
+  open: boolean;
+  disabled: boolean;
+  toggle(force?: boolean): void;
+}
+
+export declare class SilPopover extends HTMLElement {
+  open: boolean;
+  placement: 'bottom' | 'top';
+  align: 'start' | 'center' | 'end';
+  label: string;
+  show(): void;
+  close(): void;
+  toggle(): void;
+}
+
+export declare class SilKbd extends HTMLElement {
+  keys: string;
+  size: 'sm' | 'md';
+}
+
+export declare class SilTimeline extends HTMLElement {
+  items: SilTimelineItem[];
+  compact: boolean;
+}
+
+export declare class SilCodeBlock extends HTMLElement {
+  filename: string;
+  language: string;
+  code: string;
+  lineNumbers: boolean;
+  wrap: boolean;
+  hideCopy: boolean;
+  maxHeight: string;
 }
 
 export declare class SilCombobox extends HTMLElement {
@@ -687,7 +994,7 @@ export declare class SilPromptInput extends HTMLElement {
   placeholder: string;
   status: 'idle' | 'submitted' | 'streaming' | 'error';
   model: string;
-  models: Array<string | { value?: string; label?: string }>;
+  models: Array<string | SilPromptModelOption>;
   attachments: Array<string | { kind?: 'file' | 'paste'; name?: string; content?: string; lines?: number; chars?: number; size?: number; file?: File }>;
   allowAttachments: boolean;
   pasteThreshold: number;
@@ -695,6 +1002,27 @@ export declare class SilPromptInput extends HTMLElement {
   maxlength: string;
   submitLabel: string;
   stopLabel: string;
+  showReasoning: boolean;
+  reasoningEffort: 'off' | 'low' | 'medium' | 'high';
+  showWebSearch: boolean;
+  webSearch: boolean;
+  showDeepResearch: boolean;
+  deepResearch: boolean;
+  modes: Array<string | { value?: string; label?: string }>;
+  mode: string;
+  showVoice: boolean;
+  recording: boolean;
+  showEnhance: boolean;
+  showSettings: boolean;
+  showTokens: boolean;
+  contextLimit: number;
+  systemPrompt: string;
+  temperature: number;
+  maxTokens?: number;
+  topP: number;
+  outputFormat: 'text' | 'markdown' | 'json';
+  commands: Array<string | SilPromptCommand>;
+  readonly options: SilPromptOptions;
   addAttachment(entry: string | { kind?: 'file' | 'paste'; name?: string; content?: string; size?: number; file?: File }): void;
   clear(): void;
 }
@@ -754,44 +1082,40 @@ export declare class SilNavigationMenu extends HTMLElement {
   close(): void;
 }
 
-export declare class SilLogin extends HTMLElement {
-  mode: 'login' | 'register';
-  allowRegister: boolean;
-  loginTitle: string;
-  loginAccent: string;
-  registerTitle: string;
-  registerAccent: string;
-  loginIntro: string;
-  registerIntro: string;
-  loginButtonLabel: string;
-  registerButtonLabel: string;
-  nameLabel: string;
-  namePlaceholder: string;
-  emailLabel: string;
-  emailPlaceholder: string;
-  passwordLabel: string;
-  rememberLabel: string;
-  showRemember: boolean;
-  forgotLabel: string;
-  showForgot: boolean;
-  termsLabel: string;
-  termsSummary: string;
-  termsDetail: string;
-  showStrength: boolean;
-  minPasswordLength: number;
-  requiredIndicator: string;
-  footnote: string;
-  loading: boolean;
+export declare class SilChat extends HTMLElement {
+  mode: 'inline' | 'widget';
+  open: boolean;
+  placement: 'bottom-right' | 'bottom-left';
+  title: string;
+  subtitle: string;
+  agentName: string;
+  agentAvatar: string;
+  presence: 'online' | 'away' | 'offline';
+  unread: number;
+  typing: boolean;
+  typingLabel: string;
+  placeholder: string;
+  allowAttachments: boolean;
+  allowEmoji: boolean;
+  showRating: boolean;
+  rating: number;
+  ratingLabel: string;
+  view: 'chat' | 'intake';
+  intakeIntro: string;
+  footer: string;
   disabled: boolean;
-  status: string;
-  statusVariant: 'neutral' | 'success' | 'error' | string;
-  demoPreview: boolean;
-  setStatus(message?: string, variant?: string): void;
-  setFieldError(name: string, message?: string, targetMode?: 'login' | 'register'): void;
-  clearErrors(): void;
-  clearPasswords(): void;
-  submit(): void;
-  reset(): void;
+  quickReplies: Array<string | { label: string; value?: string }>;
+  messages: SilChatMessage[];
+  show(): void;
+  hide(): void;
+  toggle(): void;
+  appendMessage(message: SilChatMessage): SilChatMessage;
+  updateMessage(id: string, patch?: Partial<SilChatMessage>): SilChatMessage | null;
+  clearMessages(): void;
+  send(text: string, meta?: { author?: string; timestamp?: string; status?: SilChatMessage['status']; attachments?: unknown[] }): SilChatMessage | null;
+  setTyping(active: boolean, label?: string): void;
+  rate(score: number): void;
+  scrollToBottom(): void;
 }
 
 export declare class SilHeader extends HTMLElement {
@@ -894,7 +1218,7 @@ export declare const SILICA_ELEMENTS: {
   readonly 'sil-combobox': typeof SilCombobox;
   readonly 'sil-footer': typeof SilFooter;
   readonly 'sil-header': typeof SilHeader;
-  readonly 'sil-login': typeof SilLogin;
+  readonly 'sil-chat': typeof SilChat;
   readonly 'sil-conversation': typeof SilConversation;
   readonly 'sil-message': typeof SilMessage;
   readonly 'sil-prompt-input': typeof SilPromptInput;
@@ -907,6 +1231,16 @@ export declare const SILICA_ELEMENTS: {
   readonly 'sil-input-group': typeof SilInputGroup;
   readonly 'sil-line-chart': typeof SilLineChart;
   readonly 'sil-otp': typeof SilOtp;
+  readonly 'sil-pagination': typeof SilPagination;
+  readonly 'sil-theme-switch': typeof SilThemeSwitch;
+  readonly 'sil-menu': typeof SilMenu;
+  readonly 'sil-divider': typeof SilDivider;
+  readonly 'sil-copy-button': typeof SilCopyButton;
+  readonly 'sil-collapsible': typeof SilCollapsible;
+  readonly 'sil-popover': typeof SilPopover;
+  readonly 'sil-kbd': typeof SilKbd;
+  readonly 'sil-timeline': typeof SilTimeline;
+  readonly 'sil-code-block': typeof SilCodeBlock;
   readonly 'sil-resizable': typeof SilResizable;
   readonly 'sil-ring-chart': typeof SilRingChart;
 };
@@ -954,12 +1288,24 @@ export declare function defineHeader(): void;
 export declare function defineInputGroup(): void;
 export declare function defineLineChart(): void;
 export declare function defineOtp(): void;
+export declare function definePagination(): void;
+export declare function defineThemeSwitch(): void;
+export declare function defineMenu(): void;
+export declare function defineDivider(): void;
+export declare function defineCopyButton(): void;
+export declare function defineCollapsible(): void;
+export declare function definePopover(): void;
+export declare function defineKbd(): void;
+export declare function defineTimeline(): void;
+export declare function defineCodeBlock(): void;
 export declare function defineResizable(): void;
 export declare function defineRingChart(): void;
 export declare function ensureElementDefined(tagName: keyof typeof SILICA_ELEMENTS | string): boolean;
 export declare function registerAll(): string[];
 
 declare global {
+  interface HTMLElementEventMap extends SilicaElementEventMap {}
+
   interface HTMLElementTagNameMap {
     'sil-accordion': SilAccordion;
     'sil-accordion-item': SilAccordionItem;
@@ -1008,7 +1354,7 @@ declare global {
     'sil-combobox': SilCombobox;
     'sil-footer': SilFooter;
     'sil-header': SilHeader;
-    'sil-login': SilLogin;
+    'sil-chat': SilChat;
     'sil-conversation': SilConversation;
     'sil-message': SilMessage;
     'sil-prompt-input': SilPromptInput;
@@ -1021,6 +1367,16 @@ declare global {
     'sil-input-group': SilInputGroup;
     'sil-line-chart': SilLineChart;
     'sil-otp': SilOtp;
+    'sil-pagination': SilPagination;
+    'sil-theme-switch': SilThemeSwitch;
+    'sil-menu': SilMenu;
+    'sil-divider': SilDivider;
+    'sil-copy-button': SilCopyButton;
+    'sil-collapsible': SilCollapsible;
+    'sil-popover': SilPopover;
+    'sil-kbd': SilKbd;
+    'sil-timeline': SilTimeline;
+    'sil-code-block': SilCodeBlock;
     'sil-resizable': SilResizable;
     'sil-ring-chart': SilRingChart;
   }
@@ -1082,7 +1438,7 @@ import type {
   SilCombobox as SilComboboxElement,
   SilFooter as SilFooterElement,
   SilHeader as SilHeaderElement,
-  SilLogin as SilLoginElement,
+  SilChat as SilChatElement,
   SilConversation as SilConversationElement,
   SilMessage as SilMessageElement,
   SilPromptInput as SilPromptInputElement,
@@ -1095,25 +1451,89 @@ import type {
   SilInputGroup as SilInputGroupElement,
   SilLineChart as SilLineChartElement,
   SilOtp as SilOtpElement,
+  SilPagination as SilPaginationElement,
+  SilThemeSwitch as SilThemeSwitchElement,
+  SilMenu as SilMenuElement,
+  SilDivider as SilDividerElement,
+  SilCopyButton as SilCopyButtonElement,
+  SilCollapsible as SilCollapsibleElement,
+  SilPopover as SilPopoverElement,
+  SilKbd as SilKbdElement,
+  SilTimeline as SilTimelineElement,
+  SilCodeBlock as SilCodeBlockElement,
   SilResizable as SilResizableElement,
   SilRingChart as SilRingChartElement,
   SilAccordionChangeDetail,
+  SilAccordionItemRequestDetail,
+  SilAccordionItemHoverDetail,
+  SilActivitySelectDetail,
+  SilAlertDismissDetail,
+  SilBreadcrumbChangeDetail,
+  SilPageChangeDetail,
+  SilThemeChangeDetail,
+  SilMenuItem,
+  SilMenuSelectDetail,
+  SilMenuToggleDetail,
+  SilMenuOpenChangeDetail,
+  SilCopyDetail,
+  SilCollapsibleChangeDetail,
+  SilPopoverOpenChangeDetail,
+  SilTimelineItem,
+  SilButtonClickDetail,
   SilCardClickDetail,
   SilCardSelectDetail,
   SilCarouselChangeDetail,
+  SilChartPeriodDetail,
   SilCheckboxChangeDetail,
+  SilComboboxChangeDetail,
+  SilCommandQueryDetail,
+  SilCommandSelectDetail,
   SilSelectChangeDetail,
   SilInputEventDetail,
+  SilInputGroupActionDetail,
+  SilInputGroupInputDetail,
   SilDialogBlockedDetail,
   SilDialogCloseDetail,
   SilDialogOpenDetail,
   SilDialogViewDetail,
+  SilDrawerCloseDetail,
+  SilDrawerOpenDetail,
+  SilFileChangeDetail,
+  SilHeaderNavigateDetail,
+  SilChatEndDetail,
+  SilChatIntakeDetail,
+  SilChatMessage,
+  SilChatQuickReplyDetail,
+  SilChatRateDetail,
+  SilChatSendDetail,
+  SilMessageActionDetail,
+  SilNavigationOpenChangeDetail,
+  SilNavigationSelectDetail,
+  SilNumberChangeDetail,
+  SilOtpCompleteDetail,
+  SilOtpInputDetail,
+  SilPromptAttachmentsChangeDetail,
+  SilPromptCommand,
+  SilPromptCommandDetail,
+  SilPromptEnhanceDetail,
+  SilPromptInputDetail,
+  SilPromptModelChangeDetail,
+  SilPromptModelOption,
+  SilPromptOptions,
+  SilPromptOptionsChangeDetail,
+  SilPromptSubmitDetail,
+  SilPromptVoiceDetail,
   SilRadioChangeDetail,
+  SilRadioFocusDetail,
+  SilReasoningToggleDetail,
+  SilResizableChangeDetail,
+  SilSliderChangeDetail,
   SilSnackbarEventDetail,
   SilStepBlockedDetail,
   SilStepChangeDetail,
   SilCompleteDetail,
   SilStepUpdateDetail,
+  SilSuggestionSelectDetail,
   SilTabsChangeDetail,
   SilTableColumn,
   SilTableSortDetail,
@@ -1121,7 +1541,12 @@ import type {
   SilTablePageDetail,
   SilTableFilterDetail,
   SilTableRowClickDetail,
+  SilTagAddRemoveDetail,
+  SilTagChangeDetail,
+  SilTextareaChangeDetail,
   SilToastEventDetail,
+  SilToolActionDetail,
+  SilToolToggleDetail,
   SilSwitchChangeDetail,
 } from '../core.js';
 
@@ -1148,18 +1573,26 @@ export declare const SilAccordionItem: SilicaComponent<SilAccordionItemElement, 
   meta?: string;
   disabled?: boolean;
   value?: string;
+  onSilAccordionItemRequest?: (e: CustomEvent<SilAccordionItemRequestDetail>) => void;
+  onSilAccordionItemHover?: (e: CustomEvent<SilAccordionItemHoverDetail>) => void;
 }>;
 
 export declare const SilButton: SilicaComponent<SilButtonElement, {
   size?: SilicaSize;
-  variant?: 'default' | 'accent';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'default' | 'accent';
   loading?: boolean;
   disabled?: boolean;
+  icon?: boolean;
   type?: 'button' | 'submit' | 'reset';
+  name?: string;
+  value?: string;
+  formNoValidate?: boolean;
+  onSilClick?: (e: CustomEvent<SilButtonClickDetail>) => void;
 }>;
 
 export declare const SilCard: SilicaComponent<SilCardElement, {
   variant?: 'glass' | 'elevated' | 'recessed' | 'accent';
+  size?: SilicaSize;
   tone?: '' | 'primary' | 'success' | 'warning' | 'danger';
   orientation?: 'vertical' | 'horizontal';
   padding?: 'none' | 'sm' | 'md' | 'lg';
@@ -1212,10 +1645,14 @@ export declare const SilSelect: SilicaComponent<SilSelectElement, {
   variant?: 'default' | 'accent';
   placeholder?: string;
   value?: string;
+  name?: string;
+  required?: boolean;
   disabled?: boolean;
+  error?: boolean;
   speed?: string | number;
   fillDirection?: 'vertical' | 'horizontal';
   stamp?: 'on' | 'off';
+  onSilSelectChange?: (e: CustomEvent<SilSelectChangeDetail>) => void;
   onChange?: (e: CustomEvent<SilSelectChangeDetail>) => void;
 }>;
 
@@ -1251,6 +1688,8 @@ export declare const SilInput: SilicaComponent<SilInputElement, {
   showCount?: boolean;
   error?: string;
   errorMessages?: Record<string, string>;
+  onSilInput?: (e: CustomEvent<SilInputEventDetail>) => void;
+  onSilInputChange?: (e: CustomEvent<SilInputEventDetail>) => void;
   onInput?: (e: CustomEvent<SilInputEventDetail>) => void;
   onChange?: (e: CustomEvent<SilInputEventDetail>) => void;
 }>;
@@ -1261,6 +1700,7 @@ export declare const SilDialog: SilicaComponent<SilDialogElement, {
   size?: SilicaSize;
   placement?: 'center' | 'sheet';
   tone?: '' | 'success' | 'warning' | 'danger';
+  label?: string;
   persistent?: boolean;
   speed?: string | number;
   onSilDialogOpen?: (e: CustomEvent<SilDialogOpenDetail>) => void;
@@ -1283,6 +1723,7 @@ export declare const SilRadio: SilicaComponent<SilRadioElement, {
   variant?: 'default' | 'card';
   name?: string;
   onSilRadioChange?: (e: CustomEvent<SilRadioChangeDetail>) => void;
+  onSilRadioFocus?: (e: CustomEvent<SilRadioFocusDetail>) => void;
   onChange?: (e: Event) => void;
 }>;
 
@@ -1338,6 +1779,7 @@ export declare const SilStep: SilicaComponent<SilStepElement, {
   disabled?: boolean;
   error?: boolean;
   completed?: boolean;
+  onSilStepUpdate?: (e: CustomEvent<SilStepUpdateDetail>) => void;
 }>;
 
 export declare const SilStepPanel: SilicaComponent<SilStepPanelElement, { stepId?: string }>;
@@ -1347,6 +1789,8 @@ export declare const SilTabs: SilicaComponent<SilTabsElement, {
   size?: SilicaSize;
   orientation?: 'horizontal' | 'vertical';
   speed?: string | number;
+  label?: string;
+  onSilTabsChange?: (e: CustomEvent<SilTabsChangeDetail>) => void;
   onChange?: (e: CustomEvent<SilTabsChangeDetail>) => void;
 }>;
 
@@ -1377,28 +1821,30 @@ export declare const SilSwitch: SilicaComponent<SilSwitchElement, {
   checked?: boolean;
   disabled?: boolean;
   required?: boolean;
+  error?: string;
   size?: SilicaSize;
   shape?: 'capsule' | 'rail';
   labelPosition?: 'right' | 'left';
+  ariaLabel?: string;
   name?: string;
   value?: string;
   speed?: string | number;
   onSilSwitchChange?: (e: CustomEvent<SilSwitchChangeDetail>) => void;
-  onChange?: (e: Event) => void;
+  onChange?: (e: CustomEvent<SilSwitchChangeDetail>) => void;
 }>;
 
-export declare const SilAlert: SilicaComponent<SilAlertElement, { variant?: 'info' | 'success' | 'warning' | 'danger'; title?: string; description?: string; dismissible?: boolean }>;
-export declare const SilBadge: SilicaComponent<SilBadgeElement, { variant?: 'neutral' | 'success' | 'warning' | 'danger' | 'info'; size?: SilicaSize }>;
-export declare const SilCommand: SilicaComponent<SilCommandElement, { label?: string; placeholder?: string; emptyText?: string; items?: unknown[] }>;
+export declare const SilAlert: SilicaComponent<SilAlertElement, { variant?: 'info' | 'success' | 'warning' | 'danger'; title?: string; description?: string; dismissible?: boolean; onSilAlertDismiss?: (e: CustomEvent<SilAlertDismissDetail>) => void }>;
+export declare const SilBadge: SilicaComponent<SilBadgeElement, { variant?: 'neutral' | 'success' | 'warning' | 'danger' | 'info'; size?: SilicaSize; dot?: boolean }>;
+export declare const SilCommand: SilicaComponent<SilCommandElement, { label?: string; placeholder?: string; emptyText?: string; items?: unknown[]; onSilCommandSelect?: (e: CustomEvent<SilCommandSelectDetail>) => void; onSilCommandQuery?: (e: CustomEvent<SilCommandQueryDetail>) => void }>;
 export declare const SilCommandItem: SilicaComponent<SilCommandItemElement, { value?: string; shortcut?: string; disabled?: boolean }>;
-export declare const SilDrawer: SilicaComponent<SilDrawerElement, { open?: boolean; placement?: 'right' | 'left' | 'bottom'; heading?: string; description?: string; persistent?: boolean }>;
+export declare const SilDrawer: SilicaComponent<SilDrawerElement, { open?: boolean; placement?: 'right' | 'left' | 'bottom'; heading?: string; description?: string; persistent?: boolean; onSilDrawerOpen?: (e: CustomEvent<SilDrawerOpenDetail>) => void; onSilDrawerClose?: (e: CustomEvent<SilDrawerCloseDetail>) => void }>;
 export declare const SilEmpty: SilicaComponent<SilEmptyElement, { heading?: string; description?: string }>;
-export declare const SilFilePicker: SilicaComponent<SilFilePickerElement, { name?: string; accept?: string; multiple?: boolean; maxFiles?: number; maxSize?: number; heading?: string; helper?: string; buttonLabel?: string; disabled?: boolean }>;
+export declare const SilFilePicker: SilicaComponent<SilFilePickerElement, { name?: string; accept?: string; multiple?: boolean; maxFiles?: number; maxSize?: number; heading?: string; helper?: string; buttonLabel?: string; disabled?: boolean; onSilFileChange?: (e: CustomEvent<SilFileChangeDetail>) => void; onChange?: (e: Event) => void }>;
 export declare const SilLoader: SilicaComponent<SilLoaderElement, { size?: SilicaSize; variant?: 'inline' | 'panel' | 'card'; label?: string; description?: string }>;
-export declare const SilNumberField: SilicaComponent<SilNumberFieldElement, { name?: string; value?: number; min?: number; max?: number; step?: number; size?: SilicaSize; label?: string; helper?: string; disabled?: boolean; readonly?: boolean }>;
-export declare const SilProgress: SilicaComponent<SilProgressElement, { value?: number; max?: number; label?: string; showValue?: boolean; indeterminate?: boolean; variant?: 'bar' | 'contour' }>;
+export declare const SilNumberField: SilicaComponent<SilNumberFieldElement, { name?: string; value?: number; min?: number; max?: number; step?: number; size?: SilicaSize; label?: string; helper?: string; disabled?: boolean; readonly?: boolean; onSilNumberChange?: (e: CustomEvent<SilNumberChangeDetail>) => void; onChange?: (e: Event) => void }>;
+export declare const SilProgress: SilicaComponent<SilProgressElement, { value?: number; max?: number; label?: string; showValue?: boolean; indeterminate?: boolean; variant?: 'bar' | 'contour'; size?: SilicaSize }>;
 export declare const SilSkeleton: SilicaComponent<SilSkeletonElement, { variant?: 'profile' | 'table' | 'line' | 'block'; rows?: number; revealed?: boolean }>;
-export declare const SilSlider: SilicaComponent<SilSliderElement, { name?: string; value?: number; min?: number; max?: number; step?: number; unit?: string; label?: string; helper?: string; showOutput?: boolean; disabled?: boolean }>;
+export declare const SilSlider: SilicaComponent<SilSliderElement, { name?: string; value?: number; min?: number; max?: number; step?: number; unit?: string; label?: string; helper?: string; ticks?: boolean | string; showOutput?: boolean; disabled?: boolean; onSilSliderInput?: (e: CustomEvent<SilSliderChangeDetail>) => void; onSilSliderChange?: (e: CustomEvent<SilSliderChangeDetail>) => void; onInput?: (e: Event) => void; onChange?: (e: Event) => void }>;
 export declare const SilTable: SilicaComponent<SilTableElement, {
   caption?: string;
   searchable?: boolean;
@@ -1432,33 +1878,117 @@ export declare const SilTable: SilicaComponent<SilTableElement, {
   onSilTablePage?: (e: CustomEvent<SilTablePageDetail>) => void;
   onSilTableFilter?: (e: CustomEvent<SilTableFilterDetail>) => void;
   onSilTableRowClick?: (e: CustomEvent<SilTableRowClickDetail>) => void;
+  onSilTableEmptyAction?: (e: CustomEvent<undefined>) => void;
 }>;
-export declare const SilTagInput: SilicaComponent<SilTagInputElement, { name?: string; value?: string; tags?: string[]; label?: string; placeholder?: string; helper?: string; max?: number; disabled?: boolean }>;
-export declare const SilTextarea: SilicaComponent<SilTextareaElement, { name?: string; value?: string; label?: string; placeholder?: string; helper?: string; error?: string; rows?: number; maxlength?: number; showCount?: boolean; disabled?: boolean; readonly?: boolean; required?: boolean }>;
-export declare const SilTooltip: SilicaComponent<SilTooltipElement, { text?: string; placement?: 'top' | 'bottom' | 'left' | 'right'; open?: boolean; disabled?: boolean }>;
-export declare const SilActivityGrid: SilicaComponent<SilActivityGridElement, { title?: string; subtitle?: string; month?: string; values?: number[] }>;
+export declare const SilTagInput: SilicaComponent<SilTagInputElement, { name?: string; value?: string; tags?: string[]; label?: string; placeholder?: string; helper?: string; max?: number; maxlength?: number; allowDuplicates?: boolean; disabled?: boolean; onSilTagAdd?: (e: CustomEvent<SilTagAddRemoveDetail>) => void; onSilTagRemove?: (e: CustomEvent<SilTagAddRemoveDetail>) => void; onSilTagChange?: (e: CustomEvent<SilTagChangeDetail>) => void; onChange?: (e: Event) => void }>;
+export declare const SilTextarea: SilicaComponent<SilTextareaElement, { name?: string; value?: string; label?: string; placeholder?: string; helper?: string; error?: string; rows?: number; maxlength?: number; showCount?: boolean; disabled?: boolean; readonly?: boolean; required?: boolean; onSilTextareaInput?: (e: CustomEvent<SilTextareaChangeDetail>) => void; onSilTextareaChange?: (e: CustomEvent<SilTextareaChangeDetail>) => void; onInput?: (e: Event) => void; onChange?: (e: Event) => void }>;
+export declare const SilTooltip: SilicaComponent<SilTooltipElement, { text?: string; placement?: 'top' | 'bottom' | 'left' | 'right'; open?: boolean; disabled?: boolean; onSilTooltipOpen?: (e: CustomEvent<undefined>) => void; onSilTooltipClose?: (e: CustomEvent<undefined>) => void }>;
+export declare const SilActivityGrid: SilicaComponent<SilActivityGridElement, { title?: string; subtitle?: string; month?: string; values?: number[]; onSilActivitySelect?: (e: CustomEvent<SilActivitySelectDetail>) => void }>;
 export declare const SilAvatar: SilicaComponent<SilAvatarElement, { name?: string; initials?: string; src?: string; tone?: string }>;
 export declare const SilAvatarGroup: SilicaComponent<SilAvatarGroupElement, { heading?: string; caption?: string; overflow?: number; expanded?: boolean }>;
 export declare const SilBarChart: SilicaComponent<SilBarChartElement, { title?: string; subtitle?: string; target?: number; targetLabel?: string; note?: string; items?: unknown[] }>;
-export declare const SilBreadcrumb: SilicaComponent<SilBreadcrumbElement, { items?: unknown[] }>;
-export declare const SilBreadcrumbItem: SilicaComponent<SilBreadcrumbItemElement, { value?: string; href?: string; current?: boolean }>;
-export declare const SilCombobox: SilicaComponent<SilComboboxElement, { name?: string; label?: string; placeholder?: string; value?: string; helper?: string; emptyText?: string; options?: unknown[]; disabled?: boolean }>;
-export declare const SilFooter: SilicaComponent<SilFooterElement, { headline?: string; wordmark?: string; tagline?: string; copyright?: string; note?: string; topLabel?: string }>;
-export declare const SilHeader: SilicaComponent<SilHeaderElement, { brand?: string; active?: string; context?: string; meta?: string; items?: unknown[] }>;
-export declare const SilLogin: SilicaComponent<SilLoginElement, { mode?: 'login' | 'register'; allowRegister?: boolean; loginTitle?: string; loginAccent?: string; registerTitle?: string; registerAccent?: string; loginIntro?: string; registerIntro?: string; loginButtonLabel?: string; registerButtonLabel?: string; nameLabel?: string; namePlaceholder?: string; emailLabel?: string; emailPlaceholder?: string; passwordLabel?: string; rememberLabel?: string; showRemember?: boolean; forgotLabel?: string; showForgot?: boolean; termsLabel?: string; termsSummary?: string; termsDetail?: string; showStrength?: boolean; minPasswordLength?: number; requiredIndicator?: string; footnote?: string; loading?: boolean; disabled?: boolean; status?: string; statusVariant?: string; demoPreview?: boolean }>;
-export declare const SilConversation: SilicaComponent<SilConversationElement, { sessionTitle?: string; sessionSubtitle?: string; showHeader?: boolean; showReset?: boolean; resetLabel?: string; busy?: boolean; messages?: unknown[]; emptyTitle?: string; emptyDescription?: string; suggestions?: unknown[]; autoScroll?: boolean; scrollButtonLabel?: string }>;
-export declare const SilMessage: SilicaComponent<SilMessageElement, { from?: 'user' | 'assistant' | 'system'; author?: string; timestamp?: string; model?: string; content?: string; markdown?: string; attachments?: unknown[]; sources?: unknown[]; streaming?: boolean; showActions?: boolean; showAvatar?: boolean; editable?: boolean; liked?: 'up' | 'down' | '' }>;
-export declare const SilPromptInput: SilicaComponent<SilPromptInputElement, { value?: string; placeholder?: string; status?: 'idle' | 'submitted' | 'streaming' | 'error'; model?: string; models?: unknown[]; attachments?: unknown[]; allowAttachments?: boolean; pasteThreshold?: number; disabled?: boolean; maxlength?: string; submitLabel?: string; stopLabel?: string }>;
-export declare const SilReasoning: SilicaComponent<SilReasoningElement, { open?: boolean; streaming?: boolean; duration?: string; label?: string; text?: string; autoCollapse?: boolean; steps?: unknown[] }>;
-export declare const SilToolCall: SilicaComponent<SilToolCallElement, { name?: string; title?: string; status?: string; variant?: string; duration?: string; input?: unknown; output?: unknown; error?: string; reason?: string; open?: boolean; approveLabel?: string; denyLabel?: string }>;
-export declare const SilNavigationMenu: SilicaComponent<SilNavigationMenuElement, { label?: string; brand?: string; brandHref?: string; active?: string; trigger?: 'click' | 'hover'; items?: unknown[] }>;
+export declare const SilBreadcrumb: SilicaComponent<SilBreadcrumbElement, { items?: unknown[]; icon?: string; onSilBreadcrumbChange?: (e: CustomEvent<SilBreadcrumbChangeDetail>) => void }>;
+export declare const SilBreadcrumbItem: SilicaComponent<SilBreadcrumbItemElement, { value?: string; href?: string; icon?: string; current?: boolean }>;
+export declare const SilPagination: SilicaComponent<SilPaginationElement, { page?: number; totalPages?: number; siblingCount?: number; size?: 'sm' | 'md'; prevLabel?: string; nextLabel?: string; disabled?: boolean; hideLabels?: boolean; onSilPageChange?: (e: CustomEvent<SilPageChangeDetail>) => void }>;
+export declare const SilThemeSwitch: SilicaComponent<SilThemeSwitchElement, { value?: 'light' | 'dark' | 'atelier' | 'nocturne'; mode?: 'polarity' | 'all' | 'pair'; pair?: 'cool' | 'warm'; themes?: string[] | string; size?: 'sm' | 'md'; iconOnly?: boolean; noSync?: boolean; noApply?: boolean; disabled?: boolean; onSilThemeChange?: (e: CustomEvent<SilThemeChangeDetail>) => void }>;
+export declare const SilMenu: SilicaComponent<SilMenuElement, { mode?: 'menu' | 'tree'; label?: string; heading?: string; value?: string; open?: boolean; align?: 'start' | 'end'; items?: SilMenuItem[]; disabled?: boolean; onSilMenuSelect?: (e: CustomEvent<SilMenuSelectDetail>) => void; onSilMenuToggle?: (e: CustomEvent<SilMenuToggleDetail>) => void; onSilMenuOpenChange?: (e: CustomEvent<SilMenuOpenChangeDetail>) => void }>;
+export declare const SilDivider: SilicaComponent<SilDividerElement, { orientation?: 'horizontal' | 'vertical'; label?: string; dashed?: boolean }>;
+export declare const SilCopyButton: SilicaComponent<SilCopyButtonElement, { value?: string; label?: string; copiedLabel?: string; size?: 'sm' | 'md'; iconOnly?: boolean; timeout?: number; disabled?: boolean; onSilCopy?: (e: CustomEvent<SilCopyDetail>) => void }>;
+export declare const SilCollapsible: SilicaComponent<SilCollapsibleElement, { heading?: string; open?: boolean; disabled?: boolean; onSilCollapsibleChange?: (e: CustomEvent<SilCollapsibleChangeDetail>) => void }>;
+export declare const SilPopover: SilicaComponent<SilPopoverElement, { open?: boolean; placement?: 'bottom' | 'top'; align?: 'start' | 'center' | 'end'; label?: string; onSilPopoverOpenChange?: (e: CustomEvent<SilPopoverOpenChangeDetail>) => void }>;
+export declare const SilKbd: SilicaComponent<SilKbdElement, { keys?: string; size?: 'sm' | 'md' }>;
+export declare const SilTimeline: SilicaComponent<SilTimelineElement, { items?: SilTimelineItem[]; compact?: boolean }>;
+export declare const SilCodeBlock: SilicaComponent<SilCodeBlockElement, { filename?: string; language?: string; code?: string; lineNumbers?: boolean; wrap?: boolean; hideCopy?: boolean; maxHeight?: string }>;
+export declare const SilCombobox: SilicaComponent<SilComboboxElement, { name?: string; label?: string; placeholder?: string; value?: string; helper?: string; emptyText?: string; options?: unknown[]; disabled?: boolean; onSilComboboxChange?: (e: CustomEvent<SilComboboxChangeDetail>) => void; onChange?: (e: Event) => void }>;
+export declare const SilFooter: SilicaComponent<SilFooterElement, { headline?: string; wordmark?: string; tagline?: string; copyright?: string; note?: string; topLabel?: string; onSilFooterTop?: (e: CustomEvent<undefined>) => void }>;
+export declare const SilHeader: SilicaComponent<SilHeaderElement, { brand?: string; active?: string; context?: string; meta?: string; items?: unknown[]; onSilHeaderNavigate?: (e: CustomEvent<SilHeaderNavigateDetail>) => void }>;
+export declare const SilChat: SilicaComponent<SilChatElement, {
+  mode?: 'inline' | 'widget';
+  open?: boolean;
+  placement?: 'bottom-right' | 'bottom-left';
+  title?: string;
+  subtitle?: string;
+  agentName?: string;
+  agentAvatar?: string;
+  presence?: 'online' | 'away' | 'offline';
+  unread?: number;
+  typing?: boolean;
+  typingLabel?: string;
+  placeholder?: string;
+  allowAttachments?: boolean;
+  allowEmoji?: boolean;
+  showRating?: boolean;
+  rating?: number;
+  ratingLabel?: string;
+  view?: 'chat' | 'intake';
+  intakeIntro?: string;
+  footer?: string;
+  disabled?: boolean;
+  quickReplies?: Array<string | { label: string; value?: string }>;
+  messages?: SilChatMessage[];
+  onSilChatSend?: (e: CustomEvent<SilChatSendDetail>) => void;
+  onSilChatQuickReply?: (e: CustomEvent<SilChatQuickReplyDetail>) => void;
+  onSilChatIntake?: (e: CustomEvent<SilChatIntakeDetail>) => void;
+  onSilChatRate?: (e: CustomEvent<SilChatRateDetail>) => void;
+  onSilChatOpen?: (e: CustomEvent<Record<string, never>>) => void;
+  onSilChatClose?: (e: CustomEvent<Record<string, never>>) => void;
+  onSilChatEnd?: (e: CustomEvent<SilChatEndDetail>) => void;
+}>;
+export declare const SilConversation: SilicaComponent<SilConversationElement, { sessionTitle?: string; sessionSubtitle?: string; showHeader?: boolean; showReset?: boolean; resetLabel?: string; busy?: boolean; messages?: unknown[]; emptyTitle?: string; emptyDescription?: string; suggestions?: unknown[]; autoScroll?: boolean; scrollButtonLabel?: string; onSilSuggestionSelect?: (e: CustomEvent<SilSuggestionSelectDetail>) => void; onSilConversationReset?: (e: CustomEvent<Record<string, never>>) => void }>;
+export declare const SilMessage: SilicaComponent<SilMessageElement, { from?: 'user' | 'assistant' | 'system'; author?: string; timestamp?: string; model?: string; content?: string; markdown?: string; attachments?: unknown[]; sources?: unknown[]; streaming?: boolean; showActions?: boolean; showAvatar?: boolean; editable?: boolean; liked?: 'up' | 'down' | ''; onSilMessageAction?: (e: CustomEvent<SilMessageActionDetail>) => void }>;
+export declare const SilPromptInput: SilicaComponent<SilPromptInputElement, {
+  value?: string;
+  placeholder?: string;
+  status?: 'idle' | 'submitted' | 'streaming' | 'error';
+  model?: string;
+  models?: Array<string | SilPromptModelOption>;
+  attachments?: unknown[];
+  allowAttachments?: boolean;
+  pasteThreshold?: number;
+  disabled?: boolean;
+  maxlength?: string;
+  submitLabel?: string;
+  stopLabel?: string;
+  showReasoning?: boolean;
+  reasoningEffort?: 'off' | 'low' | 'medium' | 'high';
+  showWebSearch?: boolean;
+  webSearch?: boolean;
+  showDeepResearch?: boolean;
+  deepResearch?: boolean;
+  modes?: Array<string | { value?: string; label?: string }>;
+  mode?: string;
+  showVoice?: boolean;
+  recording?: boolean;
+  showEnhance?: boolean;
+  showSettings?: boolean;
+  showTokens?: boolean;
+  contextLimit?: number;
+  systemPrompt?: string;
+  temperature?: number;
+  maxTokens?: number;
+  topP?: number;
+  outputFormat?: 'text' | 'markdown' | 'json';
+  commands?: Array<string | SilPromptCommand>;
+  onSilPromptSubmit?: (e: CustomEvent<SilPromptSubmitDetail>) => void;
+  onSilPromptStop?: (e: CustomEvent<Record<string, never>>) => void;
+  onSilPromptInput?: (e: CustomEvent<SilPromptInputDetail>) => void;
+  onSilPromptModelChange?: (e: CustomEvent<SilPromptModelChangeDetail>) => void;
+  onSilPromptAttachmentsChange?: (e: CustomEvent<SilPromptAttachmentsChangeDetail>) => void;
+  onSilPromptOptionsChange?: (e: CustomEvent<SilPromptOptionsChangeDetail>) => void;
+  onSilPromptCommand?: (e: CustomEvent<SilPromptCommandDetail>) => void;
+  onSilPromptEnhance?: (e: CustomEvent<SilPromptEnhanceDetail>) => void;
+  onSilPromptVoice?: (e: CustomEvent<SilPromptVoiceDetail>) => void;
+}>;
+export declare const SilReasoning: SilicaComponent<SilReasoningElement, { open?: boolean; streaming?: boolean; duration?: string; label?: string; text?: string; autoCollapse?: boolean; steps?: unknown[]; onSilReasoningToggle?: (e: CustomEvent<SilReasoningToggleDetail>) => void }>;
+export declare const SilToolCall: SilicaComponent<SilToolCallElement, { name?: string; title?: string; status?: string; variant?: string; duration?: string; input?: unknown; output?: unknown; error?: string; reason?: string; open?: boolean; approveLabel?: string; denyLabel?: string; onSilToolToggle?: (e: CustomEvent<SilToolToggleDetail>) => void; onSilToolApprove?: (e: CustomEvent<SilToolActionDetail>) => void; onSilToolDeny?: (e: CustomEvent<SilToolActionDetail>) => void }>;
+export declare const SilNavigationMenu: SilicaComponent<SilNavigationMenuElement, { label?: string; brand?: string; brandHref?: string; active?: string; trigger?: 'click' | 'hover'; items?: unknown[]; onSilNavigationSelect?: (e: CustomEvent<SilNavigationSelectDetail>) => void; onSilNavigationOpenChange?: (e: CustomEvent<SilNavigationOpenChangeDetail>) => void }>;
 export declare const SilNavigationItem: SilicaComponent<SilNavigationItemElement, { label?: string; value?: string; href?: string; icon?: string; layout?: 'featured' | 'grid' | 'list'; active?: boolean; links?: unknown[] }>;
 export declare const SilNavigationLink: SilicaComponent<SilNavigationLinkElement, { title?: string; description?: string; href?: string; value?: string; icon?: string; badge?: string; featured?: boolean; active?: boolean }>;
 export declare const SilIcon: SilicaComponent<SilIconElement, { name?: string; size?: SilicaSize | string; strokeWidth?: number; label?: string; tile?: boolean }>;
-export declare const SilInputGroup: SilicaComponent<SilInputGroupElement, { name?: string; label?: string; prefix?: string; value?: string; placeholder?: string; actionLabel?: string; pattern?: string; helper?: string; disabled?: boolean; required?: boolean }>;
-export declare const SilLineChart: SilicaComponent<SilLineChartElement, { title?: string; subtitle?: string; unit?: string; period?: string; series?: Record<string, unknown> }>;
-export declare const SilOtp: SilicaComponent<SilOtpElement, { name?: string; value?: string; length?: number; label?: string; helper?: string; disabled?: boolean; required?: boolean }>;
-export declare const SilResizable: SilicaComponent<SilResizableElement, { value?: number; min?: number; max?: number; label?: string }>;
+export declare const SilInputGroup: SilicaComponent<SilInputGroupElement, { name?: string; label?: string; prefix?: string; value?: string; placeholder?: string; actionLabel?: string; pattern?: string; helper?: string; disabled?: boolean; required?: boolean; onSilInputGroupInput?: (e: CustomEvent<SilInputGroupInputDetail>) => void; onSilInputGroupAction?: (e: CustomEvent<SilInputGroupActionDetail>) => void }>;
+export declare const SilLineChart: SilicaComponent<SilLineChartElement, { title?: string; subtitle?: string; unit?: string; period?: string; series?: Record<string, unknown>; onSilChartPeriod?: (e: CustomEvent<SilChartPeriodDetail>) => void }>;
+export declare const SilOtp: SilicaComponent<SilOtpElement, { name?: string; value?: string; length?: number; label?: string; helper?: string; disabled?: boolean; required?: boolean; onSilOtpInput?: (e: CustomEvent<SilOtpInputDetail>) => void; onSilOtpComplete?: (e: CustomEvent<SilOtpCompleteDetail>) => void }>;
+export declare const SilResizable: SilicaComponent<SilResizableElement, { value?: number; min?: number; max?: number; label?: string; onSilResizableChange?: (e: CustomEvent<SilResizableChangeDetail>) => void }>;
 export declare const SilRingChart: SilicaComponent<SilRingChartElement, { title?: string; subtitle?: string; totalLabel?: string; centerValue?: string; centerUnit?: string; centerCaption?: string; segments?: unknown[] }>;
 
 export { Snackbar, Toast, registerAll, registerIcons, setIconResolver };
@@ -1520,7 +2050,7 @@ import type {
   SilCombobox as SilComboboxElement,
   SilFooter as SilFooterElement,
   SilHeader as SilHeaderElement,
-  SilLogin as SilLoginElement,
+  SilChat as SilChatElement,
   SilConversation as SilConversationElement,
   SilMessage as SilMessageElement,
   SilPromptInput as SilPromptInputElement,
@@ -1533,6 +2063,16 @@ import type {
   SilInputGroup as SilInputGroupElement,
   SilLineChart as SilLineChartElement,
   SilOtp as SilOtpElement,
+  SilPagination as SilPaginationElement,
+  SilThemeSwitch as SilThemeSwitchElement,
+  SilMenu as SilMenuElement,
+  SilDivider as SilDividerElement,
+  SilCopyButton as SilCopyButtonElement,
+  SilCollapsible as SilCollapsibleElement,
+  SilPopover as SilPopoverElement,
+  SilKbd as SilKbdElement,
+  SilTimeline as SilTimelineElement,
+  SilCodeBlock as SilCodeBlockElement,
   SilResizable as SilResizableElement,
   SilRingChart as SilRingChartElement,
 } from '../core.js';
@@ -1543,14 +2083,14 @@ type VueElement<P = Record<string, unknown>> = DefineComponent<P>;
 
 export declare const SilAccordion: VueElement<Partial<Pick<SilAccordionElement, 'variant' | 'size' | 'multiple' | 'speed'>>>;
 export declare const SilAccordionItem: VueElement<Partial<Pick<SilAccordionItemElement, 'open' | 'disabled' | 'value' | 'heading' | 'meta'>>>;
-export declare const SilButton: VueElement<{ size?: SilicaSize; variant?: 'default' | 'accent'; loading?: boolean; disabled?: boolean; type?: 'button' | 'submit' | 'reset' }>;
+export declare const SilButton: VueElement<{ size?: SilicaSize; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'default' | 'accent'; loading?: boolean; disabled?: boolean; icon?: boolean; type?: 'button' | 'submit' | 'reset'; name?: string; value?: string; formNoValidate?: boolean }>;
 export declare const SilCard: VueElement<Partial<Pick<SilCardElement, 'variant' | 'tone' | 'orientation' | 'padding' | 'interactive' | 'selectable' | 'selected' | 'disabled' | 'loading' | 'tilt' | 'cardId' | 'speed'>>>;
 export declare const SilCarousel: VueElement<{ modelValue?: number; index?: number; size?: SilicaSize; loop?: boolean; autoplay?: boolean; interval?: number; speed?: string; label?: string }>;
 export declare const SilCarouselSlide: VueElement<{}>;
 export declare const SilCheckbox: VueElement<{ modelValue?: boolean; checked?: boolean; indeterminate?: boolean; disabled?: boolean; required?: boolean; name?: string; value?: string; size?: SilicaSize; variant?: 'default' | 'card'; label?: string; badge?: string; description?: string; error?: string; speed?: string }>;
-export declare const SilSelect: VueElement<{ onChange?: (event: CustomEvent<SilSelectChangeDetail>) => void; 'onUpdate:modelValue'?: (value: string) => void; modelValue?: string; value?: string; size?: SilicaSize; variant?: 'default' | 'accent'; placeholder?: string; disabled?: boolean; speed?: string; fillDirection?: 'vertical' | 'horizontal'; stamp?: 'on' | 'off' }>;
+export declare const SilSelect: VueElement<{ onChange?: (event: CustomEvent<SilSelectChangeDetail>) => void; 'onUpdate:modelValue'?: (value: string) => void; modelValue?: string; value?: string; name?: string; required?: boolean; size?: SilicaSize; variant?: 'default' | 'accent'; placeholder?: string; disabled?: boolean; error?: boolean; speed?: string; fillDirection?: 'vertical' | 'horizontal'; stamp?: 'on' | 'off' }>;
 export declare const SilInput: VueElement<{ modelValue?: string; value?: string; type?: SilInputElement['type']; name?: string; label?: string; placeholder?: string; helper?: string; size?: SilicaSize; speed?: string; dialCode?: string; required?: boolean; disabled?: boolean; readonly?: boolean; clearable?: boolean; error?: string }>;
-export declare const SilDialog: VueElement<Partial<Pick<SilDialogElement, 'open' | 'size' | 'placement' | 'tone' | 'view' | 'persistent' | 'speed'>>>;
+export declare const SilDialog: VueElement<Partial<Pick<SilDialogElement, 'open' | 'size' | 'placement' | 'tone' | 'view' | 'label' | 'persistent' | 'speed'>>>;
 export declare const SilDialogView: VueElement<{ name?: string }>;
 export declare const SilRadio: VueElement<{ modelValue?: boolean; value?: string; label?: string; description?: string; badge?: string; checked?: boolean; disabled?: boolean; collapsible?: boolean; size?: SilicaSize; variant?: 'default' | 'card'; name?: string }>;
 export declare const SilRadioGroup: VueElement<{ modelValue?: string; name?: string; value?: string; label?: string; hint?: string; error?: string; required?: boolean; disabled?: boolean; orientation?: 'vertical' | 'horizontal'; size?: SilicaSize; variant?: 'default' | 'cards' }>;
@@ -1558,13 +2098,13 @@ export declare const SilSnackbar: VueElement<Partial<Pick<SilSnackbarElement, 'p
 export declare const SilStepper: VueElement<Partial<Pick<SilStepperElement, 'active' | 'orientation' | 'layout' | 'size' | 'linear' | 'speed' | 'label' | 'disabled'>>>;
 export declare const SilStep: VueElement<Partial<Pick<SilStepElement, 'status' | 'label' | 'description' | 'stepId' | 'disabled' | 'error' | 'completed'>>>;
 export declare const SilStepPanel: VueElement<{ stepId?: string }>;
-export declare const SilTabs: VueElement<{ modelValue?: string; value?: string; size?: SilicaSize; orientation?: 'horizontal' | 'vertical'; speed?: string }>;
+export declare const SilTabs: VueElement<{ modelValue?: string; value?: string; size?: SilicaSize; orientation?: 'horizontal' | 'vertical'; speed?: string; label?: string }>;
 export declare const SilTabPanel: VueElement<{ value?: string; label?: string; disabled?: boolean }>;
 export declare const SilToast: VueElement<Partial<Pick<SilToastElement, 'variant' | 'size' | 'title' | 'description' | 'duration' | 'dismissible'>>>;
 export declare const SilToastStack: VueElement<Partial<Pick<SilToastStackElement, 'position' | 'mode'>>>;
 export declare const SilSwitch: VueElement<{ modelValue?: boolean; checked?: boolean; disabled?: boolean; required?: boolean; size?: SilicaSize; shape?: 'capsule' | 'rail'; labelPosition?: 'right' | 'left'; name?: string; value?: string; speed?: string }>;
 export declare const SilAlert: VueElement<Partial<Pick<SilAlertElement, 'variant' | 'title' | 'description' | 'dismissible'>>>;
-export declare const SilBadge: VueElement<Partial<Pick<SilBadgeElement, 'variant' | 'size'>>>;
+export declare const SilBadge: VueElement<Partial<Pick<SilBadgeElement, 'variant' | 'size' | 'dot'>>>;
 export declare const SilCommand: VueElement<Partial<Pick<SilCommandElement, 'label' | 'placeholder' | 'emptyText' | 'items'>>>;
 export declare const SilCommandItem: VueElement<Partial<Pick<SilCommandItemElement, 'value' | 'shortcut' | 'disabled'>>>;
 export declare const SilDrawer: VueElement<Partial<Pick<SilDrawerElement, 'open' | 'placement' | 'heading' | 'description' | 'persistent'>>>;
@@ -1572,7 +2112,7 @@ export declare const SilEmpty: VueElement<Partial<Pick<SilEmptyElement, 'heading
 export declare const SilFilePicker: VueElement<Partial<Pick<SilFilePickerElement, 'name' | 'accept' | 'multiple' | 'maxFiles' | 'maxSize' | 'heading' | 'helper' | 'buttonLabel' | 'disabled'>>>;
 export declare const SilLoader: VueElement<Partial<Pick<SilLoaderElement, 'size' | 'variant' | 'label' | 'description'>>>;
 export declare const SilNumberField: VueElement<{ modelValue?: number; value?: number; min?: number; max?: number; step?: number; size?: SilicaSize; label?: string; helper?: string; disabled?: boolean; readonly?: boolean }>;
-export declare const SilProgress: VueElement<Partial<Pick<SilProgressElement, 'value' | 'max' | 'label' | 'showValue' | 'indeterminate' | 'variant'>>>;
+export declare const SilProgress: VueElement<Partial<Pick<SilProgressElement, 'value' | 'max' | 'label' | 'size' | 'showValue' | 'indeterminate' | 'variant'>>>;
 export declare const SilSkeleton: VueElement<Partial<Pick<SilSkeletonElement, 'variant' | 'rows' | 'revealed'>>>;
 export declare const SilSlider: VueElement<{ modelValue?: number; value?: number; min?: number; max?: number; step?: number; unit?: string; label?: string; helper?: string; showOutput?: boolean; disabled?: boolean }>;
 export declare const SilTable: VueElement<Partial<Pick<SilTableElement, 'caption' | 'searchable' | 'sortable' | 'selectable' | 'paginated' | 'compact' | 'striped' | 'fullWidth' | 'stickyHeader' | 'maxHeight' | 'loading' | 'pageSize' | 'page' | 'search' | 'filter' | 'sortBy' | 'sortDir' | 'rowKey' | 'selectedIds' | 'filterColumn' | 'filterLabel' | 'emptyText' | 'columns' | 'rows' | 'data' | 'groups' | 'footer'>>>;
@@ -1583,15 +2123,25 @@ export declare const SilActivityGrid: VueElement<Partial<Pick<SilActivityGridEle
 export declare const SilAvatar: VueElement<{ name?: string; initials?: string; src?: string; tone?: string }>;
 export declare const SilAvatarGroup: VueElement<Partial<Pick<SilAvatarGroupElement, 'expanded'>>>;
 export declare const SilBarChart: VueElement<Partial<Pick<SilBarChartElement, 'title' | 'subtitle' | 'target' | 'targetLabel' | 'note' | 'items'>>>;
-export declare const SilBreadcrumb: VueElement<Partial<Pick<SilBreadcrumbElement, 'items'>>>;
-export declare const SilBreadcrumbItem: VueElement<{ value?: string; href?: string; current?: boolean }>;
+export declare const SilBreadcrumb: VueElement<Partial<Pick<SilBreadcrumbElement, 'items' | 'icon'>>>;
+export declare const SilBreadcrumbItem: VueElement<{ value?: string; href?: string; icon?: string; current?: boolean }>;
+export declare const SilPagination: VueElement<{ modelValue?: number } & Partial<Pick<SilPaginationElement, 'page' | 'totalPages' | 'siblingCount' | 'size' | 'prevLabel' | 'nextLabel' | 'disabled' | 'hideLabels'>>>;
+export declare const SilThemeSwitch: VueElement<{ modelValue?: 'light' | 'dark' | 'atelier' | 'nocturne' } & Partial<Pick<SilThemeSwitchElement, 'value' | 'mode' | 'pair' | 'themes' | 'size' | 'iconOnly' | 'noSync' | 'noApply' | 'disabled'>>>;
+export declare const SilMenu: VueElement<{ modelValue?: string } & Partial<Pick<SilMenuElement, 'mode' | 'label' | 'heading' | 'value' | 'open' | 'align' | 'items' | 'disabled'>>>;
+export declare const SilDivider: VueElement<Partial<Pick<SilDividerElement, 'orientation' | 'label' | 'dashed'>>>;
+export declare const SilCopyButton: VueElement<Partial<Pick<SilCopyButtonElement, 'value' | 'label' | 'copiedLabel' | 'size' | 'iconOnly' | 'timeout' | 'disabled'>>>;
+export declare const SilCollapsible: VueElement<Partial<Pick<SilCollapsibleElement, 'heading' | 'open' | 'disabled'>>>;
+export declare const SilPopover: VueElement<Partial<Pick<SilPopoverElement, 'open' | 'placement' | 'align' | 'label'>>>;
+export declare const SilKbd: VueElement<Partial<Pick<SilKbdElement, 'keys' | 'size'>>>;
+export declare const SilTimeline: VueElement<Partial<Pick<SilTimelineElement, 'items' | 'compact'>>>;
+export declare const SilCodeBlock: VueElement<Partial<Pick<SilCodeBlockElement, 'filename' | 'language' | 'code' | 'lineNumbers' | 'wrap' | 'hideCopy' | 'maxHeight'>>>;
 export declare const SilCombobox: VueElement<{ modelValue?: string; value?: string; options?: unknown[]; label?: string; placeholder?: string; disabled?: boolean }>;
 export declare const SilFooter: VueElement<{ headline?: string; wordmark?: string; tagline?: string; copyright?: string; note?: string; topLabel?: string }>;
 export declare const SilHeader: VueElement<Partial<Pick<SilHeaderElement, 'brand' | 'active' | 'items'>>>;
-export declare const SilLogin: VueElement<Partial<Pick<SilLoginElement, 'mode' | 'allowRegister' | 'requiredIndicator' | 'loading' | 'disabled' | 'status' | 'statusVariant'>>>;
+export declare const SilChat: VueElement<Partial<Pick<SilChatElement, 'mode' | 'open' | 'placement' | 'title' | 'subtitle' | 'agentName' | 'agentAvatar' | 'presence' | 'unread' | 'typing' | 'typingLabel' | 'placeholder' | 'allowAttachments' | 'allowEmoji' | 'showRating' | 'rating' | 'ratingLabel' | 'view' | 'intakeIntro' | 'footer' | 'disabled' | 'quickReplies' | 'messages'>>>;
 export declare const SilConversation: VueElement<Partial<Pick<SilConversationElement, 'sessionTitle' | 'sessionSubtitle' | 'showHeader' | 'showReset' | 'busy' | 'messages' | 'emptyTitle' | 'emptyDescription' | 'suggestions' | 'autoScroll' | 'scrollButtonLabel'>>>;
 export declare const SilMessage: VueElement<Partial<Pick<SilMessageElement, 'from' | 'author' | 'timestamp' | 'model' | 'content' | 'markdown' | 'attachments' | 'sources' | 'streaming' | 'showActions' | 'showAvatar' | 'editable' | 'liked'>>>;
-export declare const SilPromptInput: VueElement<{ modelValue?: string } & Partial<Pick<SilPromptInputElement, 'value' | 'placeholder' | 'status' | 'model' | 'models' | 'allowAttachments' | 'pasteThreshold' | 'disabled'>>>;
+export declare const SilPromptInput: VueElement<{ modelValue?: string } & Partial<Pick<SilPromptInputElement, 'value' | 'placeholder' | 'status' | 'model' | 'models' | 'allowAttachments' | 'pasteThreshold' | 'disabled' | 'showReasoning' | 'reasoningEffort' | 'showWebSearch' | 'webSearch' | 'showDeepResearch' | 'deepResearch' | 'modes' | 'mode' | 'showVoice' | 'recording' | 'showEnhance' | 'showSettings' | 'showTokens' | 'contextLimit' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'topP' | 'outputFormat' | 'commands'>>>;
 export declare const SilReasoning: VueElement<Partial<Pick<SilReasoningElement, 'open' | 'streaming' | 'duration' | 'label' | 'text' | 'autoCollapse' | 'steps'>>>;
 export declare const SilToolCall: VueElement<Partial<Pick<SilToolCallElement, 'name' | 'title' | 'status' | 'duration' | 'input' | 'output' | 'error' | 'reason' | 'open'>>>;
 export declare const SilNavigationMenu: VueElement<Partial<Pick<SilNavigationMenuElement, 'label' | 'brand' | 'brandHref' | 'active' | 'trigger' | 'items'>>>;
@@ -1630,7 +2180,7 @@ declare module 'vue' {
     'sil-file-picker': typeof SilFilePicker;
     'sil-footer': typeof SilFooter;
     'sil-header': typeof SilHeader;
-    'sil-login': typeof SilLogin;
+    'sil-chat': typeof SilChat;
     'sil-conversation': typeof SilConversation;
     'sil-message': typeof SilMessage;
     'sil-prompt-input': typeof SilPromptInput;
@@ -1648,6 +2198,16 @@ declare module 'vue' {
     'sil-dialog-view': typeof SilDialogView;
     'sil-number-field': typeof SilNumberField;
     'sil-otp': typeof SilOtp;
+    'sil-pagination': typeof SilPagination;
+    'sil-theme-switch': typeof SilThemeSwitch;
+    'sil-menu': typeof SilMenu;
+    'sil-divider': typeof SilDivider;
+    'sil-copy-button': typeof SilCopyButton;
+    'sil-collapsible': typeof SilCollapsible;
+    'sil-popover': typeof SilPopover;
+    'sil-kbd': typeof SilKbd;
+    'sil-timeline': typeof SilTimeline;
+    'sil-code-block': typeof SilCodeBlock;
     'sil-progress': typeof SilProgress;
     'sil-radio': typeof SilRadio;
     'sil-radio-group': typeof SilRadioGroup;
@@ -1678,6 +2238,16 @@ declare module 'vue' {
     SilBarChart: typeof SilBarChart;
     SilBreadcrumb: typeof SilBreadcrumb;
     SilBreadcrumbItem: typeof SilBreadcrumbItem;
+    SilPagination: typeof SilPagination;
+    SilThemeSwitch: typeof SilThemeSwitch;
+    SilMenu: typeof SilMenu;
+    SilDivider: typeof SilDivider;
+    SilCopyButton: typeof SilCopyButton;
+    SilCollapsible: typeof SilCollapsible;
+    SilPopover: typeof SilPopover;
+    SilKbd: typeof SilKbd;
+    SilTimeline: typeof SilTimeline;
+    SilCodeBlock: typeof SilCodeBlock;
     SilButton: typeof SilButton;
     SilCard: typeof SilCard;
     SilCarousel: typeof SilCarousel;
@@ -1692,7 +2262,7 @@ declare module 'vue' {
     SilFilePicker: typeof SilFilePicker;
     SilFooter: typeof SilFooter;
     SilHeader: typeof SilHeader;
-    SilLogin: typeof SilLogin;
+    SilChat: typeof SilChat;
     SilConversation: typeof SilConversation;
     SilMessage: typeof SilMessage;
     SilPromptInput: typeof SilPromptInput;
@@ -1895,25 +2465,33 @@ for (const [,name,selector] of accessors) {
 }
 ANGULAR_DTS = ANGULAR_DTS.replace(/export declare const SILICA_UI_DIRECTIVES: readonly \[[\s\S]*?\];/, 'export declare const SILICA_UI_DIRECTIVES: readonly [' + accessors.map(m => 'typeof ' + m[1]).join(', ') + '];');
 
+const toCjsDeclarations = (content) =>
+  content.replace(/(from\s+['"]\.\.?\/[^'"]+)\.js(['"])/g, '$1.cjs$2');
+
+const writeDeclarationPair = (relPathNoExt, content) => {
+  writeFileSync(resolve(outTypesDir, `${relPathNoExt}.d.ts`), content, 'utf8');
+  writeFileSync(resolve(outTypesDir, `${relPathNoExt}.d.cts`), toCjsDeclarations(content), 'utf8');
+};
+
 CORE_DTS += '\nexport declare const defineDialog: typeof defineModal;\nexport declare const defineSwitch: typeof defineToggle;\nexport declare const defineSelect: typeof defineDropdown;\n';
-writeFileSync(resolve(outTypesDir, 'core.d.ts'), CORE_DTS, 'utf8');
-writeFileSync(resolve(outTypesDir, 'index.d.ts'), "export * from './core.js';\n", 'utf8');
-writeFileSync(resolve(outTypesDir, 'register.d.ts'), "export * from './core.js';\n", 'utf8');
+writeDeclarationPair('core', CORE_DTS);
+writeDeclarationPair('index', "export * from './core.js';\n");
+writeDeclarationPair('register', "export * from './core.js';\n");
 mkdirSync(resolve(outTypesDir, 'register'), { recursive: true });
 
 const componentReexports = {
-  'spatial-glass': ['SpatialGlassEngine', 'getSpatialGlassEngine', 'HTMLElementBase', 'isBrowser', 'prefersReducedMotion', 'getMotionSpeed', 'upgradeProperty', 'createSheet', 'applyStyles', 'parseCssColorToRGB', 'SPATIAL_GLASS_TOKENS', 'SPATIAL_VERTEX_SHADER', 'SPATIAL_GLSL_SDF'],
+  'spatial-glass': ['SpatialGlassEngine', 'getSpatialGlassEngine', 'HTMLElementBase', 'isBrowser', 'prefersReducedMotion', 'getMotionSpeed', 'upgradeProperty', 'SILICA_THEMES', 'setTheme', 'getTheme', 'toggleTheme', 'createSheet', 'applyStyles', 'parseCssColorToRGB', 'SPATIAL_GLASS_TOKENS', 'SPATIAL_VERTEX_SHADER', 'SPATIAL_GLSL_SDF'],
   icons: ['registerIcons', 'setIconResolver', 'getIconDefinition', 'listRegisteredIcons', 'renderIconSvg'],
   icon: ['SilIcon', 'defineIcon', 'registerIcons', 'setIconResolver'],
   accordion: ['SilAccordion', 'SilAccordionItem', 'defineAccordion', 'SilAccordionChangeDetail'],
-  button: ['SilButton', 'defineButton'],
+  button: ['SilButton', 'defineButton', 'SilButtonClickDetail'],
   card: ['SilCard', 'defineCard', 'SilCardClickDetail', 'SilCardSelectDetail'],
   carousel: ['SilCarousel', 'SilCarouselSlide', 'defineCarousel', 'SilCarouselChangeDetail'],
   checkbox: ['SilCheckbox', 'defineCheckbox', 'SilCheckboxChangeDetail'],
   dropdown: ['SilSelect', 'defineDropdown', 'defineSelect', 'SilSelectChangeDetail'],
   input: ['SilInput', 'defineInput', 'SilInputEventDetail', 'DEFAULT_ERROR_MESSAGES', 'DIAL_CODES'],
   modal: ['SilDialog', 'SilDialogView', 'defineModal', 'defineDialog', 'SilDialogOpenDetail', 'SilDialogCloseDetail', 'SilDialogViewDetail', 'SilDialogBlockedDetail'],
-  radio: ['SilRadio', 'SilRadioGroup', 'defineRadio', 'SilRadioChangeDetail'],
+  radio: ['SilRadio', 'SilRadioGroup', 'defineRadio', 'SilRadioChangeDetail', 'SilRadioFocusDetail'],
   snackbar: ['SilSnackbar', 'Snackbar', 'defineSnackbar', 'SilSnackbarEventDetail'],
   stepper: ['SilStepper', 'SilStep', 'SilStepPanel', 'defineStepper', 'SilStepChangeDetail', 'SilStepBlockedDetail', 'SilCompleteDetail', 'SilStepUpdateDetail'],
   tabs: ['SilTabs', 'SilTabPanel', 'defineTabs', 'SilTabsChangeDetail'],
@@ -1931,51 +2509,101 @@ const componentReexports = {
   skeleton: ['SilSkeleton', 'defineSkeleton'],
   slider: ['SilSlider', 'defineSlider', 'SilSliderChangeDetail'],
   table: ['SilTable', 'defineTable', 'SilTableColumn', 'SilTableSortDetail', 'SilTableSelectDetail', 'SilTablePageDetail', 'SilTableFilterDetail', 'SilTableRowClickDetail'],
-  'tag-input': ['SilTagInput', 'defineTagInput', 'SilTagChangeDetail'],
+  'tag-input': ['SilTagInput', 'defineTagInput', 'SilTagChangeDetail', 'SilTagAddRemoveDetail'],
   textarea: ['SilTextarea', 'defineTextarea', 'SilTextareaChangeDetail'],
   tooltip: ['SilTooltip', 'defineTooltip'],
-  'activity-grid': ['SilActivityGrid', 'defineActivityGrid'],
+  'activity-grid': ['SilActivityGrid', 'defineActivityGrid', 'SilActivitySelectDetail'],
   avatar: ['SilAvatar', 'SilAvatarGroup', 'defineAvatar', 'defineAvatarGroup'],
   'bar-chart': ['SilBarChart', 'defineBarChart'],
-  breadcrumb: ['SilBreadcrumb', 'SilBreadcrumbItem', 'defineBreadcrumb', 'defineBreadcrumbItem'],
-  combobox: ['SilCombobox', 'defineCombobox'],
+  breadcrumb: ['SilBreadcrumb', 'SilBreadcrumbItem', 'defineBreadcrumb', 'defineBreadcrumbItem', 'SilBreadcrumbChangeDetail'],
+  combobox: ['SilCombobox', 'defineCombobox', 'SilComboboxChangeDetail'],
   footer: ['SilFooter', 'defineFooter'],
-  header: ['SilHeader', 'defineHeader'],
-  login: ['SilLogin', 'defineLogin'],
-  conversation: ['SilConversation', 'defineConversation'],
-  message: ['SilMessage', 'defineMessage'],
-  'prompt-input': ['SilPromptInput', 'definePromptInput'],
-  reasoning: ['SilReasoning', 'defineReasoning'],
-  'tool-call': ['SilToolCall', 'defineToolCall'],
-  'navigation-menu': ['SilNavigationMenu', 'SilNavigationItem', 'SilNavigationLink', 'defineNavigationMenu', 'defineNavigationItem', 'defineNavigationLink'],
-  'input-group': ['SilInputGroup', 'defineInputGroup'],
-  'line-chart': ['SilLineChart', 'defineLineChart'],
-  otp: ['SilOtp', 'defineOtp'],
-  resizable: ['SilResizable', 'defineResizable'],
+  header: ['SilHeader', 'defineHeader', 'SilHeaderNavigateDetail'],
+  chat: ['SilChat', 'defineChat', 'SilChatMessage', 'SilChatSendDetail', 'SilChatQuickReplyDetail', 'SilChatIntakeDetail', 'SilChatRateDetail', 'SilChatEndDetail'],
+  conversation: ['SilConversation', 'defineConversation', 'SilSuggestionSelectDetail'],
+  message: ['SilMessage', 'defineMessage', 'SilMessageActionDetail'],
+  'prompt-input': ['SilPromptInput', 'definePromptInput', 'SilPromptOptions', 'SilPromptCommand', 'SilPromptModelOption', 'SilPromptSubmitDetail', 'SilPromptModelChangeDetail', 'SilPromptInputDetail', 'SilPromptAttachmentsChangeDetail', 'SilPromptOptionsChangeDetail', 'SilPromptCommandDetail', 'SilPromptEnhanceDetail', 'SilPromptVoiceDetail'],
+  reasoning: ['SilReasoning', 'defineReasoning', 'SilReasoningToggleDetail'],
+  'tool-call': ['SilToolCall', 'defineToolCall', 'SilToolToggleDetail', 'SilToolActionDetail'],
+  'navigation-menu': ['SilNavigationMenu', 'SilNavigationItem', 'SilNavigationLink', 'defineNavigationMenu', 'defineNavigationItem', 'defineNavigationLink', 'SilNavigationSelectDetail', 'SilNavigationOpenChangeDetail'],
+  'input-group': ['SilInputGroup', 'defineInputGroup', 'SilInputGroupInputDetail', 'SilInputGroupActionDetail'],
+  'line-chart': ['SilLineChart', 'defineLineChart', 'SilChartPeriodDetail'],
+  otp: ['SilOtp', 'defineOtp', 'SilOtpInputDetail', 'SilOtpCompleteDetail'],
+  pagination: ['SilPagination', 'definePagination', 'SilPageChangeDetail'],
+  'theme-switch': ['SilThemeSwitch', 'defineThemeSwitch', 'SilThemeChangeDetail'],
+  menu: ['SilMenu', 'defineMenu', 'SilMenuItem', 'SilMenuSelectDetail', 'SilMenuToggleDetail', 'SilMenuOpenChangeDetail'],
+  divider: ['SilDivider', 'defineDivider'],
+  'copy-button': ['SilCopyButton', 'defineCopyButton', 'SilCopyDetail'],
+  collapsible: ['SilCollapsible', 'defineCollapsible', 'SilCollapsibleChangeDetail'],
+  popover: ['SilPopover', 'definePopover', 'SilPopoverOpenChangeDetail'],
+  kbd: ['SilKbd', 'defineKbd'],
+  timeline: ['SilTimeline', 'defineTimeline', 'SilTimelineItem'],
+  'code-block': ['SilCodeBlock', 'defineCodeBlock'],
+  resizable: ['SilResizable', 'defineResizable', 'SilResizableChangeDetail'],
   'ring-chart': ['SilRingChart', 'defineRingChart'],
 };
 
 for (const [entry, symbols] of Object.entries(componentReexports)) {
   if (entry !== 'spatial-glass' && entry !== 'icons') {
-    writeFileSync(resolve(outTypesDir, 'register', `${entry}.d.ts`), 'export {};\n', 'utf8');
+    writeDeclarationPair(`register/${entry}`, 'export {};\n');
   }
-  const typeNames = symbols.filter((s) => s.endsWith('Detail'));
-  const valueNames = symbols.filter((s) => !s.endsWith('Detail'));
+  const isTypeOnly = (s) =>
+    s.endsWith('Detail') ||
+    s === 'SilChatMessage' ||
+    s === 'SilMenuItem' ||
+    s === 'SilTimelineItem' ||
+    s === 'SilTableColumn' ||
+    s === 'SilPromptOptions' ||
+    s === 'SilPromptCommand' ||
+    s === 'SilPromptModelOption';
+  const typeNames = symbols.filter(isTypeOnly);
+  const valueNames = symbols.filter((s) => !isTypeOnly(s));
   const lines = [`export { ${valueNames.join(', ')} } from './core.js';`];
   if (typeNames.length) {
     lines.push(`export type { ${typeNames.join(', ')} } from './core.js';`);
   }
   lines.push('');
-  writeFileSync(resolve(outTypesDir, `${entry}.d.ts`), lines.join('\n'), 'utf8');
+  writeDeclarationPair(entry, lines.join('\n'));
 }
 
-writeFileSync(resolve(adaptersTypesDir, 'react.d.ts'), REACT_DTS, 'utf8');
-writeFileSync(resolve(adaptersTypesDir, 'vue.d.ts'), VUE_DTS, 'utf8');
-writeFileSync(resolve(adaptersTypesDir, 'angular.d.ts'), ANGULAR_DTS, 'utf8');
+writeDeclarationPair('adapters/react', REACT_DTS);
+writeDeclarationPair('adapters/vue', VUE_DTS);
+writeDeclarationPair('adapters/angular', ANGULAR_DTS);
 
-console.log('Emitted TypeScript declarations to dist/types/');
-
-for (const [alias, original] of Object.entries({dialog:'modal', switch:'toggle', select:'dropdown'})) {
-  writeFileSync(resolve(outTypesDir, alias + '.d.ts'), "export * from './" + original + ".js';\n");
-  writeFileSync(resolve(outTypesDir, 'register', alias + '.d.ts'), 'export {};\n');
+for (const [alias, original] of Object.entries({ dialog: 'modal', switch: 'toggle', select: 'dropdown' })) {
+  writeDeclarationPair(alias, `export * from './${original}.js';\n`);
+  writeDeclarationPair(`register/${alias}`, 'export {};\n');
 }
+
+// Verify React wrapper declaration parity with runtime props/events
+const reactRuntime = readFileSync(resolve(rootDir, 'src/adapters/react.js'), 'utf8');
+for (const match of reactRuntime.matchAll(/export const (Sil\w+)\s*=\s*\/\*\s*@__PURE__\s*\*\/\s*createReactWrapper\('[^']+',\s*\{([\s\S]*?)\}\);/g)) {
+  const [, compName, body] = match;
+  const startMatch = REACT_DTS.match(new RegExp(`export declare const ${compName}: SilicaComponent<[^>]+,\\s*\\{`));
+  let decl = '';
+  if (startMatch) {
+    let depth = 1;
+    let i = startMatch.index + startMatch[0].length;
+    const start = i;
+    while (i < REACT_DTS.length && depth > 0) {
+      if (REACT_DTS[i] === '{') depth++;
+      else if (REACT_DTS[i] === '}') depth--;
+      i++;
+    }
+    decl = REACT_DTS.slice(start, i - 1);
+  }
+  const propBlock = body.match(/props:\s*\[([\s\S]*?)\]/)?.[1] || '';
+  for (const [, prop] of propBlock.matchAll(/'(\w+)'/g)) {
+    if (!new RegExp(`\\b${prop}\\??\\s*:`).test(decl)) {
+      throw new Error(`React declaration for ${compName} is missing prop "${prop}"`);
+    }
+  }
+  const evBlock = body.match(/events:\s*\{([\s\S]*?)\}/)?.[1] || '';
+  for (const [, evProp] of evBlock.matchAll(/(\w+)\s*:/g)) {
+    if (!new RegExp(`\\b${evProp}\\??\\s*:`).test(decl)) {
+      throw new Error(`React declaration for ${compName} is missing event "${evProp}"`);
+    }
+  }
+}
+
+console.log('Emitted ESM (.d.ts) and CJS (.d.cts) TypeScript declarations to dist/types/');

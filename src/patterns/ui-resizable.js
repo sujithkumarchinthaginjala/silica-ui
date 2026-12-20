@@ -12,7 +12,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const RESIZABLE_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -106,7 +106,6 @@ export class SilResizable extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, sheet, RESIZABLE_CSS);
     this.shadowRoot.innerHTML = `
       <div class="split-demo" part="container">
         <div class="split-pane split-left" id="split-left" part="start"><slot name="start"></slot></div>
@@ -114,6 +113,7 @@ export class SilResizable extends HTMLElementBase {
         <div class="split-pane split-right" part="end"><slot name="end"></slot></div>
       </div>
     `;
+    applyStyles(this.shadowRoot, sheet, RESIZABLE_CSS);
 
     this._wrapEl = this.shadowRoot.querySelector('.split-demo');
     this._handleEl = this.shadowRoot.querySelector('.split-handle');

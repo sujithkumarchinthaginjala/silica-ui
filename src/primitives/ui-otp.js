@@ -12,7 +12,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const OTP_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -105,7 +105,6 @@ export class SilOtp extends HTMLElementBase {
     this._internals = isBrowser && typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this.shadowRoot, sheet, OTP_CSS);
     this.shadowRoot.innerHTML = `
       <label class="field-label" part="label" for="otp-input" hidden></label>
       <div class="otp-wrap" part="wrapper">
@@ -114,6 +113,7 @@ export class SilOtp extends HTMLElementBase {
       </div>
       <small id="otp-helper" class="helper" part="helper" hidden></small>
     `;
+    applyStyles(this.shadowRoot, sheet, OTP_CSS);
 
     this._labelEl = this.shadowRoot.querySelector('.field-label');
     this._boxesEl = this.shadowRoot.querySelector('.otp-boxes');
@@ -223,8 +223,18 @@ export class SilOtp extends HTMLElementBase {
     }
   }
 
-  get length() { const value = Number(this.getAttribute('length')); return Number.isFinite(value) && value > 0 ? Math.min(12, Math.floor(value)) : 6; }
-  set length(val) { this.setAttribute('length', String(val || 6)); }
+  get length() {
+    const raw = this.getAttribute('length');
+    if (raw === null || raw.trim() === '') return 6;
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value <= 0) return 6;
+    return Math.max(1, Math.min(12, Math.floor(value)));
+  }
+  set length(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) this.setAttribute('length', '6');
+    else this.setAttribute('length', String(Math.max(1, Math.min(12, Math.floor(num)))));
+  }
   get value() { return this._inputEl ? this._inputEl.value : (this.getAttribute('value') || ''); }
   set value(val) { this.setAttribute('value', String(val ?? '').replace(/\D/g, '').slice(0, this.length)); }
   get name() { return this.getAttribute('name') || ''; }

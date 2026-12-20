@@ -16,7 +16,6 @@
  * - Unified SpatialGlassEngine core (./spatial-glass.js) with component-level prism sweep & Fresnel effects
  */
 
-import gsap from 'gsap';
 import {
   HTMLElementBase,
   isBrowser,
@@ -167,14 +166,7 @@ const carouselGlass = {
   pulseSweep(entry, dir = 1, duration = 0.56) {
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
-    u.uSweepPos.value = dir >= 0 ? -0.22 : 1.22;
-
-    entry.engine.animate(entry, u.uSweepPos, {
-      value: dir >= 0 ? 1.22 : -0.22,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uSweepPos.value = dir >= 0 ? 1.22 : -0.22;
 
     entry.engine.fromTo(
       entry,
@@ -713,9 +705,6 @@ export class SilCarousel extends HTMLElementBase {
       this._lensTl.kill();
       this._lensTl = null;
     }
-    if (this._cards.length) {
-      gsap.killTweensOf(this._cards);
-    }
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;
@@ -833,26 +822,10 @@ export class SilCarousel extends HTMLElementBase {
       card.style.zIndex = isActive ? '2' : '1';
       card.style.pointerEvents = isActive ? 'auto' : 'none';
 
-      const targetProps = {
-        x: isActive ? dragOffsetPx : 0,
-        scale: 1,
-        rotateY: 0,
-        opacity: isActive ? 1 : 0,
-        filter: 'none',
-        force3D: true
-      };
-
-      if (dur > 0) {
-        gsap.to(card, {
-          ...targetProps,
-          duration: dur,
-          ease: 'power2.out',
-          overwrite: 'auto',
-          onUpdate: carouselGlass.scheduleSync
-        });
-      } else {
-        gsap.set(card, targetProps);
-      }
+      card.style.transition = dur > 0 ? `transform ${Math.round(dur * 1000)}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${Math.round(dur * 1000)}ms ease-out` : 'none';
+      card.style.transform = `translate3d(${isActive ? dragOffsetPx : 0}px, 0, 0)`;
+      card.style.opacity = isActive ? '1' : '0';
+      card.style.filter = 'none';
     });
   }
 
@@ -1011,66 +984,13 @@ export class SilCarousel extends HTMLElementBase {
     const targetW = targetStop.offsetWidth;
     if (targetW <= 0) return;
 
-    if (this._lensTl) this._lensTl.kill();
-    gsap.killTweensOf(this._scrubLens);
-
-    if (!animate || prefersReducedMotion()) {
-      gsap.set(this._scrubLens, {
-        x: targetX,
-        width: targetW,
-        scaleY: 1,
-        opacity: 1
-      });
-      carouselGlass.schedule();
-      return;
-    }
-
-    const speed = getMotionSpeed(this);
-    const curX = parseFloat(gsap.getProperty(this._scrubLens, 'x')) || targetX;
-    const curW = parseFloat(gsap.getProperty(this._scrubLens, 'width')) || targetW;
-    const travelDir = targetX >= curX ? 1 : -1;
-
-    const spanLeft = Math.min(curX, targetX);
-    const spanRight = Math.max(curX + curW, targetX + targetW);
-    const fullSpan = spanRight - spanLeft;
-
-    const bridgeW = Math.min(fullSpan, targetW + (fullSpan - targetW) * 0.72);
-    const bridgeX = travelDir >= 0 ? (targetX + targetW) - bridgeW : targetX;
-
-    const stretchDur = 0.16 / speed;
-    const settleDur = 0.34 / speed;
-
-    carouselGlass.pulseSweep(this._lensEntry, travelDir, stretchDur + settleDur);
-
-    const tl = gsap.timeline({ onUpdate: carouselGlass.scheduleSync });
-    this._lensTl = tl;
-
-    tl.to(
-      this._scrubLens,
-      {
-        x: bridgeX,
-        width: bridgeW,
-        scaleY: 0.84,
-        opacity: 1,
-        duration: stretchDur,
-        ease: 'power3.out',
-        force3D: true
-      },
-      0
-    );
-
-    tl.to(
-      this._scrubLens,
-      {
-        x: targetX,
-        width: targetW,
-        scaleY: 1,
-        duration: settleDur,
-        ease: 'expo.out',
-        force3D: true
-      },
-      stretchDur
-    );
+    this._scrubLens.style.transition = (!animate || prefersReducedMotion())
+      ? 'none'
+      : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), width 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease-out';
+    this._scrubLens.style.width = `${targetW}px`;
+    this._scrubLens.style.transform = `translate3d(${targetX}px, 0, 0)`;
+    this._scrubLens.style.opacity = '1';
+    carouselGlass.schedule();
   }
 
   _syncUI() {
@@ -1098,12 +1018,11 @@ export class SilCarousel extends HTMLElementBase {
   }
 
   _stopAutoplay() {
-    if (this._autoplayTween) {
-      this._autoplayTween.kill();
-      this._autoplayTween = null;
-    }
+    clearTimeout(this._autoplayTimer);
+    this._autoplayTimer = null;
     if (this._scrubProgress) {
-      gsap.set(this._scrubProgress, { scaleX: 0 });
+      this._scrubProgress.style.transition = 'none';
+      this._scrubProgress.style.transform = 'scaleX(0)';
     }
   }
 
@@ -1114,15 +1033,17 @@ export class SilCarousel extends HTMLElementBase {
       return;
     }
 
-    const intervalSec = this.interval / 1000;
-    gsap.set(this._scrubProgress, { scaleX: 0 });
-    this._autoplayTween = gsap.to(this._scrubProgress, {
-      scaleX: 1,
-      duration: intervalSec,
-      ease: 'none',
-      paused: this._paused,
-      onComplete: () => this.next()
-    });
+    const intervalMs = this.interval;
+    if (this._scrubProgress) {
+      this._scrubProgress.style.transition = 'none';
+      this._scrubProgress.style.transform = 'scaleX(0)';
+      void this._scrubProgress.offsetWidth;
+      this._scrubProgress.style.transition = `transform ${intervalMs}ms linear`;
+      this._scrubProgress.style.transform = 'scaleX(1)';
+    }
+    this._autoplayTimer = setTimeout(() => {
+      if (!this._paused) this.next();
+    }, intervalMs);
     this._syncUI();
   }
 

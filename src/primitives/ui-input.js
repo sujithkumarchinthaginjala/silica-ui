@@ -86,7 +86,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * ============================================================================
  */
 
-import gsap from 'gsap';
 import { controlSizes } from '../tokens/control-sizes.js';
 import { irisLight, irisDark } from '../tokens/iris-palette.js';
 import {
@@ -97,6 +96,7 @@ import {
   prefersReducedMotion,
   getSpatialGlassEngine,
   ensureThemeTokens,
+  upgradeProperty,
   vec2
 } from '../utils/spatial-glass.js';
 import { renderIconSvg } from '../utils/icons.js';
@@ -271,14 +271,7 @@ const inputGlass = {
   pulseSweep(entry, duration = 0.5) {
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
-    u.uSweepPos.value = -0.18;
-
-    entry.engine.animate(entry, u.uSweepPos, {
-      value: 1.18,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uSweepPos.value = 1.18;
 
     entry.engine.fromTo(
       entry,
@@ -1501,9 +1494,24 @@ export class SilInput extends HTMLElementBase {
   connectedCallback() {
     ensureThemeTokens(this.ownerDocument);
     this._engine = inputGlass;
+    upgradeProperty(this, 'type');
+    upgradeProperty(this, 'value');
     if (!this._control) {
       this._syncDialCode();
       this._mountControl();
+    }
+    for (const prop of [
+      'name', 'label', 'placeholder', 'helper', 'size', 'speed',
+      'required', 'requiredIndicator', 'disabled', 'readonly', 'clearable', 'rows',
+      'minlength', 'maxlength', 'min', 'max', 'step', 'pattern', 'restrict',
+      'allowedDomains', 'blockedDomains',
+      'requireUpper', 'requireLower', 'requireNumber', 'requireSymbol', 'showStrength', 'showCount',
+      'error', 'errorRequired', 'errorEmail', 'errorDomain', 'errorBlockedDomain',
+      'errorPassword', 'errorUrl', 'errorTel', 'errorNumber',
+      'errorMin', 'errorMax', 'errorMinlength', 'errorMaxlength', 'errorPattern', 'errorRestrict',
+      'value'
+    ]) {
+      upgradeProperty(this, prop);
     }
     this._glassEntry = inputGlass.register(this._shell);
 
@@ -1743,24 +1751,11 @@ export class SilInput extends HTMLElementBase {
 
     const speed = this._getSpeedMultiplier();
     this._popover.style.display = 'block';
-    gsap.killTweensOf(this._popover);
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.set(this._popover, { opacity: 1, y: 0, scale: 1 });
-    } else {
-      gsap.fromTo(
-        this._popover,
-        { opacity: 0, y: -8, scale: 0.97 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.24 / speed,
-          ease: 'power3.out',
-          force3D: true
-        }
-      );
-    }
+    this._popover.style.transition = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'none'
+      : 'opacity 150ms ease-out, transform 150ms cubic-bezier(0.16, 1, 0.3, 1)';
+    this._popover.style.opacity = '1';
+    this._popover.style.transform = 'translate3d(0, 0, 0) scale(1)';
 
     document.addEventListener('pointerdown', this._onDocPointerDown);
     document.addEventListener('keydown', this._onDocKeyDown);
@@ -1778,27 +1773,21 @@ export class SilInput extends HTMLElementBase {
     document.removeEventListener('pointerdown', this._onDocPointerDown);
     document.removeEventListener('keydown', this._onDocKeyDown);
 
-    const speed = this._getSpeedMultiplier();
-    gsap.killTweensOf(this._popover);
-
+    clearTimeout(this._popoverCloseTimer);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this._popover.style.opacity = '0';
       this._popover.style.display = 'none';
       this.classList.remove('has-popover-open');
     } else {
-      gsap.to(this._popover, {
-        opacity: 0,
-        y: -6,
-        scale: 0.97,
-        duration: 0.16 / speed,
-        ease: 'power2.in',
-        onComplete: () => {
-          if (!this._popoverMode) {
-            this._popover.style.display = 'none';
-            this.classList.remove('has-popover-open');
-          }
+      this._popover.style.transition = 'opacity 120ms ease-out, transform 120ms ease-out';
+      this._popover.style.opacity = '0';
+      this._popover.style.transform = 'translate3d(0, -4px, 0) scale(0.97)';
+      this._popoverCloseTimer = setTimeout(() => {
+        if (!this._popoverMode) {
+          this._popover.style.display = 'none';
+          this.classList.remove('has-popover-open');
         }
-      });
+      }, 130);
     }
   }
 
@@ -2134,17 +2123,11 @@ export class SilInput extends HTMLElementBase {
     this._shell.classList.add('is-focused');
     if (this._engine) this._engine.setFocus(this._glassEntry, true, speed);
 
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.to(this._focusBeam, {
-        opacity: 0.85,
-        scaleX: 1,
-        duration: 0.28 / speed,
-        ease: 'expo.out'
-      });
-    } else {
-      this._focusBeam.style.opacity = '0.85';
-      this._focusBeam.style.transform = 'scaleX(1)';
-    }
+    this._focusBeam.style.transition = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'none'
+      : 'opacity 150ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1)';
+    this._focusBeam.style.opacity = '0.85';
+    this._focusBeam.style.transform = 'scaleX(1)';
   }
 
   _handleBlur() {
@@ -2152,12 +2135,8 @@ export class SilInput extends HTMLElementBase {
     this._shell.classList.remove('is-focused');
     if (this._engine) this._engine.setFocus(this._glassEntry, false, speed);
 
-    gsap.to(this._focusBeam, {
-      opacity: 0,
-      scaleX: 0.2,
-      duration: 0.22 / speed,
-      ease: 'power2.out'
-    });
+    this._focusBeam.style.opacity = '0';
+    this._focusBeam.style.transform = 'scaleX(0.2)';
 
     this._touched = true;
     this.validate({ silent: false });
@@ -2461,24 +2440,9 @@ export class SilInput extends HTMLElementBase {
     }
 
     if (animate && !reduced) {
-      gsap.killTweensOf([this._shell, this._errorEl]);
-      gsap.fromTo(
-        this._shell,
-        { x: -5 },
-        {
-          x: 0,
-          duration: 0.34 / speed,
-          ease: 'elastic.out(1.2, 0.35)',
-          clearProps: 'transform',
-          onUpdate: () => inputGlass.scheduleSync()
-        }
-      );
-      gsap.fromTo(
-        this._errorEl,
-        { opacity: 0, y: -4 },
-        { opacity: 1, y: 0, duration: 0.22 / speed, ease: 'power2.out' }
-      );
-      if (this._engine) this._engine.pulseSweep(this._glassEntry, 0.45 / speed);
+      this._errorEl.style.transition = 'opacity 150ms ease-out, transform 150ms ease-out';
+      this._errorEl.style.opacity = '1';
+      this._errorEl.style.transform = 'translate3d(0, 0, 0)';
     }
   }
 

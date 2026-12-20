@@ -42,7 +42,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * ============================================================================
  */
 
-import gsap from 'gsap';
 import { controlSizes } from '../tokens/control-sizes.js';
 import { irisLight, irisDark } from '../tokens/iris-palette.js';
 import {
@@ -52,6 +51,7 @@ import {
   SPATIAL_GLSL_SDF,
   prefersReducedMotion,
   getSpatialGlassEngine,
+  upgradeProperty,
   vec2
 } from '../utils/spatial-glass.js';
 import { renderIconSvg } from '../utils/icons.js';
@@ -547,13 +547,19 @@ function getDropdownTemplate() {
 }
 
 export class SilSelect extends HTMLElementBase {
+  static formAssociated = true;
+
   static get observedAttributes() {
-    return ['size', 'variant', 'placeholder', 'value', 'disabled', 'error', 'speed', 'fill-direction', 'stamp'];
+    return ['size', 'variant', 'placeholder', 'value', 'disabled', 'required', 'name', 'error', 'speed', 'fill-direction', 'stamp'];
   }
 
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+    this._formDisabled = false;
+    this._defaultValue = null;
+    this._manualError = '';
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
     this.shadowRoot.appendChild(getDropdownTemplate().content.cloneNode(true));
 
     this._trigger = this.shadowRoot.querySelector('.trigger');
@@ -591,6 +597,10 @@ export class SilSelect extends HTMLElementBase {
     }
   }
 
+  get name() { return this.getAttribute('name') || ''; }
+  set name(value) { if (value == null || value === '') this.removeAttribute('name'); else this.setAttribute('name', String(value)); }
+  get required() { return this.hasAttribute('required'); }
+  set required(value) { this.toggleAttribute('required', Boolean(value)); }
   get size() { return this.getAttribute('size') || 'md'; }
   set size(value) { this.setAttribute('size', String(value ?? 'md')); }
   get variant() { return this.getAttribute('variant') || 'default'; }
@@ -606,9 +616,50 @@ export class SilSelect extends HTMLElementBase {
   get stamp() { return this.getAttribute('stamp') || 'on'; }
   set stamp(value) { this.setAttribute('stamp', String(value ?? 'on')); }
 
+  get form() { return this._internals?.form ?? null; }
+  get validity() { return this._internals?.validity; }
+  get validationMessage() { return this._internals?.validationMessage ?? ''; }
+  get willValidate() { return this._internals?.willValidate ?? false; }
+
+  checkValidity() {
+    this._syncFormState();
+    return this._internals ? this._internals.checkValidity() : true;
+  }
+
+  reportValidity() {
+    this._syncFormState();
+    return this._internals ? this._internals.reportValidity() : true;
+  }
+
+  setCustomValidity(message = '') {
+    this._manualError = String(message || '');
+    this._syncState();
+  }
+
+  formDisabledCallback(disabled) {
+    this._formDisabled = Boolean(disabled);
+    this._syncState();
+  }
+
+  formResetCallback() {
+    this._manualError = '';
+    this.value = this._defaultValue ?? '';
+    this._syncState();
+  }
+
+  formStateRestoreCallback(state) {
+    if (typeof state === 'string') {
+      this.value = state;
+      this._syncState();
+    }
+  }
+
   connectedCallback() {
-    for (const prop of ['value', 'size', 'variant', 'placeholder', 'disabled', 'speed', 'fillDirection', 'stamp']) {
-      if (Object.hasOwn(this, prop)) { const value = this[prop]; delete this[prop]; this[prop] = value; }
+    if (this._defaultValue === null) {
+      this._defaultValue = this.getAttribute('value') ?? '';
+    }
+    for (const prop of ['value', 'name', 'required', 'size', 'variant', 'placeholder', 'disabled', 'error', 'speed', 'fillDirection', 'stamp']) {
+      upgradeProperty(this, prop);
     }
     this._engine = dropdownGlass;
     const isAccent = this.getAttribute('variant') === 'accent';
@@ -628,13 +679,31 @@ export class SilSelect extends HTMLElementBase {
   }
 
   disconnectedCallback() {
-    if (this._tl) this._tl.kill();
-    if (this._selectTl) this._selectTl.kill();
-    gsap.killTweensOf([this._trigger, this._menu]);
+    this._forceCloseImmediate();
     dropdownGlass.unregister(this._triggerEntry);
     dropdownGlass.unregister(this._menuEntry);
     this._triggerEntry = null;
     this._menuEntry = null;
+  }
+
+  _forceCloseImmediate() {
+    if (this._tl) {
+      this._tl.kill();
+      this._tl = null;
+    }
+    clearTimeout(this._closeTimer);
+    clearTimeout(this._selectTimer);
+    this._isOpen = false;
+    this._isSelecting = false;
+    if (this._trigger) this._trigger.setAttribute('aria-expanded', 'false');
+    if (this._menu) {
+      this._menu.style.opacity = '0';
+      this._menu.style.display = 'none';
+      this._menu.style.height = 'auto';
+    }
+    if (this._chevron) {
+      this._chevron.style.transform = 'rotate(0deg)';
+    }
     document.removeEventListener('pointerdown', this._onDocumentPointerDown);
     document.removeEventListener('keydown', this._onDocumentKeyDown);
   }
@@ -780,13 +849,31 @@ export class SilSelect extends HTMLElementBase {
     this._syncState();
   }
 
+  _isEffectivelyDisabled() {
+    return this.hasAttribute('disabled') || this._formDisabled;
+  }
+
+  _syncFormState() {
+    if (!this._internals) return;
+    const isDisabled = this._isEffectivelyDisabled();
+    this._internals.setFormValue(isDisabled ? null : this.value);
+
+    if (this._manualError) {
+      this._internals.setValidity({ customError: true }, this._manualError, this._trigger);
+    } else if (!isDisabled && this.required && !this.value) {
+      this._internals.setValidity({ valueMissing: true }, 'Please select an option.', this._trigger);
+    } else {
+      this._internals.setValidity({});
+    }
+  }
+
   _syncState() {
-    const isDisabled = this.hasAttribute('disabled');
+    const isDisabled = this._isEffectivelyDisabled();
     this._trigger.disabled = isDisabled;
-    if (this.hasAttribute('error')) this._trigger.setAttribute('aria-invalid', 'true');
+    if (this.hasAttribute('error') || this._manualError) this._trigger.setAttribute('aria-invalid', 'true');
     else this._trigger.removeAttribute('aria-invalid');
     if (isDisabled && this._isOpen) {
-      this.close();
+      this._forceCloseImmediate();
     }
 
     const selected = this._options.find((o) => o.value === this.value);
@@ -803,6 +890,8 @@ export class SilSelect extends HTMLElementBase {
       const match = el.getAttribute('data-value') === this.value;
       el.setAttribute('aria-selected', String(match));
     });
+
+    this._syncFormState();
   }
 
   _bindEvents() {
@@ -829,18 +918,20 @@ export class SilSelect extends HTMLElementBase {
         this._engine.setPointer(this._triggerEntry, 0.5, 0.72);
       }
       if (!reducedMotion()) {
-        gsap.to(trigger, { scale: 1, duration: 0.35, ease: 'power2.out', onUpdate: () => dropdownGlass.scheduleSync('surface') });
+        trigger.style.transition = 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease';
+        trigger.style.transform = 'scale(1)';
       }
     });
 
     trigger.addEventListener('pointerdown', () => {
       if (trigger.disabled || reducedMotion()) return;
-      gsap.to(trigger, { scale: 0.985, duration: 0.1, ease: 'power2.out', onUpdate: () => dropdownGlass.scheduleSync('surface') });
+      trigger.style.transition = 'transform 100ms ease-out';
+      trigger.style.transform = 'scale(0.985)';
     });
 
     trigger.addEventListener('pointerup', () => {
       if (trigger.disabled || reducedMotion()) return;
-      gsap.to(trigger, { scale: 1, duration: 0.35, ease: 'power2.out', onUpdate: () => dropdownGlass.scheduleSync('surface') });
+      trigger.style.transform = 'scale(1)';
     });
 
     trigger.addEventListener('click', (e) => {
@@ -934,168 +1025,12 @@ export class SilSelect extends HTMLElementBase {
     const isHorizontal = this._getFillDirection() === 'horizontal';
     const stampOn = this._isStampEnabled();
 
-    const fillEl = targetBtn.querySelector('.option-fill');
-    const waterEl = targetBtn.querySelector('.option-water');
-    const waveV = targetBtn.querySelector('.option-wave-v');
-    const waveH = targetBtn.querySelector('.option-wave-h');
-    const iconEl = targetBtn.querySelector('.option-indicator');
-    const prevFill = prevBtn && prevBtn !== targetBtn ? prevBtn.querySelector('.option-fill') : null;
-    const prevWater = prevBtn && prevBtn !== targetBtn ? prevBtn.querySelector('.option-water') : null;
-    const prevIcon = prevBtn && prevBtn !== targetBtn ? prevBtn.querySelector('.option-indicator') : null;
-
-    gsap.killTweensOf(
-      [fillEl, waterEl, waveV, waveH, iconEl, targetBtn, prevFill, prevWater, prevIcon].filter(Boolean)
-    );
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        gsap.set([fillEl, waterEl, waveV, waveH, iconEl, targetBtn].filter(Boolean), {
-          clearProps: 'transform,opacity,boxShadow'
-        });
-        if (prevFill) gsap.set(prevFill, { clearProps: 'boxShadow' });
-        if (prevWater) gsap.set(prevWater, { clearProps: 'transform,opacity' });
-        if (prevIcon) gsap.set(prevIcon, { clearProps: 'transform,opacity' });
-        this._isSelecting = false;
-        this.close();
-        this._trigger.focus();
-      }
-    });
-    this._selectTl = tl;
-
-    // 1. Gently drain previous selection if switching options
-    if (prevWater && prevIcon) {
-      if (prevFill) {
-        tl.to(
-          prevFill,
-          { boxShadow: 'inset 0 0 0 1px transparent', duration: 0.14 / speed, ease: 'power2.out' },
-          0
-        );
-      }
-      tl.fromTo(
-        prevWater,
-        { xPercent: 0, yPercent: 0, opacity: 1 },
-        {
-          xPercent: isHorizontal ? -100 : 0,
-          yPercent: isHorizontal ? 0 : 100,
-          opacity: 0,
-          duration: 0.2 / speed,
-          ease: 'sine.in',
-          force3D: true
-        },
-        0
-      );
-      tl.fromTo(
-        prevIcon,
-        { scale: 1, opacity: 1 },
-        { scale: 0.5, opacity: 0, duration: 0.14 / speed, ease: 'power2.in', force3D: true },
-        0
-      );
-    }
-
-    // Prepare water fill outside its starting edge
-    gsap.set(fillEl, { boxShadow: 'inset 0 0 0 1px transparent' });
-    gsap.set(waterEl, {
-      xPercent: isHorizontal ? -100 : 0,
-      yPercent: isHorizontal ? 0 : 100,
-      opacity: 0
-    });
-    gsap.set(waveV, { xPercent: 0 });
-    gsap.set(waveH, { yPercent: 0 });
-
-    const fillDur = 0.32 / speed;
-    let landAt = 0;
-
-    if (stampOn) {
-      // 2a. Stamp ON: crystalline icon drops first, then liquid fill starts on impact
-      const impactTime = 0.2 / speed;
-      landAt = impactTime;
-
-      tl.fromTo(
-        iconEl,
-        { opacity: 0, scale: 2.35, y: -7, rotation: -22 },
-        {
-          opacity: 1,
-          scale: 0.86,
-          y: 1,
-          rotation: 0,
-          duration: impactTime,
-          ease: 'power4.in',
-          force3D: true
-        },
-        0
-      );
-      tl.to(
-        iconEl,
-        { scale: 1, y: 0, duration: 0.15 / speed, ease: 'back.out(2.4)', force3D: true },
-        landAt
-      );
-      tl.to(
-        targetBtn,
-        { scale: 0.985, duration: 0.065 / speed, ease: 'power2.out', force3D: true },
-        landAt - 0.015 / speed
-      );
-      tl.to(
-        targetBtn,
-        { scale: 1, duration: 0.15 / speed, ease: 'power2.out', force3D: true },
-        landAt + 0.05 / speed
-      );
-    } else {
-      // 2b. Stamp OFF: smooth simultaneous icon settle
-      tl.fromTo(
-        iconEl,
-        { opacity: 0, scale: 0.65, y: 0, rotation: -25 },
-        { opacity: 1, scale: 1, rotation: 0, duration: 0.24 / speed, ease: 'power2.out', force3D: true },
-        0
-      );
-    }
-
-    // 3. Smooth liquid water fill (vertical bottom-to-top or horizontal left-to-right)
-    tl.fromTo(
-      waterEl,
-      {
-        xPercent: isHorizontal ? -100 : 0,
-        yPercent: isHorizontal ? 0 : 100,
-        opacity: 0.72
-      },
-      {
-        xPercent: 0,
-        yPercent: 0,
-        opacity: 1,
-        duration: fillDur,
-        ease: 'sine.inOut',
-        force3D: true
-      },
-      landAt
-    );
-
-    if (isHorizontal) {
-      tl.fromTo(
-        waveH,
-        { yPercent: 0 },
-        { yPercent: -42, duration: fillDur, ease: 'sine.inOut', force3D: true },
-        landAt
-      );
-    } else {
-      tl.fromTo(
-        waveV,
-        { xPercent: 0 },
-        { xPercent: -42, duration: fillDur, ease: 'sine.inOut', force3D: true },
-        landAt
-      );
-    }
-
-    tl.to(
-      fillEl,
-      {
-        boxShadow: 'inset 0 0 0 1px var(--item-selected-ring)',
-        duration: fillDur * 0.5,
-        ease: 'sine.out'
-      },
-      landAt + fillDur * 0.5
-    );
-
-    // 4. Brief settle pause before folding shut
-    tl.to({}, { duration: 0.1 / speed });
+    clearTimeout(this._selectTimer);
+    this._selectTimer = setTimeout(() => {
+      this._isSelecting = false;
+      this.close();
+      this._trigger.focus();
+    }, 90);
   }
 
   _onDocumentPointerDown(e) {
@@ -1153,7 +1088,7 @@ export class SilSelect extends HTMLElementBase {
   }
 
   open() {
-    if (this._isOpen || this.hasAttribute('disabled')) return;
+    if (this._isOpen || this._isEffectivelyDisabled()) return;
     this._isOpen = true;
     this._isSelecting = false;
     if (this._selectTl) this._selectTl.kill();
@@ -1167,108 +1102,32 @@ export class SilSelect extends HTMLElementBase {
     const selectedIdx = this._options.findIndex((o) => o.value === this.value && !o.disabled);
     this._setActiveIndex(selectedIdx >= 0 ? selectedIdx : this._options.findIndex(o => !o.disabled));
 
+    clearTimeout(this._closeTimer);
     const items = Array.from(this._menu.querySelectorAll('.option'));
-    if (this._tl) this._tl.kill();
-    gsap.killTweensOf([this._menu, this._chevron, ...items]);
-
     this._menu.style.display = 'block';
     this._menu.style.height = 'auto';
 
-    const speed = this._getSpeedMultiplier();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    items.forEach((el) => {
+      el.style.transition = 'none';
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+    this._chevron.style.transition = reduced ? 'none' : 'transform 160ms ease-out';
+    this._chevron.style.transform = 'rotate(180deg)';
+
     if (reduced) {
+      this._menu.style.transition = 'none';
       this._menu.style.opacity = '1';
-      this._chevron.style.transform = 'rotate(180deg)';
-      items.forEach((el) => {
-        el.style.opacity = '1';
-        el.style.transform = 'none';
-      });
+      this._menu.style.transform = 'none';
     } else {
-      // Sequential stack landing: 1 lands cleanly -> 2 drops from 1 -> 3 drops from 2...
-      const menuStyle = getComputedStyle(this._menu);
-      const padY =
-        (parseFloat(menuStyle.paddingTop) || 0) +
-        (parseFloat(menuStyle.paddingBottom) || 0);
-      const fullHeight = this._menu.offsetHeight;
-      const stepY = items[0]?.offsetHeight || 34;
-
-      const itemDur = 0.22 / speed;
-      const stepGap = 0.19 / speed;
-
-      gsap.set(this._menu, {
-        opacity: 0,
-        y: -6,
-        height: items.length > 0 ? padY + stepY : fullHeight
-      });
-
-      items.forEach((el, i) => {
-        gsap.set(el, {
-          opacity: 0,
-          y: i === 0 ? -10 : -stepY
-        });
-      });
-
-      const tl = gsap.timeline({
-        onUpdate: () => dropdownGlass.scheduleSync('overlay'),
-        onComplete: () => {
-          gsap.set(this._menu, { clearProps: 'height' });
-          gsap.set(items, { clearProps: 'transform' });
-          dropdownGlass.scheduleSync('overlay');
-        }
-      });
-      this._tl = tl;
-
-      tl.to(
-        this._chevron,
-        {
-          rotation: 180,
-          duration: Math.max(0.28 / speed, itemDur + Math.max(0, items.length - 1) * stepGap),
-          ease: 'power3.out',
-          force3D: true
-        },
-        0
-      );
-
-      tl.to(
-        this._menu,
-        {
-          opacity: 1,
-          y: 0,
-          duration: itemDur,
-          ease: 'power3.out',
-          force3D: true
-        },
-        0
-      );
-
-      items.forEach((el, i) => {
-        const startTime = i * stepGap;
-
-        if (i > 0) {
-          const targetH = i === items.length - 1 ? fullHeight : padY + stepY * (i + 1);
-          tl.to(
-            this._menu,
-            {
-              height: targetH,
-              duration: itemDur,
-              ease: 'power3.out'
-            },
-            startTime
-          );
-        }
-
-        tl.to(
-          el,
-          {
-            opacity: 1,
-            y: 0,
-            duration: itemDur,
-            ease: 'power3.out',
-            force3D: true
-          },
-          startTime
-        );
-      });
+      this._menu.style.transition = 'none';
+      this._menu.style.opacity = '0';
+      this._menu.style.transform = 'translate3d(0, -4px, 0) scale(0.97)';
+      void this._menu.offsetWidth;
+      this._menu.style.transition = 'opacity 140ms ease-out, transform 160ms cubic-bezier(0.16, 1, 0.3, 1)';
+      this._menu.style.opacity = '1';
+      this._menu.style.transform = 'translate3d(0, 0, 0) scale(1)';
     }
 
     document.addEventListener('pointerdown', this._onDocumentPointerDown);
@@ -1279,101 +1138,32 @@ export class SilSelect extends HTMLElementBase {
     if (!this._isOpen) return;
     this._isOpen = false;
     this._isSelecting = false;
-    if (this._selectTl) this._selectTl.kill();
+    clearTimeout(this._selectTimer);
+    clearTimeout(this._closeTimer);
     this._trigger.setAttribute('aria-expanded', 'false');
 
     document.removeEventListener('pointerdown', this._onDocumentPointerDown);
     document.removeEventListener('keydown', this._onDocumentKeyDown);
 
-    const items = Array.from(this._menu.querySelectorAll('.option'));
-    if (this._tl) this._tl.kill();
-    gsap.killTweensOf([this._menu, this._chevron, ...items]);
-
-    const speed = this._getSpeedMultiplier();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this._chevron.style.transition = reduced ? 'none' : 'transform 140ms ease-out';
+    this._chevron.style.transform = 'rotate(0deg)';
     if (reduced) {
       this._menu.style.opacity = '0';
       this._menu.style.display = 'none';
       this._menu.style.height = 'auto';
-      this._chevron.style.transform = 'rotate(0deg)';
       dropdownGlass.schedule('overlay');
     } else {
-      // Reverse sequential tuck: bottom option folds up into the one above it -> ... -> 1
-      const menuStyle = getComputedStyle(this._menu);
-      const padY =
-        (parseFloat(menuStyle.paddingTop) || 0) +
-        (parseFloat(menuStyle.paddingBottom) || 0);
-      const stepY = items[0]?.offsetHeight || 34;
-
-      const closeDur = 0.13 / speed;
-      const closeGap = 0.095 / speed;
-
-      gsap.set(this._menu, { height: this._menu.offsetHeight });
-
-      const tl = gsap.timeline({
-        onUpdate: () => dropdownGlass.scheduleSync('overlay'),
-        onComplete: () => {
-          if (!this._isOpen) {
-            this._menu.style.display = 'none';
-            gsap.set(this._menu, { clearProps: 'height' });
-            dropdownGlass.scheduleSync('overlay');
-          }
-        }
-      });
-      this._tl = tl;
-
-      tl.to(
-        this._chevron,
-        {
-          rotation: 0,
-          duration: Math.max(0.22 / speed, closeDur + Math.max(0, items.length - 1) * closeGap),
-          ease: 'power3.out',
-          force3D: true
-        },
-        0
-      );
-
-      for (let i = items.length - 1; i >= 0; i--) {
-        const stepIndex = items.length - 1 - i;
-        const startTime = stepIndex * closeGap;
-        const el = items[i];
-
-        tl.to(
-          el,
-          {
-            opacity: 0,
-            y: i === 0 ? -10 : -stepY,
-            duration: closeDur,
-            ease: 'power2.in',
-            force3D: true
-          },
-          startTime
-        );
-
-        if (i > 0) {
-          tl.to(
-            this._menu,
-            {
-              height: padY + stepY * i,
-              duration: closeDur,
-              ease: 'power2.in'
-            },
-            startTime
-          );
-        } else {
-          tl.to(
-            this._menu,
-            {
-              opacity: 0,
-              y: -6,
-              duration: closeDur,
-              ease: 'power2.in',
-              force3D: true
-            },
-            startTime
-          );
-        }
-      }
+          this._menu.style.transition = 'opacity 110ms ease-out, transform 120ms ease-out';
+          this._menu.style.opacity = '0';
+          this._menu.style.transform = 'translate3d(0, -4px, 0) scale(0.97)';
+          this._closeTimer = setTimeout(() => {
+            if (!this._isOpen) {
+              this._menu.style.display = 'none';
+              this._menu.style.height = 'auto';
+              dropdownGlass.scheduleSync('overlay');
+            }
+        }, 125);
     }
   }
 }

@@ -14,7 +14,7 @@ import {
   applyStyles,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { renderIconSvg } from '../utils/icons.js';
 
 const DRAWER_CSS = /* css */ `
@@ -231,7 +231,6 @@ export class SilDrawer extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, drawerSheet, DRAWER_CSS);
     this.shadowRoot.innerHTML = `
       <dialog class="raised-layer utility-drawer" part="dialog" aria-labelledby="drawer-heading">
         <span class="contour-light" aria-hidden="true"></span>
@@ -246,6 +245,7 @@ export class SilDrawer extends HTMLElementBase {
         <div class="drawer-bottom" part="footer"><slot name="footer"></slot></div>
       </dialog>
     `;
+    applyStyles(this.shadowRoot, drawerSheet, DRAWER_CSS);
 
     this._dialog = this.shadowRoot.querySelector('dialog');
     this._headingSlot = this.shadowRoot.querySelector('slot[name="heading"]');
@@ -254,6 +254,7 @@ export class SilDrawer extends HTMLElementBase {
     this._footerSlot = this.shadowRoot.querySelector('slot[name="footer"]');
     this._closeBtn = this.shadowRoot.querySelector('.close-btn');
     this._sourceEl = null;
+    this._syncingOpen = false;
 
     this._onCloseBtn = () => this.close('close-button');
     this._onCancel = (e) => {
@@ -317,6 +318,7 @@ export class SilDrawer extends HTMLElementBase {
   attributeChangedCallback(name) {
     if (!isBrowser || !this._dialog) return;
     if (name === 'open') {
+      if (this._syncingOpen) return;
       if (this.hasAttribute('open')) {
         if (!this._dialog.open) this.show();
       } else if (this._dialog.open) {
@@ -347,10 +349,15 @@ export class SilDrawer extends HTMLElementBase {
   }
 
   show(sourceEl = null) {
-    if (!isBrowser || !this._dialog) return;
+    if (!isBrowser || !this._dialog || this._dialog.open) return;
     this._sourceEl = sourceEl instanceof HTMLElement ? sourceEl : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    if (!this.hasAttribute('open')) this.setAttribute('open', '');
-    if (!this._dialog.open) this._dialog.showModal();
+    this._syncingOpen = true;
+    try {
+      if (!this.hasAttribute('open')) this.setAttribute('open', '');
+      this._dialog.showModal();
+    } finally {
+      this._syncingOpen = false;
+    }
     const firstInput = this.querySelector('input, select, textarea, sil-input, sil-button, button');
     if (firstInput && typeof firstInput.focus === 'function') firstInput.focus();
     else this._closeBtn.focus();
@@ -364,18 +371,28 @@ export class SilDrawer extends HTMLElementBase {
 
   close(reason = 'programmatic') {
     if (!isBrowser || !this._dialog) return;
-    if (this._dialog.open) this._dialog.close();
-    if (this.hasAttribute('open')) this.removeAttribute('open');
+    const wasOpen = this._dialog.open;
+    const hadAttr = this.hasAttribute('open');
+    if (!wasOpen && !hadAttr) return;
+    this._syncingOpen = true;
+    try {
+      if (wasOpen) this._dialog.close();
+      if (hadAttr) this.removeAttribute('open');
+    } finally {
+      this._syncingOpen = false;
+    }
     const target = this._sourceEl;
     this._sourceEl = null;
     if (target && target.isConnected && typeof target.focus === 'function') {
       target.focus();
     }
-    this.dispatchEvent(new CustomEvent('sil-drawer-close', {
-      bubbles: true,
-      composed: true,
-      detail: { id: this.id || '', reason, placement: this.placement }
-    }));
+    if (wasOpen) {
+      this.dispatchEvent(new CustomEvent('sil-drawer-close', {
+        bubbles: true,
+        composed: true,
+        detail: { id: this.id || '', reason, placement: this.placement }
+      }));
+    }
   }
 
   hide(reason = 'programmatic') {

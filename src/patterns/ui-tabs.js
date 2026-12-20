@@ -41,7 +41,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * ============================================================================
  */
 
-import gsap from 'gsap';
 import { controlSizes } from '../tokens/control-sizes.js';
 import { irisLight, irisDark } from '../tokens/iris-palette.js';
 import {
@@ -50,6 +49,7 @@ import {
   SPATIAL_GLSL_SDF,
   prefersReducedMotion,
   getSpatialGlassEngine,
+  upgradeProperty,
   vec2
 } from '../utils/spatial-glass.js';
 
@@ -163,15 +163,8 @@ const tabsGlass = {
   pulseRefraction(entry, { dir = 1, isVert = false, duration = 0.45 } = {}) {
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uTravel, u.uTravelPos]);
     u.uIsVert.value = isVert ? 1.0 : 0.0;
-    u.uTravelPos.value = dir >= 0 ? -0.15 : 1.15;
-
-    entry.engine.animate(entry, u.uTravelPos, {
-      value: dir >= 0 ? 1.15 : -0.15,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uTravelPos.value = dir >= 0 ? 1.15 : -0.15;
 
     entry.engine.fromTo(
       entry,
@@ -224,7 +217,27 @@ export function getTabsGlassEngine() {
 // ============================================================================
 
 export class SilTabPanel extends HTMLElementBase {
+  static get observedAttributes() {
+    return ['value', 'label', 'disabled'];
+  }
+
+  get value() { return this.getAttribute('value') || ''; }
+  set value(val) {
+    if (val === null || val === undefined || val === '') this.removeAttribute('value');
+    else this.setAttribute('value', String(val));
+  }
+
+  get label() { return this.getAttribute('label') || ''; }
+  set label(val) {
+    if (val === null || val === undefined || val === '') this.removeAttribute('label');
+    else this.setAttribute('label', String(val));
+  }
+
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(val) { this.toggleAttribute('disabled', Boolean(val)); }
+
   connectedCallback() {
+    for (const prop of ['value', 'label', 'disabled']) upgradeProperty(this, prop);
     this.setAttribute('role', 'tabpanel');
   }
 }
@@ -503,7 +516,7 @@ function getTabsTemplate() {
 
 export class SilTabs extends HTMLElementBase {
   static get observedAttributes() {
-    return ['value', 'size', 'orientation', 'speed'];
+    return ['value', 'size', 'orientation', 'speed', 'label', 'aria-label'];
   }
 
   constructor() {
@@ -543,6 +556,9 @@ export class SilTabs extends HTMLElementBase {
   }
 
   connectedCallback() {
+    for (const prop of ['value', 'size', 'orientation', 'speed', 'label']) {
+      upgradeProperty(this, prop);
+    }
     this._engine = tabsGlass;
     this._railEntry = tabsGlass.register(this._tablist, { isLens: false });
     this._lensEntry = tabsGlass.register(this._lens, { isLens: true });
@@ -592,7 +608,16 @@ export class SilTabs extends HTMLElementBase {
         this.getAttribute('orientation') === 'vertical' ? 'vertical' : 'horizontal'
       );
       requestAnimationFrame(() => this._positionLens(this._activeIndex, { animate: false }));
+    } else if (name === 'label' || name === 'aria-label') {
+      this._syncTablistLabel();
     }
+  }
+
+  _syncTablistLabel() {
+    if (!this._tablist) return;
+    const lbl = (this.getAttribute('aria-label') || this.getAttribute('label') || '').trim();
+    if (lbl) this._tablist.setAttribute('aria-label', lbl);
+    else this._tablist.removeAttribute('aria-label');
   }
 
   _onSlotChange() {
@@ -660,6 +685,7 @@ export class SilTabs extends HTMLElementBase {
       'aria-orientation',
       this.getAttribute('orientation') === 'vertical' ? 'vertical' : 'horizontal'
     );
+    this._syncTablistLabel();
 
     // Rebuild tab buttons while preserving the optical glass lens element
     this._tablist.querySelectorAll('.tab-btn').forEach((btn) => btn.remove());
@@ -674,9 +700,9 @@ export class SilTabs extends HTMLElementBase {
       btn.setAttribute('aria-selected', 'false');
       btn.disabled = item.disabled;
       btn.textContent = item.label;
-      // A tab button lives in the shadow root while its panel is in light DOM.
-      // ID references cannot reliably cross that boundary, so give each panel
-      // an explicit name rather than emitting broken aria-labelledby IDs.
+      if ('ariaControlsElements' in btn) {
+        btn.ariaControlsElements = [item.panel];
+      }
       if (!item.panel.hasAttribute('aria-label') && !item.panel.hasAttribute('aria-labelledby')) {
         item.panel.setAttribute('aria-label', item.label);
         item.panel.dataset.uiGeneratedLabel = item.label;
@@ -715,7 +741,7 @@ export class SilTabs extends HTMLElementBase {
     } else {
       this._activeIndex = -1;
       this._items.forEach(item => { item.panel.hidden = true; });
-      gsap.set(this._lens, { opacity: 0 });
+      this._lens.style.opacity = '0';
     }
   }
 
@@ -795,26 +821,20 @@ export class SilTabs extends HTMLElementBase {
       item.panel.hidden = !isSelected;
 
       if (isSelected && item.hasContent) {
-        gsap.killTweensOf(item.panel);
         if (!animate || reduced) {
-          gsap.set(item.panel, { opacity: 1, x: 0, y: 0 });
+          item.panel.style.transition = 'none';
+          item.panel.style.opacity = '1';
+          item.panel.style.transform = '';
         } else {
-          gsap.fromTo(
-            item.panel,
-            {
-              opacity: 0,
-              x: isVert ? 0 : direction * 14,
-              y: isVert ? direction * 12 : 0
-            },
-            {
-              opacity: 1,
-              x: 0,
-              y: 0,
-              duration: 0.34 / speed,
-              ease: 'power3.out',
-              force3D: true
-            }
-          );
+          item.panel.style.transition = 'none';
+          item.panel.style.opacity = '0';
+          item.panel.style.transform = isVert
+            ? `translate3d(0, ${direction * 6}px, 0)`
+            : `translate3d(${direction * 6}px, 0, 0)`;
+          void item.panel.offsetWidth;
+          item.panel.style.transition = 'opacity 160ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1)';
+          item.panel.style.opacity = '1';
+          item.panel.style.transform = 'translate3d(0, 0, 0)';
         }
       }
     });
@@ -852,149 +872,15 @@ export class SilTabs extends HTMLElementBase {
     const targetH = targetBtn.offsetHeight;
     if (targetW <= 0 || targetH <= 0) return;
 
-    if (this._lensTl) this._lensTl.kill();
-    gsap.killTweensOf(this._lens);
-
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!animate || reduced) {
-      gsap.set(this._lens, {
-        x: targetX,
-        y: targetY,
-        width: targetW,
-        height: targetH,
-        scaleX: 1,
-        scaleY: 1,
-        opacity: 1
-      });
-      tabsGlass.schedule();
-      return;
-    }
-
-    const speed = this._getSpeedMultiplier();
-    const isVert = this.getAttribute('orientation') === 'vertical';
-    const currentX = parseFloat(gsap.getProperty(this._lens, 'x')) || targetX;
-    const currentY = parseFloat(gsap.getProperty(this._lens, 'y')) || targetY;
-    const currentW = parseFloat(gsap.getProperty(this._lens, 'width')) || targetW;
-    const currentH = parseFloat(gsap.getProperty(this._lens, 'height')) || targetH;
-
-    const dir = isVert
-      ? (targetY >= currentY ? 1 : -1)
-      : (targetX >= currentX ? 1 : -1);
-
-    const stretchDur = 0.16 / speed;
-    const settleDur = 0.30 / speed;
-
-    // Trigger synchronized Three.js directional optical refraction sweep
-    if (this._engine && this._lensEntry) {
-      this._engine.pulseRefraction(this._lensEntry, {
-        dir,
-        isVert,
-        duration: stretchDur + settleDur
-      });
-    }
-
-    const beamEl = this._lens.querySelector('.lens-beam');
-    const tl = gsap.timeline({
-      onUpdate: () => tabsGlass.scheduleSync()
-    });
-    this._lensTl = tl;
-
-    if (!isVert) {
-      const spanLeft = Math.min(currentX, targetX);
-      const spanRight = Math.max(currentX + currentW, targetX + targetW);
-      const fullSpan = spanRight - spanLeft;
-      const bridgeW = Math.min(fullSpan, targetW + (fullSpan - targetW) * 0.58);
-      const bridgeScaleX = targetW > 0 ? bridgeW / targetW : 1;
-
-      gsap.set(this._lens, {
-        width: targetW,
-        height: targetH,
-        transformOrigin: dir >= 0 ? '100% 50%' : '0% 50%'
-      });
-
-      tl.to(
-        this._lens,
-        {
-          x: targetX,
-          y: targetY,
-          scaleX: bridgeScaleX,
-          scaleY: 0.93,
-          opacity: 1,
-          duration: stretchDur,
-          ease: 'power3.out',
-          force3D: true
-        },
-        0
-      );
-
-      tl.to(
-        this._lens,
-        {
-          x: targetX,
-          scaleX: 1,
-          scaleY: 1,
-          duration: settleDur,
-          ease: 'expo.out',
-          force3D: true
-        },
-        stretchDur
-      );
-    } else {
-      const spanTop = Math.min(currentY, targetY);
-      const spanBottom = Math.max(currentY + currentH, targetY + targetH);
-      const fullSpan = spanBottom - spanTop;
-      const bridgeH = Math.min(fullSpan, targetH + (fullSpan - targetH) * 0.58);
-      const bridgeScaleY = targetH > 0 ? bridgeH / targetH : 1;
-
-      gsap.set(this._lens, {
-        width: targetW,
-        height: targetH,
-        transformOrigin: dir >= 0 ? '50% 100%' : '50% 0%'
-      });
-
-      tl.to(
-        this._lens,
-        {
-          x: targetX,
-          y: targetY,
-          scaleX: 0.95,
-          scaleY: bridgeScaleY,
-          opacity: 1,
-          duration: stretchDur,
-          ease: 'power3.out',
-          force3D: true
-        },
-        0
-      );
-
-      tl.to(
-        this._lens,
-        {
-          y: targetY,
-          scaleY: 1,
-          scaleX: 1,
-          duration: settleDur,
-          ease: 'expo.out',
-          force3D: true
-        },
-        stretchDur
-      );
-    }
-
-    // Subtle photon hairline flare during travel, calming to rest on lock-in
-    if (beamEl) {
-      tl.fromTo(
-        beamEl,
-        { opacity: 0.55, scaleX: 1 },
-        { opacity: 1, scaleX: isVert ? 1 : 1.18, duration: stretchDur, ease: 'power2.out' },
-        0
-      );
-      tl.to(
-        beamEl,
-        { opacity: 0.55, scaleX: 1, duration: settleDur, ease: 'expo.out' },
-        stretchDur
-      );
-    }
+    this._lens.style.transition = (!animate || reduced)
+      ? 'none'
+      : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), width 180ms cubic-bezier(0.16, 1, 0.3, 1), height 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease-out';
+    this._lens.style.width = `${targetW}px`;
+    this._lens.style.height = `${targetH}px`;
+    this._lens.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+    this._lens.style.opacity = '1';
+    tabsGlass.schedule();
   }
 }
 

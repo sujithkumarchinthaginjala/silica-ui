@@ -11,7 +11,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const PROGRESS_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -214,6 +214,7 @@ export class SilProgress extends HTMLElementBase {
     upgradeProperty(this, 'value');
     upgradeProperty(this, 'max');
     upgradeProperty(this, 'label');
+    upgradeProperty(this, 'size');
     upgradeProperty(this, 'showValue');
     upgradeProperty(this, 'indeterminate');
     upgradeProperty(this, 'variant');

@@ -10,7 +10,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const DEFAULT_ITEMS = [];
 
@@ -42,11 +42,27 @@ const BAR_CHART_CSS = /* css */ `
   h4 { font-size: 14px; font-weight: 550; margin: 0 0 6px; }
   .note { font-size: 11px; line-height: 1.6; color: var(--sil-muted); margin: 0; }
 
-  .bar-list { display: grid; gap: 18px; }
+  .bar-list { display: grid; gap: 18px; position: relative; }
+  .bar-item { position: relative; }
   .bar-label { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; margin-bottom: 8px; }
   .bar-label strong { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .bar-track { height: 12px; background: var(--sil-canvas); border-radius: 4px; position: relative; }
-  .bar-track i { display: block; height: 100%; background: var(--sil-chart-1); border-radius: 4px 1px 4px 4px; }
+  .bar-track { height: 12px; background: var(--sil-canvas); border: 1px solid var(--sil-line); border-radius: 5px 2px 5px 2px; position: relative; }
+  .bar-track i { display: block; height: 100%; background: var(--sil-chart-1); border-radius: 4px 1px 4px 1px; }
+  .bar-tip {
+    position: absolute;
+    pointer-events: none;
+    padding: 5px 9px;
+    font: 500 10.5px/1.3 var(--sil-font-family-mono);
+    color: var(--sil-text);
+    background: var(--sil-raised);
+    border: 1px solid var(--sil-overlay-edge);
+    border-radius: 8px 3px 8px 3px;
+    box-shadow: var(--sil-overlay-shadow);
+    white-space: nowrap;
+    transform: translate(-50%, calc(-100% - 8px));
+    z-index: 20;
+  }
+  .bar-tip[hidden] { display: none; }
   .target-line { position: absolute; top: -4px; bottom: -4px; border-left: 1px dashed var(--sil-muted); pointer-events: none; }
   .bar-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--sil-muted); margin-top: 16px; }
   .foot-note { margin-top: 18px; font-size: 11px; color: var(--sil-muted); line-height: 1.6; }
@@ -69,9 +85,9 @@ export class SilBarChart extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, sheet, BAR_CHART_CSS);
     this._items = DEFAULT_ITEMS;
     this.shadowRoot.innerHTML = `<div class="visual-card" part="card"></div>`;
+    applyStyles(this.shadowRoot, sheet, BAR_CHART_CSS);
   }
 
   connectedCallback() {
@@ -110,7 +126,7 @@ export class SilBarChart extends HTMLElementBase {
         ${this._items.map((item) => {
           const val = Math.max(0, Math.min(100, Number(item.value) || 0));
           return `
-            <div>
+            <div class="bar-item" data-tip="${escapeHtml(`${item.label} · ${val}%`)}" tabindex="0">
               <div class="bar-label"><span>${escapeHtml(item.label)}</span><strong>${val}%</strong></div>
               <div class="bar-track" aria-hidden="true">
                 <i style="width:${val}%"></i>
@@ -119,10 +135,30 @@ export class SilBarChart extends HTMLElementBase {
             </div>
           `;
         }).join('')}
+        <div class="bar-tip" role="tooltip" data-bar-tip hidden></div>
       </div>
       <div class="bar-scale"><span>0%</span><span>50%</span><span>100%</span></div>
       ${this.note ? `<p class="foot-note">${escapeHtml(this.note)}</p>` : ''}
     `;
+
+    const list = card.querySelector('.bar-list');
+    const tip = card.querySelector('[data-bar-tip]');
+    const showTip = (el) => {
+      if (!tip || !list) return;
+      tip.textContent = el.dataset.tip || '';
+      const lr = list.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      tip.style.left = `${er.left - lr.left + er.width / 2}px`;
+      tip.style.top = `${er.top - lr.top}px`;
+      tip.hidden = false;
+    };
+    const hideTip = () => { if (tip) tip.hidden = true; };
+    card.querySelectorAll('.bar-item').forEach((el) => {
+      el.addEventListener('pointerenter', () => showTip(el));
+      el.addEventListener('pointerleave', hideTip);
+      el.addEventListener('focus', () => showTip(el));
+      el.addEventListener('blur', hideTip);
+    });
   }
 
   get title() { return this.getAttribute('title') || ''; }

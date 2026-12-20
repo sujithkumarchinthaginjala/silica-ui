@@ -13,12 +13,13 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { defineAvatar } from '../primitives/ui-avatar.js';
 import { defineBadge } from '../primitives/ui-badge.js';
 import { defineButton } from '../primitives/ui-button.js';
 import { defineIcon } from '../primitives/ui-icon.js';
 import { defineLoader } from '../primitives/ui-loader.js';
+import { sanitizeUrl } from '../utils/url-policy.js';
 
 const MESSAGE_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -527,7 +528,6 @@ export class SilMessage extends HTMLElementBase {
     defineLoader();
 
     this._shadow = this.attachShadow({ mode: 'open' });
-    applyStyles(this._shadow, messageSheet, MESSAGE_CSS);
     this._shadow.innerHTML = `
       <article class="msg-row" part="row" data-from="assistant">
         <div class="msg-rail" part="avatar">
@@ -588,6 +588,7 @@ export class SilMessage extends HTMLElementBase {
         </div>
       </article>
     `;
+    applyStyles(this._shadow, messageSheet, MESSAGE_CSS);
 
     this._row = this._shadow.querySelector('.msg-row');
     this._railWrap = this._shadow.querySelector('.msg-rail');
@@ -815,10 +816,14 @@ export class SilMessage extends HTMLElementBase {
     this._sourcesList.innerHTML = '';
     list.forEach((src) => {
       const label = src?.title || src?.label || src?.url || 'Source';
-      const link = document.createElement(src?.url ? 'a' : 'span');
+      const safeUrl = sanitizeUrl(src?.url, {
+        allowedSchemes: ['https:', 'http:'],
+        allowRelative: true,
+      });
+      const link = document.createElement(safeUrl ? 'a' : 'span');
       link.className = 'source-link';
-      if (src?.url) {
-        link.href = src.url;
+      if (safeUrl) {
+        link.href = safeUrl;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
       }

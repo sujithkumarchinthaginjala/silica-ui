@@ -11,7 +11,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const FOOTER_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -126,7 +126,6 @@ export class SilFooter extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, sheet, FOOTER_CSS);
     this.shadowRoot.innerHTML = `
       <footer class="silica-footer" part="footer">
         <div class="footer-intro">
@@ -144,6 +143,7 @@ export class SilFooter extends HTMLElementBase {
         </div>
       </footer>
     `;
+    applyStyles(this.shadowRoot, sheet, FOOTER_CSS);
 
     this._topBtn = this.shadowRoot.querySelector('.top-btn');
     this._topBtn.addEventListener('click', () => {

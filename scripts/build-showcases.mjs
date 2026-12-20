@@ -9,14 +9,20 @@ const paletteModule = read('src/tokens/iris-palette.js');
 const controlSizesModule = read('src/tokens/control-sizes.js');
 const iconsModule = read('src/utils/icons.js');
 const requiredIndicatorModule = read('src/utils/required-indicator.js');
-const spatialGlass = tokensModule + '\n' + read('src/utils/spatial-glass.js')
-  .replace("import gsap from 'gsap';", "import gsap from 'https://esm.sh/gsap@3.12.5';")
+const urlPolicyModule = read('src/utils/url-policy.js');
+const coreDomModule = read('src/utils/core-dom.js')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/tokens\.js';\s*/g, '');
+const spatialGlassBody = read('src/utils/spatial-glass.js')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/tokens\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/core-dom\.js';\s*/g, '')
+  .replace(/export\s*\{[^}]*\};\s*/g, '');
+const spatialGlass = tokensModule + '\n' + coreDomModule + '\n' + spatialGlassBody;
 
 const stripInternalImports = (code) => code
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/attribute-properties\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/required-indicator\.js';\s*/g, '')
-  .replace(/import\s+gsap\s+from\s+'gsap';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/url-policy\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/core-dom\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/tokens\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/control-sizes\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/tokens\/iris-palette\.js';\s*/g, '')
@@ -24,17 +30,21 @@ const stripInternalImports = (code) => code
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/notify-glass\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\.\/utils\/icons\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/spatial-glass\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/core-dom\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/url-policy\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/control-sizes\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/iris-palette\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/notify-glass\.js';\s*/g, '')
   .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/required-indicator\.js';\s*/g, '')
-  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/icons\.js';\s*/g, '');
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/icons\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/ui-dropdown\.js';\s*/g, '')
+  .replace(/import\s*\{[^}]*\}\s*from\s*'\.\/ui-pagination\.js';\s*/g, '');
 
 const notifyGlass = stripInternalImports(read('src/utils/notify-glass.js'))
   .replace(/export\s*\{[^}]*\};\s*/, '');
 
 const bundleSingleDemo = (htmlPath, sourcePaths, defineCalls, { notify = false, importMap = false } = {}) => {
-  const parts = [spatialGlass, paletteModule, controlSizesModule, iconsModule, requiredIndicatorModule, read('src/utils/attribute-properties.js')];
+  const parts = [spatialGlass, paletteModule, controlSizesModule, iconsModule, requiredIndicatorModule, urlPolicyModule, read('src/utils/attribute-properties.js')];
   if (notify) parts.push(notifyGlass);
   for (const p of sourcePaths) parts.push(stripInternalImports(read(p)));
   parts.push(...defineCalls.map((call) => `${call};`));
@@ -44,9 +54,7 @@ const bundleSingleDemo = (htmlPath, sourcePaths, defineCalls, { notify = false, 
     .replace('<link rel="stylesheet" href="./board.css">', `<style>${boardCss}</style>`)
     .replace(/<script type="module">[\s\S]*?<\/script>/, moduleTag(bundled));
 
-  if (importMap) {
-    html = html.replace('</head>', '<script type="importmap">{"imports":{"gsap":"https://esm.sh/gsap@3.12.5"}}</script>\n</head>');
-  }
+  void importMap;
   return html;
 };
 
@@ -76,9 +84,10 @@ const components = [
   ['progress', ['src/primitives/ui-progress.js'], ['defineProgress()'], {}],
   ['skeleton', ['src/primitives/ui-skeleton.js'], ['defineSkeleton()'], {}],
   ['slider', ['src/primitives/ui-slider.js'], ['defineSlider()'], {}],
-  ['table', ['src/patterns/ui-table.js'], ['defineTable()'], {}],
+  ['table', ['src/patterns/ui-dropdown.js', 'src/patterns/ui-pagination.js', 'src/patterns/ui-table.js'], ['defineDropdown()', 'definePagination()', 'defineTable()'], {}],
   ['tag-input', ['src/primitives/ui-tag-input.js'], ['defineTagInput()'], {}],
   ['textarea', ['src/primitives/ui-textarea.js'], ['defineTextarea()'], {}],
+  ['theme-switch', ['src/primitives/ui-theme-switch.js'], ['defineThemeSwitch()'], {}],
   ['tooltip', ['src/primitives/ui-button.js', 'src/primitives/ui-tooltip.js'], ['defineButton()', 'defineTooltip()'], {}],
   ['activity-grid', ['src/primitives/ui-activity-grid.js'], ['defineActivityGrid()'], {}],
   ['avatar', ['src/primitives/ui-avatar.js'], ['defineAvatarGroup()'], {}],
@@ -90,7 +99,9 @@ const components = [
   ['icon', ['src/primitives/ui-button.js', 'src/primitives/ui-icon.js'], ['defineButton()', 'defineIcon()'], {}],
   ['input-group', ['src/primitives/ui-input-group.js'], ['defineInputGroup()'], {}],
   ['line-chart', ['src/patterns/ui-line-chart.js'], ['defineLineChart()'], {}],
+  ['menu', ['src/patterns/ui-menu.js'], ['defineMenu()'], {}],
   ['otp', ['src/primitives/ui-otp.js'], ['defineOtp()'], {}],
+  ['pagination', ['src/patterns/ui-pagination.js'], ['definePagination()'], {}],
   ['resizable', ['src/patterns/ui-resizable.js'], ['defineResizable()'], {}],
   ['ring-chart', ['src/primitives/ui-ring-chart.js'], ['defineRingChart()'], {}],
 ];

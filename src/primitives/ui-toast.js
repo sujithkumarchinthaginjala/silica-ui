@@ -7,7 +7,6 @@
  * Font: 'Liter' (load via Google Fonts or self-host in your app)
  */
 
-import gsap from 'gsap';
 import {
   HTMLElementBase,
   isBrowser,
@@ -547,7 +546,9 @@ export class SilToast extends HTMLElementBase {
       if (this._dragStartX === null) return;
       this._dragDx = (e.clientX - this._dragStartX) * 0.82;
       const opacity = Math.max(0.28, 1 - Math.abs(this._dragDx) / 210);
-      gsap.set(this._blade, { x: this._dragDx, opacity });
+      this._blade.style.transition = 'none';
+      this._blade.style.transform = `translate3d(${this._dragDx}px, 0, 0)`;
+      this._blade.style.opacity = String(opacity);
       glassEngine.scheduleSync();
     });
 
@@ -557,13 +558,9 @@ export class SilToast extends HTMLElementBase {
       if (Math.abs(this._dragDx) > 84) {
         this.dismiss('swipe', this._dragDx >= 0 ? 1 : -1);
       } else {
-        gsap.to(this._blade, {
-          x: 0,
-          opacity: 1,
-          duration: prefersReducedMotion() ? 0 : 0.34 / getMotionSpeed(this),
-          ease: 'expo.out',
-          onUpdate: glassEngine.scheduleSync
-        });
+        this._blade.style.transition = prefersReducedMotion() ? 'none' : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease-out';
+        this._blade.style.transform = 'translate3d(0, 0, 0)';
+        this._blade.style.opacity = '1';
         resume();
       }
     };
@@ -587,32 +584,10 @@ export class SilToast extends HTMLElementBase {
     if (this._internals?.states) this._internals.states.add('open');
 
     // Entrance: Unzip horizontally from the 2px vertical optical edge slit
-    const speed = getMotionSpeed(this);
     if (!prefersReducedMotion() && !this.hasAttribute('inline')) {
-      if (this._entranceTl) this._entranceTl.kill();
-      const tl = gsap.timeline({ onUpdate: glassEngine.scheduleSync });
-      this._entranceTl = tl;
-      tl.fromTo(
-        this._slit,
-        { opacity: 0, scaleY: 0.2 },
-        { opacity: 1, scaleY: 1, duration: 0.14 / speed, ease: 'power2.out' },
-        0
-      );
-      tl.fromTo(
-        this._blade,
-        { clipPath: 'inset(0 0 0 98%)', opacity: 0.4, x: 8 },
-        {
-          clipPath: 'inset(0 0 0 0%)',
-          opacity: 1,
-          x: 0,
-          duration: 0.42 / speed,
-          ease: 'expo.out',
-          clearProps: 'clipPath'
-        },
-        0.05 / speed
-      );
-      tl.to(this._slit, { opacity: 0, duration: 0.22 / speed, ease: 'power2.out' }, 0.26 / speed);
-      glassEngine.pulseSweep(this._glassEntry, 0.56 / speed);
+      this._blade.style.opacity = '1';
+      this._blade.style.transform = 'translate3d(0, 0, 0)';
+      this._blade.style.transition = 'opacity 180ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1)';
     } else {
       glassEngine.scheduleSync();
     }
@@ -641,7 +616,8 @@ export class SilToast extends HTMLElementBase {
       this._entranceTl.kill();
       this._entranceTl = null;
     }
-    gsap.killTweensOf([this._blade, this._slit, this._filament].filter(Boolean));
+    clearTimeout(this._timerId);
+    clearTimeout(this._dismissTimer);
     glassEngine.unregister(this._glassEntry);
     this._glassEntry = null;
   }
@@ -663,13 +639,16 @@ export class SilToast extends HTMLElementBase {
     }
 
     this._decayTrack.style.display = 'block';
-    gsap.set(this._filament, { scaleX: 1, opacity: 1 });
-    this._timerTween = gsap.to(this._filament, {
-      scaleX: 0,
-      duration: dur / 1000,
-      ease: 'none',
-      onComplete: () => this.dismiss('timeout')
-    });
+    this._filament.style.transition = 'none';
+    this._filament.style.opacity = '1';
+    this._filament.style.transform = 'scaleX(1)';
+    clearTimeout(this._timerId);
+    if (!prefersReducedMotion()) {
+      void this._filament.offsetWidth;
+      this._filament.style.transition = `transform ${dur}ms linear`;
+      this._filament.style.transform = 'scaleX(0)';
+    }
+    this._timerId = setTimeout(() => this.dismiss('timeout'), dur);
   }
 
   dismiss(reason = 'programmatic', swipeDir = 1) {
@@ -696,17 +675,12 @@ export class SilToast extends HTMLElementBase {
     if (prefersReducedMotion()) {
       finish();
     } else {
-      const speed = getMotionSpeed(this);
-      gsap.to(this._slit, { opacity: 0.9, duration: 0.1 / speed });
-      gsap.to(this._blade, {
-        clipPath: swipeDir >= 0 ? 'inset(0 0 0 99%)' : 'inset(0 99% 0 0)',
-        x: reason === 'swipe' ? swipeDir * 90 : 12,
-        opacity: 0,
-        duration: 0.28 / speed,
-        ease: 'expo.out',
-        onUpdate: glassEngine.scheduleSync,
-        onComplete: finish
-      });
+      clearTimeout(this._timerId);
+      this._blade.style.transition = 'opacity 150ms ease-out, transform 150ms ease-out';
+      this._blade.style.opacity = '0';
+      this._blade.style.transform = `translate3d(${reason === 'swipe' ? swipeDir * 48 : 10}px, 0, 0)`;
+      clearTimeout(this._dismissTimer);
+      this._dismissTimer = setTimeout(finish, 160);
     }
   }
 }
@@ -862,7 +836,6 @@ export class SilToastStack extends HTMLElementBase {
       this.removeEventListener('focusout', this._onLeave);
       this._bound = false;
     }
-    gsap.killTweensOf(Array.from(this.querySelectorAll('sil-toast')));
   }
 
   attributeChangedCallback() {
@@ -899,25 +872,13 @@ export class SilToastStack extends HTMLElementBase {
         const scale = 1 - clamped * 0.048;
         const yShift = (isBottom ? 1 : -1) * (clamped * 50);
         const opacity = idx > 2 ? 0 : 1 - clamped * 0.24;
-        gsap.to(toast, {
-          y: yShift,
-          scale,
-          opacity,
-          duration: prefersReducedMotion() ? 0 : 0.36 / speed,
-          ease: 'expo.out',
-          overwrite: 'auto',
-          onUpdate: glassEngine.scheduleSync
-        });
+        toast.style.transition = prefersReducedMotion() ? 'none' : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease-out';
+        toast.style.transform = `translate3d(0, ${yShift}px, 0) scale(${scale})`;
+        toast.style.opacity = String(opacity);
       } else {
-        gsap.to(toast, {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: prefersReducedMotion() ? 0 : 0.34 / speed,
-          ease: 'expo.out',
-          overwrite: 'auto',
-          onUpdate: glassEngine.scheduleSync
-        });
+        toast.style.transition = prefersReducedMotion() ? 'none' : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease-out';
+        toast.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        toast.style.opacity = '1';
       }
     });
   }

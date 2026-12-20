@@ -12,7 +12,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { renderIconSvg } from '../utils/icons.js';
 import { defineLoader } from '../primitives/ui-loader.js';
 
@@ -174,7 +174,6 @@ export class SilReasoning extends HTMLElementBase {
 
     defineLoader();
     this._shadow = this.attachShadow({ mode: 'open' });
-    applyStyles(this._shadow, reasoningSheet, REASONING_CSS);
     this._shadow.innerHTML = `
       <div class="reasoning-root" part="root" data-open="false" data-active="false">
         <button type="button" class="reasoning-trigger" part="trigger" aria-expanded="false" aria-controls="reasoning-body">
@@ -191,6 +190,7 @@ export class SilReasoning extends HTMLElementBase {
         </div>
       </div>
     `;
+    applyStyles(this._shadow, reasoningSheet, REASONING_CSS);
 
     this._root = this._shadow.querySelector('.reasoning-root');
     this._trigger = this._shadow.querySelector('.reasoning-trigger');

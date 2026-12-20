@@ -1,0 +1,27 @@
+[
+  {
+    "label": "button",
+    "bytes": 119108,
+    "gzip": 39519
+  },
+  {
+    "label": "all",
+    "bytes": 802832,
+    "gzip": 187565
+  },
+  {
+    "label": "react",
+    "bytes": 121325,
+    "gzip": 40494
+  },
+  {
+    "label": "vue",
+    "bytes": 119775,
+    "gzip": 39863
+  },
+  {
+    "label": "angular",
+    "bytes": 170711,
+    "gzip": 51838
+  }
+]

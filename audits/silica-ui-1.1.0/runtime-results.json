@@ -1,0 +1,51 @@
+{
+  "data": {
+    "tabsUpgrade": {
+      "ownsValue": true,
+      "property": "first",
+      "attribute": "second",
+      "selected": "Second"
+    },
+    "avatarInjection": {
+      "marker": 1,
+      "images": 2
+    },
+    "form": {
+      "submits": 0,
+      "resetValue": "after",
+      "formData": [
+        [
+          "text",
+          "after"
+        ]
+      ]
+    },
+    "drawerOpenEvents": 2,
+    "dialog": {
+      "ariaLabel": null,
+      "ariaLabelledby": null,
+      "open": true
+    },
+    "otpFraction": {
+      "length": 0,
+      "cells": 0
+    },
+    "tooltip": {
+      "reference": "sil-tip-1",
+      "targetInSameTree": false,
+      "openAfterFalse": true
+    },
+    "navigationUrlMarker": 1,
+    "chartInjection": 1,
+    "tableWidthInjection": "injected",
+    "iconUrl": {
+      "href": "javascript:window.__iconAudit=1",
+      "marker": 1
+    },
+    "selectReconnect": {
+      "isOpen": true,
+      "expanded": "true"
+    }
+  },
+  "errors": []
+}

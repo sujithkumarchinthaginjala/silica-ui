@@ -10,7 +10,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const DEFAULT_COUNTS = [];
 
@@ -43,18 +43,36 @@ const ACTIVITY_CSS = /* css */ `
   .note { font-size: 11px; line-height: 1.6; color: var(--sil-muted); margin: 0; }
 
   .activity-grid {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(14, minmax(0, 1fr));
     gap: 5px;
     margin: 20px 0;
   }
 
+  .day-tip {
+    position: absolute;
+    pointer-events: none;
+    padding: 5px 9px;
+    font: 500 10.5px/1.3 var(--sil-font-family-mono);
+    color: var(--sil-text);
+    background: var(--sil-raised);
+    border: 1px solid var(--sil-overlay-edge);
+    border-radius: 8px 3px 8px 3px;
+    box-shadow: var(--sil-overlay-shadow);
+    white-space: nowrap;
+    transform: translate(-50%, calc(-100% - 8px));
+    z-index: 20;
+  }
+
+  .day-tip[hidden] { display: none; }
+
   .activity-grid button {
     aspect-ratio: 1;
     padding: 0;
     border: 1px solid var(--sil-line);
     background: var(--sil-canvas);
-    border-radius: 4px 1px 4px 4px;
+    border-radius: 5px 2px 5px 2px;
     cursor: pointer;
     min-width: 0;
   }
@@ -66,7 +84,7 @@ const ACTIVITY_CSS = /* css */ `
   .activity-grid button:focus-visible { outline: 2px solid var(--sil-focus); outline-offset: 2px; }
 
   .activity-key { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--sil-muted); }
-  .activity-key i { width: 10px; height: 10px; border-radius: 2px; background: var(--sil-accent); display: inline-block; }
+  .activity-key i { width: 10px; height: 10px; border-radius: 3px 1px 3px 1px; background: var(--sil-accent); display: inline-block; }
 
   @media (max-width: 600px) {
     .visual-card { padding: 18px; }
@@ -89,9 +107,9 @@ export class SilActivityGrid extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, sheet, ACTIVITY_CSS);
     this._values = DEFAULT_COUNTS;
     this.shadowRoot.innerHTML = `<div class="visual-card" part="card"></div>`;
+    applyStyles(this.shadowRoot, sheet, ACTIVITY_CSS);
   }
 
   connectedCallback() {
@@ -125,8 +143,9 @@ export class SilActivityGrid extends HTMLElementBase {
       <div class="activity-grid" role="group" aria-label="Daily contributions">
         ${this._values.map((n, i) => {
           const lvl = n === 0 ? 0 : n < 4 ? 1 : n < 7 ? 2 : 3;
-          return `<button type="button" data-day="${i + 1}" data-count="${n}" data-level="${lvl}" aria-pressed="false" aria-label="${escapeHtml(month)} ${i + 1}: ${n} contributions" title="${escapeHtml(month.slice(0, 3))} ${i + 1} · ${n} contributions"></button>`;
+          return `<button type="button" data-day="${i + 1}" data-count="${n}" data-level="${lvl}" data-tip="${escapeHtml(month.slice(0, 3))} ${i + 1} · ${n} contributions" aria-pressed="false" aria-label="${escapeHtml(month)} ${i + 1}: ${n} contributions"></button>`;
         }).join('')}
+        <div class="day-tip" role="tooltip" data-day-tip hidden></div>
       </div>
       <div class="visual-top" style="margin:0;align-items:center">
         <p class="note" role="status" data-detail>Select a day to inspect its activity.</p>
@@ -136,7 +155,23 @@ export class SilActivityGrid extends HTMLElementBase {
 
     const buttons = card.querySelectorAll('[data-day]');
     const detail = card.querySelector('[data-detail]');
+    const grid = card.querySelector('.activity-grid');
+    const tip = card.querySelector('[data-day-tip]');
+    const showTip = (btn) => {
+      if (!tip || !grid) return;
+      tip.textContent = btn.dataset.tip || '';
+      const gr = grid.getBoundingClientRect();
+      const br = btn.getBoundingClientRect();
+      tip.style.left = `${br.left - gr.left + br.width / 2}px`;
+      tip.style.top = `${br.top - gr.top}px`;
+      tip.hidden = false;
+    };
+    const hideTip = () => { if (tip) tip.hidden = true; };
     buttons.forEach((btn) => {
+      btn.addEventListener('pointerenter', () => showTip(btn));
+      btn.addEventListener('pointerleave', hideTip);
+      btn.addEventListener('focus', () => showTip(btn));
+      btn.addEventListener('blur', hideTip);
       btn.addEventListener('click', () => {
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         const day = Number(btn.dataset.day);

@@ -15,7 +15,7 @@ try {
   const results = await page.evaluate(() => {
     const failures = [];
     const check = (ok, message) => { if (!ok) failures.push(message); };
-    check(Object.keys(SilicaAPI.SILICA_ELEMENTS).length === 62, 'registration count');
+    check(Object.keys(SilicaAPI.SILICA_ELEMENTS).length === 72, 'registration count');
     check(!customElements.get('ui-button'), 'old tags must not silently register');
     for (const tag of Object.keys(SilicaAPI.SILICA_ELEMENTS)) {
       const el = document.createElement(tag);
@@ -67,5 +67,5 @@ try {
   });
   assert.deepEqual(results, []);
   assert.deepEqual(errors, []);
-  console.log(browserName + ': PASS: 62 upgraded elements, property reflection, text safety, inherited/own disabled state, FormData, reset, validation and restoration.');
+  console.log(browserName + ': PASS: 72 upgraded elements, property reflection, text safety, inherited/own disabled state, FormData, reset, validation and restoration.');
 } finally { await browser.close(); }

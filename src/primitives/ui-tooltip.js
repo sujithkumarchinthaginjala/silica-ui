@@ -14,7 +14,7 @@ import {
   applyStyles,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const TOOLTIP_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -68,12 +68,30 @@ const TOOLTIP_CSS = /* css */ `
     transform: translateY(-50%);
   }
 
+  :host([align="end"]) .tooltip-bubble {
+    left: auto;
+    right: 0;
+  }
+
   .tooltip-bubble[hidden] {
     display: none;
   }
 
   .tooltip-text:empty {
     display: none;
+  }
+
+  .sr-desc {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
   }
 `;
 
@@ -90,8 +108,8 @@ export class SilTooltip extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, tooltipSheet, TOOLTIP_CSS);
     this._tipId = `sil-tip-${++nextId}`;
+    this._descId = `sil-tip-desc-${nextId}`;
     this.shadowRoot.innerHTML = `
       <div class="tooltip-wrap" part="wrapper">
         <span class="trigger-slot" part="trigger"><slot></slot></span>
@@ -99,8 +117,13 @@ export class SilTooltip extends HTMLElementBase {
           <span class="contour-light" aria-hidden="true"></span>
           <span class="tooltip-text"><slot name="content"></slot></span>
         </div>
+        <span class="sr-desc"><slot name="aria-description"></slot></span>
       </div>
     `;
+    applyStyles(this.shadowRoot, tooltipSheet, TOOLTIP_CSS);
+    this._syncingOpen = false;
+    this._describedTarget = null;
+    this._srDescEl = null;
 
     this._wrapEl = this.shadowRoot.querySelector('.tooltip-wrap');
     this._bubbleEl = this.shadowRoot.querySelector('.tooltip-bubble');
@@ -124,7 +147,10 @@ export class SilTooltip extends HTMLElementBase {
         this.hide();
       }
     };
-    this._onSlotChange = () => this._syncTriggerAria();
+    this._onSlotChange = () => {
+      this._syncText();
+      this._syncTriggerAria();
+    };
   }
 
   connectedCallback() {
@@ -141,6 +167,7 @@ export class SilTooltip extends HTMLElementBase {
     this._triggerSlot.addEventListener('click', this._onClick);
     this.addEventListener('keydown', this._onKeyDown);
     this._triggerSlot.addEventListener('slotchange', this._onSlotChange);
+    this._contentSlot.addEventListener('slotchange', this._onSlotChange);
 
     this._syncText();
     this._syncTriggerAria();
@@ -156,15 +183,23 @@ export class SilTooltip extends HTMLElementBase {
     this._triggerSlot.removeEventListener('click', this._onClick);
     this.removeEventListener('keydown', this._onKeyDown);
     this._triggerSlot.removeEventListener('slotchange', this._onSlotChange);
+    this._contentSlot.removeEventListener('slotchange', this._onSlotChange);
+    this._detachDescFromTarget(this._describedTarget);
+    this._describedTarget = null;
+    if (this._srDescEl && this._srDescEl.parentNode === this) {
+      this._srDescEl.remove();
+    }
   }
 
   attributeChangedCallback(name) {
     if (!isBrowser || !this._bubbleEl) return;
     if (name === 'open') {
+      if (this._syncingOpen) return;
       if (this.hasAttribute('open')) this.show();
       else this.hide();
     } else {
       this._syncText();
+      this._syncTriggerAria();
     }
   }
 
@@ -173,33 +208,99 @@ export class SilTooltip extends HTMLElementBase {
     return Boolean(active && this.contains(active));
   }
 
+  _getDescriptionText() {
+    const contentEl = this.querySelector('[slot="content"]');
+    if (contentEl) return (contentEl.textContent || '').trim();
+    return (this.getAttribute('text') || '').trim();
+  }
+
+  _detachDescFromTarget(target) {
+    if (!target) return;
+    const existing = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    const remaining = existing.filter((id) => id !== this._descId);
+    if (remaining.length) target.setAttribute('aria-describedby', remaining.join(' '));
+    else target.removeAttribute('aria-describedby');
+  }
+
   _syncTriggerAria() {
-    const target = this.querySelector('button, a, input, sil-button, [tabindex]') || this.firstElementChild;
-    if (target && !target.hasAttribute('aria-describedby')) {
-      target.setAttribute('aria-describedby', this._tipId);
+    const descText = this._getDescriptionText();
+    const candidates = Array.from(this.children).filter((el) => el !== this._srDescEl && el.getAttribute('slot') !== 'content' && el.getAttribute('slot') !== 'aria-description');
+    const target = candidates.find((el) => el.matches('button, a, input, sil-button, [tabindex]'))
+      || candidates.find((el) => el.querySelector('button, a, input, sil-button, [tabindex]'))?.querySelector('button, a, input, sil-button, [tabindex]')
+      || candidates[0]
+      || null;
+
+    if (this._describedTarget && this._describedTarget !== target) {
+      this._detachDescFromTarget(this._describedTarget);
+      this._describedTarget = null;
     }
+
+    if (!target || !descText) {
+      if (target) this._detachDescFromTarget(target);
+      this._describedTarget = null;
+      if (this._srDescEl) this._srDescEl.textContent = '';
+      return;
+    }
+
+    if (!this._srDescEl) {
+      this._srDescEl = document.createElement('span');
+      this._srDescEl.id = this._descId;
+      this._srDescEl.setAttribute('slot', 'aria-description');
+      this._srDescEl.dataset.silTooltipDesc = 'true';
+    }
+    this._srDescEl.textContent = descText;
+    if (this._srDescEl.parentNode !== this) {
+      this.appendChild(this._srDescEl);
+    }
+
+    const tokens = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (!tokens.includes(this._descId)) {
+      tokens.push(this._descId);
+      target.setAttribute('aria-describedby', tokens.join(' '));
+    } else if (target.localName === 'sil-button' && typeof target._syncState === 'function') {
+      target._syncState();
+    }
+    this._describedTarget = target;
   }
 
   _syncText() {
     if (!this.querySelector('[slot="content"]')) {
-      this._contentSlot.textContent = this.getAttribute('text') || '';
+      const nextText = this.getAttribute('text') || '';
+      if (this._contentSlot.textContent !== nextText) {
+        this._contentSlot.textContent = nextText;
+      }
     }
     if (this.disabled) this.hide();
   }
 
   show() {
-    if (!isBrowser || this.disabled || !this._bubbleEl) return;
+    if (!isBrowser || this.disabled || !this._bubbleEl || !this._bubbleEl.hidden) return;
     const hasContent = Boolean(this.getAttribute('text') || this.querySelector('[slot="content"]'));
     if (!hasContent) return;
     this._dismissedByEsc = false;
     this._bubbleEl.hidden = false;
+    this._syncingOpen = true;
+    try {
+      if (!this.hasAttribute('open')) this.setAttribute('open', '');
+    } finally {
+      this._syncingOpen = false;
+    }
     this.dispatchEvent(new CustomEvent('sil-tooltip-open', { bubbles: true, composed: true }));
   }
 
   hide() {
-    if (!isBrowser || !this._bubbleEl || this._bubbleEl.hidden) return;
+    if (!isBrowser || !this._bubbleEl) return;
+    const wasVisible = !this._bubbleEl.hidden;
     this._bubbleEl.hidden = true;
-    this.dispatchEvent(new CustomEvent('sil-tooltip-close', { bubbles: true, composed: true }));
+    this._syncingOpen = true;
+    try {
+      if (this.hasAttribute('open')) this.removeAttribute('open');
+    } finally {
+      this._syncingOpen = false;
+    }
+    if (wasVisible) {
+      this.dispatchEvent(new CustomEvent('sil-tooltip-close', { bubbles: true, composed: true }));
+    }
   }
 
   get text() { return this.getAttribute('text') || ''; }
@@ -208,8 +309,11 @@ export class SilTooltip extends HTMLElementBase {
   get placement() { return this.getAttribute('placement') || 'top'; }
   set placement(val) { this.setAttribute('placement', String(val || 'top')); }
 
-  get open() { return !this._bubbleEl?.hidden; }
-  set open(val) { val ? this.setAttribute('open', '') : this.removeAttribute('open'); }
+  get open() { return Boolean(this._bubbleEl && !this._bubbleEl.hidden); }
+  set open(val) {
+    if (val) this.show();
+    else this.hide();
+  }
 
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(val) { val ? this.setAttribute('disabled', '') : this.removeAttribute('disabled'); }
