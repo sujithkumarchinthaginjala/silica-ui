@@ -20,7 +20,6 @@
  * - Lazy property upgrade guards (React 19, Angular 21, Vue 3 interop)
  */
 
-import gsap from 'gsap';
 import {
   HTMLElementBase,
   isBrowser,
@@ -33,6 +32,7 @@ import {
   RAISED_CONTOUR_CSS
 } from '../utils/spatial-glass.js';
 import { renderIconSvg } from '../utils/icons.js';
+// Tooltip import removed with drag handle
 
 // ============================================================================
 // 1. NON-BREAKING MODAL LIFECYCLE STUB (CONTOUR LIGHT VIA CSS RAISED_CONTOUR_CSS)
@@ -143,6 +143,19 @@ const MODAL_CSS = /* css */ `
     background: transparent;
   }
 
+  .sr-desc {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
+  }
+
   .backdrop-layer {
     position: fixed;
     inset: 0;
@@ -182,35 +195,14 @@ const MODAL_CSS = /* css */ `
     will-change: opacity, transform;
   }
 
-  .grab-bar {
+  .modal-head {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     position: relative;
     height: 36px;
     padding: 0 var(--sil-space-sm);
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
     flex-shrink: 0;
-  }
-
-  .grab-bar:active {
-    cursor: grabbing;
-  }
-
-  .grab-pill {
-    width: 36px;
-    height: 4px;
-    border-radius: 999px;
-    background: var(--g-handle);
-    transform-origin: center center;
-    transition: transform 0.2s ease, background-color 0.2s ease;
-  }
-
-  .grab-bar:hover .grab-pill {
-    transform: scaleX(1.28);
-    background: var(--m-primary);
   }
 
   .close-btn {
@@ -348,7 +340,7 @@ const modalSheet = createSheet(MODAL_CSS);
  */
 export class SilDialog extends HTMLElementBase {
   static get observedAttributes() {
-    return ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'speed'];
+    return ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'speed', 'label', 'aria-label', 'aria-labelledby', 'aria-describedby'];
   }
 
   constructor() {
@@ -367,10 +359,7 @@ export class SilDialog extends HTMLElementBase {
     this._targetRect = null;
     this._initialView = null;
 
-    // Pull-to-rewind drag state
-    this._dragging = false;
-    this._dragStartX = 0;
-    this._dragStartY = 0;
+
 
     this._onWindowResize = () => {
       if (this._isOpen && !this._isClosing) this._recenterImmediate();
@@ -423,6 +412,14 @@ export class SilDialog extends HTMLElementBase {
     this.toggleAttribute('persistent', Boolean(val));
   }
 
+  get label() {
+    return this.getAttribute('label') || '';
+  }
+  set label(val) {
+    if (val) this.setAttribute('label', String(val));
+    else this.removeAttribute('label');
+  }
+
   get speed() {
     return this.getAttribute('speed') || '';
   }
@@ -443,8 +440,7 @@ export class SilDialog extends HTMLElementBase {
       <div class="morph-shell raised-layer" part="surface">
         <span class="contour-light" aria-hidden="true"></span>
         <div class="content-stage" part="content">
-          <div class="grab-bar" part="handle" title="Drag to rewind and close">
-            <span class="grab-pill" aria-hidden="true"></span>
+          <div class="modal-head" part="header">
             <button type="button" class="close-btn" part="close" aria-label="Close modal">
               ${renderIconSvg('close', { size: '15' })}
             </button>
@@ -454,16 +450,18 @@ export class SilDialog extends HTMLElementBase {
           </div>
         </div>
       </div>
+      <span class="sr-desc" id="dialog-desc"></span>
       <canvas class="modal-webgl" aria-hidden="true"></canvas>
     `;
 
     this.shadowRoot.appendChild(dialog);
 
     this._dialog = dialog;
+    this._descEl = dialog.querySelector('#dialog-desc');
+    this._defaultSlot = dialog.querySelector('.body-viewport slot');
     this._backdrop = dialog.querySelector('.backdrop-layer');
     this._shell = dialog.querySelector('.morph-shell');
     this._stage = dialog.querySelector('.content-stage');
-    this._grabBar = dialog.querySelector('.grab-bar');
     this._closeBtn = dialog.querySelector('.close-btn');
     this._canvas = dialog.querySelector('.modal-webgl');
     this._glass = new ModalGlassController(this._canvas, this._shell, this);
@@ -473,16 +471,18 @@ export class SilDialog extends HTMLElementBase {
   connectedCallback() {
     this._buildDom();
 
-    for (const prop of ['size', 'placement', 'tone', 'view', 'persistent', 'speed']) {
+    for (const prop of ['size', 'placement', 'tone', 'view', 'persistent', 'speed', 'label']) {
       upgradeProperty(this, prop);
     }
 
     this._initialView = this.getAttribute('view') || null;
     this._syncViews(false);
     this._syncCustomStates();
+    this._syncA11y();
 
     if (!this._bound) {
       this._bindEvents();
+      this._defaultSlot?.addEventListener('slotchange', () => this._syncA11y());
       this._bound = true;
     }
 
@@ -506,17 +506,20 @@ export class SilDialog extends HTMLElementBase {
     }
     this._isOpen = false;
     this._isClosing = false;
-    gsap.killTweensOf([this._backdrop, this._shell, this._stage].filter(Boolean));
+    clearTimeout(this._closeTimer);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal || !this._domBuilt) return;
     if (name === 'view') {
       this._syncViews(this._isOpen);
+      this._syncA11y();
     } else if (name === 'tone') {
       this._glass?.invalidateAccent();
     } else if (name === 'persistent') {
       this._syncCustomStates();
+    } else if (name === 'label' || name === 'aria-label' || name === 'aria-labelledby' || name === 'aria-describedby') {
+      this._syncA11y();
     } else if (name === 'open') {
       if (newVal !== null && !this._isOpen) this.show();
       else if (newVal === null && this._isOpen) this.close('attribute');
@@ -525,13 +528,52 @@ export class SilDialog extends HTMLElementBase {
     }
   }
 
+  _resolveIdsText(idsAttr) {
+    const ids = String(idsAttr || '').trim().split(/\s+/).filter(Boolean);
+    if (!ids.length) return '';
+    const root = this.getRootNode?.();
+    const parts = [];
+    for (const id of ids) {
+      const target = (root && typeof root.getElementById === 'function' ? root.getElementById(id) : null)
+        || document.getElementById(id);
+      const txt = target?.textContent?.trim();
+      if (txt) parts.push(txt);
+    }
+    return parts.join(' ').trim();
+  }
+
+  _syncA11y() {
+    if (!this._dialog) return;
+    let accessibleName = (this.getAttribute('aria-label') || this.getAttribute('label') || '').trim();
+    if (!accessibleName && this.hasAttribute('aria-labelledby')) {
+      accessibleName = this._resolveIdsText(this.getAttribute('aria-labelledby'));
+    }
+    if (!accessibleName) {
+      const activeView = this.getAttribute('view');
+      const scope = activeView
+        ? (this.querySelector(`sil-dialog-view[name="${CSS.escape(activeView)}"]`) || this)
+        : this;
+      const heading = scope.querySelector('h1, h2, h3, h4, h5, h6, [role="heading"], .dialog-title');
+      accessibleName = heading?.textContent?.trim() || '';
+    }
+    if (accessibleName) this._dialog.setAttribute('aria-label', accessibleName);
+    else this._dialog.removeAttribute('aria-label');
+
+    let accessibleDesc = (this.getAttribute('aria-description') || '').trim();
+    if (!accessibleDesc && this.hasAttribute('aria-describedby')) {
+      accessibleDesc = this._resolveIdsText(this.getAttribute('aria-describedby'));
+    }
+    if (this._descEl) this._descEl.textContent = accessibleDesc;
+    if (accessibleDesc) this._dialog.setAttribute('aria-describedby', 'dialog-desc');
+    else this._dialog.removeAttribute('aria-describedby');
+  }
+
   _syncCustomStates() {
     if (!this._internals?.states) return;
     const st = this._internals.states;
     const set = (k, on) => (on ? st.add(k) : st.delete(k));
     set('open', this._isOpen);
     set('persistent', this.persistent);
-    set('dragging', this._dragging);
   }
 
   _bindEvents() {
@@ -581,7 +623,7 @@ export class SilDialog extends HTMLElementBase {
       this._glass.setPointer(0.5, 0.75);
     });
 
-    this._bindPullToRewind();
+    // Drag-to-rewind removed for minimal modal UX
   }
 
   _measureTargetGeometry() {
@@ -606,12 +648,11 @@ export class SilDialog extends HTMLElementBase {
   _recenterImmediate() {
     const t = this._measureTargetGeometry();
     this._targetRect = t;
-    gsap.set(this._shell, {
-      x: t.x,
-      y: t.y,
-      width: t.width,
-      height: t.height,
-      borderRadius: t.radius
+    Object.assign(this._shell.style, {
+      transform: `translate3d(${t.x}px, ${t.y}px, 0)`,
+      width: `${t.width}px`,
+      height: `${t.height}px`,
+      borderRadius: `${t.radius}px`,
     });
     this._glass?.scheduleSync();
   }
@@ -649,120 +690,25 @@ export class SilDialog extends HTMLElementBase {
     const speed = getMotionSpeed(this);
     const activeView = views.find((v) => v.getAttribute('name') === targetName);
 
-    if (prefersReducedMotion()) {
-      gsap.set(this._shell, {
-        x: nextTarget.x,
-        y: nextTarget.y,
-        width: nextTarget.width,
-        height: nextTarget.height
-      });
-      this._glass?.scheduleSync();
-      return;
-    }
-
-    gsap.fromTo(
-      this._shell,
-      { height: prevRect.height, y: prevRect.top },
-      {
-        height: nextTarget.height,
-        y: nextTarget.y,
-        duration: 0.42 / speed,
-        ease: 'expo.out',
-        overwrite: 'auto',
-        onUpdate: () => this._glass?.scheduleSync()
-      }
-    );
-
+    const useAnim = !prefersReducedMotion();
+    Object.assign(this._shell.style, {
+      transition: useAnim ? 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), height 180ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
+      transform: `translate3d(${nextTarget.x}px, ${nextTarget.y}px, 0)`,
+      width: `${nextTarget.width}px`,
+      height: `${nextTarget.height}px`,
+    });
     if (activeView) {
-      gsap.fromTo(
-        activeView,
-        { opacity: 0, y: 10 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.34 / speed,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity'
-        }
-      );
+      if (useAnim) {
+        activeView.style.transition = 'none';
+        activeView.style.opacity = '0';
+        activeView.style.transform = 'translate3d(0, 6px, 0)';
+        void activeView.offsetWidth;
+        activeView.style.transition = 'opacity 160ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1)';
+      }
+      activeView.style.opacity = '1';
+      activeView.style.transform = 'translate3d(0, 0, 0)';
     }
-
-    this._glass.pulseSweep(0.48 / speed);
-  }
-
-  _bindPullToRewind() {
-    const onDown = (e) => {
-      if (e.target.closest('button') || !this._isOpen || this._isClosing) return;
-      this._dragging = true;
-      this._dragStartX = e.clientX;
-      this._dragStartY = e.clientY;
-      this._syncCustomStates();
-      this._grabBar.setPointerCapture(e.pointerId);
-    };
-
-    const onMove = (e) => {
-      if (!this._dragging || !this._targetRect) return;
-      const dx = e.clientX - this._dragStartX;
-      const dy = e.clientY - this._dragStartY;
-      const isSheet = this.placement === 'sheet';
-      const isPersistent = this.persistent;
-
-      const resist = isPersistent ? 0.22 : 0.78;
-      const pullDist = isSheet ? Math.max(0, dx) : Math.hypot(dx * 0.5, Math.max(0, dy));
-      const progress = Math.min(1, pullDist / 190);
-
-      const t = this._targetRect;
-      const scale = isPersistent ? 1 - progress * 0.02 : 1 - progress * 0.14;
-
-      gsap.set(this._shell, {
-        x: t.x + dx * resist,
-        y: isSheet ? t.y : t.y + dy * resist,
-        scale
-      });
-      this._glass?.scheduleSync();
-
-      if (!isPersistent) {
-        gsap.set(this._backdrop, { opacity: Math.max(0.22, 1 - progress * 0.72) });
-      }
-    };
-
-    const onUp = (e) => {
-      if (!this._dragging || !this._targetRect) return;
-      this._dragging = false;
-      this._syncCustomStates();
-      const dx = e.clientX - this._dragStartX;
-      const dy = e.clientY - this._dragStartY;
-      const isSheet = this.placement === 'sheet';
-      const dist = isSheet ? dx : Math.hypot(dx * 0.5, Math.max(0, dy));
-
-      if (!this.persistent && dist > 82) {
-        this.close('pull-rewind');
-      } else {
-        const t = this._targetRect;
-        const speed = getMotionSpeed(this);
-        gsap.to(this._shell, {
-          x: t.x,
-          y: t.y,
-          scale: 1,
-          duration: 0.44 / speed,
-          ease: 'expo.out',
-          onUpdate: () => this._glass?.scheduleSync()
-        });
-        gsap.to(this._backdrop, {
-          opacity: 1,
-          duration: 0.28 / speed,
-          ease: 'power2.out'
-        });
-        if (this.persistent && dist > 30) {
-          this._glass.pulseSweep(0.45 / speed);
-        }
-      }
-    };
-
-    this._grabBar.addEventListener('pointerdown', onDown);
-    this._grabBar.addEventListener('pointermove', onMove);
-    this._grabBar.addEventListener('pointerup', onUp);
-    this._grabBar.addEventListener('pointercancel', onUp);
+    this._glass?.scheduleSync();
   }
 
   _hideSourceElement(el) {
@@ -810,124 +756,51 @@ export class SilDialog extends HTMLElementBase {
 
     if (!this.hasAttribute('open')) this.setAttribute('open', '');
     this._syncCustomStates();
+    this._syncA11y();
 
     if (!this._dialog.open) this._dialog.showModal();
     this._glass.start();
 
+    clearTimeout(this._closeTimer);
     const t = this._measureTargetGeometry();
     this._targetRect = t;
-    const speed = getMotionSpeed(this);
-
-    gsap.killTweensOf([this._backdrop, this._shell, this._stage]);
-
-    const srcRect =
-      this._sourceEl && typeof this._sourceEl.getBoundingClientRect === 'function'
-        ? this._sourceEl.getBoundingClientRect()
-        : null;
-    const srcRadius = this._sourceEl
-      ? parseFloat(getComputedStyle(this._sourceEl).borderRadius) || 14
-      : 16;
 
     if (this._sourceEl) {
       this._hideSourceElement(this._sourceEl);
     }
 
-    if (prefersReducedMotion()) {
-      gsap.set(this._backdrop, { opacity: 1 });
-      gsap.set(this._shell, {
-        x: t.x,
-        y: t.y,
-        width: t.width,
-        height: t.height,
-        borderRadius: t.radius,
-        scale: 1,
-        opacity: 1
+    const useAnim = !prefersReducedMotion();
+    if (!useAnim) {
+      Object.assign(this._backdrop.style, { transition: 'none', opacity: '1' });
+      Object.assign(this._shell.style, {
+        transition: 'none',
+        transform: `translate3d(${t.x}px, ${t.y}px, 0) scale(1)`,
+        width: `${t.width}px`,
+        height: `${t.height}px`,
+        borderRadius: `${t.radius}px`,
+        opacity: '1',
       });
-      gsap.set(this._stage, { opacity: 1, y: 0 });
-      this._glass.scheduleSync();
-    } else if (srcRect && srcRect.width >= 10) {
-      // 1:1 Geometry-Clipped Trigger-to-Modal Morph
-      gsap.fromTo(
-        this._backdrop,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.38 / speed, ease: 'power3.out' }
-      );
-
-      gsap.fromTo(
-        this._shell,
-        {
-          x: srcRect.left,
-          y: srcRect.top,
-          width: srcRect.width,
-          height: srcRect.height,
-          borderRadius: srcRadius,
-          scale: 1,
-          opacity: 0.92
-        },
-        {
-          x: t.x,
-          y: t.y,
-          width: t.width,
-          height: t.height,
-          borderRadius: t.radius,
-          opacity: 1,
-          duration: 0.48 / speed,
-          ease: 'expo.out',
-          onUpdate: () => this._glass?.scheduleSync()
-        }
-      );
-
-      gsap.fromTo(
-        this._stage,
-        { opacity: 0, y: 8 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.30 / speed,
-          delay: 0.14 / speed,
-          ease: 'power3.out'
-        }
-      );
-
-      this._glass.pulseSweep(0.56 / speed);
+      Object.assign(this._stage.style, { transition: 'none', opacity: '1', transform: 'translate3d(0, 0, 0)' });
     } else {
-      // Clean fallback entrance when opened programmatically without a trigger element
-      gsap.fromTo(
-        this._backdrop,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.34 / speed, ease: 'power3.out' }
-      );
-
-      gsap.fromTo(
-        this._shell,
-        {
-          x: t.x,
-          y: t.y + 18,
-          width: t.width,
-          height: t.height,
-          borderRadius: t.radius,
-          scale: 0.96,
-          opacity: 0
-        },
-        {
-          x: t.x,
-          y: t.y,
-          scale: 1,
-          opacity: 1,
-          duration: 0.42 / speed,
-          ease: 'expo.out',
-          onUpdate: () => this._glass?.scheduleSync()
-        }
-      );
-
-      gsap.fromTo(
-        this._stage,
-        { opacity: 0, y: 6 },
-        { opacity: 1, y: 0, duration: 0.28 / speed, delay: 0.08 / speed, ease: 'power3.out' }
-      );
-
-      this._glass.pulseSweep(0.52 / speed);
+      Object.assign(this._backdrop.style, { transition: 'none', opacity: '0' });
+      Object.assign(this._shell.style, {
+        transition: 'none',
+        width: `${t.width}px`,
+        height: `${t.height}px`,
+        borderRadius: `${t.radius}px`,
+        transform: `translate3d(${t.x}px, ${t.y}px, 0) scale(0.96)`,
+        opacity: '0',
+      });
+      Object.assign(this._stage.style, { transition: 'none', opacity: '1', transform: 'translate3d(0, 0, 0)' });
+      void this._shell.offsetWidth;
+      Object.assign(this._backdrop.style, { transition: 'opacity 150ms ease-out', opacity: '1' });
+      Object.assign(this._shell.style, {
+        transition: 'opacity 160ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
+        transform: `translate3d(${t.x}px, ${t.y}px, 0) scale(1)`,
+        opacity: '1',
+      });
     }
+    this._glass.scheduleSync();
 
     this.dispatchEvent(
       new CustomEvent('sil-dialog-open', {
@@ -974,63 +847,27 @@ export class SilDialog extends HTMLElementBase {
       return;
     }
 
-    const speed = getMotionSpeed(this);
-    gsap.killTweensOf([this._backdrop, this._shell, this._stage]);
-
-    gsap.to(this._stage, {
-      opacity: 0,
-      duration: 0.14 / speed,
-      ease: 'power2.in'
+    const t = this._targetRect || this._measureTargetGeometry();
+    Object.assign(this._backdrop.style, { transition: 'opacity 140ms ease-out', opacity: '0' });
+    Object.assign(this._shell.style, {
+      transition: 'opacity 140ms ease-out, transform 150ms ease-out',
+      transform: `translate3d(${t.x}px, ${t.y}px, 0) scale(0.96)`,
+      opacity: '0',
     });
-
-    gsap.to(this._backdrop, {
-      opacity: 0,
-      duration: 0.30 / speed,
-      ease: 'power2.out'
-    });
-
-    if (srcRect && srcRect.width >= 10) {
-      gsap.to(this._shell, {
-        x: srcRect.left,
-        y: srcRect.top,
-        width: srcRect.width,
-        height: srcRect.height,
-        borderRadius: srcRadius,
-        scale: 1,
-        opacity: 0.85,
-        duration: 0.36 / speed,
-        ease: 'expo.out',
-        onUpdate: () => this._glass?.scheduleSync(),
-        onComplete: finish
-      });
-    } else {
-      const t = this._targetRect || this._measureTargetGeometry();
-      gsap.to(this._shell, {
-        y: t.y + 14,
-        scale: 0.96,
-        opacity: 0,
-        duration: 0.24 / speed,
-        ease: 'power3.in',
-        onUpdate: () => this._glass?.scheduleSync(),
-        onComplete: finish
-      });
-    }
+    clearTimeout(this._closeTimer);
+    this._closeTimer = setTimeout(finish, 160);
   }
 
   _rebound(trigger) {
-    if (!prefersReducedMotion()) {
-      const speed = getMotionSpeed(this);
-      gsap.fromTo(
-        this._shell,
-        { scale: 1.025 },
-        {
-          scale: 1,
-          duration: 0.38 / speed,
-          ease: 'elastic.out(1.2, 0.45)',
-          onUpdate: () => this._glass?.scheduleSync()
+    if (!prefersReducedMotion() && this._targetRect) {
+      const t = this._targetRect;
+      this._shell.style.transition = 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)';
+      this._shell.style.transform = `translate3d(${t.x}px, ${t.y}px, 0) scale(1.015)`;
+      setTimeout(() => {
+        if (this._isOpen && !this._isClosing && this._shell) {
+          this._shell.style.transform = `translate3d(${t.x}px, ${t.y}px, 0) scale(1)`;
         }
-      );
-      this._glass.pulseSweep(0.46 / speed);
+      }, 90);
     }
 
     this.dispatchEvent(

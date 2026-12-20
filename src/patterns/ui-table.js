@@ -13,14 +13,16 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
+import { sanitizeUrl } from '../utils/url-policy.js';
+import { defineDropdown } from './ui-dropdown.js';
+import { definePagination } from './ui-pagination.js';
 
 const TABLE_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
   :host {
     display: block;
-    width: fit-content;
-    min-width: min(100%, 480px);
+    width: 100%;
     max-width: 100%;
     font-family: var(--sil-font-family-sans);
     color: var(--sil-text);
@@ -30,21 +32,38 @@ const TABLE_CSS = /* css */ `
     width: 100%;
   }
 
+  .table-title {
+    margin: 0 0 8px;
+    padding: 0 2px;
+    color: var(--sil-text);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .table-title[hidden] {
+    display: none;
+  }
+
   .table-shell {
     width: 100%;
     border: 1px solid var(--sil-line);
     border-radius: 15px 5px 15px 5px;
-    overflow: hidden;
+    overflow: visible;
     background: var(--sil-surface);
     box-sizing: border-box;
   }
 
   .table-toolbar {
+    position: relative;
+    z-index: 3;
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 10px 14px;
-    border-bottom: 1px solid var(--sil-line);
+    border-bottom: 0;
+    border-radius: 14px 4px 0 0;
     background: var(--sil-surface);
     flex-wrap: wrap;
   }
@@ -86,15 +105,13 @@ const TABLE_CSS = /* css */ `
   }
 
   .filter-select {
-    height: 34px;
-    background: var(--sil-surface);
-    color: var(--sil-text);
-    border: 1px solid var(--sil-line);
-    border-radius: 8px 3px 8px 3px;
-    padding: 0 8px;
-    font: 11px var(--sil-font-family-sans);
-    max-width: 150px;
-    box-sizing: border-box;
+    min-width: 132px;
+    max-width: 180px;
+    flex-shrink: 0;
+  }
+
+  .filter-select[hidden] {
+    display: none;
   }
 
   .density-btn,
@@ -135,12 +152,10 @@ const TABLE_CSS = /* css */ `
   }
 
   .table-selection {
-    padding: 6px 14px;
+    color: var(--sil-muted);
     font-size: 11px;
     line-height: 1.4;
-    color: var(--sil-muted);
-    border-bottom: 1px solid var(--sil-line);
-    background: var(--sil-surface);
+    white-space: nowrap;
   }
 
   .table-selection[hidden] {
@@ -166,9 +181,10 @@ const TABLE_CSS = /* css */ `
   }
 
   .s-table caption {
-    padding: 10px 14px;
+    padding: 12px 16px 8px;
     text-align: left;
-    background: var(--sil-surface);
+    background: transparent;
+    color: var(--sil-text);
     font-size: 12.5px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -177,15 +193,14 @@ const TABLE_CSS = /* css */ `
 
   .s-table thead th {
     height: 38px;
-    padding: 8px 14px;
-    background: var(--sil-table-head);
-    color: var(--sil-text);
+    padding: 8px 16px;
+    background: var(--sil-accent);
+    color: var(--sil-on-accent);
     font-size: 11px;
     font-weight: 600;
     text-align: left;
     white-space: nowrap;
-    border-top: 1px solid var(--sil-table-rule);
-    border-bottom: 1px solid var(--sil-table-rule);
+    border-bottom: 0;
     box-sizing: border-box;
   }
 
@@ -193,18 +208,20 @@ const TABLE_CSS = /* css */ `
   .table-shell.sticky-head .s-table thead th {
     position: sticky;
     top: 0;
+    background: var(--sil-accent);
+    color: var(--sil-on-accent);
     z-index: 2;
   }
 
   .s-table tbody th[scope="row"],
   .s-table tbody td {
-    height: 42px;
-    padding: 8px 14px;
+    height: 44px;
+    padding: 10px 16px;
     background: transparent;
     color: var(--sil-text);
     font-size: 12px;
     font-weight: 400;
-    border-bottom: 1px solid var(--sil-line);
+    border-bottom: 0;
     text-align: left;
     vertical-align: middle;
     box-sizing: border-box;
@@ -219,12 +236,16 @@ const TABLE_CSS = /* css */ `
     border-bottom: 0;
   }
 
-  :host([striped]) .s-table tbody tr:nth-child(even) {
+  .s-table tbody tr:nth-child(odd) {
+    background: var(--sil-surface);
+  }
+
+  .s-table tbody tr:nth-child(even) {
     background: var(--sil-canvas);
   }
 
   .s-table tbody tr:hover {
-    background: var(--sil-canvas);
+    background: color-mix(in srgb, var(--sil-accent) 6%, var(--sil-surface));
   }
 
   .s-table tbody tr.clickable-row {
@@ -303,6 +324,10 @@ const TABLE_CSS = /* css */ `
     cursor: pointer;
   }
 
+  .s-table thead input[type="checkbox"] {
+    accent-color: var(--sil-on-accent);
+  }
+
   .sort-btn {
     padding: 0;
     display: inline-flex;
@@ -317,6 +342,12 @@ const TABLE_CSS = /* css */ `
     min-height: 22px;
     line-height: 1.4;
     cursor: pointer;
+  }
+
+  .sort-btn:focus-visible {
+    outline: 2px solid var(--sil-on-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 
   .s-table .numeric .sort-btn,
@@ -340,13 +371,13 @@ const TABLE_CSS = /* css */ `
 
   .s-table tfoot th,
   .s-table tfoot td {
-    height: 40px;
-    padding: 9px 14px;
-    background: var(--sil-table-head);
+    height: 42px;
+    padding: 10px 16px;
+    background: var(--sil-canvas);
     font-size: 12px;
     color: var(--sil-text);
     font-weight: 550;
-    border-top: 1.5px solid var(--sil-table-rule);
+    border-top: 0;
     border-bottom: 0;
     box-sizing: border-box;
   }
@@ -357,6 +388,30 @@ const TABLE_CSS = /* css */ `
 
   .s-table tfoot td {
     text-align: right;
+  }
+
+  .s-table tfoot tr:last-child > :first-child {
+    border-bottom-left-radius: 4px;
+  }
+
+  .s-table tfoot tr:last-child > :last-child {
+    border-bottom-right-radius: 14px;
+  }
+
+  .table-shell:has(.table-footer[hidden]) .s-table:not(:has(tfoot)) tbody tr:last-child > :first-child {
+    border-bottom-left-radius: 4px;
+  }
+
+  .table-shell:has(.table-footer[hidden]) .s-table:not(:has(tfoot)) tbody tr:last-child > :last-child {
+    border-bottom-right-radius: 14px;
+  }
+
+  .table-shell:has(.table-toolbar[hidden]) .s-table:not(:has(caption)) thead tr:first-child > :first-child {
+    border-top-left-radius: 14px;
+  }
+
+  .table-shell:has(.table-toolbar[hidden]) .s-table:not(:has(caption)) thead tr:first-child > :last-child {
+    border-top-right-radius: 4px;
   }
 
   .table-shell.compact .s-table thead th {
@@ -478,12 +533,13 @@ const TABLE_CSS = /* css */ `
   .table-footer {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-top: 1px solid var(--sil-table-rule);
+    gap: 10px;
+    padding: 9px 16px;
+    border-top: 1px solid var(--sil-line);
+    border-radius: 0 0 14px 4px;
     font-size: 11px;
     color: var(--sil-muted);
-    background: var(--sil-canvas);
+    background: transparent;
     flex-wrap: wrap;
   }
 
@@ -491,8 +547,16 @@ const TABLE_CSS = /* css */ `
     display: none;
   }
 
-  .page-count {
+  .table-pagination {
     margin-left: auto;
+  }
+
+  .table-pagination[hidden] {
+    display: none;
+  }
+
+  .result-count[hidden] {
+    display: none;
   }
 
   @media (max-width: 500px) {
@@ -527,12 +591,10 @@ function escapeHtml(str) {
 }
 
 function sanitizeHref(href) {
-  const s = String(href || '').trim();
-  if (!s) return '';
-  if (s.startsWith('#') || s.startsWith('/') || /^https?:\/\//i.test(s) || /^mailto:/i.test(s)) {
-    return s;
-  }
-  return '';
+  return sanitizeUrl(href, {
+    allowedSchemes: ['https:', 'http:', 'mailto:', 'tel:'],
+    allowRelative: true,
+  });
 }
 
 function parseJsonAttr(el, attr) {
@@ -585,10 +647,15 @@ function formatHeaderLabel(key) {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
+const SAFE_CSS_LENGTH_RE = /^(?:\d+(?:\.\d+)?(?:px|em|rem|%|vw|vh|vmin|vmax|ch|ex|cm|mm|in|pt|pc)?|auto|min-content|max-content|fit-content)$/i;
+
 function toCssLength(val) {
   if (val === undefined || val === null || val === '') return '';
-  if (typeof val === 'number' && Number.isFinite(val)) return `${val}px`;
+  if (typeof val === 'number') {
+    return Number.isFinite(val) && val >= 0 ? `${val}px` : '';
+  }
   const s = String(val).trim();
+  if (!SAFE_CSS_LENGTH_RE.test(s)) return '';
   return /^\d+(\.\d+)?$/.test(s) ? `${s}px` : s;
 }
 
@@ -632,27 +699,28 @@ export class SilTable extends HTMLElementBase {
   constructor() {
     super();
     if (!isBrowser) return;
+    defineDropdown();
+    definePagination();
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, tableSheet, TABLE_CSS);
     this.shadowRoot.innerHTML = `
+      <div class="table-title" part="title" hidden></div>
       <div class="table-shell" part="shell">
         <div class="table-toolbar" part="toolbar" hidden>
           <input class="table-search" part="search" type="search" placeholder="Search..." aria-label="Search table">
-          <select class="filter-select" part="filter" aria-label="Filter rows" hidden></select>
+          <sil-select class="filter-select" part="filter" size="sm" aria-label="Filter rows" hidden></sil-select>
           <button type="button" class="density-btn" part="density" aria-pressed="false">Compact</button>
         </div>
-        <div class="table-selection" part="selection" role="status" hidden>No rows selected</div>
         <div class="table-scroll" part="scroll" tabindex="0" role="region" aria-label="Data table">
           <table class="s-table" part="table"></table>
         </div>
         <div class="table-footer" part="footer" hidden>
+          <span class="table-selection" part="selection" role="status" hidden>No rows selected</span>
           <span class="result-count"></span>
-          <span class="page-count"></span>
-          <button type="button" class="page-btn" data-prev>Previous</button>
-          <button type="button" class="page-btn" data-next>Next</button>
+          <sil-pagination class="table-pagination" part="pagination" size="sm" hidden></sil-pagination>
         </div>
       </div>
     `;
+    applyStyles(this.shadowRoot, tableSheet, TABLE_CSS);
 
     this._columns = [];
     this._rows = [];
@@ -665,6 +733,7 @@ export class SilTable extends HTMLElementBase {
     this._page = 0;
     this._selectedIds = new Set();
 
+    this._titleEl = this.shadowRoot.querySelector('.table-title');
     this._shell = this.shadowRoot.querySelector('.table-shell');
     this._toolbar = this.shadowRoot.querySelector('.table-toolbar');
     this._searchInput = this.shadowRoot.querySelector('.table-search');
@@ -675,9 +744,7 @@ export class SilTable extends HTMLElementBase {
     this._tableEl = this.shadowRoot.querySelector('.s-table');
     this._footerEl = this.shadowRoot.querySelector('.table-footer');
     this._resultCountEl = this.shadowRoot.querySelector('.result-count');
-    this._pageCountEl = this.shadowRoot.querySelector('.page-count');
-    this._prevBtn = this.shadowRoot.querySelector('[data-prev]');
-    this._nextBtn = this.shadowRoot.querySelector('[data-next]');
+    this._paginationEl = this.shadowRoot.querySelector('.table-pagination');
 
     this._bindControls();
   }
@@ -709,20 +776,9 @@ export class SilTable extends HTMLElementBase {
       this.compact = !this.compact;
     });
 
-    this._prevBtn.addEventListener('click', () => {
-      if (this._page > 0) {
-        this._page--;
-        this._renderBodyAndFooter();
-        this.dispatchEvent(new CustomEvent('sil-table-page', {
-          bubbles: true,
-          composed: true,
-          detail: { page: this._page + 1 }
-        }));
-      }
-    });
-
-    this._nextBtn.addEventListener('click', () => {
-      this._page++;
+    this._paginationEl.addEventListener('sil-page-change', (e) => {
+      const next = Math.max(1, Number(e.detail?.page) || 1);
+      this._page = next - 1;
       this._renderBodyAndFooter();
       this.dispatchEvent(new CustomEvent('sil-table-page', {
         bubbles: true,
@@ -1139,20 +1195,33 @@ export class SilTable extends HTMLElementBase {
     return escapeHtml(formatted ?? '');
   }
 
-  _colGroupHtml(cols) {
-    const selectCol = this.selectable ? `<col class="selection-col" style="width:38px;">` : '';
-    const dataCols = cols.map((c) => {
-      const styles = [];
+  _buildColGroup(cols) {
+    const colGroup = document.createElement('colgroup');
+    if (this.selectable) {
+      const selCol = document.createElement('col');
+      selCol.className = 'selection-col';
+      selCol.style.width = '38px';
+      colGroup.appendChild(selCol);
+    }
+    for (const c of cols) {
+      const col = document.createElement('col');
       const w = toCssLength(c.width);
       const minW = toCssLength(c.minWidth);
       const maxW = toCssLength(c.maxWidth);
-      if (w) styles.push(`width:${w}`);
-      else if (c.numeric) styles.push('width:1%');
-      if (minW) styles.push(`min-width:${minW}`);
-      if (maxW) styles.push(`max-width:${maxW}`);
-      return `<col${styles.length ? ` style="${styles.join(';')}"` : ''}>`;
-    }).join('');
-    return `<colgroup>${selectCol}${dataCols}</colgroup>`;
+      if (w) col.style.width = w;
+      else if (c.numeric) col.style.width = '1%';
+      if (minW) col.style.minWidth = minW;
+      if (maxW) col.style.maxWidth = maxW;
+      colGroup.appendChild(col);
+    }
+    return colGroup;
+  }
+
+  _insertColGroup(cols) {
+    const colGroup = this._buildColGroup(cols);
+    const caption = this._tableEl.querySelector('caption');
+    if (caption) caption.after(colGroup);
+    else this._tableEl.prepend(colGroup);
   }
 
   _colClass(c, extra = '') {
@@ -1173,6 +1242,11 @@ export class SilTable extends HTMLElementBase {
 
     const regionLabel = this.getAttribute('aria-label') || this.caption || 'Data table';
     this._scrollEl.setAttribute('aria-label', regionLabel);
+    this._tableEl.setAttribute('aria-label', regionLabel);
+    if (this._titleEl) {
+      this._titleEl.textContent = this.caption || '';
+      this._titleEl.hidden = !this.caption;
+    }
 
     const maxH = toCssLength(this.maxHeight);
     this._scrollEl.style.maxHeight = maxH || '';
@@ -1205,7 +1279,9 @@ export class SilTable extends HTMLElementBase {
     }
 
     this._selectionBar.hidden = !this.selectable;
-    this._footerEl.hidden = !this.paginated;
+    this._resultCountEl.hidden = !this.paginated;
+    this._paginationEl.hidden = !this.paginated;
+    this._footerEl.hidden = !(this.paginated || this.selectable);
     this._syncDensity();
     this._renderBodyAndFooter();
   }
@@ -1219,19 +1295,18 @@ export class SilTable extends HTMLElementBase {
 
     if (this.loading) {
       const loadCols = cols.length ? cols : [{ key: 'c0', label: 'Record' }, { key: 'c1', label: 'Status' }, { key: 'c2', label: 'Updated', numeric: true }];
-      const capHtml = this.caption ? `<caption>${escapeHtml(this.caption)}</caption>` : '';
       const headHtml = `<thead><tr>${loadCols.map((c) => `<th scope="col"${this._colClass(c)}>${escapeHtml(c.label)}</th>`).join('')}</tr></thead>`;
       const skeletonRows = Array.from({ length: Math.min(4, this.pageSize) }, (_, r) =>
         `<tr>${loadCols.map((c, ci) => `<td${this._colClass(c)}><span class="loading-bar" style="width:${ci === 0 ? (72 - r * 8) : 56}%"></span></td>`).join('')}</tr>`
       ).join('');
       this._tableEl.setAttribute('aria-busy', 'true');
-      this._tableEl.innerHTML = `${capHtml}${this._colGroupHtml(loadCols)}${headHtml}<tbody>${skeletonRows}</tbody>`;
+      this._tableEl.innerHTML = `${headHtml}<tbody>${skeletonRows}</tbody>`;
+      this._insertColGroup(loadCols);
       return;
     }
     this._tableEl.removeAttribute('aria-busy');
 
     if (this._groups && this._groups.length) {
-      const capHtml = this.caption ? `<caption>${escapeHtml(this.caption)}</caption>` : '';
       const headHtml = `<thead><tr>${cols.map((c) => `<th scope="col"${this._colClass(c)}>${escapeHtml(c.label)}</th>`).join('')}</tr></thead>`;
       const bodyHtml = this._groups.map((grp) => `
         <tbody>
@@ -1249,7 +1324,8 @@ export class SilTable extends HTMLElementBase {
           `).join('')}
         </tbody>
       `).join('');
-      this._tableEl.innerHTML = capHtml + this._colGroupHtml(cols) + headHtml + bodyHtml + this._renderFooterRow();
+      this._tableEl.innerHTML = headHtml + bodyHtml + this._renderFooterRow();
+      this._insertColGroup(cols);
       return;
     }
 
@@ -1300,7 +1376,6 @@ export class SilTable extends HTMLElementBase {
     this._page = Math.max(0, Math.min(this._page, totalPages - 1));
     const shown = this.paginated ? filtered.slice(this._page * perPage, (this._page + 1) * perPage) : filtered;
 
-    const capHtml = this.caption ? `<caption>${escapeHtml(this.caption)}</caption>` : '';
     const selectHeaderHtml = this.selectable
       ? `<th class="selection-cell"><input type="checkbox" aria-label="Select all rows on this page" data-select-page></th>`
       : '';
@@ -1339,7 +1414,8 @@ export class SilTable extends HTMLElementBase {
         }).join('')
       : emptyBlock;
 
-    this._tableEl.innerHTML = `${capHtml}${this._colGroupHtml(cols)}<thead><tr>${selectHeaderHtml}${headColsHtml}</tr></thead><tbody>${rowsHtml}</tbody>${this._renderFooterRow()}`;
+    this._tableEl.innerHTML = `<thead><tr>${selectHeaderHtml}${headColsHtml}</tr></thead><tbody>${rowsHtml}</tbody>${this._renderFooterRow()}`;
+    this._insertColGroup(cols);
 
     this._tableEl.querySelector('[data-reset-search]')?.addEventListener('click', () => {
       this.clearFilters();
@@ -1422,9 +1498,9 @@ export class SilTable extends HTMLElementBase {
       const start = total ? this._page * perPage + 1 : 0;
       const end = Math.min((this._page + 1) * perPage, total);
       this._resultCountEl.textContent = total ? `${start}–${end} of ${total}` : '0 rows';
-      this._pageCountEl.textContent = `Page ${this._page + 1} / ${totalPages}`;
-      this._prevBtn.disabled = this._page === 0;
-      this._nextBtn.disabled = (this._page + 1) * perPage >= total;
+      this._paginationEl.setAttribute('total-pages', String(totalPages));
+      this._paginationEl.setAttribute('page', String(this._page + 1));
+      this._paginationEl.setAttribute('aria-label', `${this.caption || 'Table'} pagination`);
     }
   }
 

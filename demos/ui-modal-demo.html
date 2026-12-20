@@ -1350,359 +1350,6 @@ sil-input.spec-focus::part(shell) {
   color: #252936;
 }
 
-/* Study 11: Authentication (Login & Registration) */
-.sb .auth-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: 0;
-  align-items: stretch;
-  border: 1px solid var(--sil-line);
-  border-radius: 18px 0;
-  background: var(--sil-surface);
-  overflow: hidden;
-  container: auth-grid / inline-size;
-  --sil-control-radius-md: 9px 0;
-  --sil-control-radius-sm: 9px 0;
-}
-
-.sb .auth-architecture {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-width: 0;
-  overflow: hidden;
-  background: var(--sil-canvas);
-  border-inline-end: 1px solid var(--sil-line);
-  padding: clamp(16px, 4cqi, 44px);
-  isolation: isolate;
-}
-
-.sb .auth-architecture::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--sil-line) calc(25% - 1px) 25%);
-  opacity: 0.46;
-}
-
-.sb .auth-modes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  z-index: 1;
-}
-
-.sb .auth-mode-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--sil-line);
-  border-radius: 9px 0;
-  background: var(--sil-surface);
-  color: var(--sil-text);
-  font: 550 11px/1 inherit;
-  cursor: pointer;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-
-.sb .auth-mode-btn:hover {
-  background: var(--sil-accent-soft);
-  border-color: var(--sil-muted);
-}
-
-.sb .auth-mode-btn[aria-pressed="true"] {
-  background: var(--sil-accent);
-  color: var(--sil-on-accent);
-  border-color: var(--sil-accent);
-}
-
-.sb .auth-mode-btn:focus-visible,
-.sb .auth-link:focus-visible {
-  outline: 2px solid var(--sil-focus);
-  outline-offset: 3px;
-}
-
-.sb .auth-structure {
-  position: relative;
-  grid-area: 2 / 1;
-  min-height: 270px;
-  align-self: stretch;
-  margin-top: 16px;
-  display: grid;
-  place-items: center;
-  container-type: size;
-}
-
-.sb .auth-structure i {
-  position: absolute;
-  display: block;
-  inset: 13% 15% 12% 12%;
-  clip-path: polygon(0 23%, 100% 0, 100% 77%, 0 100%);
-  background: var(--sil-line);
-}
-
-.sb .auth-structure i:nth-child(2) {
-  transform: translate(10%, -10%);
-  background: var(--sil-accent-soft);
-}
-
-.sb .auth-structure i:nth-child(3) {
-  transform: translate(20%, -20%);
-  background: var(--sil-raised);
-}
-
-.sb .auth-structure i:nth-child(4) {
-  transform: translate(20%, -20%);
-  background: var(--sil-accent);
-  clip-path: polygon(0 23%, 100% 0, 100% 1%, 1% 24%, 1% 99%, 0 100%);
-  opacity: 0.7;
-}
-
-.sb .auth-architecture .auth-title {
-  position: absolute;
-  inset: auto;
-  left: 63.1%;
-  top: 35.5%;
-  z-index: 1;
-  width: 64%;
-  margin: 0;
-  transform-origin: center;
-  transform: translate(-50%, -50%) skewY(atan2(-17.25cqh, 73cqw));
-  color: var(--sil-text);
-  font-family: inherit;
-  font-size: clamp(23px, 11cqi, 34px);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.sb .auth-architecture .auth-title span {
-  color: var(--sil-accent);
-  font-weight: 550;
-}
-
-.sb .auth-architecture .auth-title[hidden] {
-  display: none;
-}
-
-.sb .auth-card {
-  border: 0;
-  border-radius: 0;
-  padding: clamp(20px, 5cqi, 58px);
-  align-self: center;
-  background: var(--sil-surface);
-  min-width: 0;
-}
-
-.sb .auth-grid[data-mode="register"] .auth-card {
-  padding-block: clamp(16px, 2.5cqi, 24px);
-}
-
-.sb .auth-grid[data-mode="register"] .auth-intro {
-  margin-bottom: 10px;
-}
-
-.sb .auth-form[data-auth="register"] {
-  gap: 8px;
-}
-
-.sb .auth-card[hidden] {
-  display: none;
-}
-
-.sb .auth-intro {
-  color: var(--sil-muted);
-  font-size: 12px;
-  line-height: 1.6;
-  margin-bottom: 16px;
-}
-
-.sb .auth-form {
-  display: grid;
-  gap: 12px;
-}
-
-.sb .auth-form [hidden] {
-  display: none !important;
-}
-
-.sb .auth-form sil-input::part(shell) {
-  background: var(--sil-canvas);
-  border-radius: 9px 0;
-}
-
-.sb .auth-form sil-input::part(control) {
-  font-size: 14px;
-}
-
-.sb .auth-form .auth-error {
-  display: block;
-  color: var(--danger);
-  font-size: 11px;
-  line-height: 1.5;
-  margin-top: 4px;
-}
-
-.sb .auth-form .auth-error:empty {
-  display: none;
-}
-
-.sb .auth-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.sb .auth-terms {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 10px;
-  flex-wrap: wrap;
-}
-
-.sb .auth-terms details {
-  margin: 0 !important;
-  font-size: 11px;
-  color: var(--sil-muted);
-  line-height: 1.6;
-}
-
-.sb .auth-terms details summary {
-  cursor: pointer;
-  color: var(--sil-text);
-}
-
-.sb .auth-terms .auth-error {
-  width: 100%;
-  order: 1;
-}
-
-.sb .auth-link {
-  border: 0;
-  background: transparent;
-  padding: 4px 0;
-  color: var(--sil-accent);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.sb .auth-submit {
-  width: 100%;
-}
-
-.sb .auth-submit::part(button) {
-  width: 100%;
-  border-radius: 9px 0;
-  font-size: 13px;
-}
-
-.sb .auth-status {
-  font-size: 12px;
-  color: var(--sil-muted);
-  line-height: 1.6;
-  min-height: 20px;
-}
-
-.sb .auth-status:empty {
-  display: none;
-}
-
-.sb .auth-status[data-success="true"] {
-  color: var(--success);
-}
-
-.sb .auth-foot {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--sil-line);
-  color: var(--sil-muted);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.sb .auth-grid[data-mode="register"] .auth-foot {
-  margin-top: 10px;
-  padding-top: 8px;
-}
-
-.sb .auth-strength {
-  display: none;
-  align-items: center;
-  gap: 9px;
-  margin-top: 4px;
-  color: var(--sil-muted);
-  font-size: 10px;
-}
-
-.sb .auth-strength meter {
-  width: 64px;
-  height: 5px;
-  border: 0;
-  appearance: none;
-  background: var(--sil-line);
-  border-radius: 5px;
-  overflow: hidden;
-}
-
-.sb .auth-strength meter::-webkit-meter-bar {
-  background: var(--sil-line);
-  border: 0;
-  height: 5px;
-}
-
-.sb .auth-strength meter::-webkit-meter-optimum-value {
-  background: var(--sil-accent);
-}
-
-.sb .auth-strength meter::-moz-meter-bar {
-  background: var(--sil-accent);
-}
-
-@container auth-grid (max-width: 580px) {
-
-  .sb .auth-architecture,
-  .sb .auth-card {
-    grid-column: 1 / -1;
-  }
-
-  .sb .auth-architecture {
-    border-inline-end: 0;
-    border-bottom: 1px solid var(--sil-line);
-    display: grid;
-    grid-template-rows: auto 1fr;
-    min-height: 140px;
-  }
-
-  .sb .auth-structure {
-    position: absolute;
-    inset: 0 10% 0 10%;
-    min-height: 0;
-    margin: 0;
-  }
-
-  .sb .auth-structure i {
-    opacity: 0.55;
-  }
-
-  .sb .auth-architecture .auth-title {
-    left: 63.1%;
-    top: 35.5%;
-    width: 60%;
-    font-size: clamp(20px, 6.5cqi, 28px);
-  }
-}
-
 .silica-board[data-tone="dark"] .board-bottom strong {
   color: #eef0f6;
 }
@@ -2377,16 +2024,10 @@ export const SHADOW_TOKENS_CSS = /* css */ `
 export const ROOT_TOKENS_CSS = /* css */ `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n${SEMANTIC_TOKEN_BODY}\n  --sil-control-height-sm: var(--sil-raw-height-sm);\n  --sil-control-height-md: var(--sil-raw-height-md);\n  --sil-control-height-lg: var(--sil-raw-height-lg);\n  --sil-motion-speed: 0.8;\n}\n\nhtml[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}\n\nhtml[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}\n\nhtml[data-theme="atelier"], [data-theme="atelier"] {\n${ATELIER_THEME_VARS_CSS}\n}\n\nhtml[data-theme="nocturne"], [data-theme="nocturne"] {\n${NOCTURNE_THEME_VARS_CSS}\n}\n`;
 
 /**
- * @file spatial-glass.js
- * @description Core Silica / Contour design system utilities, CSS tokens,
- * raised-layer translucent perimeter membrane & contour-light primitives,
- * SSR-safe DOM/CSSOM helpers, and non-breaking SpatialGlassEngine adapter.
+ * @file core-dom.js
+ * @description Lightweight SSR-safe DOM, CSSOM, token, and motion helpers for Silica UI.
+ * Kept GSAP-free so simple primitives and patterns do not pull animation code into their bundles.
  */
-
-import gsap from 'https://esm.sh/gsap@3.12.5';
-// ============================================================================
-// 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
-// ============================================================================
 
 export const vec2 = (x = 0, y = 0) => ({
   x,
@@ -2447,11 +2088,65 @@ export const ensureThemeTokens = (doc) => {
     `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n}`,
     `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
     `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`,
-      `html[data-theme="atelier"], [data-theme="atelier"] {\n${ATELIER_THEME_VARS_CSS}\n}`,
+    `html[data-theme="atelier"], [data-theme="atelier"] {\n${ATELIER_THEME_VARS_CSS}\n}`,
     `html[data-theme="nocturne"], [data-theme="nocturne"] {\n${NOCTURNE_THEME_VARS_CSS}\n}`
   ].join('\n');
   (doc.head || doc.documentElement)?.appendChild(style);
   themedDocs.add(doc);
+};
+
+export const SILICA_THEMES = Object.freeze(['light', 'dark', 'atelier', 'nocturne']);
+
+/**
+ * Sets the global Silica UI theme on `document.documentElement` (or a given root element).
+ * Pass `'light' | 'dark' | 'atelier' | 'nocturne'`, or `'system'` to follow `prefers-color-scheme`.
+ *
+ * @param {'light' | 'dark' | 'atelier' | 'nocturne' | 'system'} theme
+ * @param {HTMLElement | Document} [target]
+ * @returns {'light' | 'dark' | 'atelier' | 'nocturne'}
+ */
+export const setTheme = (theme = 'light', target = isBrowser ? document : null) => {
+  const doc = target?.ownerDocument || (target?.nodeType === 9 ? target : isBrowser ? document : null);
+  const el = target?.nodeType === 9 ? target.documentElement : (target || doc?.documentElement);
+  let resolved = String(theme || 'light').toLowerCase();
+  if (resolved === 'system') {
+    const prefersDark = isBrowser && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    resolved = prefersDark ? 'dark' : 'light';
+  }
+  if (!SILICA_THEMES.includes(resolved)) resolved = 'light';
+  if (doc) ensureThemeTokens(doc);
+  if (el && typeof el.setAttribute === 'function') {
+    el.setAttribute('data-theme', resolved);
+  }
+  return resolved;
+};
+
+/**
+ * Returns the active Silica UI theme from `document.documentElement` (or a given root element).
+ *
+ * @param {HTMLElement | Document} [target]
+ * @returns {'light' | 'dark' | 'atelier' | 'nocturne'}
+ */
+export const getTheme = (target = isBrowser ? document : null) => {
+  const el = target?.nodeType === 9 ? target.documentElement : (target || (isBrowser ? document.documentElement : null));
+  const raw = (el?.getAttribute?.('data-theme') || '').toLowerCase();
+  return SILICA_THEMES.includes(raw) ? raw : 'light';
+};
+
+/**
+ * Toggles between light and dark themes (preserving warm mineral pair: atelier <-> nocturne).
+ *
+ * @param {HTMLElement | Document} [target]
+ * @returns {'light' | 'dark' | 'atelier' | 'nocturne'}
+ */
+export const toggleTheme = (target = isBrowser ? document : null) => {
+  const current = getTheme(target);
+  const next = current === 'dark' ? 'light'
+    : current === 'light' ? 'dark'
+    : current === 'nocturne' ? 'atelier'
+    : 'nocturne';
+  return setTheme(next, target);
 };
 
 export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
@@ -2492,10 +2187,6 @@ export const parseCssColorToRGB = (cssColor, fallback = [0.345, 0.329, 0.706]) =
   }
 };
 
-// ============================================================================
-// 2. SHARED SILICA DESIGN TOKENS, RAISED CONTOUR CSS & LEGACY GLSL EXPORTS
-// ============================================================================
-
 export const SPATIAL_GLASS_TOKENS = /* css */ `
   ${SHADOW_TOKENS_CSS}
   :host {
@@ -2518,10 +2209,6 @@ export const SPATIAL_GLASS_TOKENS = /* css */ `
   }
 `;
 
-/**
- * Raised-layer surface treatment (Silica / Edge study 08):
- * Crisp 1px boundary (--sil-overlay-edge) and one diffuse elevation shadow (--sil-overlay-shadow).
- */
 export const RAISED_CONTOUR_CSS = /* css */ `
   .raised-layer {
     position: relative;
@@ -2589,8 +2276,15 @@ export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+/**
+ * @file spatial-glass.js
+ * @description Core Silica / Contour design system utilities, CSS tokens,
+ * raised-layer translucent perimeter membrane & contour-light primitives,
+ * SSR-safe DOM/CSSOM helpers, and non-breaking SpatialGlassEngine adapter.
+ */
+
 // ============================================================================
-// 3. NON-BREAKING ENGINE ADAPTER (MATTE CSS ARCHITECTURE — NO SHINE OVERLAYS)
+// NON-BREAKING ENGINE ADAPTER (MATTE CSS ARCHITECTURE — NO SHINE OVERLAYS)
 // ============================================================================
 
 export class SpatialGlassEngine {
@@ -2647,54 +2341,49 @@ export class SpatialGlassEngine {
     return null;
   }
 
-  unregister(entry, extraKillTargets = []) {
-    if (entry) {
-      for (const target of extraKillTargets) {
-        if (target) gsap.killTweensOf(target);
+    unregister(entry) {
+      if (entry) {
+        this.entries.delete(entry);
       }
-      this.entries.delete(entry);
     }
-  }
 
-  animate(entry, target, vars) {
-    if (!target) return null;
-    return gsap.to(target, vars);
-  }
+      animate() {
+        return null;
+      }
 
-  fromTo(entry, target, fromVars, toVars) {
-    if (!target) return null;
-    return gsap.fromTo(target, fromVars, toVars);
-  }
+        fromTo() {
+          return null;
+        }
 
-  invalidateAccent() { }
+        invalidateAccent() { }
 
-  destroy() {
-    if (this.themeObserver) {
-      this.themeObserver.disconnect();
-      this.themeObserver = null;
-    }
-    this.entries.clear();
-    this.available = false;
-  }
+        destroy() {
+          if (this.themeObserver) {
+            this.themeObserver.disconnect();
+            this.themeObserver = null;
+          }
+          this.entries.clear();
+          this.available = false;
+        }
 
-  _render() { }
-}
+        _render() { }
+      }
 
-const LAYERS = {
-  surface: { id: 'sil-spatial-glass-surface', layer: 'surface', zIndex: '60' },
-  overlay: { id: 'sil-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
-};
+      const LAYERS = {
+        surface: { id: 'sil-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+        overlay: { id: 'sil-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+      };
 
-const engines = new Map();
+      const engines = new Map();
 
-export function getSpatialGlassEngine(layer = 'surface') {
-  if (!isBrowser) return null;
-  const key = LAYERS[layer] ? layer : 'surface';
-  if (!engines.has(key)) {
-    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
-  }
-  return engines.get(key);
-}
+      export function getSpatialGlassEngine(layer = 'surface') {
+        if (!isBrowser) return null;
+        const key = LAYERS[layer] ? layer : 'surface';
+        if (!engines.has(key)) {
+          engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+        }
+        return engines.get(key);
+      }
 
 function irisColor(hex) {
   const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
@@ -2761,17 +2450,22 @@ const CORE_GLYPHS = Object.freeze({
   'danger': '<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8v3.7M8 10.9v.3"/>',
   'download': '<path d="M8 3v7M5 7.2L8 10.2l3-3M2.8 10.8v2a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-2"/>',
   'edit': '<path d="m3 10.5 7-7 2.5 2.5-7 7H3z"/>',
+  'ellipsis': '<circle cx="3.5" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8" r="1" fill="currentColor" stroke="none"/>',
   'error': '<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8v3.7M8 10.9v.3"/>',
   'eye': '<path d="M1.8 8C3.6 4.8 5.7 3.5 8 3.5S12.4 4.8 14.2 8C12.4 11.2 10.3 12.5 8 12.5S3.6 11.2 1.8 8Z"/><circle cx="8" cy="8" r="2"/>',
   'eye-off': '<path d="M2.2 2.2L13.8 13.8M6.6 6.6a2 2 0 0 0 2.8 2.8M4.5 4.6C3.3 5.5 2.4 6.7 1.8 8 3.6 11.2 5.7 12.5 8 12.5c1.3 0 2.5-.4 3.6-1.1M10.2 3.9A5.4 5.4 0 0 0 8 3.5c-.8 0-1.6.1-2.3.4M14.2 8c-.6-1.1-1.4-2-2.3-2.7"/>',
   'file-text': '<path d="M4.2 2.2h4.8l3.5 3.5v8.1a1 1 0 0 1-1 1H4.2a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1Z"/><path d="M8.8 2.2v3.6h3.7M5.6 8.6h4.8M5.6 11.2h3.2"/>',
   'folder': '<path d="M2 5.2h12v7.6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5.2zM2 5.2V3.4h4.2l1.6 1.8"/>',
   'globe': '<circle cx="8" cy="8" r="5.6"/><path d="M2.6 8h10.8M8 2.4c1.6 1.6 2.4 3.5 2.4 5.6S9.6 12 8 13.6C6.4 12 5.6 10.1 5.6 8S6.4 4 8 2.4Z"/>',
+  'grid': '<rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1.1" fill="currentColor" stroke="none"/><rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1.1" fill="currentColor" stroke="none"/><rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1.1" fill="currentColor" stroke="none"/><rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1.1" fill="currentColor" stroke="none"/>',
   'info': '<circle cx="8" cy="8" r="5.8"/><path d="M8 7.5v3.5M8 5.1v.2"/>',
   'lock': '<rect x="3" y="7" width="10" height="6.8" rx="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/>',
   'mail': '<rect x="2" y="3.5" width="12" height="9" rx="1.6"/><path d="M2.6 4.8L8 8.8l5.4-4"/>',
   'menu': '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>',
+  'message-circle': '<path d="M13.6 7.7a5.4 5.4 0 0 1-5.5 5.4c-.9 0-1.8-.2-2.6-.6L2.4 13.6l1.1-3A5.4 5.4 0 1 1 13.6 7.7Z"/>',
+  'mic': '<rect x="5.8" y="2.2" width="4.4" height="7.6" rx="2.2"/><path d="M3.4 7.6a4.6 4.6 0 0 0 9.2 0M8 12.2v2M5.6 14.2h4.8"/>',
   'minus': '<path d="M3 8h10"/>',
+  'moon': '<path d="M13.2 10.4A5.5 5.5 0 0 1 5.6 2.8a5.5 5.5 0 1 0 7.6 7.6Z"/>',
   'more': '<circle cx="3.8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="12.2" cy="8" r="1" fill="currentColor" stroke="none"/>',
   'paperclip': '<path d="M12.5 7.2 7.2 12.5a3 3 0 0 1-4.2-4.2l5.8-5.8a2 2 0 0 1 2.8 2.8L5.8 11a1 1 0 0 1-1.4-1.4l5.2-5.2"/>',
   'phone': '<path d="M4.2 2.8h2l1 2.8-1.4 1.1c.7 1.6 1.9 2.8 3.5 3.5l1.1-1.4 2.8 1v2a1.3 1.3 0 0 1-1.3 1.3C7.2 12.8 3.2 8.8 2.9 4.1A1.3 1.3 0 0 1 4.2 2.8Z"/>',
@@ -2781,9 +2475,12 @@ const CORE_GLYPHS = Object.freeze({
   'send': '<path d="M13.6 2.4 7.2 8.8M13.6 2.4 9.5 13.6 7.2 8.8 2.4 6.5 13.6 2.4Z"/>',
   'settings': '<circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.3M8 12.5v1.3M3.9 3.9l.9.9M11.2 11.2l.9.9M2.2 8h1.3M12.5 8h1.3M3.9 12.1l.9-.9M11.2 4.8l.9-.9"/>',
   'shield': '<path d="M8 2 13 4.2v3.6c0 3.1-2.1 5.4-5 6.2-2.9-.8-5-3.1-5-6.2V4.2L8 2Z"/>',
+  'sliders': '<path d="M3 4.5h3.2M8.8 4.5H13M3 8h6.2M11.8 8H13M3 11.5h2M7.6 11.5H13"/><circle cx="7.5" cy="4.5" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="6.3" cy="11.5" r="1.3"/>',
+  'smile': '<circle cx="8" cy="8" r="5.6"/><path d="M5.7 9.6c.6.9 1.4 1.3 2.3 1.3s1.7-.4 2.3-1.3"/><circle cx="6.1" cy="6.6" r=".6" fill="currentColor" stroke="none"/><circle cx="9.9" cy="6.6" r=".6" fill="currentColor" stroke="none"/>',
   'spark': '<path d="M8 2v2.4M8 11.6V14M2 8h2.4M11.6 8H14M3.8 3.8l1.7 1.7M10.5 10.5l1.7 1.7M12.2 3.8l-1.7 1.7M5.5 10.5l-1.7 1.7"/>',
   'stop': '<rect x="4" y="4" width="8" height="8" rx="1.4"/>',
   'success': '<circle cx="8" cy="8" r="5.8"/><path d="m5.5 8.1 1.7 1.7 3.4-3.6"/>',
+  'sun': '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/>',
   'terminal': '<rect x="2" y="3" width="12" height="10" rx="1.6"/><path d="m4.8 6.4 2.2 1.8-2.2 1.8M8.4 10h2.8"/>',
   'thumbs-down': '<path d="M6.2 10.2V13a1.4 1.4 0 0 0 1.4 1.4l1.6-4.2h2.8a1.4 1.4 0 0 0 1.4-1.6l-.6-4.2A1.4 1.4 0 0 0 11.4 3.2H5.2a1.4 1.4 0 0 0-1.4 1.4v4.2a1.4 1.4 0 0 0 1.4 1.4h1Z"/>',
   'thumbs-up': '<path d="M6.2 5.8V3A1.4 1.4 0 0 1 7.6 1.6l1.6 4.2h2.8a1.4 1.4 0 0 1 1.4 1.6l-.6 4.2a1.4 1.4 0 0 1-1.4 1.2H5.2a1.4 1.4 0 0 1-1.4-1.4V7.2a1.4 1.4 0 0 1 1.4-1.4h1Z"/>',
@@ -2791,6 +2488,7 @@ const CORE_GLYPHS = Object.freeze({
   'upload': '<path d="M8 10V3M5 5.8L8 2.8l3 3M2.8 10.8v2a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-2"/>',
   'user': '<circle cx="8" cy="5.4" r="2.5"/><path d="M3.2 13.4a4.8 4.8 0 0 1 9.6 0"/>',
   'valid': '<path d="M8 1.6L14.4 8L8 14.4L1.6 8L8 1.6Z"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/>',
+  'wand': '<path d="M3 13 10.5 5.5M9.5 3.5l3 3M8 2.2v1.4M12.4 6.6h1.4M5 4l.8.8M11.2 10.2l.8.8"/>',
   'warning': '<path d="M8 2.5L13.8 13H2.2L8 2.5Z"/><path d="M8 6.5v3M8 11v.2"/>',
   'x': '<path d="M4 4l8 8M12 4l-8 8"/>'
 });
@@ -2799,34 +2497,210 @@ const customRegistry = new Map();
 let customResolver = null;
 const registryListeners = new Set();
 
-function sanitizeSvgFragment(svg) {
-  return String(svg || '')
+const ALLOWED_SVG_TAGS = new Set([
+  'g',
+  'path',
+  'circle',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'ellipse',
+  'defs',
+  'clippath',
+  'mask',
+  'lineargradient',
+  'radialgradient',
+  'stop',
+  'title',
+  'desc',
+]);
+
+const ALLOWED_SVG_ATTRS = new Set([
+  'id',
+  'class',
+  'd',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'x',
+  'y',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+  'width',
+  'height',
+  'points',
+  'fill',
+  'fill-opacity',
+  'fill-rule',
+  'clip-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'stroke-miterlimit',
+  'stroke-opacity',
+  'opacity',
+  'transform',
+  'clip-path',
+  'mask',
+  'offset',
+  'stop-color',
+  'stop-opacity',
+  'gradientunits',
+  'gradienttransform',
+  'spreadmethod',
+  'patternunits',
+  'vector-effect',
+  'preserveaspectratio',
+]);
+
+const SAFE_VIEWBOX_RE = /^-?\d+(?:\.\d+)?(?:[\s,]+-?\d+(?:\.\d+)?){3}$/;
+const LOCAL_ID_REF_RE = /^#[a-zA-Z_][a-zA-Z0-9_-]*$/;
+const SAFE_FUNC_IRI_RE = /^url\(\s*#[a-zA-Z_][a-zA-Z0-9_-]*\s*\)$/i;
+const UNSAFE_URI_RE = /(?:javascript|vbscript|data)\s*:/i;
+
+let _inertDoc = null;
+function getInertDocument() {
+  if (typeof document === 'undefined') return null;
+  if (!_inertDoc && document.implementation?.createHTMLDocument) {
+    _inertDoc = document.implementation.createHTMLDocument('silica-svg-sanitizer');
+  }
+  return _inertDoc || document;
+}
+
+function sanitizeViewBox(rawViewBox, fallback = '0 0 16 16') {
+  const vb = String(rawViewBox || '').trim();
+  return SAFE_VIEWBOX_RE.test(vb) ? vb : fallback;
+}
+
+function sanitizeSvgTree(parent) {
+  for (const node of [...parent.childNodes]) {
+    if (node.nodeType === 8) {
+      node.remove();
+      continue;
+    }
+    if (node.nodeType === 3) {
+      const parentTag = parent.tagName ? parent.tagName.toLowerCase() : '';
+      if (parentTag !== 'title' && parentTag !== 'desc' && node.textContent.trim()) {
+        node.remove();
+      }
+      continue;
+    }
+    if (node.nodeType !== 1) {
+      node.remove();
+      continue;
+    }
+
+    const tag = node.tagName.toLowerCase();
+    if (!ALLOWED_SVG_TAGS.has(tag)) {
+      node.remove();
+      continue;
+    }
+
+    for (const attr of [...node.attributes]) {
+      const rawName = attr.name.toLowerCase();
+      const localName = rawName.includes(':') ? rawName.split(':').pop() : rawName;
+      const val = String(attr.value || '').trim();
+
+      if (rawName.startsWith('on') || rawName === 'style') {
+        node.removeAttribute(attr.name);
+        continue;
+      }
+
+      if (localName === 'href' || localName === 'src' || localName === 'action' || localName === 'formaction') {
+        if ((tag === 'lineargradient' || tag === 'radialgradient') && LOCAL_ID_REF_RE.test(val)) {
+          continue;
+        }
+        node.removeAttribute(attr.name);
+        continue;
+      }
+
+      if (!ALLOWED_SVG_ATTRS.has(rawName)) {
+        node.removeAttribute(attr.name);
+        continue;
+      }
+
+      const normalizedVal = val.replace(/[\u0000-\u001F\u007F]+/g, '');
+      if (UNSAFE_URI_RE.test(normalizedVal)) {
+        node.removeAttribute(attr.name);
+        continue;
+      }
+
+      if (/\burl\s*\(/i.test(normalizedVal) && !SAFE_FUNC_IRI_RE.test(normalizedVal)) {
+        node.removeAttribute(attr.name);
+      }
+    }
+
+    sanitizeSvgTree(node);
+  }
+}
+
+function sanitizeSvgFallbackNoDom(svg) {
+  const decoded = String(svg || '')
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#([0-9]+);?/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&colon;/gi, ':');
+  return decoded
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
     .replace(/<foreignObject[\s\S]*?>[\s\S]*?<\/foreignObject>/gi, '')
+    .replace(/<a\b[\s\S]*?>[\s\S]*?<\/a>/gi, '')
+    .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, '')
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript\s*:/gi, '');
+    .replace(/\b(?:xlink:)?href\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(?:javascript|vbscript|data)\s*:/gi, '');
+}
+
+function sanitizeSvgFragment(svg) {
+  const raw = String(svg || '').trim();
+  if (!raw) return '';
+  const doc = getInertDocument();
+  if (!doc) return sanitizeSvgFallbackNoDom(raw);
+
+  const tpl = doc.createElement('template');
+  tpl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${raw}</svg>`;
+  const wrapper = tpl.content.firstElementChild;
+  if (!wrapper) return '';
+  sanitizeSvgTree(wrapper);
+  return wrapper.innerHTML.trim();
 }
 
 function normalizeEntry(entry) {
   if (!entry) return null;
   if (typeof entry === 'string') {
-    const clean = sanitizeSvgFragment(entry.trim());
-    if (!clean) return null;
-    if (/^<svg\b/i.test(clean)) {
-      const vbMatch = clean.match(/\bviewBox\s*=\s*["']([^"']+)["']/i);
-      const innerMatch = clean.match(/^<svg\b[^>]*>([\s\S]*)<\/svg>$/i);
-      return {
-        viewBox: vbMatch ? vbMatch[1] : '0 0 24 24',
-        body: innerMatch ? innerMatch[1].trim() : clean
-      };
+    const trimmed = entry.trim();
+    if (!trimmed) return null;
+    if (/^<svg[\s>]/i.test(trimmed)) {
+      const doc = getInertDocument();
+      if (doc) {
+        const tpl = doc.createElement('template');
+        tpl.innerHTML = trimmed;
+        const svgEl = tpl.content.firstElementChild;
+        if (!svgEl || svgEl.tagName.toLowerCase() !== 'svg') return null;
+        const viewBox = sanitizeViewBox(svgEl.getAttribute('viewBox'), '0 0 24 24');
+        sanitizeSvgTree(svgEl);
+        const body = svgEl.innerHTML.trim();
+        return body ? { viewBox, body } : null;
+      }
+      const vbMatch = trimmed.match(/\bviewBox\s*=\s*["']([^"']+)["']/i);
+      const innerMatch = trimmed.match(/^<svg\b[^>]*>([\s\S]*)<\/svg>$/i);
+      const body = sanitizeSvgFragment(innerMatch ? innerMatch[1] : trimmed);
+      return body ? { viewBox: sanitizeViewBox(vbMatch?.[1], '0 0 24 24'), body } : null;
     }
-    return { viewBox: '0 0 16 16', body: clean };
+    const clean = sanitizeSvgFragment(trimmed);
+    return clean ? { viewBox: '0 0 16 16', body: clean } : null;
   }
   if (typeof entry === 'object' && typeof entry.body === 'string') {
-    const cleanBody = sanitizeSvgFragment(entry.body.trim());
+    const cleanBody = sanitizeSvgFragment(entry.body);
     if (!cleanBody) return null;
     return {
-      viewBox: typeof entry.viewBox === 'string' && entry.viewBox.trim() ? entry.viewBox.trim() : '0 0 16 16',
+      viewBox: sanitizeViewBox(entry.viewBox, '0 0 16 16'),
       body: cleanBody
     };
   }
@@ -2841,8 +2715,11 @@ function notifyIconListeners() {
 
 /**
  * Registers custom SVG icons into the Silica icon registry.
- * Accepts either SVG path bodies (16x16 default), full `<svg>...</svg>` markup (e.g. from lucide-static),
- * or `{ viewBox, body }` descriptor objects.
+ *
+ * Trust boundary: intended for application-owned static SVG glyph definitions
+ * (such as Lucide/Tabler icon sets). As defense-in-depth, all inputs still pass
+ * through a strict DOM-based SVG allowlist sanitizer that strips scripts,
+ * `<foreignObject>`, `<a>`, event handlers, external references, and unsafe URLs.
  */
 export function registerIcons(iconsMap) {
   if (!iconsMap || typeof iconsMap !== 'object') return;
@@ -3001,6 +2878,78 @@ export function syncRequiredIndicator(host, indicatorEl) {
   indicatorEl.textContent = DEFAULT_MODES.has(mode) ? 'Required' : raw;
 }
 
+/**
+ * @file url-policy.js
+ * @description Centralized URL normalization and scheme allowlist policy for Silica UI.
+ */
+
+const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]+/g;
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-icon);base64,[A-Za-z0-9+/=\s]+$/i;
+const EXPLICIT_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+const DUMMY_ORIGIN = 'https://silica.invalid';
+
+/**
+ * Normalizes control characters/whitespace, parses via `URL`, and enforces a scheme allowlist.
+ * Blocks `javascript:`, `vbscript:`, dangerous `data:` URIs, and malformed values.
+ *
+ * @param {unknown} rawUrl
+ * @param {{
+ *   allowedSchemes?: string[];
+ *   allowRelative?: boolean;
+ *   allowDataImage?: boolean;
+ * }} [options]
+ * @returns {string} Sanitized URL string, or `''` if rejected.
+ */
+export function sanitizeUrl(rawUrl, options = {}) {
+  const {
+    allowedSchemes = ['https:', 'http:'],
+    allowRelative = true,
+    allowDataImage = false,
+  } = options;
+
+  if (typeof rawUrl !== 'string' && typeof rawUrl !== 'number') return '';
+  const cleaned = String(rawUrl).replace(CONTROL_CHARS_RE, '').trim();
+  if (!cleaned) return '';
+
+  if (!EXPLICIT_SCHEME_RE.test(cleaned)) {
+    if (!allowRelative) return '';
+    if (cleaned.startsWith('\\') || cleaned.startsWith('/\\')) return '';
+    try {
+      const parsed = new URL(cleaned, DUMMY_ORIGIN);
+      const protocol = parsed.protocol.toLowerCase();
+      if (protocol !== 'https:' && protocol !== 'http:') return '';
+      // Reject protocol-relative URLs (e.g. //evil.com) if https:/http: are not allowed
+      if (cleaned.startsWith('//')) {
+        const allowed = new Set(allowedSchemes.map((s) => String(s).toLowerCase()));
+        if (!allowed.has(protocol)) return '';
+      }
+      return cleaned;
+    } catch {
+      return '';
+    }
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    return '';
+  }
+
+  const protocol = parsed.protocol.toLowerCase();
+  if (protocol === 'data:') {
+    if (allowDataImage && SAFE_DATA_IMAGE_RE.test(cleaned)) {
+      return cleaned;
+    }
+    return '';
+  }
+
+  const allowed = new Set(allowedSchemes.map((s) => String(s).toLowerCase()));
+  if (!allowed.has(protocol)) return '';
+
+  return parsed.href;
+}
+
 /** Fill attribute-only public APIs without replacing custom component accessors. */
 export function defineAttributeProperties(ElementClass, properties) {
   for (const [property, { attribute, type = 'string' }] of Object.entries(properties)) {
@@ -3043,6 +2992,8 @@ export function defineAttributeProperties(ElementClass, properties) {
  * - SSR-safe lifecycle (zero top-level DOM/CSSStyleSheet/WebGL access)
  * - Lazy property upgrade guards (React 19, Angular 21, Vue 3 interop)
  */
+
+// Tooltip import removed with drag handle
 
 // ============================================================================
 // 1. NON-BREAKING MODAL LIFECYCLE STUB (CONTOUR LIGHT VIA CSS RAISED_CONTOUR_CSS)
@@ -3153,6 +3104,19 @@ const MODAL_CSS = /* css */ `
     background: transparent;
   }
 
+  .sr-desc {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
+  }
+
   .backdrop-layer {
     position: fixed;
     inset: 0;
@@ -3192,35 +3156,14 @@ const MODAL_CSS = /* css */ `
     will-change: opacity, transform;
   }
 
-  .grab-bar {
+  .modal-head {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     position: relative;
     height: 36px;
     padding: 0 var(--sil-space-sm);
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
     flex-shrink: 0;
-  }
-
-  .grab-bar:active {
-    cursor: grabbing;
-  }
-
-  .grab-pill {
-    width: 36px;
-    height: 4px;
-    border-radius: 999px;
-    background: var(--g-handle);
-    transform-origin: center center;
-    transition: transform 0.2s ease, background-color 0.2s ease;
-  }
-
-  .grab-bar:hover .grab-pill {
-    transform: scaleX(1.28);
-    background: var(--m-primary);
   }
 
   .close-btn {
@@ -3358,7 +3301,7 @@ const modalSheet = createSheet(MODAL_CSS);
  */
 export class SilDialog extends HTMLElementBase {
   static get observedAttributes() {
-    return ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'speed'];
+    return ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'speed', 'label', 'aria-label', 'aria-labelledby', 'aria-describedby'];
   }
 
   constructor() {
@@ -3377,10 +3320,7 @@ export class SilDialog extends HTMLElementBase {
     this._targetRect = null;
     this._initialView = null;
 
-    // Pull-to-rewind drag state
-    this._dragging = false;
-    this._dragStartX = 0;
-    this._dragStartY = 0;
+
 
     this._onWindowResize = () => {
       if (this._isOpen && !this._isClosing) this._recenterImmediate();
@@ -3433,6 +3373,14 @@ export class SilDialog extends HTMLElementBase {
     this.toggleAttribute('persistent', Boolean(val));
   }
 
+  get label() {
+    return this.getAttribute('label') || '';
+  }
+  set label(val) {
+    if (val) this.setAttribute('label', String(val));
+    else this.removeAttribute('label');
+  }
+
   get speed() {
     return this.getAttribute('speed') || '';
   }
@@ -3453,8 +3401,7 @@ export class SilDialog extends HTMLElementBase {
       <div class="morph-shell raised-layer" part="surface">
         <span class="contour-light" aria-hidden="true"></span>
         <div class="content-stage" part="content">
-          <div class="grab-bar" part="handle" title="Drag to rewind and close">
-            <span class="grab-pill" aria-hidden="true"></span>
+          <div class="modal-head" part="header">
             <button type="button" class="close-btn" part="close" aria-label="Close modal">
               ${renderIconSvg('close', { size: '15' })}
             </button>
@@ -3464,16 +3411,18 @@ export class SilDialog extends HTMLElementBase {
           </div>
         </div>
       </div>
+      <span class="sr-desc" id="dialog-desc"></span>
       <canvas class="modal-webgl" aria-hidden="true"></canvas>
     `;
 
     this.shadowRoot.appendChild(dialog);
 
     this._dialog = dialog;
+    this._descEl = dialog.querySelector('#dialog-desc');
+    this._defaultSlot = dialog.querySelector('.body-viewport slot');
     this._backdrop = dialog.querySelector('.backdrop-layer');
     this._shell = dialog.querySelector('.morph-shell');
     this._stage = dialog.querySelector('.content-stage');
-    this._grabBar = dialog.querySelector('.grab-bar');
     this._closeBtn = dialog.querySelector('.close-btn');
     this._canvas = dialog.querySelector('.modal-webgl');
     this._glass = new ModalGlassController(this._canvas, this._shell, this);
@@ -3483,16 +3432,18 @@ export class SilDialog extends HTMLElementBase {
   connectedCallback() {
     this._buildDom();
 
-    for (const prop of ['size', 'placement', 'tone', 'view', 'persistent', 'speed']) {
+    for (const prop of ['size', 'placement', 'tone', 'view', 'persistent', 'speed', 'label']) {
       upgradeProperty(this, prop);
     }
 
     this._initialView = this.getAttribute('view') || null;
     this._syncViews(false);
     this._syncCustomStates();
+    this._syncA11y();
 
     if (!this._bound) {
       this._bindEvents();
+      this._defaultSlot?.addEventListener('slotchange', () => this._syncA11y());
       this._bound = true;
     }
 
@@ -3516,17 +3467,20 @@ export class SilDialog extends HTMLElementBase {
     }
     this._isOpen = false;
     this._isClosing = false;
-    gsap.killTweensOf([this._backdrop, this._shell, this._stage].filter(Boolean));
+    clearTimeout(this._closeTimer);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal || !this._domBuilt) return;
     if (name === 'view') {
       this._syncViews(this._isOpen);
+      this._syncA11y();
     } else if (name === 'tone') {
       this._glass?.invalidateAccent();
     } else if (name === 'persistent') {
       this._syncCustomStates();
+    } else if (name === 'label' || name === 'aria-label' || name === 'aria-labelledby' || name === 'aria-describedby') {
+      this._syncA11y();
     } else if (name === 'open') {
       if (newVal !== null && !this._isOpen) this.show();
       else if (newVal === null && this._isOpen) this.close('attribute');
@@ -3535,13 +3489,52 @@ export class SilDialog extends HTMLElementBase {
     }
   }
 
+  _resolveIdsText(idsAttr) {
+    const ids = String(idsAttr || '').trim().split(/\s+/).filter(Boolean);
+    if (!ids.length) return '';
+    const root = this.getRootNode?.();
+    const parts = [];
+    for (const id of ids) {
+      const target = (root && typeof root.getElementById === 'function' ? root.getElementById(id) : null)
+        || document.getElementById(id);
+      const txt = target?.textContent?.trim();
+      if (txt) parts.push(txt);
+    }
+    return parts.join(' ').trim();
+  }
+
+  _syncA11y() {
+    if (!this._dialog) return;
+    let accessibleName = (this.getAttribute('aria-label') || this.getAttribute('label') || '').trim();
+    if (!accessibleName && this.hasAttribute('aria-labelledby')) {
+      accessibleName = this._resolveIdsText(this.getAttribute('aria-labelledby'));
+    }
+    if (!accessibleName) {
+      const activeView = this.getAttribute('view');
+      const scope = activeView
+        ? (this.querySelector(`sil-dialog-view[name="${CSS.escape(activeView)}"]`) || this)
+        : this;
+      const heading = scope.querySelector('h1, h2, h3, h4, h5, h6, [role="heading"], .dialog-title');
+      accessibleName = heading?.textContent?.trim() || '';
+    }
+    if (accessibleName) this._dialog.setAttribute('aria-label', accessibleName);
+    else this._dialog.removeAttribute('aria-label');
+
+    let accessibleDesc = (this.getAttribute('aria-description') || '').trim();
+    if (!accessibleDesc && this.hasAttribute('aria-describedby')) {
+      accessibleDesc = this._resolveIdsText(this.getAttribute('aria-describedby'));
+    }
+    if (this._descEl) this._descEl.textContent = accessibleDesc;
+    if (accessibleDesc) this._dialog.setAttribute('aria-describedby', 'dialog-desc');
+    else this._dialog.removeAttribute('aria-describedby');
+  }
+
   _syncCustomStates() {
     if (!this._internals?.states) return;
     const st = this._internals.states;
     const set = (k, on) => (on ? st.add(k) : st.delete(k));
     set('open', this._isOpen);
     set('persistent', this.persistent);
-    set('dragging', this._dragging);
   }
 
   _bindEvents() {
@@ -3591,7 +3584,7 @@ export class SilDialog extends HTMLElementBase {
       this._glass.setPointer(0.5, 0.75);
     });
 
-    this._bindPullToRewind();
+    // Drag-to-rewind removed for minimal modal UX
   }
 
   _measureTargetGeometry() {
@@ -3616,12 +3609,11 @@ export class SilDialog extends HTMLElementBase {
   _recenterImmediate() {
     const t = this._measureTargetGeometry();
     this._targetRect = t;
-    gsap.set(this._shell, {
-      x: t.x,
-      y: t.y,
-      width: t.width,
-      height: t.height,
-      borderRadius: t.radius
+    Object.assign(this._shell.style, {
+      transform: `translate3d(${t.x}px, ${t.y}px, 0)`,
+      width: `${t.width}px`,
+      height: `${t.height}px`,
+      borderRadius: `${t.radius}px`,
     });
     this._glass?.scheduleSync();
   }
@@ -3659,120 +3651,25 @@ export class SilDialog extends HTMLElementBase {
     const speed = getMotionSpeed(this);
     const activeView = views.find((v) => v.getAttribute('name') === targetName);
 
-    if (prefersReducedMotion()) {
-      gsap.set(this._shell, {
-        x: nextTarget.x,
-        y: nextTarget.y,
-        width: nextTarget.width,
-        height: nextTarget.height
-      });
-      this._glass?.scheduleSync();
-      return;
-    }
-
-    gsap.fromTo(
-      this._shell,
-      { height: prevRect.height, y: prevRect.top },
-      {
-        height: nextTarget.height,
-        y: nextTarget.y,
-        duration: 0.42 / speed,
-        ease: 'expo.out',
-        overwrite: 'auto',
-        onUpdate: () => this._glass?.scheduleSync()
-      }
-    );
-
+    const useAnim = !prefersReducedMotion();
+    Object.assign(this._shell.style, {
+      transition: useAnim ? 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), height 180ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
+      transform: `translate3d(${nextTarget.x}px, ${nextTarget.y}px, 0)`,
+      width: `${nextTarget.width}px`,
+      height: `${nextTarget.height}px`,
+    });
     if (activeView) {
-      gsap.fromTo(
-        activeView,
-        { opacity: 0, y: 10 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.34 / speed,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity'
-        }
-      );
+      if (useAnim) {
+        activeView.style.transition = 'none';
+        activeView.style.opacity = '0';
+        activeView.style.transform = 'translate3d(0, 6px, 0)';
+        void activeView.offsetWidth;
+        activeView.style.transition = 'opacity 160ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1)';
+      }
+      activeView.style.opacity = '1';
+      activeView.style.transform = 'translate3d(0, 0, 0)';
     }
-
-    this._glass.pulseSweep(0.48 / speed);
-  }
-
-  _bindPullToRewind() {
-    const onDown = (e) => {
-      if (e.target.closest('button') || !this._isOpen || this._isClosing) return;
-      this._dragging = true;
-      this._dragStartX = e.clientX;
-      this._dragStartY = e.clientY;
-      this._syncCustomStates();
-      this._grabBar.setPointerCapture(e.pointerId);
-    };
-
-    const onMove = (e) => {
-      if (!this._dragging || !this._targetRect) return;
-      const dx = e.clientX - this._dragStartX;
-      const dy = e.clientY - this._dragStartY;
-      const isSheet = this.placement === 'sheet';
-      const isPersistent = this.persistent;
-
-      const resist = isPersistent ? 0.22 : 0.78;
-      const pullDist = isSheet ? Math.max(0, dx) : Math.hypot(dx * 0.5, Math.max(0, dy));
-      const progress = Math.min(1, pullDist / 190);
-
-      const t = this._targetRect;
-      const scale = isPersistent ? 1 - progress * 0.02 : 1 - progress * 0.14;
-
-      gsap.set(this._shell, {
-        x: t.x + dx * resist,
-        y: isSheet ? t.y : t.y + dy * resist,
-        scale
-      });
-      this._glass?.scheduleSync();
-
-      if (!isPersistent) {
-        gsap.set(this._backdrop, { opacity: Math.max(0.22, 1 - progress * 0.72) });
-      }
-    };
-
-    const onUp = (e) => {
-      if (!this._dragging || !this._targetRect) return;
-      this._dragging = false;
-      this._syncCustomStates();
-      const dx = e.clientX - this._dragStartX;
-      const dy = e.clientY - this._dragStartY;
-      const isSheet = this.placement === 'sheet';
-      const dist = isSheet ? dx : Math.hypot(dx * 0.5, Math.max(0, dy));
-
-      if (!this.persistent && dist > 82) {
-        this.close('pull-rewind');
-      } else {
-        const t = this._targetRect;
-        const speed = getMotionSpeed(this);
-        gsap.to(this._shell, {
-          x: t.x,
-          y: t.y,
-          scale: 1,
-          duration: 0.44 / speed,
-          ease: 'expo.out',
-          onUpdate: () => this._glass?.scheduleSync()
-        });
-        gsap.to(this._backdrop, {
-          opacity: 1,
-          duration: 0.28 / speed,
-          ease: 'power2.out'
-        });
-        if (this.persistent && dist > 30) {
-          this._glass.pulseSweep(0.45 / speed);
-        }
-      }
-    };
-
-    this._grabBar.addEventListener('pointerdown', onDown);
-    this._grabBar.addEventListener('pointermove', onMove);
-    this._grabBar.addEventListener('pointerup', onUp);
-    this._grabBar.addEventListener('pointercancel', onUp);
+    this._glass?.scheduleSync();
   }
 
   _hideSourceElement(el) {
@@ -3820,124 +3717,51 @@ export class SilDialog extends HTMLElementBase {
 
     if (!this.hasAttribute('open')) this.setAttribute('open', '');
     this._syncCustomStates();
+    this._syncA11y();
 
     if (!this._dialog.open) this._dialog.showModal();
     this._glass.start();
 
+    clearTimeout(this._closeTimer);
     const t = this._measureTargetGeometry();
     this._targetRect = t;
-    const speed = getMotionSpeed(this);
-
-    gsap.killTweensOf([this._backdrop, this._shell, this._stage]);
-
-    const srcRect =
-      this._sourceEl && typeof this._sourceEl.getBoundingClientRect === 'function'
-        ? this._sourceEl.getBoundingClientRect()
-        : null;
-    const srcRadius = this._sourceEl
-      ? parseFloat(getComputedStyle(this._sourceEl).borderRadius) || 14
-      : 16;
 
     if (this._sourceEl) {
       this._hideSourceElement(this._sourceEl);
     }
 
-    if (prefersReducedMotion()) {
-      gsap.set(this._backdrop, { opacity: 1 });
-      gsap.set(this._shell, {
-        x: t.x,
-        y: t.y,
-        width: t.width,
-        height: t.height,
-        borderRadius: t.radius,
-        scale: 1,
-        opacity: 1
+    const useAnim = !prefersReducedMotion();
+    if (!useAnim) {
+      Object.assign(this._backdrop.style, { transition: 'none', opacity: '1' });
+      Object.assign(this._shell.style, {
+        transition: 'none',
+        transform: `translate3d(${t.x}px, ${t.y}px, 0) scale(1)`,
+        width: `${t.width}px`,
+        height: `${t.height}px`,
+        borderRadius: `${t.radius}px`,
+        opacity: '1',
       });
-      gsap.set(this._stage, { opacity: 1, y: 0 });
-      this._glass.scheduleSync();
-    } else if (srcRect && srcRect.width >= 10) {
-      // 1:1 Geometry-Clipped Trigger-to-Modal Morph
-      gsap.fromTo(
-        this._backdrop,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.38 / speed, ease: 'power3.out' }
-      );
-
-      gsap.fromTo(
-        this._shell,
-        {
-          x: srcRect.left,
-          y: srcRect.top,
-          width: srcRect.width,
-          height: srcRect.height,
-          borderRadius: srcRadius,
-          scale: 1,
-          opacity: 0.92
-        },
-        {
-          x: t.x,
-          y: t.y,
-          width: t.width,
-          height: t.height,
-          borderRadius: t.radius,
-          opacity: 1,
-          duration: 0.48 / speed,
-          ease: 'expo.out',
-          onUpdate: () => this._glass?.scheduleSync()
-        }
-      );
-
-      gsap.fromTo(
-        this._stage,
-        { opacity: 0, y: 8 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.30 / speed,
-          delay: 0.14 / speed,
-          ease: 'power3.out'
-        }
-      );
-
-      this._glass.pulseSweep(0.56 / speed);
+      Object.assign(this._stage.style, { transition: 'none', opacity: '1', transform: 'translate3d(0, 0, 0)' });
     } else {
-      // Clean fallback entrance when opened programmatically without a trigger element
-      gsap.fromTo(
-        this._backdrop,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.34 / speed, ease: 'power3.out' }
-      );
-
-      gsap.fromTo(
-        this._shell,
-        {
-          x: t.x,
-          y: t.y + 18,
-          width: t.width,
-          height: t.height,
-          borderRadius: t.radius,
-          scale: 0.96,
-          opacity: 0
-        },
-        {
-          x: t.x,
-          y: t.y,
-          scale: 1,
-          opacity: 1,
-          duration: 0.42 / speed,
-          ease: 'expo.out',
-          onUpdate: () => this._glass?.scheduleSync()
-        }
-      );
-
-      gsap.fromTo(
-        this._stage,
-        { opacity: 0, y: 6 },
-        { opacity: 1, y: 0, duration: 0.28 / speed, delay: 0.08 / speed, ease: 'power3.out' }
-      );
-
-      this._glass.pulseSweep(0.52 / speed);
+      Object.assign(this._backdrop.style, { transition: 'none', opacity: '0' });
+      Object.assign(this._shell.style, {
+        transition: 'none',
+        width: `${t.width}px`,
+        height: `${t.height}px`,
+        borderRadius: `${t.radius}px`,
+        transform: `translate3d(${t.x}px, ${t.y}px, 0) scale(0.96)`,
+        opacity: '0',
+      });
+      Object.assign(this._stage.style, { transition: 'none', opacity: '1', transform: 'translate3d(0, 0, 0)' });
+      void this._shell.offsetWidth;
+      Object.assign(this._backdrop.style, { transition: 'opacity 150ms ease-out', opacity: '1' });
+      Object.assign(this._shell.style, {
+        transition: 'opacity 160ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
+        transform: `translate3d(${t.x}px, ${t.y}px, 0) scale(1)`,
+        opacity: '1',
+      });
     }
+    this._glass.scheduleSync();
 
     this.dispatchEvent(
       new CustomEvent('sil-dialog-open', {
@@ -3984,63 +3808,27 @@ export class SilDialog extends HTMLElementBase {
       return;
     }
 
-    const speed = getMotionSpeed(this);
-    gsap.killTweensOf([this._backdrop, this._shell, this._stage]);
-
-    gsap.to(this._stage, {
-      opacity: 0,
-      duration: 0.14 / speed,
-      ease: 'power2.in'
+    const t = this._targetRect || this._measureTargetGeometry();
+    Object.assign(this._backdrop.style, { transition: 'opacity 140ms ease-out', opacity: '0' });
+    Object.assign(this._shell.style, {
+      transition: 'opacity 140ms ease-out, transform 150ms ease-out',
+      transform: `translate3d(${t.x}px, ${t.y}px, 0) scale(0.96)`,
+      opacity: '0',
     });
-
-    gsap.to(this._backdrop, {
-      opacity: 0,
-      duration: 0.30 / speed,
-      ease: 'power2.out'
-    });
-
-    if (srcRect && srcRect.width >= 10) {
-      gsap.to(this._shell, {
-        x: srcRect.left,
-        y: srcRect.top,
-        width: srcRect.width,
-        height: srcRect.height,
-        borderRadius: srcRadius,
-        scale: 1,
-        opacity: 0.85,
-        duration: 0.36 / speed,
-        ease: 'expo.out',
-        onUpdate: () => this._glass?.scheduleSync(),
-        onComplete: finish
-      });
-    } else {
-      const t = this._targetRect || this._measureTargetGeometry();
-      gsap.to(this._shell, {
-        y: t.y + 14,
-        scale: 0.96,
-        opacity: 0,
-        duration: 0.24 / speed,
-        ease: 'power3.in',
-        onUpdate: () => this._glass?.scheduleSync(),
-        onComplete: finish
-      });
-    }
+    clearTimeout(this._closeTimer);
+    this._closeTimer = setTimeout(finish, 160);
   }
 
   _rebound(trigger) {
-    if (!prefersReducedMotion()) {
-      const speed = getMotionSpeed(this);
-      gsap.fromTo(
-        this._shell,
-        { scale: 1.025 },
-        {
-          scale: 1,
-          duration: 0.38 / speed,
-          ease: 'elastic.out(1.2, 0.45)',
-          onUpdate: () => this._glass?.scheduleSync()
+    if (!prefersReducedMotion() && this._targetRect) {
+      const t = this._targetRect;
+      this._shell.style.transition = 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)';
+      this._shell.style.transform = `translate3d(${t.x}px, ${t.y}px, 0) scale(1.015)`;
+      setTimeout(() => {
+        if (this._isOpen && !this._isClosing && this._shell) {
+          this._shell.style.transform = `translate3d(${t.x}px, ${t.y}px, 0) scale(1)`;
         }
-      );
-      this._glass.pulseSweep(0.46 / speed);
+      }, 90);
     }
 
     this.dispatchEvent(

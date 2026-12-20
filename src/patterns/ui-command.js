@@ -14,7 +14,7 @@ import {
   applyStyles,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const COMMAND_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -177,7 +177,6 @@ export class SilCommand extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this.shadowRoot, commandSheet, COMMAND_CSS);
     this.shadowRoot.innerHTML = `
       <div class="raised-layer command-box" part="surface">
         <span class="contour-light" aria-hidden="true"></span>
@@ -188,6 +187,7 @@ export class SilCommand extends HTMLElementBase {
         <div class="slot-host"><slot></slot></div>
       </div>
     `;
+    applyStyles(this.shadowRoot, commandSheet, COMMAND_CSS);
 
     this._itemsProp = null;
     this._labelEl = this.shadowRoot.querySelector('.field-label');

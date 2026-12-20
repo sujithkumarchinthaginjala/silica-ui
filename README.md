@@ -1,8 +1,8 @@
 # Silica UI
 
-Framework-agnostic custom elements with shared theme tokens, matte surfaces, GSAP motion, and form-associated controls. Includes adapters for React (18 & 19), Vue 3, and Angular (17+).
+Framework-agnostic custom elements with shared theme tokens, matte surfaces, lightweight native motion, and form-associated controls. Includes adapters for React (18 & 19), Vue 3, and Angular (17+).
 
-> Unreleased breaking migration: tags now use `sil-*`, wrappers use `Sil*`, and theme tokens use `--sil-*`. See [migration guide](docs/migration-sil-prefix.md).
+Upgrading from `0.x` (`ui-*` tags)? See the [migration guide](docs/migration-sil-prefix.md).
 
 ## Installation
 
@@ -10,9 +10,15 @@ Framework-agnostic custom elements with shared theme tokens, matte surfaces, GSA
 npm install silica-ui
 ```
 
-> The runtime dependency (`gsap`) installs automatically. Framework adapters are separate subpath imports with optional peer dependencies.
+> Zero runtime dependencies. Framework adapters are separate subpath imports with optional peer dependencies.
 
-Set `data-theme="light"`, `"dark"`, `"atelier"`, or `"nocturne"` on `<html>` or a containing element. Components install their shared theme tokens automatically. Import `silica-ui/tokens.css` if application styles need the tokens before any component mounts.
+Set `data-theme="light"`, `"dark"`, `"atelier"`, or `"nocturne"` once on `<html>` — or use `setTheme()`, `getTheme()`, and `toggleTheme()` from `silica-ui` to switch themes globally. Components install their shared theme tokens automatically. Import `silica-ui/tokens.css` if application styles need the tokens before any component mounts.
+
+```js
+import { setTheme, toggleTheme } from 'silica-ui';
+setTheme('dark'); // 'light' | 'dark' | 'atelier' | 'nocturne' | 'system'
+toggleTheme();    // toggles light <-> dark
+```
 
 ---
 
@@ -68,11 +74,11 @@ export function App() {
     <>
       <SilInput label="Workspace" required clearable onChange={(e) => console.log(e.detail.value)} />
       <SilCheckbox label="Enable telemetry" onSilCheckboxChange={(e) => console.log(e.detail.checked)} />
-      <SilButton variant="accent" onClick={() => modalRef.current?.show()}>
+      <SilButton variant="primary" onClick={() => modalRef.current?.show()}>
         Open Modal
       </SilButton>
-      <SilDialog ref={modalRef} placement="center">
-        <p>Spatial Glass Top-Layer Dialog</p>
+      <SilDialog ref={modalRef} placement="center" label="Release details">
+        <p>Silica Top-Layer Dialog</p>
       </SilDialog>
     </>
   );
@@ -96,7 +102,7 @@ export default defineConfig({
     vue({
       template: {
         compilerOptions: {
-          isCustomElement: (tag) => tag.startsWith('ui-'),
+          isCustomElement: (tag) => tag.startsWith('sil-'),
         },
       },
     }),
@@ -182,13 +188,13 @@ Requires Node.js 20+.
 - `npm run check` — syntax-verify all source modules and adapters
 - `npm test` — run Playwright browser specs (`playwright.config.js`)
 
-The library currently defines 53 elements, including compound children. The complete registration inventory is exported as `SILICA_ELEMENTS` from `silica-ui`. Run the Component Studio with `npm run dev` to explore the components.
+The library currently defines 72 custom elements, including compound children. The complete registration inventory is exported as `SILICA_ELEMENTS` from `silica-ui`. Run the Component Studio with `npm run dev` to explore the components.
 
-Consumer API hardening is tracked in [docs/implementation-plan.md](docs/implementation-plan.md).
+Consumer verification notes and measurements are documented in [bundle measurements](docs/bundle-sizes.md) and [component API reference](docs/component-api.md).
 
 ## Consumer verification
 
-After building, run `npm run test:registration`, `npm run test:api`, `npm run test:consumers`, and `npm run test:bundles`. Framework wrappers automatically register only their component family; unused wrappers are removable by production bundlers. Whole-library registration remains explicit. See [verification status](docs/implementation-plan.md) and [bundle measurements](docs/bundle-sizes.md).
+After building, run `npm run test:registration`, `npm run test:api`, `npm run test:consumers`, and `npm run test:bundles`. Framework wrappers automatically register only their component family; unused wrappers are removable by production bundlers. Whole-library registration remains explicit.
 
 ### Verification code input
 

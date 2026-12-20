@@ -55,8 +55,8 @@ test('all 15 Study 05 & 06 components upgrade, behave interactively, and preserv
   await expect(membersTable.locator('.table-shell')).toHaveClass(/compact/);
   await membersTable.locator('tbody input[type="checkbox"]').first().check();
   await expect(membersTable.locator('.table-selection')).toContainText('1 row selected');
-  await membersTable.locator('[data-next]').click();
-  await expect(membersTable.locator('.page-count')).toContainText('Page 2 / 2');
+  await membersTable.locator('sil-pagination [part="next"]').click();
+  await expect(membersTable.locator('sil-pagination')).toHaveAttribute('page', '2');
 
   // 2. Skeleton reveal swaps placeholder for content & updates aria-busy
   const skel = light.locator('#light-skeleton');
@@ -124,7 +124,7 @@ test('all 15 Study 05 & 06 components upgrade, behave interactively, and preserv
   await expect(textarea.locator('.count')).toHaveText('12 / 240');
 
   // 9. Tooltip opens on focus and dismisses on Escape
-  const tooltip = light.locator('sil-tooltip');
+  const tooltip = light.locator('[data-component="tooltip"] sil-tooltip');
   await tooltip.locator('sil-button').focus();
   await expect(tooltip.locator('[role="tooltip"]')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -328,28 +328,28 @@ test('all 15 Study 05 & 06 components upgrade, behave interactively, and preserv
   expect(errors).toEqual([]);
 });
 
-for (const name of ['table', 'badge', 'alert', 'skeleton', 'loader', 'progress', 'empty', 'command', 'drawer', 'slider', 'number-field', 'tag-input', 'file-picker', 'textarea', 'tooltip', 'line-chart', 'bar-chart', 'ring-chart', 'activity-grid', 'header', 'footer', 'combobox', 'otp', 'avatar', 'breadcrumb', 'input-group', 'resizable', 'icon']) {
-  test(`standalone ui-${name}-demo loads cleanly without runtime errors`, async ({ page }) => {
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+  for (const name of ['table', 'badge', 'alert', 'skeleton', 'loader', 'progress', 'empty', 'command', 'drawer', 'slider', 'number-field', 'tag-input', 'file-picker', 'textarea', 'theme-switch', 'tooltip', 'line-chart', 'menu', 'bar-chart', 'ring-chart', 'activity-grid', 'header', 'footer', 'combobox', 'otp', 'avatar', 'breadcrumb', 'pagination', 'input-group', 'resizable', 'icon']) {
+    test(`standalone ui-${name}-demo loads cleanly without runtime errors`, async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
 
-    await page.route('https://esm.sh/**', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/javascript',
-        body: 'export default {};',
-      })
-    );
-    await page.goto(`/demos/ui-${name}-demo.html`);
-    const tag = name === 'avatar' ? 'sil-avatar-group' : `sil-${name}`;
-    await page.evaluate((t) => customElements.whenDefined(t), tag);
-    if (name === 'drawer') {
-      await page.locator('[data-open-drawer="light"]').click();
-      await expect(page.locator('#light-drawer')).toHaveAttribute('open', '');
-    } else {
-      await expect(page.locator(tag).first()).toBeVisible();
-    }
-    expect(errors).toEqual([]);
-  });
-}
+      await page.route('https://esm.sh/**', (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/javascript',
+          body: 'export default {};',
+        })
+      );
+      await page.goto(`/demos/ui-${name}-demo.html`);
+      const tag = name === 'avatar' ? 'sil-avatar-group' : `sil-${name}`;
+      await page.evaluate((t) => customElements.whenDefined(t), tag);
+      if (name === 'drawer') {
+        await page.locator('[data-open-drawer="light"]').click();
+        await expect(page.locator('#light-drawer')).toHaveAttribute('open', '');
+      } else {
+        await expect(page.locator(tag).first()).toBeVisible();
+      }
+      expect(errors).toEqual([]);
+    });
+  }

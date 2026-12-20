@@ -18,7 +18,6 @@
  * - GSAP damped 3D micro-tilt & directional refraction sweeps (with prefers-reduced-motion support)
  */
 
-import gsap from 'gsap';
 import {
   HTMLElementBase,
   isBrowser,
@@ -208,14 +207,7 @@ const cardGlass = {
   pulseSweep(entry, duration = 0.54) {
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
-    u.uSweepPos.value = -0.2;
-
-    entry.engine.animate(entry, u.uSweepPos, {
-      value: 1.2,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uSweepPos.value = 1.2;
 
     entry.engine.fromTo(
       entry,
@@ -781,6 +773,7 @@ export class SilCard extends HTMLElementBase {
 
     for (const prop of [
       'variant',
+      'size',
       'tone',
       'orientation',
       'padding',
@@ -810,9 +803,6 @@ export class SilCard extends HTMLElementBase {
   }
 
   disconnectedCallback() {
-    if (this._shell) {
-      gsap.killTweensOf(this._shell);
-    }
     cardGlass.unregister(this._glassEntry);
     this._glassEntry = null;
   }

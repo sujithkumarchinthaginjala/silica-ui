@@ -20,7 +20,6 @@
  * ============================================================================
  */
 
-import gsap from 'gsap';
 import { controlSizes } from '../tokens/control-sizes.js';
 import { irisLight, irisDark } from '../tokens/iris-palette.js';
 import {
@@ -30,6 +29,7 @@ import {
   prefersReducedMotion,
   getSpatialGlassEngine,
   ensureThemeTokens,
+  upgradeProperty,
   vec2,
   vec4
 } from '../utils/spatial-glass.js';
@@ -253,22 +253,9 @@ const buttonGlass = {
     entry.nextSlot = (entry.nextSlot + 1) % 3;
 
     const r = entry.ripples[slot];
-    gsap.killTweensOf(r);
-
     r.center.set(normX, normY);
     r.progress = 0.0;
-    r.active = 1.0;
-
-    // Calm, unhurried 1.45s liquid deceleration
-    entry.engine.animate(entry, r, {
-      progress: 1.0,
-      duration: 1.45,
-      ease: 'power2.out',
-      onComplete: () => {
-        r.active = 0.0;
-        entry.engine.scheduleSync();
-      }
-    });
+    r.active = 0.0;
   },
 
   setHover(entry, isHovered) {
@@ -397,10 +384,6 @@ const BUTTON_TEMPLATE_HTML = `
       padding: 0;
     }
 
-    :host([icon]) button::before {
-      display: none !important;
-    }
-
     button:focus-visible {
       outline: 2px solid transparent;
       outline-offset: 2px;
@@ -434,31 +417,6 @@ const BUTTON_TEMPLATE_HTML = `
       border-color: var(--sil-accent);
       background: var(--sil-accent);
       gap: var(--sil-space-xs);
-    }
-
-    :host([variant="primary"]:not([icon])) button::before,
-    :host([variant="accent"]:not([icon])) button::before {
-      content: "";
-      width: 5px;
-      height: 13px;
-      margin-inline-end: 2px;
-      display: block;
-      flex-shrink: 0;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
-      opacity: 0.6;
-      transition: height 180ms ease, opacity 180ms ease;
-    }
-
-    :host([variant="primary"]) button:hover:not(:disabled)::before,
-    :host([variant="accent"]) button:hover:not(:disabled)::before {
-      height: 7px;
-      opacity: 1;
-    }
-
-    :host([variant="primary"]) button:active:not(:disabled)::before,
-    :host([variant="accent"]) button:active:not(:disabled)::before {
-      height: 3px;
     }
 
     :host([variant="primary"]) button:hover:not(:disabled),
@@ -538,9 +496,7 @@ const BUTTON_TEMPLATE_HTML = `
     }
 
     @media (prefers-reduced-motion: reduce) {
-      button,
-      :host([variant="primary"]) button::before,
-      :host([variant="accent"]) button::before {
+      button {
         transition: none !important;
       }
       button:active:not(:disabled) {
@@ -570,12 +526,16 @@ function getButtonTemplate() {
 }
 
 export class SilButton extends HTMLElementBase {
+  static formAssociated = true;
+
   static get observedAttributes() {
-    return ['size', 'variant', 'loading', 'disabled', 'type', 'aria-label'];
+    return ['size', 'variant', 'loading', 'disabled', 'type', 'name', 'value', 'formnovalidate', 'aria-label', 'aria-describedby', 'aria-description'];
   }
 
   constructor() {
     super();
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+    this._formDisabled = false;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
     this.shadowRoot.appendChild(getButtonTemplate().content.cloneNode(true));
     this._btn = this.shadowRoot.querySelector('button');
@@ -593,15 +553,31 @@ export class SilButton extends HTMLElementBase {
   set variant(value) { this.setAttribute('variant', String(value ?? 'secondary')); }
   get type() { return this.getAttribute('type') || 'button'; }
   set type(value) { this.setAttribute('type', String(value ?? 'button')); }
+  get name() { return this.getAttribute('name') || ''; }
+  set name(value) { if (value == null || value === '') this.removeAttribute('name'); else this.setAttribute('name', String(value)); }
+  get value() { return this.getAttribute('value') ?? ''; }
+  set value(value) { if (value == null) this.removeAttribute('value'); else this.setAttribute('value', String(value)); }
+  get formNoValidate() { return this.hasAttribute('formnovalidate'); }
+  set formNoValidate(value) { this.toggleAttribute('formnovalidate', Boolean(value)); }
+  get form() { return this._internals?.form ?? this.closest?.('form') ?? null; }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
   get loading() { return this.hasAttribute('loading'); }
   set loading(value) { this.toggleAttribute('loading', Boolean(value)); }
 
+  formDisabledCallback(disabled) {
+    this._formDisabled = Boolean(disabled);
+    this._syncState();
+  }
+
+  click() {
+    this._btn?.click();
+  }
+
   connectedCallback() {
     ensureThemeTokens(this.ownerDocument);
-    for (const prop of ['size', 'variant', 'type', 'disabled', 'loading']) {
-      if (Object.hasOwn(this, prop)) { const value = this[prop]; delete this[prop]; this[prop] = value; }
+    for (const prop of ['size', 'variant', 'type', 'disabled', 'loading', 'name', 'value', 'formNoValidate']) {
+      upgradeProperty(this, prop);
     }
     this._engine = buttonGlass;
     const v = this.getAttribute('variant');
@@ -619,7 +595,6 @@ export class SilButton extends HTMLElementBase {
 
   disconnectedCallback() {
     this._defaultSlot?.removeEventListener('slotchange', this._onSlotChange);
-    gsap.killTweensOf(this._btn);
     if (this._entry) {
       buttonGlass.unregister(this._entry);
       this._entry = null;
@@ -637,8 +612,12 @@ export class SilButton extends HTMLElementBase {
     }
   }
 
+  _isEffectivelyDisabled() {
+    return this.hasAttribute('disabled') || this.hasAttribute('loading') || this._formDisabled;
+  }
+
   _syncState() {
-    const isDisabled = this.hasAttribute('disabled') || this.hasAttribute('loading');
+    const isDisabled = this._isEffectivelyDisabled();
     this._btn.disabled = isDisabled;
     this._btn.setAttribute('aria-busy', this.hasAttribute('loading') ? 'true' : 'false');
     const typeAttr = this.getAttribute('type');
@@ -646,6 +625,56 @@ export class SilButton extends HTMLElementBase {
     const ariaLabel = this.getAttribute('aria-label');
     if (ariaLabel) this._btn.setAttribute('aria-label', ariaLabel);
     else this._btn.removeAttribute('aria-label');
+
+    let ariaDesc = (this.getAttribute('aria-description') || '').trim();
+    if (!ariaDesc && this.hasAttribute('aria-describedby')) {
+      const root = this.getRootNode?.();
+      const ids = (this.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      ariaDesc = ids.map((id) => {
+        const ref = (root && typeof root.getElementById === 'function' ? root.getElementById(id) : null)
+          || document.getElementById(id);
+        return ref?.textContent?.trim() || '';
+      }).filter(Boolean).join(' ');
+    }
+    if (ariaDesc) this._btn.setAttribute('aria-description', ariaDesc);
+    else this._btn.removeAttribute('aria-description');
+  }
+
+  _activateFormAction() {
+    if (this._isEffectivelyDisabled()) return;
+    const type = (this.getAttribute('type') || 'button').toLowerCase();
+    if (type !== 'submit' && type !== 'reset') return;
+    const form = this.form;
+    if (!form) return;
+
+    if (type === 'reset') {
+      form.reset();
+      return;
+    }
+
+    const proxy = document.createElement('button');
+    proxy.type = 'submit';
+    proxy.tabIndex = -1;
+    proxy.setAttribute('aria-hidden', 'true');
+    proxy.style.cssText = 'position:fixed;width:0;height:0;opacity:0;pointer-events:none;margin:0;padding:0;border:0;';
+    const btnName = this.getAttribute('name');
+    if (btnName) {
+      proxy.name = btnName;
+      proxy.value = this.getAttribute('value') ?? '';
+    }
+    if (this.hasAttribute('formnovalidate')) {
+      proxy.formNoValidate = true;
+    }
+    form.appendChild(proxy);
+    try {
+      if (typeof form.requestSubmit === 'function') {
+        form.requestSubmit(proxy);
+      } else {
+        proxy.click();
+      }
+    } finally {
+      proxy.remove();
+    }
   }
 
   _syncSlotPresence() {
@@ -693,18 +722,49 @@ export class SilButton extends HTMLElementBase {
 
     btn.addEventListener('pointerup', () => {});
 
-    btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      this.dispatchEvent(
-        new CustomEvent('sil-click', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            variant: this.variant,
-            size: this.size
-          }
-        })
-      );
+    btn.addEventListener('click', (e) => {
+      if (this._isEffectivelyDisabled()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      const silClick = new CustomEvent('sil-click', {
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+        detail: {
+          variant: this.variant,
+          size: this.size
+        }
+      });
+      if (!this.dispatchEvent(silClick)) {
+        e.preventDefault();
+        return;
+      }
+
+      const type = (this.getAttribute('type') || 'button').toLowerCase();
+      if ((type === 'submit' || type === 'reset') && this.form) {
+        const root = this.getRootNode?.();
+        if (root && typeof root.addEventListener === 'function') {
+          let handled = false;
+          const onRootClick = (ev) => {
+            if (ev !== e) return;
+            handled = true;
+            if (!ev.defaultPrevented) {
+              this._activateFormAction();
+            }
+          };
+          root.addEventListener('click', onRootClick, { once: true });
+          queueMicrotask(() => {
+            root.removeEventListener('click', onRootClick);
+            if (!handled && !e.defaultPrevented) {
+              this._activateFormAction();
+            }
+          });
+        } else if (!e.defaultPrevented) {
+          this._activateFormAction();
+        }
+      }
     });
 
     btn.addEventListener('keydown', (e) => {
@@ -713,13 +773,7 @@ export class SilButton extends HTMLElementBase {
         if (this._engine) {
           this._engine.triggerRipple(this._entry, 0.5, 0.5);
         }
-        if (!reducedMotion()) {
-          gsap.fromTo(
-            btn,
-            { scale: 0.98 },
-            { scale: 1, duration: 0.45, ease: 'elastic.out(1, 0.55)', onUpdate: () => buttonGlass.scheduleSync() }
-          );
-        }
+        btn.style.transition = 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease';
       }
     });
   }

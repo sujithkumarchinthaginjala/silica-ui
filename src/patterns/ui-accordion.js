@@ -23,7 +23,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * - Unified SpatialGlassEngine core (./spatial-glass.js) with component-level unfolding light wave
  */
 
-import gsap from 'gsap';
 import { controlSizes } from '../tokens/control-sizes.js';
 import {
   HTMLElementBase,
@@ -186,14 +185,7 @@ const accordionGlass = {
   pulseSweep(entry, duration = 0.56) {
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
-    u.uSweepPos.value = -0.22;
-
-    entry.engine.animate(entry, u.uSweepPos, {
-      value: 1.22,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uSweepPos.value = 1.22;
 
     entry.engine.fromTo(
       entry,
@@ -638,9 +630,7 @@ export class SilAccordionItem extends HTMLElementBase {
       this._heightTween.kill();
       this._heightTween = null;
     }
-    if (this._plate) {
-      gsap.killTweensOf([this._plate, this._panelClip, this._panelInner]);
-    }
+    clearTimeout(this._closeTimer);
     accordionGlass.unregister(this._glassEntry);
     this._glassEntry = null;
   }
@@ -652,7 +642,7 @@ export class SilAccordionItem extends HTMLElementBase {
     } else if (name === 'data-variant') {
       this._syncGlassRegistration();
       if (this._initialized) {
-        gsap.set(this._plate, { scale: this._getRestingScale() });
+        this._plate.style.transform = `scale(${this._getRestingScale()})`;
         accordionGlass.schedule();
       }
     } else if (name === 'open' && this._initialized) {
@@ -739,24 +729,14 @@ export class SilAccordionItem extends HTMLElementBase {
     this._trigger.addEventListener('pointerdown', () => {
       if (this.disabled || prefersReducedMotion()) return;
       const rest = this._getRestingScale();
-      gsap.to(this._plate, {
-        scale: rest - 0.008,
-        duration: 0.1 / getMotionSpeed(this),
-        ease: 'power2.out',
-        overwrite: 'auto',
-        onUpdate: accordionGlass.scheduleSync
-      });
+      this._plate.style.transition = 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1)';
+      this._plate.style.transform = `scale(${rest - 0.006})`;
     });
 
     const cancelDetent = () => {
       if (prefersReducedMotion()) return;
-      gsap.to(this._plate, {
-        scale: this._getRestingScale(),
-        duration: 0.34 / getMotionSpeed(this),
-        ease: 'expo.out',
-        overwrite: 'auto',
-        onUpdate: accordionGlass.scheduleSync
-      });
+      this._plate.style.transition = 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)';
+      this._plate.style.transform = `scale(${this._getRestingScale()})`;
     };
 
     this._trigger.addEventListener('pointercancel', cancelDetent);
@@ -783,102 +763,40 @@ export class SilAccordionItem extends HTMLElementBase {
       accordionGlass.setOpen(this._glassEntry, isOpen);
     }
 
-    if (this._heightTween) this._heightTween.kill();
-    gsap.killTweensOf([this._plate, this._panelClip, this._panelInner]);
-
-    const speed = getMotionSpeed(this);
+    clearTimeout(this._closeTimer);
     const targetScale = this._getRestingScale();
+    const useAnim = animate && !prefersReducedMotion();
 
-    if (!animate || prefersReducedMotion()) {
-      gsap.set(this._plate, { scale: targetScale });
-      if (isOpen) {
-        this._panelClip.hidden = false;
-        gsap.set(this._panelInner, { opacity: 1, y: 0 });
-      } else {
-        this._panelClip.hidden = true;
-      }
-      accordionGlass.schedule();
-      return;
-    }
+    this._plate.style.transition = useAnim ? 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
+    this._plate.style.transform = `scale(${targetScale})`;
 
     if (isOpen) {
       this._panelClip.hidden = false;
-      const syncProxy = { p: 0 };
-
-      const tl = gsap.timeline({
-        onUpdate: accordionGlass.scheduleSync,
-        onComplete: () => accordionGlass.scheduleSync()
-      });
-      this._heightTween = tl;
-
-      tl.to(syncProxy, { p: 1, duration: 0.44 / speed, ease: 'expo.out' }, 0);
-
-      // Elevate smoothly from frame 0 in lockstep with grid unfolding
-      tl.to(
-        this._plate,
-        {
-          scale: targetScale,
-          duration: 0.48 / speed,
-          ease: 'expo.out',
-          force3D: true
-        },
-        0
-      );
-
-      // Optical Focus-In: composited opacity + vertical settle (no blur/height thrash)
-      tl.fromTo(
-        this._panelInner,
-        { opacity: 0, y: -10 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.38 / speed,
-          delay: 0.05 / speed,
-          ease: 'power3.out',
-          force3D: true,
-          clearProps: 'transform,opacity'
-        },
-        0
-      );
-
-      accordionGlass.pulseSweep(this._glassEntry, 0.58 / speed);
+      if (!useAnim) {
+        this._panelInner.style.transition = 'none';
+        this._panelInner.style.opacity = '1';
+        this._panelInner.style.transform = '';
+      } else {
+        this._panelInner.style.transition = 'none';
+        this._panelInner.style.opacity = '0';
+        this._panelInner.style.transform = 'translate3d(0, -6px, 0)';
+        void this._panelInner.offsetWidth;
+        this._panelInner.style.transition = 'opacity 180ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1)';
+        this._panelInner.style.opacity = '1';
+        this._panelInner.style.transform = 'translate3d(0, 0, 0)';
+      }
+      accordionGlass.schedule();
+    } else if (!useAnim) {
+      this._panelClip.hidden = true;
+      accordionGlass.schedule();
     } else {
-      const syncProxy = { p: 0 };
-
-      const tl = gsap.timeline({
-        onUpdate: accordionGlass.scheduleSync,
-        onComplete: () => {
-          if (!this.open) this._panelClip.hidden = true;
-          accordionGlass.scheduleSync();
-        }
-      });
-      this._heightTween = tl;
-
-      tl.to(syncProxy, { p: 1, duration: 0.36 / speed, ease: 'expo.out' }, 0);
-
-      // Settle smoothly back into the stack in lockstep with collapse
-      tl.to(
-        this._plate,
-        {
-          scale: targetScale,
-          duration: 0.38 / speed,
-          ease: 'expo.out',
-          force3D: true
-        },
-        0
-      );
-
-      tl.to(
-        this._panelInner,
-        {
-          opacity: 0,
-          y: -6,
-          duration: 0.16 / speed,
-          ease: 'power2.in',
-          force3D: true
-        },
-        0
-      );
+      this._panelInner.style.transition = 'opacity 140ms ease-out, transform 140ms ease-out';
+      this._panelInner.style.opacity = '0';
+      this._panelInner.style.transform = 'translate3d(0, -4px, 0)';
+      this._closeTimer = setTimeout(() => {
+        if (!this.open) this._panelClip.hidden = true;
+        accordionGlass.scheduleSync();
+      }, 150);
     }
   }
 }
@@ -1090,7 +1008,7 @@ export class SilAccordion extends HTMLElementBase {
 
   disconnectedCallback() {
     if (this._hoverGlide) {
-      gsap.killTweensOf(this._hoverGlide);
+      this._hoverGlide.style.opacity = '0';
     }
   }
 
@@ -1208,39 +1126,17 @@ export class SilAccordion extends HTMLElementBase {
 
     const y = itemRect.top - stackRect.top;
     const h = itemRect.height;
-    const speed = getMotionSpeed(this);
-    const isVisible = parseFloat(getComputedStyle(this._hoverGlide).opacity) > 0.05;
-
-    if (!isVisible) {
-      gsap.set(this._hoverGlide, { y, scaleY: h / 100 });
-      gsap.to(this._hoverGlide, {
-        opacity: 0.72,
-        duration: 0.22 / speed,
-        ease: 'power2.out',
-        force3D: true,
-        overwrite: 'auto'
-      });
-    } else {
-      gsap.to(this._hoverGlide, {
-        y,
-        scaleY: h / 100,
-        opacity: 0.72,
-        duration: 0.32 / speed,
-        ease: 'expo.out',
-        force3D: true,
-        overwrite: 'auto'
-      });
-    }
+    this._hoverGlide.style.transition = prefersReducedMotion()
+      ? 'none'
+      : 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease-out';
+    this._hoverGlide.style.transform = `translate3d(0, ${y}px, 0) scaleY(${h / 100})`;
+    this._hoverGlide.style.opacity = '0.72';
   }
 
   _hideHoverGlide() {
     if (!this._hoverGlide) return;
-    gsap.to(this._hoverGlide, {
-      opacity: 0,
-      duration: 0.2 / getMotionSpeed(this),
-      ease: 'power2.out',
-      overwrite: 'auto'
-    });
+    this._hoverGlide.style.transition = prefersReducedMotion() ? 'none' : 'opacity 150ms ease-out';
+    this._hoverGlide.style.opacity = '0';
   }
 }
 

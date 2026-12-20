@@ -13,7 +13,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const SLIDER_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -133,7 +133,6 @@ export class SilSlider extends HTMLElementBase {
     this._internals = isBrowser && typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this.shadowRoot, sliderSheet, SLIDER_CSS);
     this.shadowRoot.innerHTML = `
       <div class="range-head" part="header">
         <label part="label" for="range-input"></label>
@@ -143,6 +142,7 @@ export class SilSlider extends HTMLElementBase {
       <div class="range-ticks" part="ticks" aria-hidden="true" hidden></div>
       <small class="helper" part="helper" hidden></small>
     `;
+    applyStyles(this.shadowRoot, sliderSheet, SLIDER_CSS);
 
     this._headEl = this.shadowRoot.querySelector('.range-head');
     this._labelEl = this.shadowRoot.querySelector('label');

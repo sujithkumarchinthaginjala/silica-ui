@@ -11,7 +11,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { renderIconSvg } from '../utils/icons.js';
 
 const EMPTY_CSS = /* css */ `

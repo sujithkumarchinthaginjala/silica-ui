@@ -15,8 +15,9 @@ import {
   applyStyles,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { defineIcon } from '../primitives/ui-icon.js';
+import { sanitizeUrl } from '../utils/url-policy.js';
 
 const NAV_MENU_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -33,17 +34,19 @@ const NAV_MENU_CSS = /* css */ `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
-    padding: 8px 0 10px;
-    border-bottom: 1px solid var(--sil-line);
+    padding: 7px 12px;
+    background: var(--sil-surface);
+    border: 1px solid var(--sil-line);
+    border-radius: 14px 5px 14px 5px;
     box-sizing: border-box;
   }
 
   .nav-lead {
     display: inline-flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
     min-width: 0;
     flex-wrap: wrap;
   }
@@ -58,24 +61,26 @@ const NAV_MENU_CSS = /* css */ `
     color: var(--sil-text);
     text-decoration: none;
     white-space: nowrap;
+    padding: 4px 6px 4px 2px;
+    border-radius: 7px 2px 7px 2px;
   }
 
   .nav-brand[hidden],
   .nav-actions[hidden],
-  .nav-viewport[hidden] {
+  .nav-viewport[hidden],
+  .nav-indicator[hidden] {
     display: none;
   }
 
   .nav-brand:focus-visible {
     outline: 2px solid var(--sil-focus);
-    outline-offset: 3px;
-    border-radius: 6px;
+    outline-offset: 2px;
   }
 
   .nav-brand-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 3px 1px 3px 1px;
     background: var(--sil-accent);
     flex-shrink: 0;
   }
@@ -84,43 +89,46 @@ const NAV_MENU_CSS = /* css */ `
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
   .nav-trigger {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     min-height: 32px;
     padding: 6px 10px;
-    border: 0;
-    border-radius: 8px 2px 8px 2px;
+    border: 1px solid transparent;
+    border-radius: 9px 3px 9px 3px;
     background: transparent;
     color: var(--sil-muted);
-    font: 500 12px/1 var(--sil-font-family-sans);
+    font: 550 12px/1 var(--sil-font-family-sans);
     text-decoration: none;
     cursor: pointer;
-    transition: background 130ms ease, color 130ms ease;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
     box-sizing: border-box;
   }
 
-  .nav-trigger:hover,
-  .nav-trigger[aria-expanded="true"] {
-    background: var(--sil-surface);
+  .nav-trigger:hover {
+    background: var(--sil-canvas);
+    border-color: var(--sil-line);
     color: var(--sil-text);
+  }
+
+  .nav-trigger[aria-expanded="true"] {
+    background: var(--sil-accent-soft);
+    border-color: color-mix(in srgb, var(--sil-accent) 32%, var(--sil-line));
+    color: var(--sil-accent);
   }
 
   .nav-trigger[aria-current="page"],
   .nav-trigger[data-active="true"] {
-    color: var(--sil-text);
+    color: var(--sil-accent);
     font-weight: 600;
-  }
-
-  .nav-trigger[aria-current="page"]:not([aria-expanded="true"]) {
-    background: transparent;
   }
 
   .nav-trigger:focus-visible {
@@ -130,13 +138,14 @@ const NAV_MENU_CSS = /* css */ `
 
   .nav-chev {
     display: inline-flex;
-    color: var(--sil-muted);
-    transition: transform 150ms ease, color 150ms ease;
+    color: currentColor;
+    opacity: 0.78;
+    transition: transform 150ms ease, opacity 150ms ease;
   }
 
   .nav-trigger[aria-expanded="true"] .nav-chev {
     transform: rotate(180deg);
-    color: var(--sil-text);
+    opacity: 1;
   }
 
   .nav-actions {
@@ -146,27 +155,46 @@ const NAV_MENU_CSS = /* css */ `
     margin-inline-start: auto;
   }
 
-  /* Clean raised-contour popover sized cleanly per layout */
+  /* Radix-style indicator pointer connecting trigger to raised viewport */
+  .nav-indicator {
+    position: absolute;
+    top: calc(100% + 5px);
+    width: 10px;
+    height: 10px;
+    transform: translateX(-50%) rotate(45deg);
+    background: var(--sil-raised);
+    border-top: 1px solid var(--sil-overlay-edge);
+    border-left: 1px solid var(--sil-overlay-edge);
+    z-index: 46;
+    pointer-events: none;
+    transition: left 160ms ease;
+  }
+
+  /* Clean raised-contour viewport sized uniformly across all 4 themes */
   .nav-viewport {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + 10px);
     left: 0;
-    width: min(480px, 100%);
+    width: min(500px, 100%);
     padding: 10px;
-    border-radius: 13px 4px 13px 4px;
+    border-radius: 14px 5px 14px 5px;
+    background: var(--sil-raised);
+    border: 1px solid var(--sil-overlay-edge);
+    box-shadow: var(--sil-overlay-shadow);
     z-index: 45;
     box-sizing: border-box;
+    transition: left 160ms ease, width 160ms ease;
   }
 
   .nav-viewport[data-layout="list"] {
-    width: min(300px, 100%);
-    padding: 6px;
+    width: min(312px, 100%);
+    padding: 8px;
   }
 
-  /* Seamless split-hairline featured layout (no nested card box) */
+  /* Seamless split-hairline featured layout */
   .panel-featured {
     display: grid;
-    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
     gap: 0;
     align-items: stretch;
   }
@@ -174,12 +202,12 @@ const NAV_MENU_CSS = /* css */ `
   .panel-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px;
+    gap: 4px;
   }
 
   .panel-list {
     display: grid;
-    gap: 2px;
+    gap: 3px;
   }
 
   @media (max-width: 460px) {
@@ -217,7 +245,7 @@ const NAV_MENU_CSS = /* css */ `
   }
 
   .spotlight-card:hover {
-    background: var(--sil-surface);
+    background: var(--sil-accent-soft);
   }
 
   .spotlight-card:focus-visible {
@@ -276,12 +304,9 @@ const NAV_MENU_CSS = /* css */ `
     transition: background 120ms ease;
   }
 
-  .panel-link:hover {
-    background: var(--sil-surface);
-  }
-
+  .panel-link:hover,
   .panel-link[data-active="true"] {
-    background: var(--sil-surface);
+    background: var(--sil-accent-soft);
   }
 
   .panel-link:focus-visible {
@@ -467,7 +492,6 @@ export class SilNavigationMenu extends HTMLElementBase {
     defineIcon();
 
     this._shadow = this.attachShadow({ mode: 'open' });
-    applyStyles(this._shadow, navMenuSheet, NAV_MENU_CSS);
     this._shadow.innerHTML = `
       <nav class="nav-shell" part="nav" aria-label="Main navigation">
         <div class="nav-lead">
@@ -482,10 +506,12 @@ export class SilNavigationMenu extends HTMLElementBase {
         <div class="nav-actions" part="actions" hidden>
           <slot name="actions"></slot>
         </div>
+        <div class="nav-indicator" part="indicator" aria-hidden="true" hidden></div>
         <div class="nav-viewport raised-layer" id="nav-viewport" part="viewport" data-layout="featured" hidden></div>
         <div class="slot-store"><slot></slot></div>
       </nav>
     `;
+    applyStyles(this._shadow, navMenuSheet, NAV_MENU_CSS);
 
     this._shell = this._shadow.querySelector('.nav-shell');
     this._brandEl = this._shadow.querySelector('[data-brand]');
@@ -493,6 +519,7 @@ export class SilNavigationMenu extends HTMLElementBase {
     this._listEl = this._shadow.querySelector('.nav-list');
     this._actionsWrap = this._shadow.querySelector('.nav-actions');
     this._actionsSlot = this._shadow.querySelector('.nav-actions slot');
+    this._indicatorEl = this._shadow.querySelector('.nav-indicator');
     this._viewportEl = this._shadow.querySelector('.nav-viewport');
     this._slotEl = this._shadow.querySelector('.slot-store slot');
 
@@ -632,7 +659,10 @@ export class SilNavigationMenu extends HTMLElementBase {
     this._shell.setAttribute('aria-label', this.getAttribute('label') || 'Main navigation');
 
     const brand = this.getAttribute('brand') || '';
-    const brandHref = this.getAttribute('brand-href') || '';
+    const brandHref = sanitizeUrl(this.getAttribute('brand-href') || '', {
+      allowedSchemes: ['https:', 'http:', 'mailto:', 'tel:'],
+      allowRelative: true,
+    });
     this._brandEl.hidden = !brand;
     this._brandText.textContent = brand;
     if (brandHref) this._brandEl.setAttribute('href', brandHref);
@@ -647,14 +677,18 @@ export class SilNavigationMenu extends HTMLElementBase {
     items.forEach((item, index) => {
       const li = document.createElement('li');
       const hasMenu = item.links.length > 0;
-      const isDirectLink = !hasMenu && Boolean(item.href);
+      const safeItemHref = sanitizeUrl(item.href, {
+        allowedSchemes: ['https:', 'http:', 'mailto:', 'tel:'],
+        allowRelative: true,
+      });
+      const isDirectLink = !hasMenu && Boolean(safeItemHref);
       const isActive = item.active || (this.active && (this.active === item.value || item.links.some((l) => (l.value || l.title) === this.active)));
 
       const ctrl = document.createElement(isDirectLink ? 'a' : 'button');
       ctrl.className = 'nav-trigger';
       ctrl.dataset.navValue = item.value;
       if (isDirectLink) {
-        ctrl.href = item.href;
+        ctrl.href = safeItemHref;
       } else {
         ctrl.type = 'button';
       }
@@ -708,8 +742,8 @@ export class SilNavigationMenu extends HTMLElementBase {
         });
       } else {
         ctrl.addEventListener('click', (e) => {
-          if (!item.href) e.preventDefault();
-          this._emitSelect({ value: item.value, label: item.label, title: item.label, href: item.href });
+          if (!safeItemHref) e.preventDefault();
+          this._emitSelect({ value: item.value, label: item.label, title: item.label, href: safeItemHref });
         });
       }
 
@@ -732,11 +766,15 @@ export class SilNavigationMenu extends HTMLElementBase {
   }
 
   _buildLinkNode(link) {
-    const isAnchor = Boolean(link.href);
+    const safeHref = sanitizeUrl(link.href, {
+      allowedSchemes: ['https:', 'http:', 'mailto:', 'tel:'],
+      allowRelative: true,
+    });
+    const isAnchor = Boolean(safeHref);
     const node = document.createElement(isAnchor ? 'a' : 'button');
     node.className = 'panel-link';
     if (isAnchor) {
-      node.href = link.href;
+      node.href = safeHref;
     } else {
       node.type = 'button';
     }
@@ -750,7 +788,7 @@ export class SilNavigationMenu extends HTMLElementBase {
         value: val,
         label: link.title || val,
         title: link.title || val,
-        href: link.href || ''
+        href: safeHref
       });
     });
 
@@ -793,18 +831,22 @@ export class SilNavigationMenu extends HTMLElementBase {
   }
 
   _buildSpotlightNode(link) {
-    const isAnchor = Boolean(link.href);
+    const safeHref = sanitizeUrl(link.href, {
+      allowedSchemes: ['https:', 'http:', 'mailto:', 'tel:'],
+      allowRelative: true,
+    });
+    const isAnchor = Boolean(safeHref);
     const node = document.createElement(isAnchor ? 'a' : 'button');
     node.className = 'spotlight-card';
     if (isAnchor) {
-      node.href = link.href;
+      node.href = safeHref;
     } else {
       node.type = 'button';
     }
     const val = link.value || link.title || '';
     node.addEventListener('click', (e) => {
       if (!isAnchor) e.preventDefault();
-      this._emitSelect({ value: val, label: link.title || val, title: link.title || val, href: link.href || '' });
+      this._emitSelect({ value: val, label: link.title || val, title: link.title || val, href: safeHref });
     });
 
     const iconBox = document.createElement('span');
@@ -841,6 +883,7 @@ export class SilNavigationMenu extends HTMLElementBase {
     if (!activeItem) {
       this._viewportEl.hidden = true;
       this._viewportEl.innerHTML = '';
+      if (this._indicatorEl) this._indicatorEl.hidden = true;
       return;
     }
 
@@ -876,11 +919,17 @@ export class SilNavigationMenu extends HTMLElementBase {
 
     const activeBtn = this._listEl.querySelector(`[data-nav-value="${CSS.escape(activeItem.value)}"]`);
     if (activeBtn && this._shell) {
-      const shellWidth = this._shell.clientWidth;
-      const vpWidth = this._viewportEl.offsetWidth || Math.min(480, shellWidth);
-      const triggerLeft = activeBtn.offsetLeft || 0;
+      const shellRect = this._shell.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const shellWidth = shellRect.width;
+      const vpWidth = this._viewportEl.offsetWidth || Math.min(500, shellWidth);
+      const triggerLeft = btnRect.left - shellRect.left;
       const clampedLeft = Math.max(0, Math.min(triggerLeft, Math.max(0, shellWidth - vpWidth)));
       this._viewportEl.style.left = `${clampedLeft}px`;
+      if (this._indicatorEl) {
+        this._indicatorEl.style.left = `${triggerLeft + btnRect.width / 2}px`;
+        this._indicatorEl.hidden = false;
+      }
     }
   }
 }

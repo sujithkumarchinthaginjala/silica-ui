@@ -14,7 +14,7 @@ import {
   applyStyles,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { defineButton } from '../primitives/ui-button.js';
 import { defineEmpty } from '../primitives/ui-empty.js';
 import { defineIcon } from '../primitives/ui-icon.js';
@@ -186,7 +186,6 @@ export class SilConversation extends HTMLElementBase {
     defineToolCall();
 
     this._shadow = this.attachShadow({ mode: 'open' });
-    applyStyles(this._shadow, conversationSheet, CONVERSATION_CSS);
     this._shadow.innerHTML = `
       <div class="conv-shell" part="shell">
         <header class="conv-head" part="header" hidden>
@@ -220,6 +219,7 @@ export class SilConversation extends HTMLElementBase {
         </div>
       </div>
     `;
+    applyStyles(this._shadow, conversationSheet, CONVERSATION_CSS);
 
     this._headEl = this._shadow.querySelector('.conv-head');
     this._titleEl = this._shadow.querySelector('[data-session-title]');

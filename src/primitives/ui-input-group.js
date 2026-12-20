@@ -12,7 +12,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { REQUIRED_INDICATOR_CSS, syncRequiredIndicator } from '../utils/required-indicator.js';
 
 const GROUP_CSS = /* css */ `
@@ -136,7 +136,6 @@ export class SilInputGroup extends HTMLElementBase {
     this._internals = isBrowser && typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this.shadowRoot, sheet, GROUP_CSS);
     this.shadowRoot.innerHTML = `
       <div class="label-row" hidden>
         <label class="field-label" part="label" for="ig-input"></label>
@@ -149,6 +148,7 @@ export class SilInputGroup extends HTMLElementBase {
       </div>
       <small class="helper" part="helper" hidden></small>
     `;
+    applyStyles(this.shadowRoot, sheet, GROUP_CSS);
 
     this._labelRowEl = this.shadowRoot.querySelector('.label-row');
     this._labelEl = this.shadowRoot.querySelector('.field-label');

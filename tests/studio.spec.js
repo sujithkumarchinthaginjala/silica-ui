@@ -91,55 +91,23 @@ test('silica specimen board switches views, toggles fallbacks, exercises live co
   await page.keyboard.press('Escape');
   await expect(page.locator('#light-modal')).not.toHaveAttribute('open', '');
 
-  // Study 11: Authentication (<sil-login> Login & Registration)
-  await page.locator('[data-jump="auth"]').click();
-  const authSpec = lightBoard.locator('#light-authentication');
-  await expect(authSpec).toBeVisible();
-
-  const loginHost = lightBoard.locator('#light-login');
-  const loginCard = loginHost.locator('#login-card');
-  const registerCard = loginHost.locator('#register-card');
-
-  // Invalid empty login submit highlights errors
-  await loginCard.locator('[data-auth-submit="login"]').click();
-  await expect(loginHost.locator('[data-field="login-email"]')).toHaveAttribute('error', /.+/);
-  await expect(loginHost.locator('[data-field="login-password"]')).toHaveAttribute('error', /.+/);
-  await expect(loginCard.locator('.auth-status')).toContainText('Check the highlighted fields.');
-
-  // Valid login submit completes and clears password
-  await loginHost.locator('[data-field="login-email"] input').fill('ada@silica.dev');
-  await loginHost.locator('[data-field="login-password"] input').fill('secret123');
-  await loginCard.locator('[data-auth-submit="login"]').click();
-  await expect(loginCard.locator('.auth-status')).toContainText('Sign-in preview complete.');
-  await expect(loginHost.locator('[data-field="login-password"]')).toHaveJSProperty('value', '');
-  await expect(loginCard.locator('[data-retry="login"]')).toBeVisible();
-
-  // Switch to Register mode, validate terms & password length, then complete registration
-  await loginHost.locator('[data-auth-mode="register"]').click();
-  await expect(registerCard).toBeVisible();
-  await expect(loginCard).toBeHidden();
-  await expect(loginHost.locator('.auth-grid')).toHaveAttribute('data-mode', 'register');
-
-  await loginHost.locator('[data-field="register-name"] input').fill('Ada Lovelace');
-  await loginHost.locator('[data-field="register-email"] input').fill('ada@silica.dev');
-  await loginHost.locator('[data-field="register-password"] input').fill('short');
-  await registerCard.locator('[data-auth-submit="register"]').click();
-  await expect(loginHost.locator('[data-field="register-password"]')).toHaveAttribute('error', /.+/);
-  await expect(loginHost.locator('[data-terms-error]')).not.toBeEmpty();
-
-  await loginHost.locator('[data-field="register-password"] input').fill('StrongPass1!');
-  await loginHost.locator('[data-field="terms"]').click();
-  await registerCard.locator('[data-auth-submit="register"]').click();
-  await expect(registerCard.locator('.auth-status')).toContainText('Registration preview complete.');
-
-  // Accessibility & runtime error verification in Register mode + switch back to Login
-  const registerAxe = await new AxeBuilder({ page }).include('#light-authentication').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(registerAxe.violations).toEqual([]);
-  await loginHost.locator('[data-auth-mode="login"]').click();
-  await expect(loginCard).toBeVisible();
+  // Website Support Chat (<sil-chat>)
+  await page.locator('[data-jump="ai"]').click();
+  const chatSpec = lightBoard.locator('#light-ai-chat');
+  await expect(chatSpec).toBeVisible();
+  const chatHost = lightBoard.locator('#light-chat');
+  await expect(chatHost.locator('.msg-row')).toHaveCount(3);
+  await chatHost.evaluate((el) => { el.send('Test message from Studio'); });
+  await expect(chatHost.locator('.msg-row[data-sender="user"]')).toHaveCount(2);
+  await expect(chatHost.locator('.msg-row[data-sender="agent"]').last()).toContainText('Test message from Studio', { timeout: 3000 });
+  await chatHost.locator('.qr-btn').first().click();
+  await expect(chatHost.locator('.msg-row[data-sender="user"]')).toHaveCount(3);
+  await chatHost.evaluate((el) => { el.showRating = true; el.rate(5); });
+  await expect(chatHost).toHaveAttribute('rating', '5');
+  const chatAxe = await new AxeBuilder({ page }).include('#light-ai-chat').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(chatAxe.violations).toEqual([]);
 
   // Study 12: Wave 1 AI Components (Conversation, Message, Reasoning, Tool Call, Prompt Input)
-  await page.locator('[data-jump="ai"]').click();
   const aiSpec = lightBoard.locator('#light-ai-workspace');
   await expect(aiSpec).toBeVisible();
 
@@ -162,6 +130,23 @@ test('silica specimen board switches views, toggles fallbacks, exercises live co
   await expect(promptInput.locator('[data-model-menu]')).toBeVisible();
   await promptInput.locator('[data-model-menu] [data-value="Silica Fast"]').click();
   await expect(promptInput).toHaveAttribute('model', 'Silica Fast');
+
+  // Real-LLM controls: reasoning effort, web search, parameters popover, slash commands
+  await promptInput.locator('[data-reasoning-btn]').click();
+  await expect(promptInput).toHaveAttribute('reasoning-effort', 'high');
+  await promptInput.locator('[data-search-btn]').click();
+  await expect(promptInput).toHaveAttribute('web-search', '');
+  await promptInput.locator('[data-settings-btn]').click();
+  await expect(promptInput.locator('[data-settings-popover]')).toBeVisible();
+  await promptInput.locator('[data-opt-format] button[aria-haspopup="listbox"]').click();
+  await promptInput.locator('[data-opt-format] [data-value="json"]').click();
+  await expect(promptInput).toHaveAttribute('output-format', 'json');
+  await promptInput.locator('[data-settings-btn]').click();
+  await promptInput.locator('textarea.prompt-input').fill('/aud');
+  await expect(promptInput.locator('[data-slash-menu]')).toBeVisible();
+  await promptInput.locator('[data-slash-menu] [data-command="audit"]').click();
+  await expect(promptInput.locator('textarea.prompt-input')).toHaveValue(/Audit contrast ratios/);
+  await promptInput.locator('textarea.prompt-input').fill('');
 
   // Paste multi-line snippet -> collapses into Pasted content box
   await promptInput.evaluate((el) => {

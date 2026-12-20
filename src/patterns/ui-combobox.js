@@ -14,7 +14,7 @@ import {
   applyStyles,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { renderIconSvg } from '../utils/icons.js';
 
 const COMBOBOX_CSS = /* css */ `
@@ -140,7 +140,6 @@ export class SilCombobox extends HTMLElementBase {
     this._internals = isBrowser && typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, sheet, COMBOBOX_CSS);
     this._uid = ++nextComboId;
     this._options = [];
     this._selected = '';
@@ -159,6 +158,7 @@ export class SilCombobox extends HTMLElementBase {
       </div>
       <small class="helper" part="helper" hidden></small>
     `;
+    applyStyles(this.shadowRoot, sheet, COMBOBOX_CSS);
 
     this._labelEl = this.shadowRoot.querySelector('.field-label');
     this._inputEl = this.shadowRoot.querySelector('input');

@@ -8,7 +8,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * Font: 'Liter' (load via Google Fonts or self-host in your app)
  */
 
-import gsap from 'gsap';
 import {
   HTMLElementBase,
   isBrowser,
@@ -452,7 +451,7 @@ export class SilSnackbar extends HTMLElementBase {
 
   connectedCallback() {
     this._buildDom();
-    for (const prop of ['position', 'variant', 'size', 'message', 'duration', 'open']) {
+    for (const prop of ['position', 'variant', 'size', 'message', 'duration', 'open', 'inline']) {
       this._upgradeProperty(prop);
     }
     if (!this.hasAttribute('position')) this.setAttribute('position', 'bottom-center');
@@ -475,7 +474,8 @@ export class SilSnackbar extends HTMLElementBase {
       this._timerTween.kill();
       this._timerTween = null;
     }
-    gsap.killTweensOf([this._chassis, this._msgEl, this._filament].filter(Boolean));
+    clearTimeout(this._timerId);
+    clearTimeout(this._dismissTimer);
     if (isBrowser) {
       document.removeEventListener('keydown', this._onKeyDown);
     }
@@ -521,13 +521,15 @@ export class SilSnackbar extends HTMLElementBase {
       return;
     }
     this._decayTrack.style.display = 'block';
-    gsap.set(this._filament, { scaleX: 1 });
-    this._timerTween = gsap.to(this._filament, {
-      scaleX: 0,
-      duration: durationMs / 1000,
-      ease: 'none',
-      onComplete: () => this.dismiss('timeout')
-    });
+    this._filament.style.transition = 'none';
+    this._filament.style.transform = 'scaleX(1)';
+    clearTimeout(this._timerId);
+    if (!prefersReducedMotion()) {
+      void this._filament.offsetWidth;
+      this._filament.style.transition = `transform ${durationMs}ms linear`;
+      this._filament.style.transform = 'scaleX(0)';
+    }
+    this._timerId = setTimeout(() => this.dismiss('timeout'), durationMs);
   }
 
   show({ message = '', variant = 'info', duration = 5000, size } = {}) {
@@ -561,26 +563,13 @@ export class SilSnackbar extends HTMLElementBase {
         document.addEventListener('keydown', this._onKeyDown);
       }
 
-      if (prefersReducedMotion() || this.hasAttribute('inline')) {
-        gsap.set(this._chassis, { opacity: 1, y: 0, scale: 1 });
-        glassEngine.scheduleSync();
-      } else {
-        gsap.killTweensOf(this._chassis);
-        gsap.fromTo(
-          this._chassis,
-          { opacity: 0, y: 18, scale: 0.97 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.34 / speed,
-            ease: 'expo.out',
-            force3D: true,
-            onUpdate: glassEngine.scheduleSync
-          }
-        );
-        glassEngine.pulseSweep(this._glassEntry, 0.52 / speed);
-      }
+      clearTimeout(this._dismissTimer);
+      this._chassis.style.opacity = '1';
+      this._chassis.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      this._chassis.style.transition = (prefersReducedMotion() || this.hasAttribute('inline'))
+        ? 'none'
+        : 'opacity 180ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1)';
+      glassEngine.scheduleSync();
     } else {
       // Mechanical Shutter Replace: width morph + vertical slot-roll swap + WebGL sweep
       const prevWidth = this._chassis.getBoundingClientRect().width;
@@ -589,35 +578,11 @@ export class SilSnackbar extends HTMLElementBase {
         this._chassis.style.width = 'auto';
         glassEngine.scheduleSync();
       } else {
-        gsap.killTweensOf([this._chassis, this._msgEl]);
-        gsap.to(this._msgEl, {
-          y: -14,
-          opacity: 0,
-          duration: 0.13 / speed,
-          ease: 'power2.in',
-          onComplete: () => {
-            applyContent();
-            this._chassis.style.width = 'auto';
-            const nextWidth = this._chassis.getBoundingClientRect().width;
-            gsap.fromTo(
-              this._chassis,
-              { width: prevWidth },
-              {
-                width: nextWidth,
-                duration: 0.32 / speed,
-                ease: 'expo.out',
-                clearProps: 'width',
-                onUpdate: glassEngine.scheduleSync
-              }
-            );
-            gsap.fromTo(
-              this._msgEl,
-              { y: 14, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.24 / speed, ease: 'expo.out' }
-            );
-          }
-        });
-        glassEngine.pulseSweep(this._glassEntry, 0.48 / speed);
+        applyContent();
+        this._chassis.style.width = 'auto';
+        this._msgEl.style.transition = 'opacity 150ms ease-out';
+        this._msgEl.style.opacity = '1';
+        this._msgEl.style.transform = 'translate3d(0, 0, 0)';
       }
     }
 
@@ -666,20 +631,16 @@ export class SilSnackbar extends HTMLElementBase {
       }
     };
 
+    clearTimeout(this._timerId);
     if (prefersReducedMotion()) {
       this._chassis.style.opacity = '0';
       finish();
     } else {
-      gsap.killTweensOf(this._chassis);
-      gsap.to(this._chassis, {
-        opacity: 0,
-        y: 14,
-        scale: 0.97,
-        duration: 0.22 / getMotionSpeed(this),
-        ease: 'expo.out',
-        onUpdate: glassEngine.scheduleSync,
-        onComplete: finish
-      });
+      this._chassis.style.transition = 'opacity 160ms ease-out, transform 160ms ease-out';
+      this._chassis.style.opacity = '0';
+      this._chassis.style.transform = 'translate3d(0, 8px, 0) scale(0.97)';
+      clearTimeout(this._dismissTimer);
+      this._dismissTimer = setTimeout(finish, 170);
     }
   }
 }

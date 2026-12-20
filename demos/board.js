@@ -358,11 +358,10 @@ function buildPanel(theme) {
 
       <section class="spec" data-component="table">
         ${specHeader(numPrefix(15), 'Table & data table', 'sil-table')}
+        <p class="subhead">Table</p>
         <sil-table id="${theme}-billing-table" caption="Workspace usage / December"></sil-table>
-        <p class="subhead">Interactive data table</p>
+        <p class="subhead">Data table</p>
         <sil-table id="${theme}-members-table" caption="Workspace members" searchable sortable selectable paginated page-size="4" filter-column="status" filter-label="All statuses"></sil-table>
-        <p class="subhead">Grouped table</p>
-        <sil-table id="${theme}-grouped-table" caption="Projects by environment"></sil-table>
       </section>
 
       <section class="spec" data-component="skeleton">
@@ -581,6 +580,58 @@ function buildPanel(theme) {
         </sil-breadcrumb>
       </section>
 
+      <section class="spec" data-component="pagination">
+        ${specHeader(numPrefix(39), 'Pagination', 'sil-pagination')}
+        <div style="display:grid;gap:12px;justify-items:start;">
+          <sil-pagination page="3" total-pages="12" aria-label="${theme} pagination"></sil-pagination>
+          <sil-pagination size="sm" page="2" total-pages="8" hide-labels aria-label="${theme} compact pagination"></sil-pagination>
+        </div>
+      </section>
+
+      <section class="spec" data-component="theme-switch">
+        ${specHeader(numPrefix(40), 'Theme switch', 'sil-theme-switch')}
+        <div style="display:grid;gap:12px;justify-items:start;">
+          <sil-theme-switch value="${theme}" no-apply no-sync aria-label="${theme} polarity switch"></sil-theme-switch>
+          <sil-theme-switch mode="pair" pair="warm" value="${theme === 'nocturne' ? 'nocturne' : 'atelier'}" no-apply no-sync aria-label="${theme} warm pair switch"></sil-theme-switch>
+          <sil-theme-switch mode="all" value="${theme}" no-apply no-sync aria-label="${theme} all themes switch"></sil-theme-switch>
+        </div>
+      </section>
+
+      <section class="spec" data-component="menu">
+        ${specHeader(numPrefix(41), 'Option & tree menu', 'sil-menu')}
+        <div style="display:grid;gap:12px;justify-items:start;width:100%;">
+          <sil-menu id="${theme}-opt-menu" label="Project options" aria-label="${theme} project options"></sil-menu>
+          <sil-menu id="${theme}-tree-menu" mode="tree" heading="Explorer" value="ui-button" aria-label="${theme} file explorer"></sil-menu>
+        </div>
+      </section>
+
+      <section class="spec" data-component="essentials">
+        ${specHeader(numPrefix(42), 'Minimal essentials', 'sil-divider / copy-button / collapsible / popover / kbd / timeline / code-block')}
+        <div style="display:grid;gap:14px;width:100%;justify-items:start;">
+          <sil-divider label="or continue with"></sil-divider>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <sil-copy-button value="npm install silica-ui" label="Copy install"></sil-copy-button>
+            <sil-popover label="Popover">
+              <div style="font-size:12px;line-height:1.5;">
+                <strong style="display:block;margin-bottom:4px;color:var(--sil-text);">Minimal panel</strong>
+                Clean matte border, zero contour glow, Escape to close.
+              </div>
+            </sil-popover>
+          </div>
+          <sil-collapsible heading="What is included in 1.1.1?" style="width:100%;">
+            Zero runtime dependencies, 72 custom elements, full FormData support, and WCAG AA verified across all four themes.
+          </sil-collapsible>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--sil-muted);">
+            <span>Shortcuts:</span>
+            <sil-kbd keys="⌘,K"></sil-kbd>
+            <sil-kbd keys="Ctrl,Shift,P" size="sm"></sil-kbd>
+            <sil-kbd>Esc</sil-kbd>
+          </div>
+          <sil-timeline id="${theme}-timeline" aria-label="${theme} release timeline" style="width:100%;"></sil-timeline>
+          <sil-code-block filename="install.ts" language="ts" line-numbers code="import { setTheme } from 'silica-ui';\nimport 'silica-ui/register/button';\n\nsetTheme('nocturne');" style="width:100%;"></sil-code-block>
+        </div>
+      </section>
+
       <section class="spec" data-component="input-group">
         ${specHeader(numPrefix(39), 'Input group', 'sil-input-group')}
         <sil-input-group label="Workspace address" prefix="silica.space/" value="design-studio" action-label="Check" pattern="[a-z0-9\\-]+" helper="Lowercase letters, numbers and hyphens."></sil-input-group>
@@ -622,16 +673,33 @@ function buildPanel(theme) {
         </div>
       </section>
 
-      <section class="spec auth-spec" id="${theme}-authentication" data-component="authentication">
-        ${specHeader(numPrefix(42), 'Authentication', 'sil-login')}
-        <sil-login id="${theme}-login" demo-preview footnote="Interactive preview. No credentials are sent or saved."></sil-login>
-      </section>
-
       <div class="new-family" id="${theme}-ai-family">
-        <small>AI WORKSPACE · WAVE 1</small>
-        <h3>Calm intelligence. Clear trace.</h3>
-        <p>Minimal composable chat primitives in Silica’s token and container grammar: scrollable conversation thread, clean user & assistant turns, collapsible reasoning, and single-line prompt composer.</p>
+        <small>SUPPORT CHAT &amp; AI WORKSPACE</small>
+        <h3>Human support. Calm intelligence.</h3>
+        <p>Use <code>&lt;sil-chat&gt;</code> for customer support / live-chat widgets (inline or floating launcher, presence, receipts, quick replies, intake form, CSAT rating) — and <code>&lt;sil-conversation&gt;</code> with <code>&lt;sil-prompt-input&gt;</code> for full AI LLM workflows.</p>
       </div>
+
+      <section class="spec ai-spec" id="${theme}-ai-chat" data-component="chat">
+        ${specHeader(numPrefix(42), 'Support Chat', 'sil-chat')}
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;">
+          <sil-button size="sm" variant="secondary" id="${theme}-chat-typing-btn">Toggle typing</sil-button>
+          <sil-button size="sm" variant="secondary" id="${theme}-chat-intake-btn">Toggle intake form</sil-button>
+          <sil-button size="sm" variant="secondary" id="${theme}-chat-rate-btn">Show CSAT rating</sil-button>
+          <sil-tooltip placement="top" text="Preview floating widget launcher">
+            <sil-button size="sm" variant="primary" icon id="${theme}-chat-launcher-btn" aria-label="Preview floating support chat widget">
+              <sil-icon slot="icon" name="message-circle" size="15"></sil-icon>
+            </sil-button>
+          </sil-tooltip>
+        </div>
+        <sil-chat
+          id="${theme}-chat"
+          title="Silica Support"
+          agent-name="Maya"
+          presence="online"
+          subtitle="Online · Replies in ~2 min"
+          footer="Powered by Silica Support"
+        ></sil-chat>
+      </section>
 
       <section class="spec ai-spec" id="${theme}-ai-workspace" data-component="ai-workspace">
         ${specHeader(numPrefix(43), 'AI Conversation', 'sil-conversation / sil-message / sil-reasoning / sil-tool-call / sil-prompt-input')}
@@ -643,7 +711,21 @@ function buildPanel(theme) {
           empty-title="What should we inspect?"
           empty-description="Ask a question to stream reasoning steps, command traces, and structured guidance."
         >
-          <sil-prompt-input slot="composer" id="${theme}-ai-prompt" model="Silica Pro" placeholder="Ask about tokens, paste code, or drop files…"></sil-prompt-input>
+          <sil-prompt-input
+            slot="composer"
+            id="${theme}-ai-prompt"
+            model="Silica Pro"
+            show-reasoning
+            reasoning-effort="medium"
+            show-web-search
+            show-deep-research
+            show-voice
+            show-enhance
+            show-settings
+            show-tokens
+            context-limit="128000"
+            placeholder="Ask about tokens, type / for commands, paste code, or drop files…"
+          ></sil-prompt-input>
         </sil-conversation>
       </section>
 
@@ -693,9 +775,9 @@ function buildPanel(theme) {
               href="#${theme}-ai-workspace"
             ></sil-navigation-link>
             <sil-navigation-link
-              title="Authentication"
-              description="Split sign-in and registration card with strength meter."
-              href="#${theme}-authentication"
+              title="Support Chat"
+              description="Customer support widget with launcher, presence, and CSAT."
+              href="#${theme}-ai-chat"
             ></sil-navigation-link>
             <sil-navigation-link
               title="Composable Controls"
@@ -832,7 +914,6 @@ document.querySelectorAll('[data-jump]').forEach((btn) => {
       utility: `${prefix}-utility-family`,
       visual: `${prefix}-visual-family`,
       composable: `${prefix}-input-family`,
-      auth: `${prefix}-authentication`,
       ai: `${prefix}-ai-family`,
       nav: `${prefix}-nav-family`,
     };
@@ -880,30 +961,6 @@ customElements.whenDefined('sil-table').then(() => {
         ['Taylor Kim', 'Viewer', { badge: 'Active', tone: 'success' }, 2],
       ].map(([name, role, status, projects], id) => ({ id, name, role, status, projects }));
     }
-
-    const grouped = document.getElementById(`${theme}-grouped-table`);
-    if (grouped) {
-      grouped.columns = [
-        { key: 'project', label: 'Project' },
-        { key: 'health', label: 'Health', width: '116px' },
-        { key: 'builds', label: 'Builds', width: '84px', numeric: true },
-      ];
-      grouped.groups = [
-        {
-          label: 'Production / 2 projects',
-          rows: [
-            { project: 'Customer portal', health: { badge: 'Healthy', tone: 'success' }, builds: 128 },
-            { project: 'Employee hub', health: { badge: 'Review', tone: 'warning' }, builds: 46 },
-          ],
-        },
-        {
-          label: 'Staging / 1 project',
-          rows: [
-            { project: 'Component preview', health: { badge: 'Building', tone: 'info' }, builds: 12 },
-          ],
-        },
-      ];
-    }
   }
 });
 
@@ -942,8 +999,8 @@ for (const theme of ['light', 'atelier', 'dark', 'nocturne']) {
   const ring = document.getElementById(`${theme}-ring-chart`);
   if (ring) {
     ring.segments = [
-      { label: 'Projects', valueText: '54 GB', percent: 52, color: 'var(--sil-chart-1)' },
-      { label: 'Assets', valueText: '28 GB', percent: 26, color: 'var(--sil-chart-2)' },
+      { label: 'Projects', valueText: '54 GB', percent: 54, color: 'var(--sil-chart-1)' },
+      { label: 'Assets', valueText: '28 GB', percent: 28, color: 'var(--sil-chart-2)' },
       { label: 'Available', valueText: '18 GB', percent: 0, isRemainder: true, color: 'var(--sil-line)' },
     ];
   }
@@ -1129,6 +1186,72 @@ document.querySelectorAll('.sb').forEach((panel) => {
     if (statusEl) statusEl.textContent = 'Drawer preferences saved.';
   });
 
+  // Website Support Chat (<sil-chat>) wiring
+  const chatEl = document.getElementById(`${theme}-chat`);
+  if (chatEl) {
+    chatEl.messages = [
+      {
+        id: 's-agent-1',
+        sender: 'agent',
+        author: 'Maya',
+        date: 'Today',
+        timestamp: '10:14 AM',
+        text: 'Hi! Welcome to Silica Support. How can I help you today?',
+      },
+      {
+        id: 's-user-1',
+        sender: 'user',
+        timestamp: '10:15 AM',
+        status: 'read',
+        text: 'How do I set a global dark theme for my whole app?',
+      },
+      {
+        id: 's-agent-2',
+        sender: 'agent',
+        author: 'Maya',
+        timestamp: '10:15 AM',
+        text: 'Just set data-theme="dark" on <html> or call setTheme("dark") / toggleTheme() from silica-ui. Every component inherits it automatically!',
+      },
+    ];
+    chatEl.quickReplies = [
+      { label: 'Pricing & licenses', value: 'Can you share pricing details?' },
+      { label: 'Track my order', value: 'I would like to track my order.' },
+      { label: 'Talk to a human', value: 'Please connect me with an agent.' },
+    ];
+    chatEl.addEventListener('sil-chat-send', (e) => {
+      const value = e.detail?.value || '';
+      chatEl.setTyping(true, 'Maya is typing…');
+      setTimeout(() => {
+        chatEl.setTyping(false);
+        chatEl.appendMessage({
+          sender: 'agent',
+          author: 'Maya',
+          timestamp: 'Just now',
+          text: `Thanks for reaching out about "${value}". Our team has received your message!`,
+        });
+      }, 320);
+    });
+    document.getElementById(`${theme}-chat-typing-btn`)?.addEventListener('click', () => {
+      chatEl.setTyping(!chatEl.typing, 'Maya is typing…');
+    });
+    document.getElementById(`${theme}-chat-intake-btn`)?.addEventListener('click', () => {
+      chatEl.view = chatEl.view === 'intake' ? 'chat' : 'intake';
+    });
+    document.getElementById(`${theme}-chat-rate-btn`)?.addEventListener('click', () => {
+      chatEl.showRating = !chatEl.showRating;
+    });
+    document.getElementById(`${theme}-chat-launcher-btn`)?.addEventListener('click', () => {
+      if (chatEl.mode === 'widget') {
+        chatEl.mode = 'inline';
+        chatEl.removeAttribute('open');
+      } else {
+        chatEl.mode = 'widget';
+        chatEl.unread = 2;
+        chatEl.show();
+      }
+    });
+  }
+
   // Study 12: Wave 1 AI Components wiring (declarative messages parts pipeline)
   const aiConv = document.getElementById(`${theme}-ai-conv`);
   const aiPrompt = document.getElementById(`${theme}-ai-prompt`);
@@ -1141,9 +1264,17 @@ document.querySelectorAll('.sb').forEach((panel) => {
   }
   if (aiPrompt && aiConv) {
     aiPrompt.models = [
-      { value: 'Silica Pro', label: 'Silica Pro' },
-      { value: 'Silica Fast', label: 'Silica Fast' },
-      { value: 'Reasoning', label: 'Reasoning' },
+      { value: 'Silica Pro', label: 'Silica Pro', badge: '200k', description: 'Balanced reasoning & coding' },
+      { value: 'Silica Fast', label: 'Silica Fast', badge: 'Fast', description: 'Low-latency everyday tasks' },
+      { value: 'Reasoning', label: 'Reasoning', badge: 'o-series', description: 'Extended multi-step thinking' },
+    ];
+    aiPrompt.modes = ['Chat', 'Research', 'Code'];
+    aiPrompt.mode = 'Chat';
+    aiPrompt.commands = [
+      { name: 'audit', description: 'Audit WCAG contrast across themes', template: 'Audit contrast ratios across all four Silica themes.' },
+      { name: 'summarize', description: 'Summarize attached files or notes', template: 'Summarize the key points from the attached context.' },
+      { name: 'refactor', description: 'Suggest clean architecture refactors', template: 'Review and propose minimal refactors for: ' },
+      { name: 'tests', description: 'Generate Playwright regression tests', template: 'Write focused Playwright assertions for: ' },
     ];
     const themeLabels = {
       light: 'Chalk',
@@ -1358,4 +1489,79 @@ document.querySelectorAll('.sb').forEach((panel) => {
     }
   });
 
+});
+
+customElements.whenDefined('sil-menu').then(() => {
+  const menuItems = [
+    { type: 'label', label: 'Workspace' },
+    { value: 'edit', label: 'Edit project', icon: 'edit', shortcut: 'E' },
+    { value: 'duplicate', label: 'Duplicate', icon: 'copy', shortcut: '⌘D' },
+    {
+      value: 'export',
+      label: 'Export as',
+      icon: 'download',
+      children: [
+        { value: 'export-pdf', label: 'PDF report', icon: 'file-text' },
+        { value: 'export-json', label: 'JSON bundle', icon: 'terminal' },
+        {
+          value: 'export-cloud',
+          label: 'Cloud target',
+          icon: 'globe',
+          children: [
+            { value: 's3', label: 'S3 bucket' },
+            { value: 'gcs', label: 'Cloud Storage' },
+          ],
+        },
+      ],
+    },
+    { type: 'separator' },
+    { type: 'checkbox', value: 'pin', label: 'Pin to sidebar', checked: true },
+    { type: 'separator' },
+    { value: 'delete', label: 'Delete project', icon: 'trash', danger: true },
+  ];
+  const treeItems = [
+    {
+      value: 'src',
+      label: 'src',
+      expanded: true,
+      children: [
+        {
+          value: 'primitives',
+          label: 'primitives',
+          expanded: true,
+          children: [
+            { value: 'ui-button', label: 'ui-button.js', icon: 'file-text' },
+            { value: 'ui-theme-switch', label: 'ui-theme-switch.js', icon: 'file-text' },
+          ],
+        },
+        {
+          value: 'patterns',
+          label: 'patterns',
+          children: [
+            { value: 'ui-table', label: 'ui-table.js', icon: 'file-text' },
+            { value: 'ui-menu', label: 'ui-menu.js', icon: 'file-text' },
+          ],
+        },
+      ],
+    },
+    { value: 'package', label: 'package.json', icon: 'settings', badge: '1.1.1' },
+  ];
+  for (const theme of ['light', 'atelier', 'dark', 'nocturne']) {
+    const optMenu = document.getElementById(`${theme}-opt-menu`);
+    if (optMenu) optMenu.items = menuItems.map((x) => ({ ...x }));
+    const treeMenu = document.getElementById(`${theme}-tree-menu`);
+    if (treeMenu) treeMenu.items = treeItems;
+  }
+});
+
+customElements.whenDefined('sil-timeline').then(() => {
+  const timelineItems = [
+    { title: 'Security hardening complete', description: 'Removed unsafe HTML interpolation across all components.', time: '10:15 AM', status: 'success', icon: 'check', meta: 'Phase 1' },
+    { title: 'Zero runtime dependencies', description: 'Replaced GSAP with minimal pure CSS transitions.', time: '11:40 AM', status: 'accent', icon: 'spark' },
+    { title: 'Release tarball verified', description: 'publint, strict TS consumer fixtures, and 50+ Playwright checks passed.', time: 'Now', status: 'default' },
+  ];
+  for (const theme of ['light', 'atelier', 'dark', 'nocturne']) {
+    const tl = document.getElementById(`${theme}-timeline`);
+    if (tl) tl.items = timelineItems;
+  }
 });

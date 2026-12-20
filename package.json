@@ -1,6 +1,6 @@
 {
   "name": "silica-ui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,7 +20,9 @@
   "types": "./dist/types/index.d.ts",
   "files": [
     "dist",
-    "docs",
+    "docs/bundle-sizes.md",
+    "docs/component-api.md",
+    "docs/migration-sil-prefix.md",
     "README.md",
     "LICENSE",
     "custom-elements.json",
@@ -42,41 +44,76 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./register": {
-      "types": "./dist/types/register.d.ts",
-      "import": "./dist/register.js",
-      "require": "./dist/register.cjs"
+      "import": {
+        "types": "./dist/types/register.d.ts",
+        "default": "./dist/register.js"
+      },
+      "require": {
+        "types": "./dist/types/register.d.cts",
+        "default": "./dist/register.cjs"
+      }
     },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./react": {
-      "types": "./dist/types/adapters/react.d.ts",
-      "import": "./dist/adapters/react.js",
-      "require": "./dist/adapters/react.cjs"
+      "import": {
+        "types": "./dist/types/adapters/react.d.ts",
+        "default": "./dist/adapters/react.js"
+      },
+      "require": {
+        "types": "./dist/types/adapters/react.d.cts",
+        "default": "./dist/adapters/react.cjs"
+      }
     },
     "./vue": {
-      "types": "./dist/types/adapters/vue.d.ts",
-      "import": "./dist/adapters/vue.js",
-      "require": "./dist/adapters/vue.cjs"
+      "import": {
+        "types": "./dist/types/adapters/vue.d.ts",
+        "default": "./dist/adapters/vue.js"
+      },
+      "require": {
+        "types": "./dist/types/adapters/vue.d.cts",
+        "default": "./dist/adapters/vue.cjs"
+      }
     },
     "./angular": {
-      "types": "./dist/types/adapters/angular.d.ts",
-      "import": "./dist/adapters/angular.js",
-      "require": "./dist/adapters/angular.cjs"
+      "import": {
+        "types": "./dist/types/adapters/angular.d.ts",
+        "default": "./dist/adapters/angular.js"
+      },
+      "require": {
+        "types": "./dist/types/adapters/angular.d.cts",
+        "default": "./dist/adapters/angular.cjs"
+      }
     },
     "./*": {
-      "types": "./dist/types/*.d.ts",
-      "import": "./dist/*.js",
-      "require": "./dist/*.cjs"
+      "import": {
+        "types": "./dist/types/*.d.ts",
+        "default": "./dist/*.js"
+      },
+      "require": {
+        "types": "./dist/types/*.d.cts",
+        "default": "./dist/*.cjs"
+      }
     },
     "./register/*": {
-      "types": "./dist/types/register/*.d.ts",
-      "import": "./dist/register/*.js",
-      "require": "./dist/register/*.cjs"
+      "import": {
+        "types": "./dist/types/register/*.d.ts",
+        "default": "./dist/register/*.js"
+      },
+      "require": {
+        "types": "./dist/types/register/*.d.cts",
+        "default": "./dist/register/*.cjs"
+      }
     },
     "./custom-elements.json": "./custom-elements.json",
     "./vscode.html-data.json": "./vscode.html-data.json"
@@ -90,7 +127,8 @@
     "build": "node scripts/build-registrations.mjs && vite build && node scripts/build-css.mjs && node scripts/build-types.mjs && node scripts/build-metadata.mjs",
     "types": "node scripts/build-types.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "npm run verify:release",
+    "verify:release": "npm run check && npm run build && npm run typecheck && npm run test:registration && npm run test:api && npm run test:bundles",
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test",
     "check": "node scripts/check.mjs",
@@ -101,9 +139,7 @@
     "typecheck:consumers": "tsc -p tsconfig.consumer.json",
     "test:bundles": "node scripts/measure-bundles.mjs"
   },
-  "dependencies": {
-    "gsap": "3.12.5"
-  },
+  "dependencies": {},
   "peerDependencies": {
     "@angular/core": ">=17.0.0",
     "@angular/forms": ">=17.0.0",

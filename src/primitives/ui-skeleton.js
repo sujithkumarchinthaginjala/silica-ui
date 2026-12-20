@@ -12,7 +12,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const SKELETON_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -178,13 +178,13 @@ export class SilSkeleton extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, skeletonSheet, SKELETON_CSS);
     this.shadowRoot.innerHTML = `
       <div class="stage" part="stage" aria-busy="true">
         <div class="placeholder" part="placeholder" aria-hidden="true"></div>
         <div class="content" part="content" hidden><slot></slot></div>
       </div>
     `;
+    applyStyles(this.shadowRoot, skeletonSheet, SKELETON_CSS);
     this._stageEl = this.shadowRoot.querySelector('.stage');
     this._placeholderEl = this.shadowRoot.querySelector('.placeholder');
     this._contentEl = this.shadowRoot.querySelector('.content');

@@ -8,7 +8,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * `variant="default"|"cards"` / `.cards`).
  */
 
-import gsap from 'gsap';
 import { controlSizes } from '../tokens/control-sizes.js';
 import {
   HTMLElementBase,
@@ -164,14 +163,7 @@ const radioGlass = {
   pulseSweep(entry, duration = 0.44) {
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
-    u.uSweepPos.value = -0.25;
-
-    entry.engine.animate(entry, u.uSweepPos, {
-      value: 1.25,
-      duration,
-      ease: 'power2.out',
-    });
+    u.uSweepPos.value = 1.25;
 
     entry.engine.fromTo(
       entry,
@@ -643,7 +635,6 @@ export class SilRadio extends HTMLElementBase {
     super();
     this._internals = this.attachInternals ? this.attachInternals() : null;
     this._shadow = this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this._shadow, getRadioSheet(), RADIO_STYLES);
 
     this._shadow.innerHTML = `
       <div class="option-shell" part="shell">
@@ -665,6 +656,7 @@ export class SilRadio extends HTMLElementBase {
         </div>
       </div>
     `;
+    applyStyles(this._shadow, getRadioSheet(), RADIO_STYLES);
 
     this._control = this._shadow.querySelector('.control');
     this._orb = this._shadow.querySelector('.orb');
@@ -749,22 +741,13 @@ export class SilRadio extends HTMLElementBase {
 
     this._onPointerDown = () => {
       if (this.isEffectivelyDisabled() || prefersReducedMotion()) return;
-      gsap.to(this._orb, {
-        scale: 0.88,
-        duration: 0.1 / getMotionSpeed(this),
-        ease: 'power2.out',
-        onUpdate: radioGlass.scheduleSync,
-      });
+      this._orb.style.transition = 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease';
+      this._orb.style.transform = 'scale(0.92)';
     };
 
     this._onPointerUp = () => {
       if (prefersReducedMotion()) return;
-      gsap.to(this._orb, {
-        scale: 1,
-        duration: 0.36 / getMotionSpeed(this),
-        ease: 'elastic.out(1.1, 0.5)',
-        onUpdate: radioGlass.scheduleSync,
-      });
+      this._orb.style.transform = 'scale(1)';
     };
 
     this._onFocus = () => {
@@ -860,19 +843,9 @@ export class SilRadio extends HTMLElementBase {
   }
 
   _pulseSelect() {
-    const speed = getMotionSpeed(this);
     if (!prefersReducedMotion()) {
-      gsap.fromTo(
-        this._orb,
-        { scale: 0.86 },
-        {
-          scale: 1,
-          duration: 0.38 / speed,
-          ease: 'elastic.out(1.15, 0.48)',
-          onUpdate: radioGlass.scheduleSync,
-        }
-      );
-      radioGlass.pulseSweep(this._glassEntry, 0.44 / speed);
+      this._orb.style.transition = 'transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease';
+      this._orb.style.transform = 'scale(1)';
     }
   }
 
@@ -919,7 +892,6 @@ export class SilRadio extends HTMLElementBase {
     this._defaultSlot.removeEventListener('slotchange', this._onSlotMutation);
     this._childrenSlot.removeEventListener('slotchange', this._onSlotMutation);
 
-    gsap.killTweensOf(this._orb);
     radioGlass.unregister(this._glassEntry);
     this._glassEntry = null;
   }
@@ -1032,7 +1004,6 @@ export class SilRadioGroup extends HTMLElementBase {
     super();
     this._internals = this.attachInternals ? this.attachInternals() : null;
     this._shadow = this.attachShadow({ mode: 'open' });
-    applyStyles(this._shadow, getRadioGroupSheet(), GROUP_STYLES);
 
     this._shadow.innerHTML = `
       <div class="fieldset">
@@ -1044,6 +1015,7 @@ export class SilRadioGroup extends HTMLElementBase {
         <div class="error" id="sil-rg-err" role="alert"></div>
       </div>
     `;
+    applyStyles(this._shadow, getRadioGroupSheet(), GROUP_STYLES);
 
     this._labelWrap = this._shadow.querySelector('.group-label');
     this._labelText = this._shadow.querySelector('.label-text'); this._reqIndicator = this._shadow.querySelector('.req-indicator');
@@ -1200,7 +1172,7 @@ export class SilRadioGroup extends HTMLElementBase {
   }
 
   connectedCallback() {
-    for (const prop of ['name', 'value', 'label', 'hint', 'error', 'required', 'requiredIndicator', 'disabled', 'orientation', 'size', 'variant']) {
+    for (const prop of ['name', 'value', 'label', 'hint', 'error', 'required', 'requiredIndicator', 'disabled', 'orientation', 'size', 'variant', 'speed']) {
       upgradeProperty(this, prop);
     }
 

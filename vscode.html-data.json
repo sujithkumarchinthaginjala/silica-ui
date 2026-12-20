@@ -125,7 +125,22 @@
           "name": "type"
         },
         {
+          "name": "name"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "formnovalidate"
+        },
+        {
           "name": "aria-label"
+        },
+        {
+          "name": "aria-describedby"
+        },
+        {
+          "name": "aria-description"
         }
       ]
     },
@@ -217,6 +232,46 @@
         },
         {
           "name": "class"
+        }
+      ]
+    },
+    {
+      "name": "sil-copy-button",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "copied-label"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "icon-only"
+        },
+        {
+          "name": "timeout"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
+    },
+    {
+      "name": "sil-divider",
+      "attributes": [
+        {
+          "name": "orientation"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "dashed"
         }
       ]
     },
@@ -458,6 +513,17 @@
         },
         {
           "name": "error-restrict"
+        }
+      ]
+    },
+    {
+      "name": "sil-kbd",
+      "attributes": [
+        {
+          "name": "keys"
+        },
+        {
+          "name": "size"
         }
       ]
     },
@@ -831,6 +897,41 @@
       ]
     },
     {
+      "name": "sil-theme-switch",
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "mode"
+        },
+        {
+          "name": "pair"
+        },
+        {
+          "name": "themes"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "icon-only"
+        },
+        {
+          "name": "no-sync"
+        },
+        {
+          "name": "no-apply"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "aria-label"
+        }
+      ]
+    },
+    {
       "name": "sil-toast",
       "attributes": [
         {
@@ -976,6 +1077,9 @@
         },
         {
           "name": "items"
+        },
+        {
+          "name": "icon"
         }
       ]
     },
@@ -990,6 +1094,9 @@
         },
         {
           "name": "current"
+        },
+        {
+          "name": "icon"
         }
       ]
     },
@@ -1022,6 +1129,120 @@
     {
       "name": "sil-carousel-slide",
       "attributes": []
+    },
+    {
+      "name": "sil-chat",
+      "attributes": [
+        {
+          "name": "mode"
+        },
+        {
+          "name": "open"
+        },
+        {
+          "name": "placement"
+        },
+        {
+          "name": "title"
+        },
+        {
+          "name": "subtitle"
+        },
+        {
+          "name": "agent-name"
+        },
+        {
+          "name": "agent-avatar"
+        },
+        {
+          "name": "presence"
+        },
+        {
+          "name": "unread"
+        },
+        {
+          "name": "typing"
+        },
+        {
+          "name": "typing-label"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "allow-attachments"
+        },
+        {
+          "name": "allow-emoji"
+        },
+        {
+          "name": "show-rating"
+        },
+        {
+          "name": "rating"
+        },
+        {
+          "name": "rating-label"
+        },
+        {
+          "name": "view"
+        },
+        {
+          "name": "intake-intro"
+        },
+        {
+          "name": "footer"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "quick-replies"
+        },
+        {
+          "name": "messages"
+        }
+      ]
+    },
+    {
+      "name": "sil-code-block",
+      "attributes": [
+        {
+          "name": "filename"
+        },
+        {
+          "name": "language"
+        },
+        {
+          "name": "code"
+        },
+        {
+          "name": "line-numbers"
+        },
+        {
+          "name": "wrap"
+        },
+        {
+          "name": "hide-copy"
+        },
+        {
+          "name": "max-height"
+        }
+      ]
+    },
+    {
+      "name": "sil-collapsible",
+      "attributes": [
+        {
+          "name": "heading"
+        },
+        {
+          "name": "open"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
     },
     {
       "name": "sil-combobox",
@@ -1172,6 +1393,12 @@
           "name": "disabled"
         },
         {
+          "name": "required"
+        },
+        {
+          "name": "name"
+        },
+        {
           "name": "error"
         },
         {
@@ -1249,100 +1476,34 @@
       ]
     },
     {
-      "name": "sil-login",
+      "name": "sil-menu",
       "attributes": [
         {
           "name": "mode"
         },
         {
-          "name": "allow-register"
+          "name": "label"
         },
         {
-          "name": "login-title"
+          "name": "heading"
         },
         {
-          "name": "login-accent"
+          "name": "value"
         },
         {
-          "name": "register-title"
+          "name": "open"
         },
         {
-          "name": "register-accent"
+          "name": "align"
         },
         {
-          "name": "login-intro"
-        },
-        {
-          "name": "register-intro"
-        },
-        {
-          "name": "login-button-label"
-        },
-        {
-          "name": "register-button-label"
-        },
-        {
-          "name": "name-label"
-        },
-        {
-          "name": "name-placeholder"
-        },
-        {
-          "name": "email-label"
-        },
-        {
-          "name": "email-placeholder"
-        },
-        {
-          "name": "password-label"
-        },
-        {
-          "name": "remember-label"
-        },
-        {
-          "name": "show-remember"
-        },
-        {
-          "name": "forgot-label"
-        },
-        {
-          "name": "show-forgot"
-        },
-        {
-          "name": "terms-label"
-        },
-        {
-          "name": "terms-summary"
-        },
-        {
-          "name": "terms-detail"
-        },
-        {
-          "name": "show-strength"
-        },
-        {
-          "name": "min-password-length"
-        },
-        {
-          "name": "required-indicator"
-        },
-        {
-          "name": "footnote"
-        },
-        {
-          "name": "loading"
+          "name": "items"
         },
         {
           "name": "disabled"
         },
         {
-          "name": "status"
-        },
-        {
-          "name": "status-variant"
-        },
-        {
-          "name": "demo-preview"
+          "name": "aria-label"
         }
       ]
     },
@@ -1407,6 +1568,18 @@
         },
         {
           "name": "speed"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "aria-label"
+        },
+        {
+          "name": "aria-labelledby"
+        },
+        {
+          "name": "aria-describedby"
         }
       ]
     },
@@ -1490,6 +1663,58 @@
       ]
     },
     {
+      "name": "sil-pagination",
+      "attributes": [
+        {
+          "name": "page"
+        },
+        {
+          "name": "total-pages"
+        },
+        {
+          "name": "sibling-count"
+        },
+        {
+          "name": "size"
+        },
+        {
+          "name": "prev-label"
+        },
+        {
+          "name": "next-label"
+        },
+        {
+          "name": "aria-label"
+        },
+        {
+          "name": "disabled"
+        },
+        {
+          "name": "hide-labels"
+        }
+      ]
+    },
+    {
+      "name": "sil-popover",
+      "attributes": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "placement"
+        },
+        {
+          "name": "align"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "aria-label"
+        }
+      ]
+    },
+    {
       "name": "sil-prompt-input",
       "attributes": [
         {
@@ -1524,6 +1749,66 @@
         },
         {
           "name": "stop-label"
+        },
+        {
+          "name": "show-reasoning"
+        },
+        {
+          "name": "reasoning-effort"
+        },
+        {
+          "name": "show-web-search"
+        },
+        {
+          "name": "web-search"
+        },
+        {
+          "name": "show-deep-research"
+        },
+        {
+          "name": "deep-research"
+        },
+        {
+          "name": "modes"
+        },
+        {
+          "name": "mode"
+        },
+        {
+          "name": "show-voice"
+        },
+        {
+          "name": "recording"
+        },
+        {
+          "name": "show-enhance"
+        },
+        {
+          "name": "show-settings"
+        },
+        {
+          "name": "show-tokens"
+        },
+        {
+          "name": "context-limit"
+        },
+        {
+          "name": "system-prompt"
+        },
+        {
+          "name": "temperature"
+        },
+        {
+          "name": "max-tokens"
+        },
+        {
+          "name": "top-p"
+        },
+        {
+          "name": "output-format"
+        },
+        {
+          "name": "commands"
         }
       ]
     },
@@ -1730,7 +2015,17 @@
     },
     {
       "name": "sil-tab-panel",
-      "attributes": []
+      "attributes": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "disabled"
+        }
+      ]
     },
     {
       "name": "sil-tabs",
@@ -1746,6 +2041,26 @@
         },
         {
           "name": "speed"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "aria-label"
+        }
+      ]
+    },
+    {
+      "name": "sil-timeline",
+      "attributes": [
+        {
+          "name": "items"
+        },
+        {
+          "name": "compact"
+        },
+        {
+          "name": "aria-label"
         }
       ]
     },

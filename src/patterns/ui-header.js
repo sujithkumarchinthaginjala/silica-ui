@@ -11,7 +11,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const HEADER_CSS = /* css */ `
   ${SPATIAL_GLASS_TOKENS}
@@ -162,7 +162,6 @@ export class SilHeader extends HTMLElementBase {
     super();
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open' });
-    applyStyles(this.shadowRoot, sheet, HEADER_CSS);
     this._items = [];
     this.shadowRoot.innerHTML = `
       <div class="silica-header" part="header">
@@ -181,6 +180,7 @@ export class SilHeader extends HTMLElementBase {
         <div class="shell-content" part="content" hidden><slot></slot></div>
       </div>
     `;
+    applyStyles(this.shadowRoot, sheet, HEADER_CSS);
 
     this._menuBtn = this.shadowRoot.querySelector('.shell-menu');
     this._navEl = this.shadowRoot.querySelector('.shell-nav');

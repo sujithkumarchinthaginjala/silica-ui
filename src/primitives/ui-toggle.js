@@ -18,7 +18,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * - Lazy property upgrade guards (React, Angular, Vue interop)
  */
 
-import gsap from 'gsap';
 import { controlSizes } from '../tokens/control-sizes.js';
 import {
   HTMLElementBase,
@@ -161,14 +160,7 @@ const toggleGlass = {
   pulseRefraction(entry, { dir = 1, duration = 0.42 } = {}) {
     if (!entry || prefersReducedMotion()) return;
     const u = entry.material.uniforms;
-    gsap.killTweensOf([u.uTravel, u.uTravelPos]);
-    u.uTravelPos.value = dir >= 0 ? -0.2 : 1.2;
-
-    entry.engine.animate(entry, u.uTravelPos, {
-      value: dir >= 0 ? 1.2 : -0.2,
-      duration,
-      ease: 'power2.out'
-    });
+    u.uTravelPos.value = dir >= 0 ? 1.2 : -0.2;
 
     entry.engine.fromTo(
       entry,
@@ -667,7 +659,7 @@ export class SilSwitch extends HTMLElementBase {
     this._buildDom();
     this._defaultChecked = this.hasAttribute('checked');
 
-    for (const prop of ['checked', 'disabled', 'required', 'size', 'shape', 'labelPosition', 'name', 'value']) {
+    for (const prop of ['checked', 'disabled', 'required', 'size', 'shape', 'labelPosition', 'name', 'value', 'speed', 'error', 'description']) {
       upgradeProperty(this, prop);
     }
 
@@ -693,9 +685,6 @@ export class SilSwitch extends HTMLElementBase {
     if (this._tl) {
       this._tl.kill();
       this._tl = null;
-    }
-    if (this._thumb && this._core) {
-      gsap.killTweensOf([this._thumb, this._core]);
     }
     toggleGlass.unregister(this._trackEntry);
     toggleGlass.unregister(this._thumbEntry);
@@ -831,11 +820,10 @@ export class SilSwitch extends HTMLElementBase {
         const stretchW = baseThumbW * 1.18;
         const maxDragX = Math.max(0, maxTravel - (stretchW - baseThumbW));
         const nextX = Math.max(0, Math.min(maxDragX, this._dragStartThumbX + dx));
-        gsap.set(this._thumb, {
-          x: nextX,
-          width: stretchW,
-          scaleY: 0.93
-        });
+        this._thumbX = nextX;
+        this._thumb.style.transition = 'none';
+        this._thumb.style.width = `${baseThumbW}px`;
+        this._thumb.style.transform = `translate3d(${nextX}px, 0, 0)`;
         toggleGlass.scheduleSync();
       }
     });
@@ -865,16 +853,9 @@ export class SilSwitch extends HTMLElementBase {
 
       if (prefersReducedMotion()) return;
       const stretchW = baseThumbW * 1.24;
-      const deltaW = stretchW - baseThumbW;
-      gsap.to(this._thumb, {
-        width: stretchW,
-        x: this.checked ? Math.max(0, maxTravel - deltaW) : 0,
-        scaleY: 0.94,
-        duration: 0.14 / getMotionSpeed(this),
-        ease: 'power2.out',
-        force3D: true,
-        onUpdate: toggleGlass.scheduleSync
-      });
+      this._thumb.style.transition = 'transform 150ms cubic-bezier(0.16, 1, 0.3, 1), width 150ms ease-out';
+      this._thumb.style.width = `${baseThumbW}px`;
+      this._thumb.style.transform = `translate3d(${this.checked ? maxTravel : 0}px, 0, 0) scaleY(0.96)`;
     });
 
     const endPointer = () => {
@@ -887,7 +868,7 @@ export class SilSwitch extends HTMLElementBase {
       if (wasDragging) {
         this._suppressNextClick = true;
         const { maxTravel } = this._getMetrics();
-        const curX = parseFloat(gsap.getProperty(this._thumb, 'x')) || 0;
+        const curX = Number(this._thumbX) || 0;
         const shouldBeChecked = curX > maxTravel * 0.42;
         if (shouldBeChecked !== this.checked) {
           this.toggle('drag');
@@ -914,15 +895,10 @@ export class SilSwitch extends HTMLElementBase {
   _releaseAnticipation() {
     const { baseThumbW, maxTravel } = this._getMetrics();
     const targetX = this.checked ? maxTravel : 0;
-    gsap.to(this._thumb, {
-      width: baseThumbW,
-      x: targetX,
-      scaleY: 1,
-      duration: 0.24 / getMotionSpeed(this),
-      ease: 'expo.out',
-      force3D: true,
-      onUpdate: toggleGlass.scheduleSync
-    });
+    this._thumbX = targetX;
+    this._thumb.style.transition = prefersReducedMotion() ? 'none' : 'transform 150ms cubic-bezier(0.16, 1, 0.3, 1), width 150ms ease-out';
+    this._thumb.style.width = `${baseThumbW}px`;
+    this._thumb.style.transform = `translate3d(${targetX}px, 0, 0)`;
   }
 
   /** Programmatically toggle the switch and dispatch change events. */
@@ -944,81 +920,18 @@ export class SilSwitch extends HTMLElementBase {
     const isOn = this.checked;
     const { baseThumbW, maxTravel } = this._getMetrics();
     const targetX = isOn ? maxTravel : 0;
-
-    if (this._tl) this._tl.kill();
-    gsap.killTweensOf([this._thumb, this._core]);
-
-    if (!animate || prefersReducedMotion()) {
-      gsap.set(this._thumb, {
-        x: targetX,
-        width: baseThumbW,
-        scaleY: 1
-      });
-      gsap.set(this._core, { scale: isOn ? 1 : 0.85 });
-      toggleGlass.scheduleSync();
-      return;
+    this._thumbX = targetX;
+    const useAnim = animate && !prefersReducedMotion();
+    this._thumb.style.transition = useAnim
+      ? 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1), width 160ms ease-out'
+      : 'none';
+    this._thumb.style.width = `${baseThumbW}px`;
+    this._thumb.style.transform = `translate3d(${targetX}px, 0, 0)`;
+    if (this._core) {
+      this._core.style.transition = useAnim ? 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
+      this._core.style.transform = `scale(${isOn ? 1 : 0.85})`;
     }
-
-    const speed = getMotionSpeed(this);
-    const dir = isOn ? 1 : -1;
-    const stretchDur = 0.14 / speed;
-    const settleDur = 0.28 / speed;
-    const totalDur = stretchDur + settleDur;
-
-    toggleGlass.pulseRefraction(this._thumbEntry, { dir, duration: totalDur });
-
-    const bridgeW = baseThumbW + Math.min(maxTravel * 0.56, baseThumbW * 0.62);
-    const bridgeX = isOn ? (maxTravel + baseThumbW) - bridgeW : 0;
-
-    const tl = gsap.timeline({ onUpdate: toggleGlass.scheduleSync });
-    this._tl = tl;
-
-    tl.to(
-      this._thumb,
-      {
-        x: bridgeX,
-        width: bridgeW,
-        scaleY: 0.91,
-        duration: stretchDur,
-        ease: 'power3.out',
-        force3D: true
-      },
-      0
-    );
-
-    tl.to(
-      this._thumb,
-      {
-        x: targetX,
-        width: baseThumbW,
-        scaleY: 1,
-        duration: settleDur,
-        ease: 'expo.out',
-        force3D: true
-      },
-      stretchDur
-    );
-
-    tl.to(
-      this._core,
-      {
-        scale: isOn ? 1.18 : 0.72,
-        duration: stretchDur,
-        ease: 'power2.out',
-        force3D: true
-      },
-      0
-    );
-    tl.to(
-      this._core,
-      {
-        scale: isOn ? 1 : 0.85,
-        duration: settleDur,
-        ease: 'expo.out',
-        force3D: true
-      },
-      stretchDur
-    );
+    toggleGlass.scheduleSync();
   }
 }
 

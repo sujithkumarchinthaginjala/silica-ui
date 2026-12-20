@@ -11,7 +11,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 
 const PATH_D = 'M14 2 H34 Q38 2 38 6 V26 Q38 38 26 38 H6 Q2 38 2 34 V14 Q2 2 14 2 Z';
 

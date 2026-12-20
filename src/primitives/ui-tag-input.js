@@ -13,7 +13,7 @@ import {
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS
-} from '../utils/spatial-glass.js';
+} from '../utils/core-dom.js';
 import { renderIconSvg } from '../utils/icons.js';
 
 const TAG_INPUT_CSS = /* css */ `
@@ -183,7 +183,6 @@ export class SilTagInput extends HTMLElementBase {
     this._internals = isBrowser && typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     if (!isBrowser) return;
     this.attachShadow({ mode: 'open', delegatesFocus: true });
-    applyStyles(this.shadowRoot, tagSheet, TAG_INPUT_CSS);
     this.shadowRoot.innerHTML = `
       <label class="field-label" part="label" for="tag-input" hidden></label>
       <div class="tag-shell" part="shell">
@@ -192,6 +191,7 @@ export class SilTagInput extends HTMLElementBase {
       <small class="helper" part="helper" hidden></small>
       <p class="status" part="status" role="status"></p>
     `;
+    applyStyles(this.shadowRoot, tagSheet, TAG_INPUT_CSS);
 
     this._tags = [];
     this._labelEl = this.shadowRoot.querySelector('.field-label');
