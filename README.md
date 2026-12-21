@@ -179,6 +179,55 @@ export class SettingsComponent {
 
 ---
 
+## Styling & Layout Bundles
+
+Silica ships modular, zero-build CSS bundles wrapped in CSS Cascade Layers (`@layer silica.base, silica.layout, silica.utilities;`), so your own CSS or Tailwind always overrides cleanly without `!important`:
+
+| Import | Contents |
+| --- | --- |
+| `silica-ui/tokens.css` | CSS custom properties for all 4 themes (`light`, `atelier`, `dark`, `nocturne`) |
+| `silica-ui/styles.css` | Tokens + minimal `@layer silica.base` defaults |
+| `silica-ui/layout.css` | Layout primitives + short spacing/grid/flex utilities (no reset) |
+| `silica-ui/utilities.css` | Theme-dynamic surfaces, borders, Silica diagonal radii, typography & a11y helpers |
+| `silica-ui/all.css` | Single drop-in bundle: tokens + base + layout + utilities |
+
+Mix **semantic layout primitives**, **Silica archetypes**, and **short utility classes** freely:
+
+- **Layout (`layout.css`):** `.sil-container(-sm|-md|-lg|-full)`, `.sil-app-shell`, `.sil-section`, `.sil-stack`, `.sil-row`/`.sil-cluster`, `.sil-split`, `.sil-center`, `.sil-sidebar` (`.sil-sidebar-end`), `.sil-grid`, `.sil-cols-1..12` & responsive `.sil-cols-sm|md|lg-*`, `.sil-span-*`, `.sil-flex`, `.sil-flex-md-row`, `.sil-gap-0..12` / `.sil-gap-xs..xl`, logical padding/margin (`.sil-p-*`, `.sil-px-*`, `.sil-py-*`, `.sil-ps-*`, `.sil-pe-*`, `.sil-m-*`, `.sil-mt-*`, `.sil-mb-*`, `.sil-mx-auto`), `.sil-space-y-*`, `.sil-space-x-*`, positioning (`.sil-relative`, `.sil-absolute`, `.sil-fixed`, `.sil-sticky`, `.sil-inset-0`, `.sil-z-10..50`), aspect ratios (`.sil-aspect-square|card|video|wide`, `.sil-cover`, `.sil-contain`), `.sil-hide-mobile`, `.sil-hide-desktop`.
+- **Utilities & Archetypes (`utilities.css`):** `.sil-canvas`, `.sil-surface`, `.sil-raised`, `.sil-paper`, `.sil-accent-soft`, `.sil-success-soft`, `.sil-warning-soft`, `.sil-danger-soft`, `.sil-card-matte`, `.sil-card-raised`, `.sil-panel`, `.sil-toolbar`, `.sil-sticky-header`, `.sil-glass`, `.sil-backdrop`, `.sil-stat` (`.sil-stat-label`, `.sil-stat-value`), `.sil-prose`, `.sil-eyebrow`, `.sil-heading`, `.sil-subheading`, `.sil-caption`, `.sil-code`, `.sil-link`, `.sil-radius(-none|-sm|-lg|-full)`, `.sil-border(-t|-b|-s|-e|-0|-dashed|-accent|-success|-warning|-danger)`, `.sil-interactive`, `.sil-focus-ring`, `.sil-line-clamp-2|3`, `.sil-scrollbar-thin`, `.sil-transition`, `.sil-sr-only`.
+
+```html
+<link rel="stylesheet" href="node_modules/silica-ui/dist/all.css" />
+
+<div class="sil-app-shell">
+  <header class="sil-sticky-header sil-toolbar">
+    <div class="sil-container sil-split sil-w-full">
+      <span class="sil-eyebrow">silica studio</span>
+      <sil-theme-switch mode="all" size="sm"></sil-theme-switch>
+    </div>
+  </header>
+
+  <main class="sil-container sil-section sil-stack sil-gap-lg">
+    <section class="sil-grid sil-cols-md-3 sil-gap-4">
+      <div class="sil-stat">
+        <span class="sil-stat-label">Revenue</span>
+        <strong class="sil-stat-value">$24,800</strong>
+      </div>
+      <div class="sil-card-matte sil-flex sil-items-center sil-justify-between">
+        <span>API Health</span>
+        <sil-badge variant="success">Healthy</sil-badge>
+      </div>
+      <div class="sil-card-raised sil-stack sil-gap-2">
+        <span class="sil-eyebrow">release 1.1.1</span>
+        <p class="sil-caption sil-m-0">Zero runtime dependencies.</p>
+      </div>
+    </section>
+  </main>
+</div>
+```
+
+---
+
 ## Development
 
 Requires Node.js 20+.

@@ -65,6 +65,9 @@
     },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
+    "./layout.css": "./dist/layout.css",
+    "./utilities.css": "./dist/utilities.css",
+    "./all.css": "./dist/all.css",
     "./react": {
       "import": {
         "types": "./dist/types/adapters/react.d.ts",

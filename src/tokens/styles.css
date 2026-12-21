@@ -1,4 +1,5 @@
 /* Silica UI — Compiled Base Theme & Semantic Tokens */
+@layer silica.base, silica.layout, silica.utilities;
 :root {
 
   /* 01 / Chalk (Light) Surface & Chromatic Scale */
@@ -610,8 +611,14 @@ html[data-theme="nocturne"], [data-theme="nocturne"] {
 
 }
 
-:root {
-  background-color: var(--sil-color-surface-canvas);
-  color: var(--sil-color-text-primary);
-  font-family: var(--sil-font-family-sans);
+@layer silica.base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    background-color: var(--sil-color-surface-canvas);
+    color: var(--sil-color-text-primary);
+    font-family: var(--sil-font-family-sans);
+  }
 }

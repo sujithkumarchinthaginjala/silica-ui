@@ -1,0 +1,357 @@
+/* Silica UI — Modular Utilities Bundle (silica-ui/utilities.css)
+ * Theme-dynamic surfaces, borders, Silica asymmetric radii, typography, shadows & a11y helpers.
+ * Automatically tracks light, atelier, dark, and nocturne themes via CSS custom properties.
+ * Wrapped in @layer silica.utilities so user CSS or Tailwind always overrides cleanly.
+ */
+
+@layer silica.utilities {
+  /* ---- Surfaces ---- */
+  .sil-canvas       { background-color: var(--sil-canvas);                     color: var(--sil-text); }
+  .sil-surface      { background-color: var(--sil-surface);                    color: var(--sil-text); }
+  .sil-raised       { background-color: var(--sil-raised);                     color: var(--sil-text); }
+  .sil-paper        { background-color: var(--sil-paper);                      color: var(--sil-text); }
+  .sil-accent-soft  { background-color: var(--sil-accent-soft);                color: var(--sil-accent); }
+  .sil-bg-accent    { background-color: var(--sil-accent);                     color: var(--sil-on-accent); }
+  .sil-success-soft { background-color: var(--sil-color-status-success-soft);  color: var(--sil-color-status-success); }
+  .sil-warning-soft { background-color: var(--sil-color-status-warning-soft);  color: var(--sil-color-status-warning); }
+  .sil-danger-soft  { background-color: var(--sil-color-status-danger-soft);   color: var(--sil-color-status-danger); }
+
+  /* Silica Surface Archetypes */
+  .sil-card-matte {
+    background-color: var(--sil-surface);
+    color: var(--sil-text);
+    border: 1px solid var(--sil-line);
+    border-radius: 14px 4px 14px 4px;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .sil-card-raised {
+    background-color: var(--sil-raised);
+    color: var(--sil-text);
+    border: 1px solid var(--sil-overlay-edge);
+    border-radius: 14px 4px 14px 4px;
+    padding: 16px;
+    box-shadow: inset 0 1px 0 var(--sil-overlay-lip), var(--sil-overlay-shadow);
+    box-sizing: border-box;
+  }
+
+  .sil-panel {
+    background-color: var(--sil-canvas);
+    color: var(--sil-text);
+    border: 1px solid var(--sil-line);
+    border-radius: 12px 4px 12px 4px;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+
+  .sil-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    background-color: var(--sil-surface);
+    border-block-end: 1px solid var(--sil-line);
+    box-sizing: border-box;
+  }
+
+  .sil-sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: color-mix(in srgb, var(--sil-surface) 88%, transparent);
+    backdrop-filter: var(--sil-glass-backdrop-filter);
+    -webkit-backdrop-filter: var(--sil-glass-backdrop-filter);
+    border-block-end: 1px solid var(--sil-line);
+  }
+
+  .sil-glass {
+    background-color: color-mix(in srgb, var(--sil-surface) 78%, transparent);
+    backdrop-filter: var(--sil-glass-backdrop-filter);
+    -webkit-backdrop-filter: var(--sil-glass-backdrop-filter);
+    border: 1px solid var(--sil-line);
+  }
+
+  .sil-backdrop {
+    background-color: var(--sil-color-backdrop);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .sil-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    background-color: var(--sil-surface);
+    border: 1px solid var(--sil-line);
+    border-radius: 12px 4px 12px 4px;
+    box-sizing: border-box;
+  }
+
+  .sil-stat > .sil-stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--sil-muted);
+  }
+
+  .sil-stat > .sil-stat-value {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--sil-text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  /* ---- Borders ---- */
+  .sil-border         { border: 1px solid var(--sil-line); }
+  .sil-border-t       { border-block-start: 1px solid var(--sil-line); }
+  .sil-border-b       { border-block-end: 1px solid var(--sil-line); }
+  .sil-border-s       { border-inline-start: 1px solid var(--sil-line); }
+  .sil-border-e       { border-inline-end: 1px solid var(--sil-line); }
+  .sil-border-0       { border: 0; }
+  .sil-border-dashed  { border-style: dashed; }
+  .sil-border-accent  { border-color: var(--sil-accent); }
+  .sil-border-success { border-color: var(--sil-color-status-success); }
+  .sil-border-warning { border-color: var(--sil-color-status-warning); }
+  .sil-border-danger  { border-color: var(--sil-color-status-danger); }
+
+  /* ---- Silica Opposite-Diagonal Radii ---- */
+  .sil-radius-none { border-radius: 0; }
+  .sil-radius-sm   { border-radius: 8px 3px 8px 3px; }
+  .sil-radius      { border-radius: 14px 4px 14px 4px; }
+  .sil-radius-lg   { border-radius: 18px 6px 18px 6px; }
+  .sil-radius-full { border-radius: 999px; }
+
+  /* ---- Shadows ---- */
+  .sil-shadow-none { box-shadow: none; }
+  .sil-shadow-sm   { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+  .sil-shadow      { box-shadow: var(--sil-overlay-shadow, 0 8px 24px rgba(0, 0, 0, 0.12)); }
+
+  /* ---- Typography Scale ---- */
+  .sil-text-xs   { font-size: 11px;   line-height: 1.4; }
+  .sil-text-sm   { font-size: 12.5px; line-height: 1.45; }
+  .sil-text-base { font-size: 14px;   line-height: 1.5; }
+  .sil-text-lg   { font-size: 16px;   line-height: 1.4; }
+  .sil-text-xl   { font-size: 20px;   line-height: 1.3; letter-spacing: -0.01em; }
+  .sil-text-2xl  { font-size: 26px;   line-height: 1.2; letter-spacing: -0.02em; }
+  .sil-text-3xl  { font-size: 34px;   line-height: 1.15; letter-spacing: -0.025em; }
+
+  /* ---- Font Weights & Families ---- */
+  .sil-font-normal   { font-weight: 400; }
+  .sil-font-medium   { font-weight: 500; }
+  .sil-font-semibold { font-weight: 600; }
+  .sil-font-bold     { font-weight: 700; }
+
+  .sil-font-sans { font-family: var(--sil-font-family-sans); }
+  .sil-font-mono { font-family: var(--sil-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
+
+  /* ---- Text Colors (theme-dynamic) ---- */
+  .sil-text      { color: var(--sil-text); }
+  .sil-muted     { color: var(--sil-muted); }
+  .sil-accent    { color: var(--sil-accent); }
+  .sil-on-accent { color: var(--sil-on-accent); }
+  .sil-success   { color: var(--sil-color-status-success); }
+  .sil-warning   { color: var(--sil-color-status-warning); }
+  .sil-danger    { color: var(--sil-color-status-danger); }
+
+  /* ---- Silica Typography Presets ---- */
+  .sil-eyebrow {
+    font-family: var(--sil-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sil-muted);
+    line-height: 1.2;
+  }
+
+  .sil-heading {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--sil-text);
+  }
+
+  .sil-subheading {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--sil-muted);
+  }
+
+  .sil-caption {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--sil-muted);
+  }
+
+  .sil-code {
+    font-family: var(--sil-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.88em;
+    padding: 1px 5px;
+    border-radius: 5px 2px 5px 2px;
+    background-color: var(--sil-canvas);
+    border: 1px solid var(--sil-line);
+    color: var(--sil-text);
+  }
+
+  .sil-link {
+    color: var(--sil-accent);
+    text-decoration: none;
+    border-block-end: 1px solid color-mix(in srgb, var(--sil-accent) 35%, transparent);
+    transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sil-link:hover {
+    color: var(--sil-accent-hover);
+    border-block-end-color: currentColor;
+  }
+
+  .sil-link:focus-visible {
+    outline: 2px solid var(--sil-focus);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  /* Rich text / AI message / docs rhythm */
+  .sil-prose {
+    color: var(--sil-text);
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 65ch;
+  }
+
+  .sil-prose > * + * { margin-block-start: 0.85em; }
+  .sil-prose h1, .sil-prose h2, .sil-prose h3, .sil-prose h4 {
+    color: var(--sil-text);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin-block-start: 1.4em;
+    margin-block-end: 0.45em;
+  }
+  .sil-prose h1 { font-size: 1.75em; }
+  .sil-prose h2 { font-size: 1.35em; }
+  .sil-prose h3 { font-size: 1.12em; }
+  .sil-prose p  { margin-block: 0; }
+  .sil-prose ul, .sil-prose ol { padding-inline-start: 1.4em; margin-block: 0.6em; }
+  .sil-prose li + li { margin-block-start: 0.3em; }
+  .sil-prose blockquote {
+    margin: 0;
+    padding: 8px 14px;
+    border-inline-start: 3px solid var(--sil-accent);
+    background-color: var(--sil-canvas);
+    color: var(--sil-muted);
+    border-radius: 0 8px 4px 0;
+  }
+  .sil-prose code {
+    font-family: var(--sil-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.88em;
+    padding: 1px 5px;
+    border-radius: 5px 2px 5px 2px;
+    background-color: var(--sil-canvas);
+    border: 1px solid var(--sil-line);
+  }
+  .sil-prose a {
+    color: var(--sil-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ---- Text Alignment & Helpers ---- */
+  .sil-text-left    { text-align: start; }
+  .sil-text-center  { text-align: center; }
+  .sil-text-right   { text-align: end; }
+  .sil-text-wrap    { white-space: normal; }
+  .sil-text-nowrap  { white-space: nowrap; }
+  .sil-break-words  { overflow-wrap: anywhere; }
+  .sil-underline    { text-decoration: underline; text-underline-offset: 2px; }
+  .sil-no-underline { text-decoration: none; }
+  .sil-tabular      { font-variant-numeric: tabular-nums; }
+  .sil-leading-tight   { line-height: 1.2; }
+  .sil-leading-normal  { line-height: 1.5; }
+  .sil-leading-relaxed { line-height: 1.7; }
+
+  .sil-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sil-line-clamp-2,
+  .sil-line-clamp-3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sil-line-clamp-2 { -webkit-line-clamp: 2; }
+  .sil-line-clamp-3 { -webkit-line-clamp: 3; }
+
+  /* ---- Interactive States, Focus, Motion & Opacity ---- */
+  .sil-transition {
+    transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sil-interactive {
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sil-interactive:hover { background-color: var(--sil-canvas); border-color: var(--sil-muted); }
+  .sil-interactive:focus-visible { outline: 2px solid transparent; box-shadow: var(--sil-focus-shadow); }
+
+  .sil-hover-surface:hover { background-color: var(--sil-surface); }
+  .sil-hover-canvas:hover  { background-color: var(--sil-canvas); }
+  .sil-hover-accent:hover  { background-color: var(--sil-accent-soft); color: var(--sil-accent); }
+
+  .sil-focus-ring:focus-visible { outline: 2px solid transparent; box-shadow: var(--sil-focus-shadow); }
+
+  .sil-pointer      { cursor: pointer; }
+  .sil-pointer-none { pointer-events: none; }
+  .sil-select-none  { user-select: none; }
+  .sil-disabled     { opacity: 0.48; pointer-events: none; }
+  .sil-opacity-0    { opacity: 0; }
+  .sil-opacity-50   { opacity: 0.5; }
+  .sil-opacity-75   { opacity: 0.75; }
+  .sil-opacity-100  { opacity: 1; }
+
+  .sil-scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sil-line) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sil-transition,
+    .sil-interactive,
+    .sil-link {
+      transition: none;
+    }
+  }
+
+  /* ---- Overflow & Accessibility ---- */
+  .sil-overflow-auto   { overflow: auto; }
+  .sil-overflow-hidden { overflow: hidden; }
+
+  .sil-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
