@@ -1013,4 +1013,74 @@ test.describe('Support Chat, Real-LLM Prompt Input & Global Theme Helpers', () =
     expect(res.cbCopyVal).toContain('const a = 1;');
     expect(res.cbImgInjected).toBe(0);
   });
+
+  test('modular CSS bundles (all.css) apply semantic & short utilities inside @layer and yield to user CSS', async ({ page }) => {
+    await loadHarness(page);
+    const res = await page.evaluate(async () => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/dist/all.css';
+      document.head.appendChild(link);
+      await new Promise((resolve, reject) => {
+        link.addEventListener('load', resolve, { once: true });
+        link.addEventListener('error', reject, { once: true });
+      });
+
+      const userStyle = document.createElement('style');
+      userStyle.textContent = '.sil-p-4.user-override { padding: 30px; }';
+      document.head.appendChild(userStyle);
+
+      const grid = document.createElement('div');
+      grid.className = 'sil-grid sil-cols-3 sil-gap-4';
+      const card = document.createElement('div');
+      card.className = 'sil-card-matte sil-p-4';
+      const overridden = document.createElement('div');
+      overridden.className = 'sil-p-4 user-override';
+      const raised = document.createElement('div');
+      raised.className = 'sil-card-raised sil-aspect-video sil-sticky';
+      const prose = document.createElement('article');
+      prose.className = 'sil-prose';
+      const eyebrow = document.createElement('span');
+      eyebrow.className = 'sil-eyebrow';
+      eyebrow.textContent = 'status';
+      const statusPill = document.createElement('span');
+      statusPill.className = 'sil-success-soft sil-radius-sm';
+      grid.append(card, overridden, raised, prose, eyebrow, statusPill);
+      document.body.appendChild(grid);
+
+      const gStyle = getComputedStyle(grid);
+      const cStyle = getComputedStyle(card);
+      const oStyle = getComputedStyle(overridden);
+      const rStyle = getComputedStyle(raised);
+      const pStyle = getComputedStyle(prose);
+      const eStyle = getComputedStyle(eyebrow);
+      const sStyle = getComputedStyle(statusPill);
+      return {
+        gridDisplay: gStyle.display,
+        gridGap: gStyle.gap,
+        cardRadius: cStyle.borderRadius,
+        cardPadding: cStyle.paddingTop,
+        overridePadding: oStyle.paddingTop,
+        raisedShadow: rStyle.boxShadow,
+        raisedAspect: rStyle.aspectRatio,
+        raisedPos: rStyle.position,
+        proseMaxW: pStyle.maxWidth,
+        eyebrowTransform: eStyle.textTransform,
+        statusRadius: sStyle.borderRadius,
+      };
+    });
+
+    expect(res.gridDisplay).toBe('grid');
+    expect(res.gridGap).toBe('16px');
+    expect(res.cardRadius).toBe('14px 4px');
+    expect(res.cardPadding).toBe('16px');
+    expect(res.overridePadding).toBe('30px');
+    expect(res.raisedShadow).not.toBe('none');
+    expect(res.raisedAspect).toBe('16 / 9');
+    expect(res.raisedPos).toBe('sticky');
+    expect(parseFloat(res.proseMaxW)).toBeGreaterThan(400);
+    expect(parseFloat(res.proseMaxW)).toBeLessThan(700);
+    expect(res.eyebrowTransform).toBe('uppercase');
+    expect(res.statusRadius).toBe('8px 3px');
+  });
 });
