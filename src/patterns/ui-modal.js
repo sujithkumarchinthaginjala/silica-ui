@@ -68,7 +68,19 @@ class ModalGlassController {
  * @attr {boolean} active - Managed automatically by the parent <sil-dialog>.
  */
 export class SilDialogView extends HTMLElementBase {
+  static get observedAttributes() { return ['name', 'active']; }
+
+  get name() { return this.getAttribute('name') || ''; }
+  set name(value) { this.setAttribute('name', String(value ?? '')); }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name !== 'name' || oldValue === newValue || !this.isConnected) return;
+    const dialog = this.parentElement;
+    if (dialog?.localName === 'sil-dialog' && dialog._domBuilt) dialog._syncViews(dialog.open);
+  }
+
   connectedCallback() {
+    upgradeProperty(this, 'name');
     this.style.display = this.hasAttribute('active') ? 'block' : 'none';
   }
 }

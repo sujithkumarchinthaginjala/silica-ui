@@ -1136,17 +1136,14 @@ export class SilRadioGroup extends HTMLElementBase {
     else this.removeAttribute('collapsible');
   }
 
-  /** Direct child `<sil-checkbox>` elements nested inside this radio option. */
+  /** Child checkbox controls belonging to the selected radio option. */
   get childCheckboxes() {
-    return Array.from(this.children).filter((el) => el.tagName === 'SIL-CHECKBOX');
+    return this._getRadios().find((radio) => radio.checked)?.childCheckboxes ?? [];
   }
 
-  /** Values of checked child `<sil-checkbox>` controls (empty array when parent radio is unchecked). */
+  /** Values of checked, enabled child checkboxes belonging to the selected option. */
   get childValues() {
-    if (!this.checked) return [];
-    return this.childCheckboxes
-      .filter((cb) => cb.checked && !cb.disabled)
-      .map((cb) => cb.value || cb.label);
+    return this._getRadios().find((radio) => radio.checked)?.childValues ?? [];
   }
 
   get variant() {

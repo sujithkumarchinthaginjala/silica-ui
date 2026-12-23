@@ -131,7 +131,7 @@
     "types": "node scripts/build-types.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "prepublishOnly": "npm run verify:release",
-    "verify:release": "npm run check && npm run build && npm run typecheck && npm run test:registration && npm run test:api && npm run test:bundles",
+    "verify:release": "npm run check && npm run build && npm run typecheck && npm run test:registration && npm run test:api && npm run test:bundles && npm run test:consumers",
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test",
     "check": "node scripts/check.mjs",

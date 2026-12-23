@@ -389,7 +389,7 @@ export const SilTabPanel = /* @__PURE__ */ createReactWrapper('sil-tab-panel', {
 
 export const SilToast = /* @__PURE__ */ createReactWrapper('sil-toast', { register: () => { defineToast(); },
   displayName: 'SilToast',
-  props: ['variant', 'size', 'title', 'description', 'duration', 'dismissible'],
+  props: ['variant', 'size', 'title', 'description', 'duration', 'dismissible', 'inline'],
   events: {
     onSilToastOpen: 'sil-toast-open',
     onSilToastMorph: 'sil-toast-morph',

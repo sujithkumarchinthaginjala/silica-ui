@@ -35,6 +35,11 @@ try {
  const page=await browser.newPage();page.on('pageerror', error => console.error('Browser:', error.message));await page.addScriptTag({content:code});
  const results=await page.evaluate(async()=>{
   const errors=[],check=(ok,m)=>{if(!ok)errors.push(m)};
+  check(frameworkChecks.notificationHelpers(), 'notification helpers register their own elements');
+  const dialogHost=document.createElement('div');document.body.append(dialogHost);const dialog=frameworkChecks.mountReactDialog(dialogHost);
+  check(dialogHost.querySelector('sil-dialog-view').getAttribute('name')==='details','React dialog view name reflects');
+  check(dialogHost.querySelector('sil-toast').hasAttribute('inline'),'React toast inline');
+  dialog.render(false);check(!dialogHost.querySelector('sil-toast').hasAttribute('inline'),'React toast inline removed');dialog.destroy();
   const reactHost=document.createElement('div');document.body.append(reactHost);const react=frameworkChecks.mountReact(reactHost);
   const otp=reactHost.querySelector('sil-otp');check(otp.label==='React verification','React label');check(otp.disabled,'React boolean');
   react.render({value:'654321'});check(!otp.disabled,'React removed boolean');check(otp.label==='','React removed label');check(otp.value==='654321','React controlled value');

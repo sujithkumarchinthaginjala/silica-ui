@@ -288,8 +288,11 @@ const toastSheet = createSheet(TOAST_CSS);
  */
 export class SilToast extends HTMLElementBase {
   static get observedAttributes() {
-    return ['variant', 'size', 'title', 'description', 'duration', 'dismissible'];
+    return ['variant', 'size', 'title', 'description', 'duration', 'dismissible', 'inline'];
   }
+
+  get inline() { return this.hasAttribute('inline'); }
+  set inline(value) { this.toggleAttribute('inline', Boolean(value)); }
 
   constructor() {
     super();
@@ -897,6 +900,7 @@ export function defineToast() {
 
 function ensureToastStack() {
   if (!isBrowser) return null;
+  defineToast();
   let stack = document.querySelector('sil-toast-stack');
   if (!stack) {
     stack = document.createElement('sil-toast-stack');
@@ -907,6 +911,8 @@ function ensureToastStack() {
   return stack;
 }
 
+const toastOptions = (options) => typeof options === 'string' ? { title: options } : (options || {});
+
 export const Toast = {
   configure({ position, mode } = {}) {
     const stack = ensureToastStack();
@@ -916,8 +922,12 @@ export const Toast = {
   },
   show(opts = {}) {
     const stack = ensureToastStack();
-    return stack ? stack.show(opts) : null;
+    return stack ? stack.show(toastOptions(opts)) : null;
   },
+  info(title, description) { return Toast.show({ title, description, variant: 'info' }); },
+  success(title, description) { return Toast.show({ title, description, variant: 'success' }); },
+  warning(title, description) { return Toast.show({ title, description, variant: 'warning' }); },
+  error(title, description) { return Toast.show({ title, description, variant: 'error' }); },
   dismissAll() {
     const stack = isBrowser ? document.querySelector('sil-toast-stack') : null;
     if (stack) stack.dismissAll();
@@ -925,9 +935,11 @@ export const Toast = {
   promise(asyncFn, { pending = {}, resolved = {}, error = {} } = {}) {
     const stack = ensureToastStack();
     if (!stack) return null;
+    const pendingOptions = toastOptions(pending);
     const blade = stack.show({
-      title: pending.title || 'Executing...',
-      description: pending.description || '',
+      ...pendingOptions,
+      title: pendingOptions.title || 'Executing...',
+      description: pendingOptions.description || '',
       variant: 'pending',
       duration: 0,
       dismissible: false
@@ -935,11 +947,11 @@ export const Toast = {
     Promise.resolve()
       .then(() => (typeof asyncFn === 'function' ? asyncFn() : asyncFn))
       .then((res) => {
-        const cfg = typeof resolved === 'function' ? resolved(res) : resolved;
+        const cfg = toastOptions(typeof resolved === 'function' ? resolved(res) : resolved);
         blade.morph({ ...cfg, variant: 'success', duration: cfg.duration ?? 4500, dismissible: true });
       })
       .catch((err) => {
-        const cfg = typeof error === 'function' ? error(err) : error;
+        const cfg = toastOptions(typeof error === 'function' ? error(err) : error);
         blade.morph({ ...cfg, variant: 'error', duration: cfg.duration ?? 5500, dismissible: true });
       });
     return blade;

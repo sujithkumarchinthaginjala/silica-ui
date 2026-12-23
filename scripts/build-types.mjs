@@ -284,6 +284,7 @@ export interface SilicaElementEventMap {
 // ============================================================================
 
 export declare class SilAccordionItem extends HTMLElement {
+  dataVariant: string;
   open: boolean;
   disabled: boolean;
   value: string;
@@ -348,6 +349,7 @@ export declare class SilCarousel extends HTMLElement {
 }
 
 export declare class SilCheckbox extends HTMLElement {
+  class: string;
   static formAssociated: true;
   checked: boolean;
   indeterminate: boolean;
@@ -403,6 +405,21 @@ export declare class SilSelect extends HTMLElement {
 }
 
 export declare class SilInput extends HTMLElement {
+  requiredIndicator: string;
+  errorRequired: string;
+  errorEmail: string;
+  errorDomain: string;
+  errorBlockedDomain: string;
+  errorPassword: string;
+  errorUrl: string;
+  errorTel: string;
+  errorNumber: string;
+  errorMin: string;
+  errorMax: string;
+  errorMinlength: string;
+  errorMaxlength: string;
+  errorPattern: string;
+  errorRestrict: string;
   static formAssociated: true;
   dialCode: string;
   value: string;
@@ -473,6 +490,7 @@ export declare class SilDialog extends HTMLElement {
 }
 
 export declare class SilRadio extends HTMLElement {
+  class: string;
   value: string;
   name: string;
   label: string;
@@ -491,6 +509,12 @@ export declare class SilRadio extends HTMLElement {
 }
 
 export declare class SilRadioGroup extends HTMLElement {
+  requiredIndicator: string;
+  speed: string;
+  readonly childCheckboxes: SilCheckbox[];
+  readonly childValues: string[];
+  collapsible: boolean;
+  class: string;
   static formAssociated: true;
   name: string;
   value: string;
@@ -510,6 +534,7 @@ export declare class SilRadioGroup extends HTMLElement {
 }
 
 export declare class SilSnackbar extends HTMLElement {
+  inline: boolean;
   position: 'bottom-center' | 'bottom-left';
   variant: 'info' | 'success' | 'warning' | 'error';
   size: SilicaSize;
@@ -521,7 +546,7 @@ export declare class SilSnackbar extends HTMLElement {
 }
 
 export declare const Snackbar: {
-  show(options: { message: string; variant?: 'info' | 'success' | 'warning' | 'error'; duration?: number; size?: SilicaSize; position?: 'bottom-center' | 'bottom-left' } | string): SilSnackbar;
+  show(options: { message: string; variant?: 'info' | 'success' | 'warning' | 'error'; duration?: number; size?: SilicaSize; position?: 'bottom-center' | 'bottom-left' } | string): SilSnackbar | null;
   dismiss(): void;
   configure(options: Record<string, unknown>): void;
 };
@@ -577,12 +602,13 @@ export declare class SilTabs extends HTMLElement {
 }
 
 export declare class SilToast extends HTMLElement {
-  variant: 'info' | 'success' | 'warning' | 'error';
+  variant: 'info' | 'success' | 'warning' | 'error' | 'pending';
   size: SilicaSize;
   title: string;
   description: string;
   duration: number;
   dismissible: boolean;
+  inline: boolean;
   configure(options: Record<string, unknown>): void;
   morph(options: Record<string, unknown>): void;
   dismiss(reason?: string): void;
@@ -597,12 +623,13 @@ export declare class SilToastStack extends HTMLElement {
 }
 
 export declare const Toast: {
-  show(options: { title: string; description?: string; variant?: 'info' | 'success' | 'warning' | 'error'; duration?: number; size?: SilicaSize } | string): SilToast;
-  info(title: string, description?: string): SilToast;
-  success(title: string, description?: string): SilToast;
-  warning(title: string, description?: string): SilToast;
-  error(title: string, description?: string): SilToast;
-  promise<T>(promiseOrFn: Promise<T> | (() => Promise<T>), messages: { pending: string | Record<string, unknown>; resolved: string | ((val: T) => Record<string, unknown>); error: string | ((err: unknown) => Record<string, unknown>) }): Promise<T>;
+  configure(options?: { position?: SilToastStack['position']; mode?: SilToastStack['mode'] }): void;
+  show(options: { title: string; description?: string; variant?: SilToast['variant']; duration?: number; size?: SilicaSize; dismissible?: boolean } | string): SilToast | null;
+  info(title: string, description?: string): SilToast | null;
+  success(title: string, description?: string): SilToast | null;
+  warning(title: string, description?: string): SilToast | null;
+  error(title: string, description?: string): SilToast | null;
+  promise<T>(promiseOrFn: Promise<T> | (() => Promise<T>), messages?: { pending?: string | Record<string, unknown>; resolved?: string | Record<string, unknown> | ((val: T) => string | Record<string, unknown>); error?: string | Record<string, unknown> | ((err: unknown) => string | Record<string, unknown>) }): SilToast | null;
   dismissAll(): void;
 };
 
@@ -656,6 +683,8 @@ export declare class SilCommandItem extends HTMLElement {
 }
 
 export declare class SilCommand extends HTMLElement {
+  solidEdges: string;
+  contour: string;
   label: string;
   placeholder: string;
   emptyText: string;
@@ -663,6 +692,8 @@ export declare class SilCommand extends HTMLElement {
 }
 
 export declare class SilDrawer extends HTMLElement {
+  solidEdges: string;
+  contour: string;
   open: boolean;
   placement: 'right' | 'left' | 'bottom';
   heading: string;
@@ -783,6 +814,9 @@ export declare class SilTable extends HTMLElement {
 }
 
 export declare class SilTagInput extends HTMLElement {
+  get maxlength(): string;
+  set maxlength(value: string | number);
+  allowDuplicates: boolean;
   static formAssociated: true;
   tags: string[];
   value: string;
@@ -797,6 +831,11 @@ export declare class SilTagInput extends HTMLElement {
 }
 
 export declare class SilTextarea extends HTMLElement {
+  get rows(): string;
+  set rows(value: string | number);
+  get maxlength(): string;
+  set maxlength(value: string | number);
+  requiredIndicator: string;
   static formAssociated: true;
   value: string;
   name: string;
@@ -813,6 +852,8 @@ export declare class SilTextarea extends HTMLElement {
 }
 
 export declare class SilTooltip extends HTMLElement {
+  solidEdges: string;
+  contour: string;
   text: string;
   placement: 'top' | 'bottom' | 'left' | 'right';
   open: boolean;
@@ -828,9 +869,17 @@ export declare class SilActivityGrid extends HTMLElement {
   values: number[];
 }
 
-export declare class SilAvatar extends HTMLElement {}
+export declare class SilAvatar extends HTMLElement {
+  name: string;
+  initials: string;
+  src: string;
+  tone: string;
+}
 
 export declare class SilAvatarGroup extends HTMLElement {
+  heading: string;
+  caption: string;
+  overflow: string;
   expanded: boolean;
 }
 
@@ -947,6 +996,10 @@ export declare class SilCodeBlock extends HTMLElement {
 }
 
 export declare class SilCombobox extends HTMLElement {
+  label: string;
+  placeholder: string;
+  helper: string;
+  emptyText: string;
   static formAssociated: true;
   name: string;
   value: string;
@@ -954,7 +1007,14 @@ export declare class SilCombobox extends HTMLElement {
   disabled: boolean;
 }
 
-export declare class SilFooter extends HTMLElement {}
+export declare class SilFooter extends HTMLElement {
+  headline: string;
+  wordmark: string;
+  tagline: string;
+  copyright: string;
+  note: string;
+  topLabel: string;
+}
 
 export declare class SilConversation extends HTMLElement {
   sessionTitle: string;
@@ -1038,6 +1098,7 @@ export declare class SilReasoning extends HTMLElement {
 }
 
 export declare class SilToolCall extends HTMLElement {
+  variant: string;
   name: string;
   title: string;
   status: 'pending' | 'running' | 'approval-required' | 'completed' | 'error' | 'denied';
@@ -1119,6 +1180,8 @@ export declare class SilChat extends HTMLElement {
 }
 
 export declare class SilHeader extends HTMLElement {
+  context: string;
+  meta: string;
   brand: string;
   active: string;
   items: Array<string | { label: string }>;
@@ -1133,6 +1196,14 @@ export declare class SilIcon extends HTMLElement {
 }
 
 export declare class SilInputGroup extends HTMLElement {
+  label: string;
+  prefix: string;
+  placeholder: string;
+  actionLabel: string;
+  pattern: string;
+  helper: string;
+  required: boolean;
+  requiredIndicator: string;
   static formAssociated: true;
   value: string;
   name: string;
@@ -1149,6 +1220,9 @@ export declare class SilLineChart extends HTMLElement {
 }
 
 export declare class SilOtp extends HTMLElement {
+  required: boolean;
+  label: string;
+  helper: string;
   static formAssociated: true;
   length: number;
   value: string;
@@ -1158,12 +1232,16 @@ export declare class SilOtp extends HTMLElement {
 }
 
 export declare class SilResizable extends HTMLElement {
+  label: string;
   min: number;
   max: number;
   value: number;
 }
 
 export declare class SilRingChart extends HTMLElement {
+  centerValue: string;
+  centerUnit: string;
+  centerCaption: string;
   title: string;
   subtitle: string;
   totalLabel: string;
@@ -1801,12 +1879,13 @@ export declare const SilTabPanel: SilicaComponent<SilTabPanelElement, {
 }>;
 
 export declare const SilToast: SilicaComponent<SilToastElement, {
-  variant?: 'info' | 'success' | 'warning' | 'error';
+  variant?: 'info' | 'success' | 'warning' | 'error' | 'pending';
   size?: SilicaSize;
   title?: string;
   description?: string;
   duration?: number;
   dismissible?: boolean;
+  inline?: boolean;
   onSilToastOpen?: (e: CustomEvent<SilToastEventDetail>) => void;
   onSilToastMorph?: (e: CustomEvent<SilToastEventDetail>) => void;
   onSilToastDismiss?: (e: CustomEvent<SilToastEventDetail>) => void;
@@ -2100,7 +2179,7 @@ export declare const SilStep: VueElement<Partial<Pick<SilStepElement, 'status' |
 export declare const SilStepPanel: VueElement<{ stepId?: string }>;
 export declare const SilTabs: VueElement<{ modelValue?: string; value?: string; size?: SilicaSize; orientation?: 'horizontal' | 'vertical'; speed?: string; label?: string }>;
 export declare const SilTabPanel: VueElement<{ value?: string; label?: string; disabled?: boolean }>;
-export declare const SilToast: VueElement<Partial<Pick<SilToastElement, 'variant' | 'size' | 'title' | 'description' | 'duration' | 'dismissible'>>>;
+export declare const SilToast: VueElement<Partial<Pick<SilToastElement, 'variant' | 'size' | 'title' | 'description' | 'duration' | 'dismissible' | 'inline'>>>;
 export declare const SilToastStack: VueElement<Partial<Pick<SilToastStackElement, 'position' | 'mode'>>>;
 export declare const SilSwitch: VueElement<{ modelValue?: boolean; checked?: boolean; disabled?: boolean; required?: boolean; size?: SilicaSize; shape?: 'capsule' | 'rail'; labelPosition?: 'right' | 'left'; name?: string; value?: string; speed?: string }>;
 export declare const SilAlert: VueElement<Partial<Pick<SilAlertElement, 'variant' | 'title' | 'description' | 'dismissible'>>>;

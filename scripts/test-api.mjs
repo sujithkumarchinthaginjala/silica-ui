@@ -12,7 +12,7 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addScriptTag({ content: code });
-  const results = await page.evaluate(() => {
+  const results = await page.evaluate(async () => {
     const failures = [];
     const check = (ok, message) => { if (!ok) failures.push(message); };
     check(Object.keys(SilicaAPI.SILICA_ELEMENTS).length === 72, 'registration count');
@@ -23,6 +23,12 @@ try {
       check(el.constructor === SilicaAPI.SILICA_ELEMENTS[tag], tag + ' upgraded');
       el.remove();
     }
+    const radioGroup = document.createElement('sil-radio-group');
+    radioGroup.innerHTML = '<sil-radio value="a"><sil-checkbox value="one" checked></sil-checkbox></sil-radio><sil-radio value="b"><sil-checkbox value="two" checked></sil-checkbox></sil-radio>';
+    radioGroup.value = 'a'; document.body.append(radioGroup);
+    check(radioGroup.childValues.join(',') === 'one', 'radio group exposes selected child values');
+    radioGroup.value = 'b';
+    check(radioGroup.childValues.join(',') === 'two', 'radio group child values follow selection');
     const field = document.createElement('sil-input'); document.body.append(field);
     field.min = '10'; field.max = '20'; field.pattern = '[0-9]+'; field.rows = '3';
     check(field.getAttribute('min') === '10' && field.getAttribute('max') === '20' && field.getAttribute('pattern') === '[0-9]+' && field.getAttribute('rows') === '3', 'value attributes are not booleans');
@@ -63,9 +69,51 @@ try {
     text.remove(); fieldset.append(text); check(text.value === 'saved', 'textarea reconnect retains value');
     group.value = 'retained'; group.remove(); fieldset.append(group); check(group.value === 'retained', 'input-group reconnect retains value');
     check(typeof SilicaAPI.defineDialog === 'function' && typeof SilicaAPI.defineSwitch === 'function' && typeof SilicaAPI.defineSelect === 'function', 'semantic registrar aliases');
+    SilicaAPI.setTheme('dark');
+    const scope = document.createElement('div');
+    scope.innerHTML = '<sil-button>Scoped</sil-button><div data-theme="nocturne"><sil-button>Nested</sil-button></div>';
+    document.body.append(scope);
+    SilicaAPI.setTheme('light', scope);
+    const local = scope.firstElementChild;
+    const inner = scope.lastElementChild.firstElementChild;
+    const color = (el, token) => getComputedStyle(el).getPropertyValue(token).trim();
+    check(color(local, '--sil-accent') === color(local, '--sil-raw-chalk-accent'), 'nearest light scope');
+    check(color(inner, '--sil-accent') === color(inner, '--sil-raw-nocturne-accent'), 'nearest nested warm scope');
+    check(color(scope, '--sil-accent') === color(scope, '--sil-raw-chalk-accent'), 'semantic tokens on scoped native elements');
+    SilicaAPI.setTheme('atelier', scope);
+    check(color(local, '--sil-accent') === color(local, '--sil-raw-atelier-accent'), 'dynamic scope update');
+    const dialog = document.createElement('sil-dialog');
+    const view = document.createElement('sil-dialog-view');
+    view.name = 'details';
+    dialog.append(view); document.body.append(dialog);
+    check(view.getAttribute('name') === 'details' && view.hasAttribute('active'), 'dialog view name property reflection');
+    view.name = 'summary';
+    check(view.getAttribute('name') === 'summary' && view.hasAttribute('active'), 'dialog view rename');
+    const inline = document.createElement('sil-toast'); inline.inline = true; document.body.append(inline);
+    check(inline.hasAttribute('inline'), 'toast inline property reflection');
+    inline.inline = false; check(!inline.hasAttribute('inline'), 'toast inline removal');
+    const toast = SilicaAPI.Toast.success('Saved');
+    check(toast.title === 'Saved' && toast.variant === 'success', 'toast success helper');
+    check(SilicaAPI.Toast.show('Text title').title === 'Text title', 'toast string shorthand');
+    const blade = SilicaAPI.Toast.promise(Promise.resolve(42), { pending: 'Working', resolved: 'Done' });
+    check(blade.title === 'Working' && blade.variant === 'pending', 'toast promise exposes pending blade');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    check(blade.title === 'Done' && blade.variant === 'success', 'toast promise string result');
+    const dock = SilicaAPI.Snackbar.show('Message');
+    check(dock.message === 'Message', 'snackbar string shorthand');
+    SilicaAPI.Snackbar.show({ message: 'Moved', position: 'bottom-left' });
+    check(dock.position === 'bottom-left', 'snackbar facade honors position');
     return failures;
   });
   assert.deepEqual(results, []);
   assert.deepEqual(errors, []);
+  await page.addStyleTag({ path: resolve('dist/all.css') });
+  assert.equal(await page.evaluate(() => {
+    SilicaAPI.setTheme('dark');
+    const scope = document.createElement('div'); scope.dataset.theme = 'light';
+    scope.innerHTML = '<sil-button>Light</sil-button>'; document.body.append(scope);
+    const style = getComputedStyle(scope.firstElementChild);
+    return style.getPropertyValue('--sil-accent').trim() === style.getPropertyValue('--sil-raw-chalk-accent').trim();
+  }), true, 'scoped themes with CSS bundle loaded');
   console.log(browserName + ': PASS: 72 upgraded elements, property reflection, text safety, inherited/own disabled state, FormData, reset, validation and restoration.');
 } finally { await browser.close(); }

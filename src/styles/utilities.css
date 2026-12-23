@@ -5,16 +5,53 @@
  */
 
 @layer silica.utilities {
+
   /* ---- Surfaces ---- */
-  .sil-canvas       { background-color: var(--sil-canvas);                     color: var(--sil-text); }
-  .sil-surface      { background-color: var(--sil-surface);                    color: var(--sil-text); }
-  .sil-raised       { background-color: var(--sil-raised);                     color: var(--sil-text); }
-  .sil-paper        { background-color: var(--sil-paper);                      color: var(--sil-text); }
-  .sil-accent-soft  { background-color: var(--sil-accent-soft);                color: var(--sil-accent); }
-  .sil-bg-accent    { background-color: var(--sil-accent);                     color: var(--sil-on-accent); }
-  .sil-success-soft { background-color: var(--sil-color-status-success-soft);  color: var(--sil-color-status-success); }
-  .sil-warning-soft { background-color: var(--sil-color-status-warning-soft);  color: var(--sil-color-status-warning); }
-  .sil-danger-soft  { background-color: var(--sil-color-status-danger-soft);   color: var(--sil-color-status-danger); }
+
+  .sil-canvas {
+    background-color: var(--sil-canvas);
+    color: var(--sil-text);
+  }
+
+  .sil-surface {
+    background-color: var(--sil-surface);
+    color: var(--sil-text);
+  }
+
+  .sil-raised {
+    background-color: var(--sil-raised);
+    color: var(--sil-text);
+  }
+
+  .sil-paper {
+    background-color: var(--sil-paper);
+    color: var(--sil-text);
+  }
+
+  .sil-accent-soft {
+    background-color: var(--sil-accent-soft);
+    color: var(--sil-accent);
+  }
+
+  .sil-bg-accent {
+    background-color: var(--sil-accent);
+    color: var(--sil-on-accent);
+  }
+
+  .sil-success-soft {
+    background-color: var(--sil-color-status-success-soft);
+    color: var(--sil-color-status-success);
+  }
+
+  .sil-warning-soft {
+    background-color: var(--sil-color-status-warning-soft);
+    color: var(--sil-color-status-warning);
+  }
+
+  .sil-danger-soft {
+    background-color: var(--sil-color-status-danger-soft);
+    color: var(--sil-color-status-danger);
+  }
 
   /* Silica Surface Archetypes */
   .sil-card-matte {
@@ -91,13 +128,13 @@
     box-sizing: border-box;
   }
 
-  .sil-stat > .sil-stat-label {
+  .sil-stat>.sil-stat-label {
     font-size: 11px;
     font-weight: 500;
     color: var(--sil-muted);
   }
 
-  .sil-stat > .sil-stat-value {
+  .sil-stat>.sil-stat-value {
     font-size: 24px;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -107,56 +144,178 @@
   }
 
   /* ---- Borders ---- */
-  .sil-border         { border: 1px solid var(--sil-line); }
-  .sil-border-t       { border-block-start: 1px solid var(--sil-line); }
-  .sil-border-b       { border-block-end: 1px solid var(--sil-line); }
-  .sil-border-s       { border-inline-start: 1px solid var(--sil-line); }
-  .sil-border-e       { border-inline-end: 1px solid var(--sil-line); }
-  .sil-border-0       { border: 0; }
-  .sil-border-dashed  { border-style: dashed; }
-  .sil-border-accent  { border-color: var(--sil-accent); }
-  .sil-border-success { border-color: var(--sil-color-status-success); }
-  .sil-border-warning { border-color: var(--sil-color-status-warning); }
-  .sil-border-danger  { border-color: var(--sil-color-status-danger); }
+
+  .sil-border {
+    border: 1px solid var(--sil-line);
+  }
+
+  .sil-border-t {
+    border-block-start: 1px solid var(--sil-line);
+  }
+
+  .sil-border-b {
+    border-block-end: 1px solid var(--sil-line);
+  }
+
+  .sil-border-s {
+    border-inline-start: 1px solid var(--sil-line);
+  }
+
+  .sil-border-e {
+    border-inline-end: 1px solid var(--sil-line);
+  }
+
+  .sil-border-0 {
+    border: 0;
+  }
+
+  .sil-border-dashed {
+    border-style: dashed;
+  }
+
+  .sil-border-accent {
+    border-color: var(--sil-accent);
+  }
+
+  .sil-border-success {
+    border-color: var(--sil-color-status-success);
+  }
+
+  .sil-border-warning {
+    border-color: var(--sil-color-status-warning);
+  }
+
+  .sil-border-danger {
+    border-color: var(--sil-color-status-danger);
+  }
 
   /* ---- Silica Opposite-Diagonal Radii ---- */
-  .sil-radius-none { border-radius: 0; }
-  .sil-radius-sm   { border-radius: 8px 3px 8px 3px; }
-  .sil-radius      { border-radius: 14px 4px 14px 4px; }
-  .sil-radius-lg   { border-radius: 18px 6px 18px 6px; }
-  .sil-radius-full { border-radius: 999px; }
+  .sil-radius-none {
+    border-radius: 0;
+  }
+
+  .sil-radius-sm {
+    border-radius: 8px 3px 8px 3px;
+  }
+
+  .sil-radius {
+    border-radius: 14px 4px 14px 4px;
+  }
+
+  .sil-radius-lg {
+    border-radius: 18px 6px 18px 6px;
+  }
+
+  .sil-radius-full {
+    border-radius: 999px;
+  }
 
   /* ---- Shadows ---- */
-  .sil-shadow-none { box-shadow: none; }
-  .sil-shadow-sm   { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
-  .sil-shadow      { box-shadow: var(--sil-overlay-shadow, 0 8px 24px rgba(0, 0, 0, 0.12)); }
+  .sil-shadow-none {
+    box-shadow: none;
+  }
+
+  .sil-shadow-sm {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .sil-shadow {
+    box-shadow: var(--sil-overlay-shadow, 0 8px 24px rgba(0, 0, 0, 0.12));
+  }
 
   /* ---- Typography Scale ---- */
-  .sil-text-xs   { font-size: 11px;   line-height: 1.4; }
-  .sil-text-sm   { font-size: 12.5px; line-height: 1.45; }
-  .sil-text-base { font-size: 14px;   line-height: 1.5; }
-  .sil-text-lg   { font-size: 16px;   line-height: 1.4; }
-  .sil-text-xl   { font-size: 20px;   line-height: 1.3; letter-spacing: -0.01em; }
-  .sil-text-2xl  { font-size: 26px;   line-height: 1.2; letter-spacing: -0.02em; }
-  .sil-text-3xl  { font-size: 34px;   line-height: 1.15; letter-spacing: -0.025em; }
+  .sil-text-xs {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .sil-text-sm {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .sil-text-base {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .sil-text-lg {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .sil-text-xl {
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .sil-text-2xl {
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .sil-text-3xl {
+    font-size: 34px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
 
   /* ---- Font Weights & Families ---- */
-  .sil-font-normal   { font-weight: 400; }
-  .sil-font-medium   { font-weight: 500; }
-  .sil-font-semibold { font-weight: 600; }
-  .sil-font-bold     { font-weight: 700; }
+  .sil-font-normal {
+    font-weight: 400;
+  }
 
-  .sil-font-sans { font-family: var(--sil-font-family-sans); }
-  .sil-font-mono { font-family: var(--sil-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
+  .sil-font-medium {
+    font-weight: 500;
+  }
+
+  .sil-font-semibold {
+    font-weight: 600;
+  }
+
+  .sil-font-bold {
+    font-weight: 700;
+  }
+
+  .sil-font-sans {
+    font-family: var(--sil-font-family-sans);
+  }
+
+  .sil-font-mono {
+    font-family: var(--sil-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
 
   /* ---- Text Colors (theme-dynamic) ---- */
-  .sil-text      { color: var(--sil-text); }
-  .sil-muted     { color: var(--sil-muted); }
-  .sil-accent    { color: var(--sil-accent); }
-  .sil-on-accent { color: var(--sil-on-accent); }
-  .sil-success   { color: var(--sil-color-status-success); }
-  .sil-warning   { color: var(--sil-color-status-warning); }
-  .sil-danger    { color: var(--sil-color-status-danger); }
+  .sil-text {
+    color: var(--sil-text);
+  }
+
+  .sil-muted {
+    color: var(--sil-muted);
+  }
+
+  .sil-accent {
+    color: var(--sil-accent);
+  }
+
+  .sil-on-accent {
+    color: var(--sil-on-accent);
+  }
+
+
+  .sil-success {
+    color: var(--sil-color-status-success);
+  }
+
+  .sil-warning {
+    color: var(--sil-color-status-warning);
+  }
+
+  .sil-danger {
+    color: var(--sil-color-status-danger);
+  }
 
   /* ---- Silica Typography Presets ---- */
   .sil-eyebrow {
@@ -227,8 +386,14 @@
     max-width: 65ch;
   }
 
-  .sil-prose > * + * { margin-block-start: 0.85em; }
-  .sil-prose h1, .sil-prose h2, .sil-prose h3, .sil-prose h4 {
+  .sil-prose>*+* {
+    margin-block-start: 0.85em;
+  }
+
+  .sil-prose h1,
+  .sil-prose h2,
+  .sil-prose h3,
+  .sil-prose h4 {
     color: var(--sil-text);
     font-weight: 600;
     letter-spacing: -0.015em;
@@ -236,12 +401,33 @@
     margin-block-start: 1.4em;
     margin-block-end: 0.45em;
   }
-  .sil-prose h1 { font-size: 1.75em; }
-  .sil-prose h2 { font-size: 1.35em; }
-  .sil-prose h3 { font-size: 1.12em; }
-  .sil-prose p  { margin-block: 0; }
-  .sil-prose ul, .sil-prose ol { padding-inline-start: 1.4em; margin-block: 0.6em; }
-  .sil-prose li + li { margin-block-start: 0.3em; }
+
+  .sil-prose h1 {
+    font-size: 1.75em;
+  }
+
+  .sil-prose h2 {
+    font-size: 1.35em;
+  }
+
+  .sil-prose h3 {
+    font-size: 1.12em;
+  }
+
+  .sil-prose p {
+    margin-block: 0;
+  }
+
+  .sil-prose ul,
+  .sil-prose ol {
+    padding-inline-start: 1.4em;
+    margin-block: 0.6em;
+  }
+
+  .sil-prose li+li {
+    margin-block-start: 0.3em;
+  }
+
   .sil-prose blockquote {
     margin: 0;
     padding: 8px 14px;
@@ -250,6 +436,7 @@
     color: var(--sil-muted);
     border-radius: 0 8px 4px 0;
   }
+
   .sil-prose code {
     font-family: var(--sil-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 0.88em;
@@ -258,6 +445,7 @@
     background-color: var(--sil-canvas);
     border: 1px solid var(--sil-line);
   }
+
   .sil-prose a {
     color: var(--sil-accent);
     text-decoration: underline;
@@ -265,18 +453,54 @@
   }
 
   /* ---- Text Alignment & Helpers ---- */
-  .sil-text-left    { text-align: start; }
-  .sil-text-center  { text-align: center; }
-  .sil-text-right   { text-align: end; }
-  .sil-text-wrap    { white-space: normal; }
-  .sil-text-nowrap  { white-space: nowrap; }
-  .sil-break-words  { overflow-wrap: anywhere; }
-  .sil-underline    { text-decoration: underline; text-underline-offset: 2px; }
-  .sil-no-underline { text-decoration: none; }
-  .sil-tabular      { font-variant-numeric: tabular-nums; }
-  .sil-leading-tight   { line-height: 1.2; }
-  .sil-leading-normal  { line-height: 1.5; }
-  .sil-leading-relaxed { line-height: 1.7; }
+  .sil-text-left {
+    text-align: start;
+  }
+
+  .sil-text-center {
+    text-align: center;
+  }
+
+  .sil-text-right {
+    text-align: end;
+  }
+
+  .sil-text-wrap {
+    white-space: normal;
+  }
+
+  .sil-text-nowrap {
+    white-space: nowrap;
+  }
+
+  .sil-break-words {
+    overflow-wrap: anywhere;
+  }
+
+  .sil-underline {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .sil-no-underline {
+    text-decoration: none;
+  }
+
+  .sil-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sil-leading-tight {
+    line-height: 1.2;
+  }
+
+  .sil-leading-normal {
+    line-height: 1.5;
+  }
+
+  .sil-leading-relaxed {
+    line-height: 1.7;
+  }
 
   .sil-truncate {
     overflow: hidden;
@@ -290,8 +514,14 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .sil-line-clamp-2 { -webkit-line-clamp: 2; }
-  .sil-line-clamp-3 { -webkit-line-clamp: 3; }
+
+  .sil-line-clamp-2 {
+    -webkit-line-clamp: 2;
+  }
+
+  .sil-line-clamp-3 {
+    -webkit-line-clamp: 3;
+  }
 
   /* ---- Interactive States, Focus, Motion & Opacity ---- */
   .sil-transition {
@@ -308,23 +538,67 @@
       border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
       color 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .sil-interactive:hover { background-color: var(--sil-canvas); border-color: var(--sil-muted); }
-  .sil-interactive:focus-visible { outline: 2px solid transparent; box-shadow: var(--sil-focus-shadow); }
 
-  .sil-hover-surface:hover { background-color: var(--sil-surface); }
-  .sil-hover-canvas:hover  { background-color: var(--sil-canvas); }
-  .sil-hover-accent:hover  { background-color: var(--sil-accent-soft); color: var(--sil-accent); }
+  .sil-interactive:hover {
+    background-color: var(--sil-canvas);
+    border-color: var(--sil-muted);
+  }
 
-  .sil-focus-ring:focus-visible { outline: 2px solid transparent; box-shadow: var(--sil-focus-shadow); }
+  .sil-interactive:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--sil-focus-shadow);
+  }
 
-  .sil-pointer      { cursor: pointer; }
-  .sil-pointer-none { pointer-events: none; }
-  .sil-select-none  { user-select: none; }
-  .sil-disabled     { opacity: 0.48; pointer-events: none; }
-  .sil-opacity-0    { opacity: 0; }
-  .sil-opacity-50   { opacity: 0.5; }
-  .sil-opacity-75   { opacity: 0.75; }
-  .sil-opacity-100  { opacity: 1; }
+  .sil-hover-surface:hover {
+    background-color: var(--sil-surface);
+  }
+
+  .sil-hover-canvas:hover {
+    background-color: var(--sil-canvas);
+  }
+
+  .sil-hover-accent:hover {
+    background-color: var(--sil-accent-soft);
+    color: var(--sil-accent);
+  }
+
+  .sil-focus-ring:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--sil-focus-shadow);
+  }
+
+  .sil-pointer {
+    cursor: pointer;
+  }
+
+  .sil-pointer-none {
+    pointer-events: none;
+  }
+
+  .sil-select-none {
+    user-select: none;
+  }
+
+  .sil-disabled {
+    opacity: 0.48;
+    pointer-events: none;
+  }
+
+  .sil-opacity-0 {
+    opacity: 0;
+  }
+
+  .sil-opacity-50 {
+    opacity: 0.5;
+  }
+
+  .sil-opacity-75 {
+    opacity: 0.75;
+  }
+
+  .sil-opacity-100 {
+    opacity: 1;
+  }
 
   .sil-scrollbar-thin {
     scrollbar-width: thin;
@@ -332,6 +606,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     .sil-transition,
     .sil-interactive,
     .sil-link {
@@ -340,8 +615,13 @@
   }
 
   /* ---- Overflow & Accessibility ---- */
-  .sil-overflow-auto   { overflow: auto; }
-  .sil-overflow-hidden { overflow: hidden; }
+  .sil-overflow-auto {
+    overflow: auto;
+  }
+
+  .sil-overflow-hidden {
+    overflow: hidden;
+  }
 
   .sil-sr-only {
     position: absolute;

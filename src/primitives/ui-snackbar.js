@@ -532,7 +532,8 @@ export class SilSnackbar extends HTMLElementBase {
     this._timerId = setTimeout(() => this.dismiss('timeout'), durationMs);
   }
 
-  show({ message = '', variant = 'info', duration = 5000, size } = {}) {
+  show(options = {}) {
+    const { message = '', variant = 'info', duration = 5000, size } = typeof options === 'string' ? { message: options } : options;
     this._buildDom();
     const wasOpen = this._isOpen;
     this._current = { message, variant, duration };
@@ -657,6 +658,7 @@ export function defineSnackbar() {
 
 function ensureSnackbar() {
   if (!isBrowser) return null;
+  defineSnackbar();
   let dock = document.querySelector('sil-snackbar:not([inline])');
   if (!dock) {
     dock = document.createElement('sil-snackbar');
@@ -675,7 +677,10 @@ export const Snackbar = {
   },
   show(opts = {}) {
     const dock = ensureSnackbar();
-    if (dock) dock.show(opts);
+    if (dock) {
+      if (typeof opts === 'object' && opts.position) dock.position = opts.position;
+      dock.show(opts);
+    }
     return dock;
   },
   dismiss() {

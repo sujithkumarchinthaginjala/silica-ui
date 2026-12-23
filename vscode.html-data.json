@@ -951,6 +951,9 @@
         },
         {
           "name": "dismissible"
+        },
+        {
+          "name": "inline"
         }
       ]
     },
@@ -1585,7 +1588,14 @@
     },
     {
       "name": "sil-dialog-view",
-      "attributes": []
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "active"
+        }
+      ]
     },
     {
       "name": "sil-navigation-item",
