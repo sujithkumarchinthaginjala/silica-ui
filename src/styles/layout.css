@@ -5,6 +5,7 @@
  */
 
 @layer silica.layout {
+
   /* ---- Containers ---- */
   .sil-container,
   .sil-container-sm,
@@ -17,13 +18,28 @@
     box-sizing: border-box;
   }
 
-  .sil-container-sm { max-width: 640px; }
-  .sil-container-md { max-width: 960px; }
-  .sil-container    { max-width: 1200px; }
-  .sil-container-lg { max-width: 1440px; }
-  .sil-container-full { max-width: none; }
+  .sil-container-sm {
+    max-width: 640px;
+  }
+
+  .sil-container-md {
+    max-width: 960px;
+  }
+
+  .sil-container {
+    max-width: 1200px;
+  }
+
+  .sil-container-lg {
+    max-width: 1440px;
+  }
+
+  .sil-container-full {
+    max-width: none;
+  }
 
   @media (min-width: 768px) {
+
     .sil-container,
     .sil-container-sm,
     .sil-container-md,
@@ -84,6 +100,7 @@
     .sil-sidebar {
       grid-template-columns: var(--sil-sidebar-width, 260px) minmax(0, 1fr);
     }
+
     .sil-sidebar-end {
       grid-template-columns: minmax(0, 1fr) var(--sil-sidebar-width, 260px);
     }
@@ -97,214 +114,688 @@
     box-sizing: border-box;
   }
 
-  .sil-cols-auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sil-grid-min, 240px)), 1fr)); }
-  .sil-cols-1    { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-  .sil-cols-2    { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sil-cols-3    { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sil-cols-4    { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .sil-cols-6    { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .sil-cols-12   { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .sil-cols-auto {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sil-grid-min, 240px)), 1fr));
+  }
+
+  .sil-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .sil-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sil-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sil-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sil-cols-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .sil-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 
   @media (min-width: 640px) {
-    .sil-cols-sm-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-    .sil-cols-sm-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sil-cols-sm-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .sil-cols-sm-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sil-cols-sm-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    .sil-cols-sm-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sil-cols-sm-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sil-cols-sm-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   @media (min-width: 768px) {
-    .sil-cols-md-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-    .sil-cols-md-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sil-cols-md-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .sil-cols-md-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .sil-cols-md-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .sil-cols-md-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    .sil-cols-md-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sil-cols-md-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sil-cols-md-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .sil-cols-md-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
 
   @media (min-width: 1024px) {
-    .sil-cols-lg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sil-cols-lg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .sil-cols-lg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .sil-cols-lg-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .sil-cols-lg-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sil-cols-lg-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sil-cols-lg-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .sil-cols-lg-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
 
-  .sil-span-2    { grid-column: span 2 / span 2; }
-  .sil-span-3    { grid-column: span 3 / span 3; }
-  .sil-span-4    { grid-column: span 4 / span 4; }
-  .sil-span-full { grid-column: 1 / -1; }
+  .sil-span-2 {
+    grid-column: span 2 / span 2;
+  }
+
+  .sil-span-3 {
+    grid-column: span 3 / span 3;
+  }
+
+  .sil-span-4 {
+    grid-column: span 4 / span 4;
+  }
+
+  .sil-span-full {
+    grid-column: 1 / -1;
+  }
 
   /* ---- Flex Utilities ---- */
-  .sil-flex        { display: flex; }
-  .sil-inline-flex { display: inline-flex; }
-  .sil-flex-row    { flex-direction: row; }
-  .sil-flex-col    { flex-direction: column; }
-  .sil-wrap        { flex-wrap: wrap; }
-  .sil-nowrap      { flex-wrap: nowrap; }
-  .sil-flex-1      { flex: 1 1 0%; min-width: 0; }
-  .sil-grow        { flex-grow: 1; }
-  .sil-shrink-0    { flex-shrink: 0; }
+  .sil-flex {
+    display: flex;
+  }
+
+  .sil-inline-flex {
+    display: inline-flex;
+  }
+
+  .sil-flex-row {
+    flex-direction: row;
+  }
+
+  .sil-flex-col {
+    flex-direction: column;
+  }
+
+  .sil-wrap {
+    flex-wrap: wrap;
+  }
+
+  .sil-nowrap {
+    flex-wrap: nowrap;
+  }
+
+  .sil-flex-1 {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  .sil-grow {
+    flex-grow: 1;
+  }
+
+  .sil-shrink-0 {
+    flex-shrink: 0;
+  }
 
   /* ---- Alignment ---- */
-  .sil-items-start    { align-items: flex-start; }
-  .sil-items-center   { align-items: center; }
-  .sil-items-end      { align-items: flex-end; }
-  .sil-items-stretch  { align-items: stretch; }
-  .sil-items-baseline { align-items: baseline; }
+  .sil-items-start {
+    align-items: flex-start;
+  }
 
-  .sil-justify-start   { justify-content: flex-start; }
-  .sil-justify-center  { justify-content: center; }
-  .sil-justify-end     { justify-content: flex-end; }
-  .sil-justify-between { justify-content: space-between; }
-  .sil-justify-around  { justify-content: space-around; }
-  .sil-justify-evenly  { justify-content: space-evenly; }
+  .sil-items-center {
+    align-items: center;
+  }
+
+  .sil-items-end {
+    align-items: flex-end;
+  }
+
+  .sil-items-stretch {
+    align-items: stretch;
+  }
+
+  .sil-items-baseline {
+    align-items: baseline;
+  }
+
+  .sil-justify-start {
+    justify-content: flex-start;
+  }
+
+  .sil-justify-center {
+    justify-content: center;
+  }
+
+  .sil-justify-end {
+    justify-content: flex-end;
+  }
+
+  .sil-justify-between {
+    justify-content: space-between;
+  }
+
+  .sil-justify-around {
+    justify-content: space-around;
+  }
+
+  .sil-justify-evenly {
+    justify-content: space-evenly;
+  }
 
   /* ---- Gap (semantic + numeric) ---- */
-  .sil-gap-0  { gap: 0;    --sil-layout-gap: 0; }
-  .sil-gap-xs { gap: 4px;  --sil-layout-gap: 4px; }
-  .sil-gap-sm { gap: 8px;  --sil-layout-gap: 8px; }
-  .sil-gap-md { gap: 16px; --sil-layout-gap: 16px; }
-  .sil-gap-lg { gap: 24px; --sil-layout-gap: 24px; }
-  .sil-gap-xl { gap: 32px; --sil-layout-gap: 32px; }
+  .sil-gap-0 {
+    gap: 0;
+    --sil-layout-gap: 0;
+  }
 
-  .sil-gap-1  { gap: 4px;  --sil-layout-gap: 4px; }
-  .sil-gap-2  { gap: 8px;  --sil-layout-gap: 8px; }
-  .sil-gap-3  { gap: 12px; --sil-layout-gap: 12px; }
-  .sil-gap-4  { gap: 16px; --sil-layout-gap: 16px; }
-  .sil-gap-5  { gap: 20px; --sil-layout-gap: 20px; }
-  .sil-gap-6  { gap: 24px; --sil-layout-gap: 24px; }
-  .sil-gap-8  { gap: 32px; --sil-layout-gap: 32px; }
-  .sil-gap-10 { gap: 40px; --sil-layout-gap: 40px; }
-  .sil-gap-12 { gap: 48px; --sil-layout-gap: 48px; }
+  .sil-gap-xs {
+    gap: 4px;
+    --sil-layout-gap: 4px;
+  }
+
+  .sil-gap-sm {
+    gap: 8px;
+    --sil-layout-gap: 8px;
+  }
+
+  .sil-gap-md {
+    gap: 16px;
+    --sil-layout-gap: 16px;
+  }
+
+  .sil-gap-lg {
+    gap: 24px;
+    --sil-layout-gap: 24px;
+  }
+
+  .sil-gap-xl {
+    gap: 32px;
+    --sil-layout-gap: 32px;
+  }
+
+  .sil-gap-1 {
+    gap: 4px;
+    --sil-layout-gap: 4px;
+  }
+
+  .sil-gap-2 {
+    gap: 8px;
+    --sil-layout-gap: 8px;
+  }
+
+  .sil-gap-3 {
+    gap: 12px;
+    --sil-layout-gap: 12px;
+  }
+
+  .sil-gap-4 {
+    gap: 16px;
+    --sil-layout-gap: 16px;
+  }
+
+  .sil-gap-5 {
+    gap: 20px;
+    --sil-layout-gap: 20px;
+  }
+
+  .sil-gap-6 {
+    gap: 24px;
+    --sil-layout-gap: 24px;
+  }
+
+  .sil-gap-8 {
+    gap: 32px;
+    --sil-layout-gap: 32px;
+  }
+
+  .sil-gap-10 {
+    gap: 40px;
+    --sil-layout-gap: 40px;
+  }
+
+  .sil-gap-12 {
+    gap: 48px;
+    --sil-layout-gap: 48px;
+  }
 
   /* ---- Padding (semantic + numeric, logical) ---- */
-  .sil-p-0  { padding: 0; }
-  .sil-p-xs { padding: 4px; }
-  .sil-p-sm { padding: 8px; }
-  .sil-p-md { padding: 16px; }
-  .sil-p-lg { padding: 24px; }
-  .sil-p-xl { padding: 32px; }
+  .sil-p-0 {
+    padding: 0;
+  }
 
-  .sil-p-1 { padding: 4px; }
-  .sil-p-2 { padding: 8px; }
-  .sil-p-3 { padding: 12px; }
-  .sil-p-4 { padding: 16px; }
-  .sil-p-5 { padding: 20px; }
-  .sil-p-6 { padding: 24px; }
-  .sil-p-8 { padding: 32px; }
+  .sil-p-xs {
+    padding: 4px;
+  }
 
-  .sil-px-0 { padding-inline: 0; }
-  .sil-px-1 { padding-inline: 4px; }
-  .sil-px-2 { padding-inline: 8px; }
-  .sil-px-3 { padding-inline: 12px; }
-  .sil-px-4 { padding-inline: 16px; }
-  .sil-px-5 { padding-inline: 20px; }
-  .sil-px-6 { padding-inline: 24px; }
-  .sil-px-8 { padding-inline: 32px; }
+  .sil-p-sm {
+    padding: 8px;
+  }
 
-  .sil-py-0 { padding-block: 0; }
-  .sil-py-1 { padding-block: 4px; }
-  .sil-py-2 { padding-block: 8px; }
-  .sil-py-3 { padding-block: 12px; }
-  .sil-py-4 { padding-block: 16px; }
-  .sil-py-5 { padding-block: 20px; }
-  .sil-py-6 { padding-block: 24px; }
-  .sil-py-8 { padding-block: 32px; }
+  .sil-p-md {
+    padding: 16px;
+  }
 
-  .sil-pt-0 { padding-block-start: 0; }
-  .sil-pt-2 { padding-block-start: 8px; }
-  .sil-pt-4 { padding-block-start: 16px; }
-  .sil-pt-6 { padding-block-start: 24px; }
-  .sil-pt-8 { padding-block-start: 32px; }
+  .sil-p-lg {
+    padding: 24px;
+  }
 
-  .sil-pb-0 { padding-block-end: 0; }
-  .sil-pb-2 { padding-block-end: 8px; }
-  .sil-pb-4 { padding-block-end: 16px; }
-  .sil-pb-6 { padding-block-end: 24px; }
-  .sil-pb-8 { padding-block-end: 32px; }
+  .sil-p-xl {
+    padding: 32px;
+  }
 
-  .sil-ps-0 { padding-inline-start: 0; }
-  .sil-ps-2 { padding-inline-start: 8px; }
-  .sil-ps-4 { padding-inline-start: 16px; }
-  .sil-ps-6 { padding-inline-start: 24px; }
+  .sil-p-1 {
+    padding: 4px;
+  }
 
-  .sil-pe-0 { padding-inline-end: 0; }
-  .sil-pe-2 { padding-inline-end: 8px; }
-  .sil-pe-4 { padding-inline-end: 16px; }
-  .sil-pe-6 { padding-inline-end: 24px; }
+  .sil-p-2 {
+    padding: 8px;
+  }
+
+  .sil-p-3 {
+    padding: 12px;
+  }
+
+  .sil-p-4 {
+    padding: 16px;
+  }
+
+  .sil-p-5 {
+    padding: 20px;
+  }
+
+  .sil-p-6 {
+    padding: 24px;
+  }
+
+  .sil-p-8 {
+    padding: 32px;
+  }
+
+  .sil-px-0 {
+    padding-inline: 0;
+  }
+
+  .sil-px-1 {
+    padding-inline: 4px;
+  }
+
+  .sil-px-2 {
+    padding-inline: 8px;
+  }
+
+  .sil-px-3 {
+    padding-inline: 12px;
+  }
+
+  .sil-px-4 {
+    padding-inline: 16px;
+  }
+
+  .sil-px-5 {
+    padding-inline: 20px;
+  }
+
+  .sil-px-6 {
+    padding-inline: 24px;
+  }
+
+  .sil-px-8 {
+    padding-inline: 32px;
+  }
+
+  .sil-py-0 {
+    padding-block: 0;
+  }
+
+  .sil-py-1 {
+    padding-block: 4px;
+  }
+
+  .sil-py-2 {
+    padding-block: 8px;
+  }
+
+  .sil-py-3 {
+    padding-block: 12px;
+  }
+
+  .sil-py-4 {
+    padding-block: 16px;
+  }
+
+  .sil-py-5 {
+    padding-block: 20px;
+  }
+
+  .sil-py-6 {
+    padding-block: 24px;
+  }
+
+  .sil-py-8 {
+    padding-block: 32px;
+  }
+
+  .sil-pt-0 {
+    padding-block-start: 0;
+  }
+
+  .sil-pt-2 {
+    padding-block-start: 8px;
+  }
+
+  .sil-pt-4 {
+    padding-block-start: 16px;
+  }
+
+  .sil-pt-6 {
+    padding-block-start: 24px;
+  }
+
+  .sil-pt-8 {
+    padding-block-start: 32px;
+  }
+
+  .sil-pb-0 {
+    padding-block-end: 0;
+  }
+
+  .sil-pb-2 {
+    padding-block-end: 8px;
+  }
+
+  .sil-pb-4 {
+    padding-block-end: 16px;
+  }
+
+  .sil-pb-6 {
+    padding-block-end: 24px;
+  }
+
+  .sil-pb-8 {
+    padding-block-end: 32px;
+  }
+
+  .sil-ps-0 {
+    padding-inline-start: 0;
+  }
+
+  .sil-ps-2 {
+    padding-inline-start: 8px;
+  }
+
+  .sil-ps-4 {
+    padding-inline-start: 16px;
+  }
+
+  .sil-ps-6 {
+    padding-inline-start: 24px;
+  }
+
+  .sil-pe-0 {
+    padding-inline-end: 0;
+  }
+
+  .sil-pe-2 {
+    padding-inline-end: 8px;
+  }
+
+  .sil-pe-4 {
+    padding-inline-end: 16px;
+  }
+
+  .sil-pe-6 {
+    padding-inline-end: 24px;
+  }
 
   /* ---- Sibling Spacing Rhythm ---- */
-  .sil-space-y-1 > * + * { margin-block-start: 4px; }
-  .sil-space-y-2 > * + * { margin-block-start: 8px; }
-  .sil-space-y-3 > * + * { margin-block-start: 12px; }
-  .sil-space-y-4 > * + * { margin-block-start: 16px; }
-  .sil-space-y-6 > * + * { margin-block-start: 24px; }
-  .sil-space-y-8 > * + * { margin-block-start: 32px; }
+  .sil-space-y-1>*+* {
+    margin-block-start: 4px;
+  }
 
-  .sil-space-x-1 > * + * { margin-inline-start: 4px; }
-  .sil-space-x-2 > * + * { margin-inline-start: 8px; }
-  .sil-space-x-3 > * + * { margin-inline-start: 12px; }
-  .sil-space-x-4 > * + * { margin-inline-start: 16px; }
+  .sil-space-y-2>*+* {
+    margin-block-start: 8px;
+  }
+
+  .sil-space-y-3>*+* {
+    margin-block-start: 12px;
+  }
+
+  .sil-space-y-4>*+* {
+    margin-block-start: 16px;
+  }
+
+  .sil-space-y-6>*+* {
+    margin-block-start: 24px;
+  }
+
+  .sil-space-y-8>*+* {
+    margin-block-start: 32px;
+  }
+
+  .sil-space-x-1>*+* {
+    margin-inline-start: 4px;
+  }
+
+  .sil-space-x-2>*+* {
+    margin-inline-start: 8px;
+  }
+
+  .sil-space-x-3>*+* {
+    margin-inline-start: 12px;
+  }
+
+  .sil-space-x-4>*+* {
+    margin-inline-start: 16px;
+  }
 
   /* ---- Margin (numeric, logical) ---- */
-  .sil-m-0    { margin: 0; }
-  .sil-m-auto { margin: auto; }
-  .sil-mx-auto { margin-inline: auto; }
-  .sil-my-auto { margin-block: auto; }
+  .sil-m-0 {
+    margin: 0;
+  }
 
-  .sil-mt-0 { margin-block-start: 0; }
-  .sil-mt-1 { margin-block-start: 4px; }
-  .sil-mt-2 { margin-block-start: 8px; }
-  .sil-mt-3 { margin-block-start: 12px; }
-  .sil-mt-4 { margin-block-start: 16px; }
-  .sil-mt-6 { margin-block-start: 24px; }
-  .sil-mt-8 { margin-block-start: 32px; }
+  .sil-m-auto {
+    margin: auto;
+  }
 
-  .sil-mb-0 { margin-block-end: 0; }
-  .sil-mb-1 { margin-block-end: 4px; }
-  .sil-mb-2 { margin-block-end: 8px; }
-  .sil-mb-3 { margin-block-end: 12px; }
-  .sil-mb-4 { margin-block-end: 16px; }
-  .sil-mb-6 { margin-block-end: 24px; }
-  .sil-mb-8 { margin-block-end: 32px; }
+  .sil-mx-auto {
+    margin-inline: auto;
+  }
 
-  .sil-ms-auto { margin-inline-start: auto; }
-  .sil-me-auto { margin-inline-end: auto; }
+  .sil-my-auto {
+    margin-block: auto;
+  }
+
+  .sil-mt-0 {
+    margin-block-start: 0;
+  }
+
+  .sil-mt-1 {
+    margin-block-start: 4px;
+  }
+
+  .sil-mt-2 {
+    margin-block-start: 8px;
+  }
+
+  .sil-mt-3 {
+    margin-block-start: 12px;
+  }
+
+  .sil-mt-4 {
+    margin-block-start: 16px;
+  }
+
+  .sil-mt-6 {
+    margin-block-start: 24px;
+  }
+
+  .sil-mt-8 {
+    margin-block-start: 32px;
+  }
+
+  .sil-mb-0 {
+    margin-block-end: 0;
+  }
+
+  .sil-mb-1 {
+    margin-block-end: 4px;
+  }
+
+  .sil-mb-2 {
+    margin-block-end: 8px;
+  }
+
+  .sil-mb-3 {
+    margin-block-end: 12px;
+  }
+
+  .sil-mb-4 {
+    margin-block-end: 16px;
+  }
+
+  .sil-mb-6 {
+    margin-block-end: 24px;
+  }
+
+  .sil-mb-8 {
+    margin-block-end: 32px;
+  }
+
+  .sil-ms-auto {
+    margin-inline-start: auto;
+  }
+
+  .sil-me-auto {
+    margin-inline-end: auto;
+  }
 
   /* ---- Display, Sizing & Responsive Visibility ---- */
-  .sil-block        { display: block; }
-  .sil-inline-block { display: inline-block; }
-  .sil-hidden       { display: none; }
-  .sil-w-full       { width: 100%; }
-  .sil-h-full       { height: 100%; }
-  .sil-h-screen     { height: 100dvh; }
-  .sil-min-h-screen { min-height: 100dvh; }
-  .sil-min-w-0      { min-width: 0; }
-  .sil-max-w-full   { max-width: 100%; }
-  .sil-max-w-sm     { max-width: 480px; }
-  .sil-max-w-md     { max-width: 640px; }
-  .sil-max-w-lg     { max-width: 960px; }
-  .sil-max-w-xl     { max-width: 1200px; }
-  .sil-max-w-prose  { max-width: 65ch; }
-
-  .sil-place-center { display: grid; place-items: center; }
-  .sil-self-start   { align-self: flex-start; }
-  .sil-self-center  { align-self: center; }
-  .sil-self-end     { align-self: flex-end; }
-  .sil-self-stretch { align-self: stretch; }
-
-  .sil-flex-md-row { display: flex; flex-direction: column; }
-  @media (min-width: 768px) {
-    .sil-flex-md-row { flex-direction: row; }
+  .sil-block {
+    display: block;
   }
-  .sil-flex-lg-row { display: flex; flex-direction: column; }
+
+  .sil-inline-block {
+    display: inline-block;
+  }
+
+  .sil-hidden {
+    display: none;
+  }
+
+  .sil-w-full {
+    width: 100%;
+  }
+
+  .sil-h-full {
+    height: 100%;
+  }
+
+  .sil-h-screen {
+    height: 100dvh;
+  }
+
+  .sil-min-h-screen {
+    min-height: 100dvh;
+  }
+
+  .sil-min-w-0 {
+    min-width: 0;
+  }
+
+  .sil-max-w-full {
+    max-width: 100%;
+  }
+
+  .sil-max-w-sm {
+    max-width: 480px;
+  }
+
+  .sil-max-w-md {
+    max-width: 640px;
+  }
+
+  .sil-max-w-lg {
+    max-width: 960px;
+  }
+
+  .sil-max-w-xl {
+    max-width: 1200px;
+  }
+
+  .sil-max-w-prose {
+    max-width: 65ch;
+  }
+
+  .sil-place-center {
+    display: grid;
+    place-items: center;
+  }
+
+  .sil-self-start {
+    align-self: flex-start;
+  }
+
+  .sil-self-center {
+    align-self: center;
+  }
+
+  .sil-self-end {
+    align-self: flex-end;
+  }
+
+  .sil-self-stretch {
+    align-self: stretch;
+  }
+
+  .sil-flex-md-row {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 768px) {
+    .sil-flex-md-row {
+      flex-direction: row;
+    }
+  }
+
+  .sil-flex-lg-row {
+    display: flex;
+    flex-direction: column;
+  }
+
   @media (min-width: 1024px) {
-    .sil-flex-lg-row { flex-direction: row; }
+    .sil-flex-lg-row {
+      flex-direction: row;
+    }
   }
 
   @media (max-width: 767px) {
-    .sil-hide-mobile { display: none; }
+    .sil-hide-mobile {
+      display: none;
+    }
   }
+
   @media (min-width: 768px) {
-    .sil-hide-desktop { display: none; }
+    .sil-hide-desktop {
+      display: none;
+    }
   }
 
   /* ---- App Shell & Scroll Containers ---- */
@@ -316,33 +807,98 @@
     box-sizing: border-box;
   }
 
-  .sil-app-shell > main {
+  .sil-app-shell>main {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  .sil-scroll-y { overflow-y: auto; overflow-x: hidden; }
-  .sil-scroll-x { overflow-x: auto; overflow-y: hidden; }
+  .sil-scroll-y {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .sil-scroll-x {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
 
   /* ---- Positioning & Layering ---- */
-  .sil-relative { position: relative; }
-  .sil-absolute { position: absolute; }
-  .sil-fixed    { position: fixed; }
-  .sil-sticky   { position: sticky; }
-  .sil-inset-0  { inset: 0; }
-  .sil-top-0    { inset-block-start: 0; }
-  .sil-bottom-0 { inset-block-end: 0; }
-  .sil-z-10     { z-index: 10; }
-  .sil-z-20     { z-index: 20; }
-  .sil-z-30     { z-index: 30; }
-  .sil-z-40     { z-index: 40; }
-  .sil-z-50     { z-index: 50; }
+  .sil-relative {
+    position: relative;
+  }
+
+  .sil-absolute {
+    position: absolute;
+  }
+
+  .sil-fixed {
+    position: fixed;
+  }
+
+  .sil-sticky {
+    position: sticky;
+  }
+
+  .sil-inset-0 {
+    inset: 0;
+  }
+
+  .sil-top-0 {
+    inset-block-start: 0;
+  }
+
+  .sil-bottom-0 {
+    inset-block-end: 0;
+  }
+
+  .sil-z-10 {
+    z-index: 10;
+  }
+
+  .sil-z-20 {
+    z-index: 20;
+  }
+
+  .sil-z-30 {
+    z-index: 30;
+  }
+
+  .sil-z-40 {
+    z-index: 40;
+  }
+
+  .sil-z-50 {
+    z-index: 50;
+  }
 
   /* ---- Aspect Ratios & Media Fit ---- */
-  .sil-aspect-square { aspect-ratio: 1 / 1; }
-  .sil-aspect-card   { aspect-ratio: 4 / 3; }
-  .sil-aspect-video  { aspect-ratio: 16 / 9; }
-  .sil-aspect-wide   { aspect-ratio: 21 / 9; }
-  .sil-cover         { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .sil-contain       { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .sil-aspect-square {
+    aspect-ratio: 1 / 1;
+  }
+
+  .sil-aspect-card {
+    aspect-ratio: 4 / 3;
+  }
+
+  .sil-aspect-video {
+    aspect-ratio: 16 / 9;
+  }
+
+  .sil-aspect-wide {
+    aspect-ratio: 21 / 9;
+  }
+
+  .sil-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sil-contain {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
 }

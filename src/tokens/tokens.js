@@ -570,15 +570,8 @@ export const SHADOW_TOKENS_CSS = /* css */ `
   :host([data-theme="nocturne"]) {
     ${NOCTURNE_THEME_VARS_CSS}
   }
-  :host-context([data-theme="dark"]) {
-    ${DARK_THEME_VARS_CSS}
-  }
-  :host-context([data-theme="atelier"]) {
-    ${ATELIER_THEME_VARS_CSS}
-  }
-  :host-context([data-theme="nocturne"]) {
-    ${NOCTURNE_THEME_VARS_CSS}
-  }
+  /* Inherit the scoped variables from the nearest theme ancestor. A
+     :host-context selector also matches distant ancestors, overwriting nested themes. */
 `;
 
-export const ROOT_TOKENS_CSS = /* css */ `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n${SEMANTIC_TOKEN_BODY}\n  --sil-control-height-sm: var(--sil-raw-height-sm);\n  --sil-control-height-md: var(--sil-raw-height-md);\n  --sil-control-height-lg: var(--sil-raw-height-lg);\n  --sil-motion-speed: 0.8;\n}\n\nhtml[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}\n\nhtml[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}\n\nhtml[data-theme="atelier"], [data-theme="atelier"] {\n${ATELIER_THEME_VARS_CSS}\n}\n\nhtml[data-theme="nocturne"], [data-theme="nocturne"] {\n${NOCTURNE_THEME_VARS_CSS}\n}\n`;
+export const ROOT_TOKENS_CSS = /* css */ `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n  --sil-control-height-sm: var(--sil-raw-height-sm);\n  --sil-control-height-md: var(--sil-raw-height-md);\n  --sil-control-height-lg: var(--sil-raw-height-lg);\n  --sil-motion-speed: 0.8;\n}\n\n:root, [data-theme] {\n${SEMANTIC_TOKEN_BODY}\n}\n\nhtml[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}\n\nhtml[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}\n\nhtml[data-theme="atelier"], [data-theme="atelier"] {\n${ATELIER_THEME_VARS_CSS}\n}\n\nhtml[data-theme="nocturne"], [data-theme="nocturne"] {\n${NOCTURNE_THEME_VARS_CSS}\n}\n`;

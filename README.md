@@ -17,7 +17,7 @@ Set `data-theme="light"`, `"dark"`, `"atelier"`, or `"nocturne"` once on `<html>
 ```js
 import { setTheme, toggleTheme } from 'silica-ui';
 setTheme('dark'); // 'light' | 'dark' | 'atelier' | 'nocturne' | 'system'
-toggleTheme();    // toggles light <-> dark
+toggleTheme();    // toggles light <-> dark or atelier <-> nocturne
 ```
 
 ---
@@ -65,7 +65,7 @@ The React adapter forwards refs, syncs boolean/object properties, and maps custo
 
 ```tsx
 import { useRef } from 'react';
-import { SilButton, SilCheckbox, SilInput, SilDialog, Toast, type SilDialogElement } from 'silica-ui/react';
+import { SilButton, SilCheckbox, SilInput, SilDialog, type SilDialogElement } from 'silica-ui/react';
 
 export function App() {
   const modalRef = useRef<SilDialogElement>(null);
@@ -148,6 +148,7 @@ Import `CUSTOM_ELEMENTS_SCHEMA`, `SILICA_UI_DIRECTIVES` (providing native `Contr
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SILICA_UI_DIRECTIVES } from 'silica-ui/angular';
+import 'silica-ui/register/button';
 
 @Component({
   selector: 'app-settings',
@@ -218,7 +219,7 @@ Mix **semantic layout primitives**, **Silica archetypes**, and **short utility c
         <sil-badge variant="success">Healthy</sil-badge>
       </div>
       <div class="sil-card-raised sil-stack sil-gap-2">
-        <span class="sil-eyebrow">release 1.1.1</span>
+        <span class="sil-eyebrow">release 1.2.0</span>
         <p class="sil-caption sil-m-0">Zero runtime dependencies.</p>
       </div>
     </section>

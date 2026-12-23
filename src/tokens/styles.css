@@ -268,6 +268,13 @@
   --sil-_sc-danger-soft: var(--sil-raw-chalk-danger-soft);
   --sil-_sc-danger-ring: var(--sil-raw-chalk-danger-ring);
 
+  --sil-control-height-sm: var(--sil-raw-height-sm);
+  --sil-control-height-md: var(--sil-raw-height-md);
+  --sil-control-height-lg: var(--sil-raw-height-lg);
+  --sil-motion-speed: 0.8;
+}
+
+:root, [data-theme] {
 
   color-scheme: var(--sil-_sc-color-scheme, light);
 
@@ -405,10 +412,6 @@
   --sil-shadow-glass-recessed: none;
   --sil-shadow-glass-overlay: var(--sil-overlay-shadow);
 
-  --sil-control-height-sm: var(--sil-raw-height-sm);
-  --sil-control-height-md: var(--sil-raw-height-md);
-  --sil-control-height-lg: var(--sil-raw-height-lg);
-  --sil-motion-speed: 0.8;
 }
 
 html[data-theme="light"], [data-theme="light"] {

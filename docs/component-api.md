@@ -34,7 +34,7 @@ Generated from the runtime registration map and observed attributes. Includes st
 | `sil-tag-input` | `SilTagInput` | `name`, `value`, `label`, `placeholder`, `helper`, `max`, `maxlength`, `allow-duplicates`, `disabled` |
 | `sil-textarea` | `SilTextarea` | `name`, `value`, `label`, `placeholder`, `helper`, `error`, `rows`, `maxlength`, `show-count`, `disabled`, `readonly`, `required`, `required-indicator` |
 | `sil-theme-switch` | `SilThemeSwitch` | `value`, `mode`, `pair`, `themes`, `size`, `icon-only`, `no-sync`, `no-apply`, `disabled`, `aria-label` |
-| `sil-toast` | `SilToast` | `variant`, `size`, `title`, `description`, `duration`, `dismissible` |
+| `sil-toast` | `SilToast` | `variant`, `size`, `title`, `description`, `duration`, `dismissible`, `inline` |
 | `sil-toast-stack` | `SilToastStack` | `position`, `mode` |
 | `sil-switch` | `SilSwitch` | `checked`, `disabled`, `required`, `size`, `shape`, `speed`, `name`, `value`, `error`, `description`, `aria-label`, `label-position` |
 | `sil-tooltip` | `SilTooltip` | `text`, `placement`, `open`, `disabled`, `solid-edges`, `contour` |
@@ -59,7 +59,7 @@ Generated from the runtime registration map and observed attributes. Includes st
 | `sil-menu` | `SilMenu` | `mode`, `label`, `heading`, `value`, `open`, `align`, `items`, `disabled`, `aria-label` |
 | `sil-message` | `SilMessage` | `from`, `author`, `timestamp`, `model`, `content`, `markdown`, `streaming`, `show-actions`, `show-avatar`, `editable`, `liked` |
 | `sil-dialog` | `SilDialog` | `open`, `view`, `size`, `placement`, `tone`, `persistent`, `speed`, `label`, `aria-label`, `aria-labelledby`, `aria-describedby` |
-| `sil-dialog-view` | `SilDialogView` |  |
+| `sil-dialog-view` | `SilDialogView` | `name`, `active` |
 | `sil-navigation-item` | `SilNavigationItem` | `label`, `value`, `href`, `icon`, `layout`, `active` |
 | `sil-navigation-link` | `SilNavigationLink` | `title`, `description`, `href`, `value`, `icon`, `badge`, `featured`, `active` |
 | `sil-navigation-menu` | `SilNavigationMenu` | `label`, `brand`, `brand-href`, `active`, `trigger`, `items` |

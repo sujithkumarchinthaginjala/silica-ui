@@ -6,6 +6,7 @@
 
 import {
   PRIMITIVES_TOKEN_BODY,
+  SEMANTIC_TOKEN_BODY,
   SHADOW_TOKENS_CSS,
   LIGHT_THEME_VARS_CSS,
   DARK_THEME_VARS_CSS,
@@ -69,11 +70,12 @@ export const ensureThemeTokens = (doc) => {
   const style = doc.createElement('style');
   style.setAttribute('data-spatial-glass-theme', '');
   style.textContent = [
-    `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n}`,
-    `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
-    `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`,
-    `html[data-theme="atelier"], [data-theme="atelier"] {\n${ATELIER_THEME_VARS_CSS}\n}`,
-    `html[data-theme="nocturne"], [data-theme="nocturne"] {\n${NOCTURNE_THEME_VARS_CSS}\n}`
+    `:where(:root) {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `:where(:root, [data-theme]) {\n${SEMANTIC_TOKEN_BODY}\n}`,
+    `:where([data-theme="light"]) {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `:where([data-theme="dark"]) {\n${DARK_THEME_VARS_CSS}\n}`,
+    `:where([data-theme="atelier"]) {\n${ATELIER_THEME_VARS_CSS}\n}`,
+    `:where([data-theme="nocturne"]) {\n${NOCTURNE_THEME_VARS_CSS}\n}`
   ].join('\n');
   (doc.head || doc.documentElement)?.appendChild(style);
   themedDocs.add(doc);

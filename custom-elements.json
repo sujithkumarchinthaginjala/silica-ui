@@ -3391,9 +3391,16 @@
             },
             {
               "name": "dismissible"
+            },
+            {
+              "name": "inline"
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "inline"
+            },
             {
               "kind": "field",
               "name": "variant"
@@ -6194,8 +6201,20 @@
           "name": "SilDialogView",
           "tagName": "sil-dialog-view",
           "customElement": true,
-          "attributes": [],
-          "members": [],
+          "attributes": [
+            {
+              "name": "name"
+            },
+            {
+              "name": "active"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name"
+            }
+          ],
           "events": [],
           "slots": [],
           "cssParts": []
