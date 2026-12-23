@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -11,19 +11,42 @@ import { chromium } from '@playwright/test';
 process.env.DOTNET_CLI_TELEMETRY_OPTOUT = '1';
 process.env.POWERSHELL_TELEMETRY_OPTOUT = '1';
 process.env.VSCODE_TELEMETRY_LEVEL = 'off';
-const directory = process.env.SILICA_CONSUMER_DIR || mkdtempSync(join(tmpdir(), 'silica-consumer-'));
+const directory = process.env.SILICA_CONSUMER_DIR
+  ? resolve(process.env.SILICA_CONSUMER_DIR)
+  : mkdtempSync(join(tmpdir(), 'silica-consumer-'));
 console.log('Consumer workspace:', directory);
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const runNpm = (args, cwd) => execFileSync(npm, args, { cwd, shell: process.platform === 'win32', encoding: 'utf8', stdio: ['ignore','pipe','pipe'], timeout: 180000 });
+
+const npmCli = process.env.npm_execpath?.endsWith('npm-cli.js') ? process.env.npm_execpath : null;
+const npm = npmCli ? process.execPath : process.platform === 'win32' ? 'npm.cmd' : 'npm';
+const runNpm = (args, cwd) => execFileSync(npm, npmCli ? [npmCli, ...args] : args, {
+  cwd, shell: !npmCli && process.platform === 'win32', encoding: 'utf8',
+  stdio: ['ignore', 'pipe', 'pipe'], timeout: 180000,
+});
+
 if (!process.env.SILICA_CONSUMER_OFFLINE) {
-const packed = JSON.parse(runNpm(['pack','--json','--ignore-scripts','--pack-destination',directory], process.cwd()))[0];
-writeFileSync(join(directory,'package.json'), JSON.stringify({name:'silica-consumer-check',private:true,type:'module',dependencies:{
-  'silica-ui': 'file:' + join(directory,packed.filename).replaceAll('\\','/'),
-  react:'18.3.1','react-dom':'18.3.1','@types/react':'^18','@types/react-dom':'^18',vue:'^3.5',
-  '@angular/core':'^19.2','@angular/common':'^19.2','@angular/forms':'^19.2','@angular/compiler':'^19.2',rxjs:'^7.8',
-}}));
-console.log('Installing isolated packed-package consumers…');
-runNpm(['install','--ignore-scripts','--fetch-retries=0','--fetch-timeout=20000','--no-audit','--no-fund'],directory);
+  mkdirSync(directory, { recursive: true });
+  const packDirectory = mkdtempSync(join(directory, 'pack-'));
+  const manifest = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
+  const packageName = manifest.name.replace(/^@/, '').replace('/', '-');
+  const archive = join(packDirectory, packageName + '-' + manifest.version + '.tgz');
+
+  // A publish lifecycle can affect npm output or inherit dry-run settings.
+  // Use the actual archive, in a fresh directory, instead of parsing CLI JSON.
+  runNpm(['pack', '.', '--ignore-scripts', '--dry-run=false', '--workspaces=false',
+    '--json=false', '--pack-destination', packDirectory], process.cwd());
+  const packedFile = statSync(archive, { throwIfNoEntry: false });
+  assert.ok(packedFile?.isFile() && packedFile.size > 0, 'npm pack did not create the expected archive: ' + archive);
+
+  writeFileSync(join(directory, 'package.json'), JSON.stringify({
+    name: 'silica-consumer-check', private: true, type: 'module', dependencies: {
+      'silica-ui': 'file:' + archive.replaceAll('\\', '/'),
+      react: '18.3.1', 'react-dom': '18.3.1', '@types/react': '^18', '@types/react-dom': '^18', vue: '^3.5',
+      '@angular/core': '^19.2', '@angular/common': '^19.2', '@angular/forms': '^19.2', '@angular/compiler': '^19.2', rxjs: '^7.8',
+    },
+  }));
+  console.log('Installing isolated packed-package consumers...');
+  runNpm(['install', '--ignore-scripts', '--dry-run=false', '--workspaces=false',
+    '--fetch-retries=0', '--fetch-timeout=20000', '--no-audit', '--no-fund'], directory);
 }
 for(const file of ['framework-consumer.js','consumer-types.tsx'])copyFileSync(resolve('tests/fixtures',file),join(directory,file));
 const config=JSON.parse(readFileSync('tsconfig.consumer.json'));config.include=['consumer-types.tsx'];writeFileSync(join(directory,'tsconfig.json'),JSON.stringify(config));
