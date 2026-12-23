@@ -234,6 +234,7 @@ Mix **semantic layout primitives**, **Silica archetypes**, and **short utility c
 Requires Node.js 20+.
 
 - `npm run dev` — generate showcases & start the interactive Component Studio
+- `npm run showcases` - regenerate standalone HTML demos for offline use
 - `npm run build` — build ES library bundles (`dist/`) and TypeScript definitions (`dist/types/`)
 - `npm run check` — syntax-verify all source modules and adapters
 - `npm test` — run Playwright browser specs (`playwright.config.js`)
