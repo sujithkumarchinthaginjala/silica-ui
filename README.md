@@ -1,10 +1,29 @@
 # Silica UI
 
-Framework-agnostic custom elements with shared theme tokens, matte surfaces, lightweight native motion, and form-associated controls. Includes adapters for React (18 & 19), Vue 3, and Angular (17+).
+Framework-agnostic Web Components with four cohesive themes, calm matte surfaces, lightweight CSS motion, native form participation, and modular `@layer` styling bundles. Includes typed adapters for **React (18 & 19)**, **Vue 3**, and **Angular (17+)**.
 
-Documentation & demos: [silica-ui.space](https://silica-ui.space)
+**Documentation & demos:** [silica-ui.space](https://silica-ui.space)
 
-Upgrading from `0.x` (`ui-*` tags)? See the [migration guide](docs/migration-sil-prefix.md).
+[![npm version](https://img.shields.io/npm/v/silica-ui)](https://www.npmjs.com/package/silica-ui)
+[![Zero runtime dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#bundle-sizes)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Custom elements: 72](https://img.shields.io/badge/elements-72-5854b4)](#component-catalog)
+
+> Upgrading from `0.x` (`ui-*` tags)? See the [migration guide](docs/migration-sil-prefix.md).
+
+---
+
+## Highlights
+
+- **Zero runtime dependencies** — pure standards-based Web Components with native CSS transitions (no GSAP or animation library required).
+- **72 custom elements** — covering forms, navigation, overlays, tables, pagination, charts, live support chat, AI prompting, and developer utilities.
+- **Four built-in themes** — `light` (Chalk), `atelier`, `dark` (Graphite), and `nocturne`, plus global helpers (`setTheme`, `getTheme`, `toggleTheme`) and `<sil-theme-switch>`.
+- **Native form participation** — `FormData`, reset, disabled-fieldset propagation, and constraint validation via `ElementInternals` plus `<sil-button type="submit|reset">`.
+- **Modular CSS bundles** — opt-in `tokens.css`, `styles.css`, `layout.css`, `utilities.css`, and `all.css` wrapped in `@layer silica.base, silica.layout, silica.utilities;` so user CSS or Tailwind always overrides cleanly.
+- **First-class DX** — dual ESM/CJS builds, `.d.ts` and `.d.cts` declarations with strongly typed `CustomEvent` details, `custom-elements.json`, and `vscode.html-data.json`.
+- **Hardened by default** — centralized URL scheme policy, DOM-allowlist SVG icon sanitizer, safe text rendering, and WCAG 2.1 AA verification across all four themes.
+
+---
 
 ## Installation
 
@@ -12,15 +31,37 @@ Upgrading from `0.x` (`ui-*` tags)? See the [migration guide](docs/migration-sil
 npm install silica-ui
 ```
 
-> Zero runtime dependencies. Framework adapters are separate subpath imports with optional peer dependencies.
+Requires **Node.js 20+** for development builds. Framework adapters are separate subpath imports with optional peer dependencies (`react >=18`, `vue >=3.3`, `@angular/core >=17`, `@angular/forms >=17`).
 
-Set `data-theme="light"`, `"dark"`, `"atelier"`, or `"nocturne"` once on `<html>` — or use `setTheme()`, `getTheme()`, and `toggleTheme()` from `silica-ui` to switch themes globally. Components install their shared theme tokens automatically. Import `silica-ui/tokens.css` if application styles need the tokens before any component mounts.
+---
+
+## Global Theming
+
+Set `data-theme="light"`, `"dark"`, `"atelier"`, or `"nocturne"` once on `<html>` — or switch themes programmatically from anywhere:
 
 ```js
-import { setTheme, toggleTheme } from 'silica-ui';
-setTheme('dark'); // 'light' | 'dark' | 'atelier' | 'nocturne' | 'system'
-toggleTheme();    // toggles light <-> dark or atelier <-> nocturne
+import { setTheme, getTheme, toggleTheme } from 'silica-ui';
+
+setTheme('dark');    // 'light' | 'dark' | 'atelier' | 'nocturne' | 'system'
+getTheme();          // returns the active theme name
+toggleTheme();       // toggles light <-> dark or atelier <-> nocturne
 ```
+
+Or drop in the ready-made, theme-dynamic switcher:
+
+```html
+<!-- Light / Dark polarity toggle (preserves cool or warm pair) -->
+<sil-theme-switch></sil-theme-switch>
+
+<!-- All 4 Silica themes -->
+<sil-theme-switch mode="all"></sil-theme-switch>
+
+<!-- Cool/warm pair or custom combination -->
+<sil-theme-switch mode="pair" pair="warm"></sil-theme-switch>
+<sil-theme-switch themes="light,nocturne"></sil-theme-switch>
+```
+
+Components install their shared theme tokens automatically. Import `silica-ui/tokens.css` (or `silica-ui/all.css`) if your application CSS references tokens before any component mounts.
 
 ---
 
@@ -28,34 +69,30 @@ toggleTheme();    // toggles light <-> dark or atelier <-> nocturne
 
 ### Vanilla JS / HTML
 
-Choose automatic registration for convenience, or explicit registration for control:
+Choose automatic family registration for convenience, or explicit registration for full control:
 
 ```js
-// Option A: automatically register the components you use
+// Option A: automatically register individual component families
 import 'silica-ui/register/button';
 import 'silica-ui/register/input';
 import 'silica-ui/register/switch';
 
-// Option B: explicitly register a component
+// Option B: explicitly register a component (side-effect-free import)
 import { defineButton } from 'silica-ui/button';
 defineButton();
 
-// Option C: automatically register the entire library
+// Option C: automatically register all 72 custom elements
 import 'silica-ui/register';
 
-// Or explicitly register everything:
+// Or explicitly:
 // import { registerAll } from 'silica-ui';
 // registerAll();
 ```
 
-Use one option as appropriate for your application. Registration is safe to repeat.
-Component-family registration includes its compound children: for example,
-`silica-ui/register/tabs` defines both `sil-tabs` and `sil-tab-panel`.
-Bare component imports such as `import 'silica-ui/button'` intentionally do not
-register elements; they expose classes and `define*()` functions without registration side effects.
+Registration is idempotent (safe to repeat) and family registrars include compound children — for example, `silica-ui/register/tabs` defines both `sil-tabs` and `sil-tab-panel`. Bare imports like `import 'silica-ui/button'` are side-effect-free and expose classes and `define*()` functions only.
 
 ```html
-<sil-button variant="accent" size="md">Deploy Build</sil-button>
+<sil-button variant="primary" size="md">Deploy Build</sil-button>
 <sil-switch name="approval" checked>Human-in-the-Loop Gate</sil-switch>
 ```
 
@@ -63,19 +100,33 @@ register elements; they expose classes and `define*()` functions without registr
 
 ### React (18 & 19)
 
-The React adapter forwards refs, syncs boolean/object properties, and maps custom events to `on*` props:
+React wrappers register only their component family, forward refs, sync object/boolean properties, and map custom events to typed `on*` props:
 
 ```tsx
 import { useRef } from 'react';
-import { SilButton, SilCheckbox, SilInput, SilDialog, type SilDialogElement } from 'silica-ui/react';
+import {
+  SilButton,
+  SilCheckbox,
+  SilInput,
+  SilDialog,
+  type SilDialogElement,
+} from 'silica-ui/react';
 
 export function App() {
   const modalRef = useRef<SilDialogElement>(null);
 
   return (
     <>
-      <SilInput label="Workspace" required clearable onChange={(e) => console.log(e.detail.value)} />
-      <SilCheckbox label="Enable telemetry" onSilCheckboxChange={(e) => console.log(e.detail.checked)} />
+      <SilInput
+        label="Workspace"
+        required
+        clearable
+        onChange={(e) => console.log(e.detail.value)}
+      />
+      <SilCheckbox
+        label="Enable telemetry"
+        onSilCheckboxChange={(e) => console.log(e.detail.checked)}
+      />
       <SilButton variant="primary" onClick={() => modalRef.current?.show()}>
         Open Modal
       </SilButton>
@@ -91,9 +142,9 @@ export function App() {
 
 ### Vue 3
 
-Register elements globally with the `SilicaUI` plugin (or import `v-model`-ready wrappers):
+Use `v-model`-ready wrappers or register all `<sil-*>` tags globally with the `SilicaUI` plugin:
 
-**`vite.config.js`** (required only when writing native `<sil-*>` tags in templates):
+**`vite.config.js`** (needed only when writing native `<sil-*>` tags directly in templates):
 
 ```js
 import { defineConfig } from 'vite';
@@ -112,7 +163,7 @@ export default defineConfig({
 });
 ```
 
-**`main.ts` & component template**:
+**`main.ts` & component template:**
 
 ```ts
 import { createApp } from 'vue';
@@ -142,9 +193,7 @@ const name = ref('');
 
 ### Angular (17+)
 
-> Measure your application's production bundle when choosing between full-library registration and individual component imports.
-
-Import `CUSTOM_ELEMENTS_SCHEMA`, `SILICA_UI_DIRECTIVES` (providing native `ControlValueAccessor` support for `formControlName` and `[(ngModel)]` across `sil-input`, `sil-checkbox`, `sil-radio`, `sil-radio-group`, `sil-switch`, and `sil-select`):
+`SILICA_UI_DIRECTIVES` provides native `ControlValueAccessor` support for `formControlName` and `[(ngModel)]` across `sil-input`, `sil-checkbox`, `sil-radio`, `sil-radio-group`, `sil-switch`, and `sil-select`:
 
 ```ts
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -182,21 +231,38 @@ export class SettingsComponent {
 
 ---
 
+## Component Catalog
+
+72 custom elements exported in `SILICA_ELEMENTS` — full props, events, and slots are documented in [component-api.md](docs/component-api.md):
+
+| Category | Custom Elements |
+| --- | --- |
+| **Actions & Controls** | `sil-button`, `sil-copy-button`, `sil-theme-switch`, `sil-icon`, `sil-badge`, `sil-kbd` |
+| **Forms & Inputs** | `sil-input` *(incl. `type="date"`, `type="time"`, `type="tel"` dial-code picker)*, `sil-input-group`, `sil-textarea`, `sil-number-field`, `sil-otp`, `sil-checkbox`, `sil-switch`, `sil-radio`, `sil-radio-group`, `sil-select`, `sil-combobox`, `sil-slider`, `sil-tag-input`, `sil-file-picker` |
+| **Navigation & Menus** | `sil-header`, `sil-footer`, `sil-navigation-menu`, `sil-navigation-item`, `sil-navigation-link`, `sil-breadcrumb`, `sil-breadcrumb-item`, `sil-tabs`, `sil-tab-panel`, `sil-pagination`, `sil-menu` *(option menu with submenus & `mode="tree"`)*, `sil-command`, `sil-command-item`, `sil-stepper`, `sil-step`, `sil-step-panel` |
+| **Overlays & Disclosure** | `sil-dialog`, `sil-dialog-view`, `sil-drawer`, `sil-popover`, `sil-tooltip`, `sil-accordion`, `sil-accordion-item`, `sil-collapsible` |
+| **Feedback & Status** | `sil-alert`, `sil-toast`, `sil-toast-stack`, `sil-snackbar`, `sil-progress`, `sil-loader`, `sil-skeleton`, `sil-empty` |
+| **Data Display & Layout** | `sil-table` *(normal table & data table with `<sil-select>` filter and embedded `<sil-pagination>`)*, `sil-card`, `sil-avatar`, `sil-avatar-group`, `sil-carousel`, `sil-carousel-slide`, `sil-resizable`, `sil-divider`, `sil-timeline`, `sil-code-block` |
+| **Charts** | `sil-line-chart`, `sil-bar-chart`, `sil-ring-chart`, `sil-activity-grid` |
+| **AI & Support Chat** | `sil-chat` *(inline or floating support widget)*, `sil-conversation`, `sil-message`, `sil-prompt-input`, `sil-reasoning`, `sil-tool-call` |
+
+---
+
 ## Styling & Layout Bundles
 
-Silica ships modular, zero-build CSS bundles wrapped in CSS Cascade Layers (`@layer silica.base, silica.layout, silica.utilities;`), so your own CSS or Tailwind always overrides cleanly without `!important`:
+Zero-build CSS bundles wrapped in CSS Cascade Layers (`@layer silica.base, silica.layout, silica.utilities;`), so your own styles or Tailwind always win without `!important`:
 
-| Import | Contents |
-| --- | --- |
-| `silica-ui/tokens.css` | CSS custom properties for all 4 themes (`light`, `atelier`, `dark`, `nocturne`) |
-| `silica-ui/styles.css` | Tokens + minimal `@layer silica.base` defaults |
-| `silica-ui/layout.css` | Layout primitives + short spacing/grid/flex utilities (no reset) |
-| `silica-ui/utilities.css` | Theme-dynamic surfaces, borders, Silica diagonal radii, typography & a11y helpers |
-| `silica-ui/all.css` | Single drop-in bundle: tokens + base + layout + utilities |
+| Import | Raw | Gzip | Contents |
+| --- | ---: | ---: | --- |
+| `silica-ui/tokens.css` | `27.7 KiB` | **`4.9 KiB`** | CSS custom properties for all 4 themes (`light`, `atelier`, `dark`, `nocturne`) |
+| `silica-ui/styles.css` | `28.1 KiB` | **`5.0 KiB`** | Tokens + minimal `@layer silica.base` defaults |
+| `silica-ui/layout.css` | `12.8 KiB` | **`2.4 KiB`** | Layout primitives + short grid/flex/spacing utilities (no reset) |
+| `silica-ui/utilities.css` | `12.3 KiB` | **`2.6 KiB`** | Theme-dynamic surfaces, archetypes, prose, typography & a11y helpers |
+| `silica-ui/all.css` | `53.1 KiB` | **`9.5 KiB`** | Single drop-in bundle: tokens + base + layout + utilities |
 
-Mix **semantic layout primitives**, **Silica archetypes**, and **short utility classes** freely:
+Mix **semantic primitives**, **Silica archetypes**, and **short utility classes** freely:
 
-- **Layout (`layout.css`):** `.sil-container(-sm|-md|-lg|-full)`, `.sil-app-shell`, `.sil-section`, `.sil-stack`, `.sil-row`/`.sil-cluster`, `.sil-split`, `.sil-center`, `.sil-sidebar` (`.sil-sidebar-end`), `.sil-grid`, `.sil-cols-1..12` & responsive `.sil-cols-sm|md|lg-*`, `.sil-span-*`, `.sil-flex`, `.sil-flex-md-row`, `.sil-gap-0..12` / `.sil-gap-xs..xl`, logical padding/margin (`.sil-p-*`, `.sil-px-*`, `.sil-py-*`, `.sil-ps-*`, `.sil-pe-*`, `.sil-m-*`, `.sil-mt-*`, `.sil-mb-*`, `.sil-mx-auto`), `.sil-space-y-*`, `.sil-space-x-*`, positioning (`.sil-relative`, `.sil-absolute`, `.sil-fixed`, `.sil-sticky`, `.sil-inset-0`, `.sil-z-10..50`), aspect ratios (`.sil-aspect-square|card|video|wide`, `.sil-cover`, `.sil-contain`), `.sil-hide-mobile`, `.sil-hide-desktop`.
+- **Layout (`layout.css`):** `.sil-container(-sm|-md|-lg|-full)`, `.sil-app-shell`, `.sil-section`, `.sil-stack`, `.sil-row` / `.sil-cluster`, `.sil-split`, `.sil-center`, `.sil-sidebar` (`.sil-sidebar-end`), `.sil-grid`, `.sil-cols-1..12` & responsive `.sil-cols-sm|md|lg-*`, `.sil-span-*`, `.sil-flex`, `.sil-flex-md-row`, `.sil-gap-0..12` / `.sil-gap-xs..xl`, logical padding/margin (`.sil-p-*`, `.sil-px-*`, `.sil-py-*`, `.sil-ps-*`, `.sil-pe-*`, `.sil-m-*`, `.sil-mt-*`, `.sil-mb-*`, `.sil-mx-auto`), `.sil-space-y-*`, `.sil-space-x-*`, positioning (`.sil-relative`, `.sil-absolute`, `.sil-fixed`, `.sil-sticky`, `.sil-inset-0`, `.sil-z-10..50`), aspect ratios (`.sil-aspect-square|card|video|wide`, `.sil-cover`, `.sil-contain`), `.sil-hide-mobile`, `.sil-hide-desktop`.
 - **Utilities & Archetypes (`utilities.css`):** `.sil-canvas`, `.sil-surface`, `.sil-raised`, `.sil-paper`, `.sil-accent-soft`, `.sil-success-soft`, `.sil-warning-soft`, `.sil-danger-soft`, `.sil-card-matte`, `.sil-card-raised`, `.sil-panel`, `.sil-toolbar`, `.sil-sticky-header`, `.sil-glass`, `.sil-backdrop`, `.sil-stat` (`.sil-stat-label`, `.sil-stat-value`), `.sil-prose`, `.sil-eyebrow`, `.sil-heading`, `.sil-subheading`, `.sil-caption`, `.sil-code`, `.sil-link`, `.sil-radius(-none|-sm|-lg|-full)`, `.sil-border(-t|-b|-s|-e|-0|-dashed|-accent|-success|-warning|-danger)`, `.sil-interactive`, `.sil-focus-ring`, `.sil-line-clamp-2|3`, `.sil-scrollbar-thin`, `.sil-transition`, `.sil-sr-only`.
 
 ```html
@@ -221,7 +287,7 @@ Mix **semantic layout primitives**, **Silica archetypes**, and **short utility c
         <sil-badge variant="success">Healthy</sil-badge>
       </div>
       <div class="sil-card-raised sil-stack sil-gap-2">
-        <span class="sil-eyebrow">release 1.2.0</span>
+        <span class="sil-eyebrow">silica ui</span>
         <p class="sil-caption sil-m-0">Zero runtime dependencies.</p>
       </div>
     </section>
@@ -231,28 +297,85 @@ Mix **semantic layout primitives**, **Silica archetypes**, and **short utility c
 
 ---
 
-## Development
+## Forms, Icons & Security
 
-Requires Node.js 20+.
+### Native Form Controls
 
-- `npm run dev` — generate showcases & start the interactive Component Studio
-- `npm run showcases` - regenerate standalone HTML demos for offline use
-- `npm run build` — build ES library bundles (`dist/`) and TypeScript definitions (`dist/types/`)
-- `npm run check` — syntax-verify all source modules and adapters
-- `npm test` — run Playwright browser specs (`playwright.config.js`)
-
-The library currently defines 72 custom elements, including compound children. The complete registration inventory is exported as `SILICA_ELEMENTS` from `silica-ui`. Run the Component Studio with `npm run dev` to explore the components.
-
-Consumer verification notes and measurements are documented in [bundle measurements](docs/bundle-sizes.md) and [component API reference](docs/component-api.md).
-
-## Consumer verification
-
-After building, run `npm run test:registration`, `npm run test:api`, `npm run test:consumers`, and `npm run test:bundles`. Framework wrappers automatically register only their component family; unused wrappers are removable by production bundlers. Whole-library registration remains explicit.
-
-### Verification code input
+Form-associated components participate in `FormData`, reset, disabled-fieldset propagation, and constraint validation:
 
 ```html
-<sil-otp name="code" length="6" label="Verification code" required></sil-otp>
+<form id="verify">
+  <sil-otp name="code" length="6" label="Verification code" required></sil-otp>
+  <sil-select name="role" required>
+    <option value="editor">Editor</option>
+    <option value="admin">Admin</option>
+  </sil-select>
+  <sil-button type="submit" variant="primary">Verify</sil-button>
+  <sil-button type="reset" variant="ghost">Reset</sil-button>
+</form>
 ```
 
-Import `silica-ui/register/otp` to register the component. Set `length` (or the JavaScript `length` property) to an integer from 1 to 12; the default is 6. The input accepts digits, supports paste and one-time-code autofill, and emits `sil-otp-input` and `sil-otp-complete`. A required code must contain the configured number of digits to pass form validation.
+`<sil-otp>` clamps `length` to an integer from `1` to `12` (default `6`), supports paste and `one-time-code` autofill, and emits `sil-otp-input` and `sil-otp-complete`.
+
+### Custom Icons & Trust Boundary
+
+Register additional SVG glyphs via `registerIcons()` or `setIconResolver()`. All registered SVG markup passes through a DOM-based allowlist sanitizer that strips `<script>`, `<foreignObject>`, `<a>`, event handlers (`on*`), and unsafe URL schemes (`javascript:`, `vbscript:`, unsafe `data:`). Even so, treat `registerIcons()` input as trusted developer assets.
+
+### URL Policy
+
+Links and avatars across `<sil-avatar>`, `<sil-breadcrumb>`, `<sil-navigation-menu>`, `<sil-message>`, `<sil-chat>`, and `<sil-table>` are validated through the shared URL sanitizer (`https:`, `http:`, relative paths, and safe raster `data:image/*` for avatars only).
+
+---
+
+## Bundle Sizes
+
+Production Vite builds, minified JavaScript, gzip (framework runtimes excluded; includes shared tokens). See [docs/bundle-sizes.md](docs/bundle-sizes.md) for the full report:
+
+| Import | JavaScript | Gzip |
+| --- | ---: | ---: |
+| Badge registration | `30.3 KiB` | **`6.7 KiB`** |
+| Icon registration | `39.1 KiB` | **`9.4 KiB`** |
+| Button registration | `49.7 KiB` | **`12.3 KiB`** |
+| Vue button (Vue external) | `50.4 KiB` | **`12.6 KiB`** |
+| React button (React external) | `51.9 KiB` | **`13.2 KiB`** |
+| Angular input (Angular external) | `100.3 KiB` | **`24.0 KiB`** |
+| Whole library registration (72 elements) | `837.4 KiB` | **`181.9 KiB`** |
+
+---
+
+## Development & Verification
+
+Requires **Node.js 20+**.
+
+```bash
+npm run dev              # build showcases & start the Component Studio
+npm run showcases        # regenerate standalone offline HTML demos
+npm run build            # emit ESM/CJS bundles, CSS, types (.d.ts/.d.cts) & metadata
+npm run css              # emit tokens.css, styles.css, layout.css, utilities.css & all.css
+npm run types            # emit TypeScript declarations
+npm run typecheck        # type-check source & declarations
+npm run check            # syntax-check all source modules and adapters
+npm test                 # run Playwright browser suite (Chromium, Firefox, WebKit)
+npm run test:registration
+npm run test:api
+npm run test:bundles
+npm run test:consumers
+npm run verify:release   # full pre-publish gate (also runs on prepublishOnly)
+```
+
+Metadata exports for editors and tooling:
+- `silica-ui/custom-elements.json` — Custom Elements Manifest
+- `silica-ui/vscode.html-data.json` — VS Code HTML autocomplete & hover data
+
+---
+
+## Documentation
+
+- Live docs & interactive demos: [silica-ui.space](https://silica-ui.space)
+- [Component API Reference](docs/component-api.md)
+- [Bundle Size Measurements](docs/bundle-sizes.md)
+- [0.x to 1.x Migration Guide](docs/migration-sil-prefix.md)
+
+## License
+
+[MIT](LICENSE)
