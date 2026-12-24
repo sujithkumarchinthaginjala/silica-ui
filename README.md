@@ -2,6 +2,8 @@
 
 Framework-agnostic custom elements with shared theme tokens, matte surfaces, lightweight native motion, and form-associated controls. Includes adapters for React (18 & 19), Vue 3, and Angular (17+).
 
+Documentation & demos: [silica-ui.space](https://silica-ui.space)
+
 Upgrading from `0.x` (`ui-*` tags)? See the [migration guide](docs/migration-sil-prefix.md).
 
 ## Installation
