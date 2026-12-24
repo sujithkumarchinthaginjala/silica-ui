@@ -1,12 +1,12 @@
 {
   "name": "silica-ui",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sujithkumarchinthaginjala/silica-ui.git"
   },
-  "homepage": "https://github.com/sujithkumarchinthaginjala/silica-ui#readme",
+  "homepage": "https://silica-ui.space",
   "bugs": {
     "url": "https://github.com/sujithkumarchinthaginjala/silica-ui/issues"
   },
