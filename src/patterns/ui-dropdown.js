@@ -12,9 +12,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  *   <sil-select
  *     size="md"
  *     variant="default"
- *     speed="0.8"
- *     fill-direction="vertical"
- *     stamp="on"
  *     placeholder="Select model"
  *     value="gemini-3-pro"
  *   >
@@ -28,145 +25,25 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  *   - value: currently selected option value
  *   - placeholder: label shown when no option is selected
  *   - disabled: boolean attribute to disable interaction
- *   - speed: "0.4" | "0.8" (default) | "1.2" | "slow" | "normal" | "fast" | number
- *   - fill-direction: "vertical" (default) | "horizontal"
- *   - stamp: "on" (default) | "off"
  *
  * Events:
  *   - "change": CustomEvent with `detail: { value, label }`
  *
  * Theme & Token Sync:
  *   - Tracks `<html data-theme="dark">` / `<html data-theme="light">` automatically.
- *   - Inherits `--sil-primary`, `--sil-primary-soft`, `--sil-primary-ring`, and
- *     `--sil-motion-speed` from CSS (defaults to Iris Blue & 0.8x speed).
+ *   - Inherits `--sil-primary`, `--sil-primary-soft`, and `--sil-primary-ring` from CSS.
  * ============================================================================
  */
 
 import { controlSizes } from '../tokens/control-sizes.js';
-import { irisLight, irisDark } from '../tokens/iris-palette.js';
 import {
   HTMLElementBase,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS,
-  SPATIAL_GLSL_SDF,
-  prefersReducedMotion,
   getSpatialGlassEngine,
-  upgradeProperty,
-  vec2
+  upgradeProperty
 } from '../utils/spatial-glass.js';
 import { renderIconSvg } from '../utils/icons.js';
-
-// ============================================================================
-// 1. Component-Level Optical Glass Surface Shader & Effects
-//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
-// ============================================================================
-
-const FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uIsAccent;
-  uniform float uHover;
-  uniform float uOpacity;
-  uniform vec2 uPointer;
-
-  ${SPATIAL_GLSL_SDF}
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-
-    float d = sdRoundedBox(centered, halfSize, uRadius);
-    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (alphaMask <= 0.001) discard;
-
-    // Multi-layered optical glass bevel & studio gloss coat
-    float edgeRim = smoothstep(-2.4, -0.3, d);
-    float innerBevel = smoothstep(-9.0, -0.8, d);
-    float topMask = smoothstep(0.28, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.42, 0.0, vUv.y);
-
-    // Curved upper-half studio gloss reflection
-    float curveY = 0.54 + 0.07 * sin(vUv.x * 3.14159);
-    float glossBand = smoothstep(curveY - 0.04, curveY + 0.18, vUv.y);
-    float glossFadeTop = smoothstep(1.0, 0.72, vUv.y);
-    float glossCoat = glossBand * (0.55 + 0.45 * glossFadeTop) * uHover;
-
-    // Subtle internal specular sheen shifting gently with pointer on hover
-    float sheenDist = length((vUv - vec2(uPointer.x, 0.85)) * vec2(1.0, 2.2));
-    float internalSheen = exp(-sheenDist * 2.4) * (uHover);
-
-    vec3 col = vec3(1.0);
-    float glassAlpha = 0.0;
-
-    glassAlpha =
-      edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
-      innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
-      glossCoat * 0.085 +
-      internalSheen * 0.07;
-    col = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, uHover * uIsAccent * 0.35);
-
-    gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.92) * alphaMask * uOpacity);
-  }
-`;
-
-const dropdownGlass = {
-  schedule(layer = 'surface') {
-    getSpatialGlassEngine(layer)?.schedule();
-  },
-
-  scheduleSync(layer = 'surface') {
-    getSpatialGlassEngine(layer)?.scheduleSync();
-  },
-
-  register(element, { isAccent = false, opacity = 1.0, layer = 'surface' } = {}) {
-    const core = getSpatialGlassEngine(layer);
-    if (!core || !element) return null;
-    return core.register(element, {
-      fragmentShader: FRAGMENT_SHADER,
-      defaultRadius: 11,
-      minSize: 2,
-      uniforms: () => ({
-        uResolution: { value: vec2(224, 44) },
-        uIsAccent: { value: isAccent ? 1.0 : 0.0 },
-        uHover: { value: 0.0 },
-        uOpacity: { value: opacity },
-        uPointer: { value: vec2(0.5, 0.72) }
-      })
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uPointer.value]);
-  },
-
-  setHover(entry, isHovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: isHovered ? 1.0 : 0.0,
-      duration: 0.35,
-      ease: 'power2.out'
-    });
-  },
-
-  setPointer(entry, normX, normY) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: normX,
-      y: normY,
-      duration: 0.32,
-      ease: 'power2.out'
-    });
-  }
-};
 
 /**
  * Returns the shared SpatialGlassEngine instance used by <sil-select>.
@@ -397,78 +274,6 @@ const DROPDOWN_TEMPLATE_HTML = `
       box-shadow: inset 0 0 0 1px var(--item-selected-ring);
     }
 
-    /* Vertical Liquid Water Fill (default: bottom-to-top) */
-    .option-water {
-      visibility: hidden;
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: calc(100% + 12px);
-      display: flex;
-      flex-direction: column;
-      transform: translateY(100%);
-      opacity: 0;
-      will-change: transform, opacity;
-    }
-
-    .option[aria-selected="true"] .option-water {
-      transform: translateY(0%);
-      opacity: 1;
-    }
-
-    .option-wave-v {
-      width: 200%;
-      height: 12px;
-      flex-shrink: 0;
-      display: block;
-      will-change: transform;
-    }
-
-    .option-wave-h {
-      width: 12px;
-      height: 200%;
-      flex-shrink: 0;
-      display: none;
-      will-change: transform;
-    }
-
-    .option-water-body {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      background: var(--item-selected-bg);
-    }
-
-    /* Horizontal Liquid Water Fill (left-to-right) */
-    :host-context(html[data-fill="horizontal"]) .option-water,
-    :host([fill-direction="horizontal"]) .option-water {
-      top: 0;
-      bottom: 0;
-      left: 0;
-      right: auto;
-      height: 100%;
-      width: calc(100% + 12px);
-      flex-direction: row;
-      transform: translateX(-100%);
-    }
-
-    :host-context(html[data-fill="horizontal"]) .option[aria-selected="true"] .option-water,
-    :host([fill-direction="horizontal"]) .option[aria-selected="true"] .option-water {
-      transform: translateX(0%);
-      opacity: 1;
-    }
-
-    :host-context(html[data-fill="horizontal"]) .option-wave-v,
-    :host([fill-direction="horizontal"]) .option-wave-v {
-      display: none;
-    }
-
-    :host-context(html[data-fill="horizontal"]) .option-wave-h,
-    :host([fill-direction="horizontal"]) .option-wave-h {
-      display: block;
-    }
-
     .option-main {
       position: relative;
       z-index: 1;
@@ -550,7 +355,7 @@ export class SilSelect extends HTMLElementBase {
   static formAssociated = true;
 
   static get observedAttributes() {
-    return ['size', 'variant', 'placeholder', 'value', 'disabled', 'required', 'name', 'error', 'speed', 'fill-direction', 'stamp'];
+    return ['size', 'variant', 'placeholder', 'value', 'disabled', 'required', 'name', 'error'];
   }
 
   constructor() {
@@ -568,17 +373,12 @@ export class SilSelect extends HTMLElementBase {
     this._menu = this.shadowRoot.querySelector('.menu');
     this._slot = this.shadowRoot.querySelector('slot');
 
-    this._engine = null;
-    this._triggerEntry = null;
-    this._menuEntry = null;
     this._bound = false;
 
     this._isOpen = false;
     this._isSelecting = false;
     this._options = [];
     this._activeIndex = -1;
-    this._tl = null;
-    this._selectTl = null;
 
     this._onDocumentPointerDown = this._onDocumentPointerDown.bind(this);
     this._onDocumentKeyDown = this._onDocumentKeyDown.bind(this);
@@ -609,12 +409,6 @@ export class SilSelect extends HTMLElementBase {
   set placeholder(value) { this.setAttribute('placeholder', String(value ?? '')); }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
-  get speed() { return this.getAttribute('speed') || ''; }
-  set speed(value) { if (value == null) this.removeAttribute('speed'); else this.setAttribute('speed', String(value)); }
-  get fillDirection() { return this.getAttribute('fill-direction') || 'vertical'; }
-  set fillDirection(value) { this.setAttribute('fill-direction', String(value ?? 'vertical')); }
-  get stamp() { return this.getAttribute('stamp') || 'on'; }
-  set stamp(value) { this.setAttribute('stamp', String(value ?? 'on')); }
 
   get form() { return this._internals?.form ?? null; }
   get validity() { return this._internals?.validity; }
@@ -658,14 +452,9 @@ export class SilSelect extends HTMLElementBase {
     if (this._defaultValue === null) {
       this._defaultValue = this.getAttribute('value') ?? '';
     }
-    for (const prop of ['value', 'name', 'required', 'size', 'variant', 'placeholder', 'disabled', 'error', 'speed', 'fillDirection', 'stamp']) {
+    for (const prop of ['value', 'name', 'required', 'size', 'variant', 'placeholder', 'disabled', 'error']) {
       upgradeProperty(this, prop);
     }
-    this._engine = dropdownGlass;
-    const isAccent = this.getAttribute('variant') === 'accent';
-
-    this._triggerEntry = dropdownGlass.register(this._trigger, { isAccent, opacity: 1.0, layer: 'surface' });
-    this._menuEntry = dropdownGlass.register(this._menu, { isAccent, opacity: 0.0, layer: 'overlay' });
 
     this._syncOptions();
 
@@ -680,17 +469,9 @@ export class SilSelect extends HTMLElementBase {
 
   disconnectedCallback() {
     this._forceCloseImmediate();
-    dropdownGlass.unregister(this._triggerEntry);
-    dropdownGlass.unregister(this._menuEntry);
-    this._triggerEntry = null;
-    this._menuEntry = null;
   }
 
   _forceCloseImmediate() {
-    if (this._tl) {
-      this._tl.kill();
-      this._tl = null;
-    }
     clearTimeout(this._closeTimer);
     clearTimeout(this._selectTimer);
     this._isOpen = false;
@@ -708,55 +489,13 @@ export class SilSelect extends HTMLElementBase {
     document.removeEventListener('keydown', this._onDocumentKeyDown);
   }
 
-  attributeChangedCallback(name) {
+  attributeChangedCallback() {
     if (!this._trigger) return;
-    if (name === 'variant') {
-      const isAccent = this.getAttribute('variant') === 'accent' ? 1.0 : 0.0;
-      if (this._triggerEntry) {
-        this._triggerEntry.material.uniforms.uIsAccent.value = isAccent;
-        this._triggerEntry.engine.schedule();
-      }
-      if (this._menuEntry) {
-        this._menuEntry.material.uniforms.uIsAccent.value = isAccent;
-        this._menuEntry.engine.schedule();
-      }
-    }
     this._syncState();
   }
 
   _onSlotChange() {
     this._syncOptions();
-  }
-
-  _getSpeedMultiplier() {
-    const attr = this.getAttribute('speed');
-    if (attr) {
-      if (attr === 'slow') return 0.4;
-      if (attr === 'normal') return 0.8;
-      if (attr === 'fast') return 1.2;
-      const parsed = parseFloat(attr);
-      if (!Number.isNaN(parsed) && parsed > 0) return parsed;
-    }
-    const cssVal = parseFloat(
-      getComputedStyle(this).getPropertyValue('--sil-motion-speed') ||
-      getComputedStyle(document.documentElement).getPropertyValue('--sil-motion-speed')
-    );
-    return !Number.isNaN(cssVal) && cssVal > 0 ? cssVal : 0.8;
-  }
-
-  _getFillDirection() {
-    const attr = this.getAttribute('fill-direction');
-    if (attr === 'horizontal' || attr === 'vertical') return attr;
-    return document.documentElement.getAttribute('data-fill') === 'horizontal'
-      ? 'horizontal'
-      : 'vertical';
-  }
-
-  _isStampEnabled() {
-    const attr = this.getAttribute('stamp');
-    if (attr === 'off' || attr === 'false') return false;
-    if (attr === 'on' || attr === 'true') return true;
-    return document.documentElement.getAttribute('data-stamp') !== 'off';
   }
 
   _syncOptions() {
@@ -785,35 +524,7 @@ export class SilSelect extends HTMLElementBase {
       btn.style.zIndex = String(total - idx);
 
       btn.innerHTML = `
-        <span class="option-fill" aria-hidden="true">
-          <span class="option-water">
-            <svg class="option-wave-v" viewBox="0 0 200 12" preserveAspectRatio="none">
-              <path
-                d="M0,6 Q25,0 50,6 T100,6 T150,6 T200,6 L200,12 L0,12 Z"
-                fill="var(--item-selected-bg)"
-              />
-              <path
-                d="M0,6 Q25,0 50,6 T100,6 T150,6 T200,6"
-                fill="none"
-                stroke="var(--item-selected-ring)"
-                stroke-width="1.2"
-              />
-            </svg>
-            <span class="option-water-body"></span>
-            <svg class="option-wave-h" viewBox="0 0 12 200" preserveAspectRatio="none">
-              <path
-                d="M0,0 L6,0 Q12,25 6,50 T6,100 T6,150 T6,200 L0,200 Z"
-                fill="var(--item-selected-bg)"
-              />
-              <path
-                d="M6,0 Q12,25 6,50 T6,100 T6,150 T6,200"
-                fill="none"
-                stroke="var(--item-selected-ring)"
-                stroke-width="1.2"
-              />
-            </svg>
-          </span>
-        </span>
+        <span class="option-fill" aria-hidden="true"></span>
         <span class="option-main">
           <svg class="option-indicator" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
@@ -896,27 +607,9 @@ export class SilSelect extends HTMLElementBase {
 
   _bindEvents() {
     const trigger = this._trigger;
-    const menu = this._menu;
     const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    trigger.addEventListener('pointerenter', () => {
-      if (trigger.disabled || !this._engine) return;
-      this._engine.setHover(this._triggerEntry, true);
-    });
-
-    trigger.addEventListener('pointermove', (e) => {
-      if (trigger.disabled || !this._engine) return;
-      const rect = trigger.getBoundingClientRect();
-      const normX = (e.clientX - rect.left) / rect.width;
-      const normY = 1.0 - (e.clientY - rect.top) / rect.height;
-      this._engine.setPointer(this._triggerEntry, normX, normY);
-    });
-
     trigger.addEventListener('pointerleave', () => {
-      if (this._engine) {
-        this._engine.setHover(this._triggerEntry, false);
-        this._engine.setPointer(this._triggerEntry, 0.5, 0.72);
-      }
       if (!reducedMotion()) {
         trigger.style.transition = 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease';
         trigger.style.transform = 'scale(1)';
@@ -947,25 +640,6 @@ export class SilSelect extends HTMLElementBase {
           e.stopPropagation();
           this.open();
         }
-      }
-    });
-
-    menu.addEventListener('pointerenter', () => {
-      if (this._engine) this._engine.setHover(this._menuEntry, true);
-    });
-
-    menu.addEventListener('pointermove', (e) => {
-      if (!this._engine) return;
-      const rect = menu.getBoundingClientRect();
-      const normX = (e.clientX - rect.left) / rect.width;
-      const normY = 1.0 - (e.clientY - rect.top) / rect.height;
-      this._engine.setPointer(this._menuEntry, normX, normY);
-    });
-
-    menu.addEventListener('pointerleave', () => {
-      if (this._engine) {
-        this._engine.setHover(this._menuEntry, false);
-        this._engine.setPointer(this._menuEntry, 0.5, 0.72);
       }
     });
   }
@@ -1017,13 +691,7 @@ export class SilSelect extends HTMLElementBase {
       return;
     }
 
-    // Tactile selection sequence: optional stamp impact -> liquid meniscus water fill
     this._isSelecting = true;
-    if (this._selectTl) this._selectTl.kill();
-
-    const speed = this._getSpeedMultiplier();
-    const isHorizontal = this._getFillDirection() === 'horizontal';
-    const stampOn = this._isStampEnabled();
 
     clearTimeout(this._selectTimer);
     this._selectTimer = setTimeout(() => {
@@ -1152,18 +820,16 @@ export class SilSelect extends HTMLElementBase {
       this._menu.style.opacity = '0';
       this._menu.style.display = 'none';
       this._menu.style.height = 'auto';
-      dropdownGlass.schedule('overlay');
     } else {
-          this._menu.style.transition = 'opacity 110ms ease-out, transform 120ms ease-out';
-          this._menu.style.opacity = '0';
-          this._menu.style.transform = 'translate3d(0, -4px, 0) scale(0.97)';
-          this._closeTimer = setTimeout(() => {
-            if (!this._isOpen) {
-              this._menu.style.display = 'none';
-              this._menu.style.height = 'auto';
-              dropdownGlass.scheduleSync('overlay');
-            }
-        }, 125);
+      this._menu.style.transition = 'opacity 110ms ease-out, transform 120ms ease-out';
+      this._menu.style.opacity = '0';
+      this._menu.style.transform = 'translate3d(0, -4px, 0) scale(0.97)';
+      this._closeTimer = setTimeout(() => {
+        if (!this._isOpen) {
+          this._menu.style.display = 'none';
+          this._menu.style.height = 'auto';
+        }
+      }, 125);
     }
   }
 }

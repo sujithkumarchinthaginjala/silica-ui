@@ -18,176 +18,11 @@ import { controlSizes } from '../tokens/control-sizes.js';
 import {
   HTMLElementBase,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   createSheet,
   applyStyles,
-  SPATIAL_GLASS_TOKENS,
-  SPATIAL_GLSL_SDF,
-  getSpatialGlassEngine,
-  vec2
+  SPATIAL_GLASS_TOKENS
 } from '../utils/spatial-glass.js';
-
-// ============================================================================
-// 1. COMPONENT-LEVEL WEBGL OPTICAL CHECKBOX SHADER & EFFECTS
-//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
-// ============================================================================
-
-const CHECKBOX_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uHover;
-  uniform float uChecked;
-  uniform float uInvalid;
-  uniform float uOpacity;
-  uniform float uSweep;
-  uniform float uSweepPos;
-  uniform vec2 uPointer;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-
-    float d = sdRoundedBox(centered, halfSize, uRadius);
-    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (mask <= 0.001) discard;
-
-    float edgeRim = smoothstep(-2.0, -0.2, d);
-    float innerBevel = smoothstep(-6.0, -0.6, d);
-    float topMask = smoothstep(0.25, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.35, 0.0, vUv.y);
-
-    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
-    float ptrDist = length((vUv - uPointer) * aspect);
-    float ptrRim = edgeRim * exp(-ptrDist * 2.2) * uHover;
-    float ptrSheen = exp(-ptrDist * 2.8) * uHover * 0.14;
-
-    float slant = (vUv.y - 0.5) * 0.25;
-    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 3.8, 2.0));
-    float sweepLight = scanBand * uSweep;
-
-    vec3 baseCol = vec3(0.96, 0.98, 1.0);
-    vec3 errCol = vec3(1.0, 0.55, 0.55);
-    vec3 activeTint = mix(uAccent, errCol, uInvalid);
-    vec3 col = mix(baseCol, activeTint, clamp(uChecked * 0.45 + uInvalid * 0.45 + sweepLight * 0.35 + ptrRim * 0.25, 0.0, 0.8));
-
-    float alpha =
-      edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
-      innerBevel * (0.08 * topMask + 0.03 * bottomMask) +
-      ptrRim * 0.42 +
-      ptrSheen * 0.45 +
-      sweepLight * 0.36 +
-      edgeRim * uChecked * 0.24;
-
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92) * mask * uOpacity);
-  }
-`;
-
-const checkboxGlass = {
-  schedule: () => getSpatialGlassEngine('surface')?.schedule(),
-  scheduleSync: () => getSpatialGlassEngine('surface')?.scheduleSync(),
-
-  register(el, hostEl) {
-    const core = getSpatialGlassEngine('surface');
-    if (!core || !el) return null;
-    return core.register(el, {
-      host: hostEl || el,
-      fragmentShader: CHECKBOX_FRAGMENT_SHADER,
-      defaultRadius: 6,
-      minSize: 8,
-      accentProps: ['--cb-primary', '--c-primary', '--sil-primary', '--sil-accent'],
-      uniforms: () => ({
-        uResolution: { value: vec2(20, 20) },
-        uHover: { value: 0.0 },
-        uChecked: { value: 0.0 },
-        uInvalid: { value: 0.0 },
-        uSweep: { value: 0.0 },
-        uSweepPos: { value: -0.2 },
-        uPointer: { value: vec2(0.5, 0.72) }
-      })
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uChecked, u.uInvalid, u.uSweep, u.uSweepPos, u.uPointer.value]);
-  },
-
-  setHover(entry, hovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: hovered ? 1.0 : 0.0,
-      duration: 0.24,
-      ease: 'power2.out'
-    });
-  },
-
-  setPointer(entry, nx, ny) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: nx,
-      y: ny,
-      duration: 0.2,
-      ease: 'power2.out',
-      overwrite: 'auto'
-    });
-  },
-
-  setChecked(entry, active) {
-    if (!entry) return;
-    if (prefersReducedMotion()) {
-      entry.material.uniforms.uChecked.value = active ? 1.0 : 0.0;
-      entry.engine.schedule();
-      return;
-    }
-    entry.engine.animate(entry, entry.material.uniforms.uChecked, {
-      value: active ? 1.0 : 0.0,
-      duration: 0.26,
-      ease: 'power2.out'
-    });
-  },
-
-  setInvalid(entry, invalid) {
-    if (!entry) return;
-    entry.material.uniforms.uInvalid.value = invalid ? 1.0 : 0.0;
-    entry.engine.schedule();
-  },
-
-  pulseSweep(entry, duration = 0.44) {
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uSweepPos.value = 1.25;
-
-    entry.engine.fromTo(
-      entry,
-      u.uSweep,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.34,
-        ease: 'power2.out',
-        onComplete: () => {
-          entry.engine.animate(entry, u.uSweep, {
-            value: 0,
-            duration: duration * 0.66,
-            ease: 'power3.out'
-          });
-        }
-      }
-    );
-  }
-};
 
 // ============================================================================
 // 2. <sil-checkbox> STYLESHEET
@@ -528,7 +363,6 @@ const checkboxSheet = createSheet(CHECKBOX_CSS);
  * @attr {string} badge - Optional trailing pill badge.
  * @attr {string} description - Secondary helper description under the label.
  * @attr {string} error - Custom validation error message.
- * @attr {number|string} speed - GSAP motion speed multiplier.
  *
  * @fires {CustomEvent<{checked: boolean, indeterminate: boolean, value: string, name: string}>} sil-checkbox-change - Fired on user toggle.
  * @fires {Event} change - Standard bubbling change event for form integrations.
@@ -545,7 +379,7 @@ export class SilCheckbox extends HTMLElementBase {
   static formAssociated = true;
 
   static get observedAttributes() {
-    return ['checked', 'indeterminate', 'disabled', 'required', 'name', 'value', 'size', 'variant', 'label', 'badge', 'description', 'error', 'speed', 'class'];
+    return ['checked', 'indeterminate', 'disabled', 'required', 'name', 'value', 'size', 'variant', 'label', 'badge', 'description', 'error', 'class'];
   }
 
   constructor() {
@@ -554,7 +388,6 @@ export class SilCheckbox extends HTMLElementBase {
     this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
     this._domBuilt = false;
     this._bound = false;
-    this._glassEntry = null;
     this._defaultChecked = false;
     this._formDisabled = false;
     this._manualError = '';
@@ -649,14 +482,6 @@ export class SilCheckbox extends HTMLElementBase {
   set error(val) {
     if (val) this.setAttribute('error', String(val));
     else this.removeAttribute('error');
-  }
-
-  get speed() {
-    return this.getAttribute('speed') || '';
-  }
-  set speed(val) {
-    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
-    else this.removeAttribute('speed');
   }
 
   get form() {
@@ -755,11 +580,9 @@ export class SilCheckbox extends HTMLElementBase {
     this._defaultChecked = this.hasAttribute('checked');
     this._buildDom();
 
-    for (const prop of ['checked', 'indeterminate', 'disabled', 'required', 'name', 'value', 'size', 'variant', 'label', 'badge', 'description', 'error', 'speed']) {
+    for (const prop of ['checked', 'indeterminate', 'disabled', 'required', 'name', 'value', 'size', 'variant', 'label', 'badge', 'description', 'error']) {
       upgradeProperty(this, prop);
     }
-
-    this._glassEntry = checkboxGlass.register(this._box, this);
 
     if (!this._bound) {
       this._bindEvents();
@@ -770,11 +593,6 @@ export class SilCheckbox extends HTMLElementBase {
     this._syncLabel();
     this._syncUI();
     this._syncFormState();
-  }
-
-  disconnectedCallback() {
-    checkboxGlass.unregister(this._glassEntry);
-    this._glassEntry = null;
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -830,11 +648,6 @@ export class SilCheckbox extends HTMLElementBase {
       set('indeterminate', isIndet);
       set('disabled', isDisabled);
     }
-
-    if (this._glassEntry) {
-      this._glassEntry.color = '';
-      checkboxGlass.setChecked(this._glassEntry, isChecked || isIndet);
-    }
   }
 
   _syncFormState() {
@@ -878,30 +691,9 @@ export class SilCheckbox extends HTMLElementBase {
     } else {
       this._input.removeAttribute('aria-invalid');
     }
-    checkboxGlass.setInvalid(this._glassEntry, isInvalid);
   }
 
   _bindEvents() {
-    this._row.addEventListener('pointerenter', () => {
-      if (this.disabled) return;
-      checkboxGlass.setHover(this._glassEntry, true);
-    });
-
-    this._box.addEventListener('pointermove', (e) => {
-      if (this.disabled || !this._glassEntry) return;
-      const rect = this._box.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const nx = (e.clientX - rect.left) / rect.width;
-        const ny = 1.0 - (e.clientY - rect.top) / rect.height;
-        checkboxGlass.setPointer(this._glassEntry, nx, ny);
-      }
-    });
-
-    this._row.addEventListener('pointerleave', () => {
-      checkboxGlass.setHover(this._glassEntry, false);
-      checkboxGlass.setPointer(this._glassEntry, 0.5, 0.72);
-    });
-
     this._row.addEventListener('pointerdown', () => {
       if (this.disabled || prefersReducedMotion()) return;
       this._box.style.transition = 'transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease';

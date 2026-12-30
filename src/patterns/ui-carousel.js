@@ -20,173 +20,12 @@ import {
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   createSheet,
   applyStyles,
-  SPATIAL_GLASS_TOKENS,
-  SPATIAL_GLSL_SDF,
-  getSpatialGlassEngine,
-  vec2
+  SPATIAL_GLASS_TOKENS
 } from '../utils/spatial-glass.js';
 import { renderIconSvg } from '../utils/icons.js';
-
-// ============================================================================
-// 1. COMPONENT-LEVEL OPTICAL DEPTH & PRISM SWEEP SHADER + EFFECTS
-//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
-//      - uKind = 0.0: Active Slide Frame (Fresnel bevels + directional prism sweep)
-//      - uKind = 1.0: Gliding Glass Scrub Lens (high-clarity bevels + liquid sweep)
-// ============================================================================
-
-const CAROUSEL_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uKind;      // 0.0 = Active Card Frame, 1.0 = Scrub Lens
-  uniform float uHover;
-  uniform float uOpacity;
-  uniform float uSweep;
-  uniform float uSweepPos;
-  uniform vec2 uPointer;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-
-    float d = sdRoundedBox(centered, halfSize, uRadius);
-    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (mask <= 0.001) discard;
-
-    // Multi-layered Fresnel bevels
-    float edgeRim = smoothstep(-2.4, -0.22, d);
-    float innerBevel = smoothstep(-9.0, -0.8, d);
-    float topMask = smoothstep(0.24, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.40, 0.0, vUv.y);
-
-    // Curved studio gloss across upper glass face (stronger on Scrub Lens)
-    float curveY = 0.52 + 0.06 * sin(vUv.x * 3.14159);
-    float glossBand = smoothstep(curveY - 0.04, curveY + 0.20, vUv.y);
-    float glossFade = smoothstep(1.0, 0.70, vUv.y);
-    float glossCoat = glossBand * (0.55 + 0.45 * glossFade) * mix(0.35, 1.0, uKind);
-
-    // Pointer-tracked Fresnel rim light
-    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
-    float ptrDist = length((vUv - uPointer) * aspect);
-    float ptrRim = edgeRim * exp(-ptrDist * 2.5) * uHover;
-    float ptrCaustic = exp(-ptrDist * 3.2) * uHover * 0.11;
-
-    // Directional Optical Prism Sweep with subtle chromatic dispersion
-    float slant = (vUv.y - 0.5) * mix(0.14, 0.22, uKind);
-    float distToWave = vUv.x + slant - uSweepPos;
-    float coreBand = exp(-pow(distToWave * mix(5.5, 4.2, uKind), 2.0));
-    float leadBand = exp(-pow((distToWave - 0.045) * 7.0, 2.0));
-    float trailBand = exp(-pow((distToWave + 0.045) * 7.0, 2.0));
-
-    float sweepLight = coreBand * uSweep;
-    float rimBoost = edgeRim * uSweep * mix(0.26, 0.52, uKind);
-
-    vec3 baseCol = vec3(0.96, 0.98, 1.0);
-    vec3 prismCol = mix(baseCol, uAccent, clamp(leadBand * 0.55 + uKind * 0.28, 0.0, 0.78));
-    vec3 col = mix(baseCol, prismCol, clamp(sweepLight * 0.85 + trailBand * uSweep * 0.4 + ptrRim * 0.3, 0.0, 0.85));
-
-    float lensBoost = mix(1.0, 1.28, uKind);
-    float alpha = (
-      edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
-      innerBevel * (0.07 * topMask + 0.03 * bottomMask) +
-      glossCoat * 0.11
-    ) * lensBoost +
-      ptrRim * 0.40 +
-      ptrCaustic * 0.42 +
-      sweepLight * mix(0.24, 0.42, uKind) +
-      rimBoost * 0.55;
-
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.94) * mask * uOpacity);
-  }
-`;
-
-const carouselGlass = {
-  schedule: () => getSpatialGlassEngine('surface')?.schedule(),
-  scheduleSync: () => getSpatialGlassEngine('surface')?.scheduleSync(),
-
-  register(el, hostEl, kind = 0) {
-    const core = getSpatialGlassEngine('surface');
-    if (!core || !el) return null;
-    return core.register(el, {
-      host: hostEl || el,
-      fragmentShader: CAROUSEL_FRAGMENT_SHADER,
-      defaultRadius: kind === 1 ? 999 : 18,
-      minSize: 6,
-      accentProps: ['--cr-primary', '--sil-primary'],
-      uniforms: () => ({
-        uResolution: { value: vec2(640, 360) },
-        uKind: { value: kind },
-        uHover: { value: 0.0 },
-        uSweep: { value: 0.0 },
-        uSweepPos: { value: -0.2 },
-        uPointer: { value: vec2(0.5, 0.75) }
-      })
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uSweep, u.uSweepPos, u.uPointer.value]);
-  },
-
-  setHover(entry, hovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: hovered ? 1.0 : 0.0,
-      duration: 0.28,
-      ease: 'power2.out'
-    });
-  },
-
-  setPointer(entry, nx, ny) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: nx,
-      y: ny,
-      duration: 0.22,
-      ease: 'power2.out',
-      overwrite: 'auto'
-    });
-  },
-
-  pulseSweep(entry, dir = 1, duration = 0.56) {
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uSweepPos.value = dir >= 0 ? 1.22 : -0.22;
-
-    entry.engine.fromTo(
-      entry,
-      u.uSweep,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.32,
-        ease: 'power2.out',
-        onComplete: () => {
-          entry.engine.animate(entry, u.uSweep, {
-            value: 0,
-            duration: duration * 0.68,
-            ease: 'power3.out'
-          });
-        }
-      }
-    );
-  }
-};
 
 // ============================================================================
 // 2. <sil-carousel-slide> CHILD ELEMENT
@@ -504,7 +343,6 @@ const carouselSheet = createSheet(CAROUSEL_CSS);
  * @attr {boolean} loop - Enables infinite circular wrapping & symmetrical peeking.
  * @attr {boolean} autoplay - Automatically advances slides with an inline scrub progress filament.
  * @attr {number} interval - Autoplay interval in milliseconds (default: 4500).
- * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--sil-motion-speed` or 0.8).
  * @attr {string} label - Accessible aria-label for the carousel region.
  *
  * @prop {number} index - Gets or sets the active zero-based slide index.
@@ -512,7 +350,6 @@ const carouselSheet = createSheet(CAROUSEL_CSS);
  * @prop {boolean} loop - Gets or sets circular looping.
  * @prop {boolean} autoplay - Gets or sets autoplay mode.
  * @prop {number} interval - Gets or sets autoplay interval in ms.
- * @prop {string} speed - Gets or sets speed attribute override.
  * @prop {string} label - Gets or sets accessible region label.
  *
  * @fires {CustomEvent<{index: number, previousIndex: number, total: number}>} sil-carousel-change - Fired when the active slide changes.
@@ -529,11 +366,10 @@ const carouselSheet = createSheet(CAROUSEL_CSS);
  * @cssprop [--sil-carousel-height=360px] - Override stage height.
  * @cssprop [--sil-carousel-card-width=min(74%, 720px)] - Override active card width.
  * @cssprop [--sil-carousel-radius=18px] - Override card corner radius.
- * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  */
 export class SilCarousel extends HTMLElementBase {
   static get observedAttributes() {
-    return ['index', 'size', 'loop', 'autoplay', 'interval', 'speed', 'label'];
+    return ['index', 'size', 'loop', 'autoplay', 'interval', 'label'];
   }
 
   constructor() {
@@ -546,9 +382,6 @@ export class SilCarousel extends HTMLElementBase {
     this._stops = [];
     this._index = 0;
 
-    this._stageEntry = null;
-    this._lensEntry = null;
-    this._lensTl = null;
     this._autoplayTween = null;
     this._paused = false;
 
@@ -597,14 +430,6 @@ export class SilCarousel extends HTMLElementBase {
   set interval(val) {
     const num = parseInt(val, 10);
     if (!Number.isNaN(num) && num > 0) this.setAttribute('interval', String(num));
-  }
-
-  get speed() {
-    return this.getAttribute('speed') || '';
-  }
-  set speed(val) {
-    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
-    else this.removeAttribute('speed');
   }
 
   get label() {
@@ -671,14 +496,11 @@ export class SilCarousel extends HTMLElementBase {
   connectedCallback() {
     this._buildDom();
 
-    for (const prop of ['index', 'size', 'loop', 'autoplay', 'interval', 'speed', 'label']) {
+    for (const prop of ['index', 'size', 'loop', 'autoplay', 'interval', 'label']) {
       upgradeProperty(this, prop);
     }
     if (!this.hasAttribute('index')) this.setAttribute('index', '0');
     if (!this.hasAttribute('size')) this.setAttribute('size', 'md');
-
-    this._stageEntry = carouselGlass.register(this._activeFrame, this, 0);
-    this._lensEntry = carouselGlass.register(this._scrubLens, this, 1);
 
     if (!this._bound) {
       this._bindEvents();
@@ -692,7 +514,6 @@ export class SilCarousel extends HTMLElementBase {
       this._resizeObserver = new ResizeObserver(() => {
         this._layoutSlides({ animate: false });
         this._positionScrubLens(this._index, { animate: false });
-        carouselGlass.schedule();
       });
       this._resizeObserver.observe(this._stage);
       this._resizeObserver.observe(this._scrubRail);
@@ -701,18 +522,10 @@ export class SilCarousel extends HTMLElementBase {
 
   disconnectedCallback() {
     this._stopAutoplay();
-    if (this._lensTl) {
-      this._lensTl.kill();
-      this._lensTl = null;
-    }
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;
     }
-    carouselGlass.unregister(this._stageEntry);
-    carouselGlass.unregister(this._lensEntry);
-    this._stageEntry = null;
-    this._lensEntry = null;
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -734,7 +547,6 @@ export class SilCarousel extends HTMLElementBase {
       requestAnimationFrame(() => {
         this._layoutSlides({ animate: true });
         this._positionScrubLens(this._index, { animate: false });
-        carouselGlass.scheduleSync();
       });
     } else if (name === 'autoplay' || name === 'interval') {
       this._syncAutoplay();
@@ -796,7 +608,6 @@ export class SilCarousel extends HTMLElementBase {
     requestAnimationFrame(() => {
       this._layoutSlides({ animate: false });
       this._positionScrubLens(this._index, { animate: false });
-      carouselGlass.schedule();
     });
     this._syncAutoplay();
   }
@@ -813,8 +624,7 @@ export class SilCarousel extends HTMLElementBase {
 
   _layoutSlides({ animate = true, dragOffsetPx = 0 } = {}) {
     if (!this._cards.length) return;
-    const speed = getMotionSpeed(this);
-    const dur = animate && !prefersReducedMotion() ? 0.28 / speed : 0;
+    const useAnim = animate && !prefersReducedMotion();
 
     this._cards.forEach((card, i) => {
       const isActive = i === this._index;
@@ -822,7 +632,7 @@ export class SilCarousel extends HTMLElementBase {
       card.style.zIndex = isActive ? '2' : '1';
       card.style.pointerEvents = isActive ? 'auto' : 'none';
 
-      card.style.transition = dur > 0 ? `transform ${Math.round(dur * 1000)}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${Math.round(dur * 1000)}ms ease-out` : 'none';
+      card.style.transition = useAnim ? 'transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease-out' : 'none';
       card.style.transform = `translate3d(${isActive ? dragOffsetPx : 0}px, 0, 0)`;
       card.style.opacity = isActive ? '1' : '0';
       card.style.filter = 'none';
@@ -868,33 +678,22 @@ export class SilCarousel extends HTMLElementBase {
       }
     });
 
-    // Active Glass Frame Pointer Fresnel Tracking + Autoplay Pause
+    // Autoplay pause on hover
     this._stage.addEventListener('pointerenter', () => {
       this._paused = true;
       if (this._autoplayTween) this._autoplayTween.pause();
-      carouselGlass.setHover(this._stageEntry, true);
     });
 
     this._stage.addEventListener('pointerleave', () => {
       this._paused = false;
       if (this._autoplayTween) this._autoplayTween.resume();
-      carouselGlass.setHover(this._stageEntry, false);
-      carouselGlass.setPointer(this._stageEntry, 0.5, 0.75);
     });
 
     this._stage.addEventListener('pointermove', (e) => {
-      const rect = this._activeFrame.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const ny = Math.max(0, Math.min(1, 1.0 - (e.clientY - rect.top) / rect.height));
-        carouselGlass.setPointer(this._stageEntry, nx, ny);
-      }
-
       if (!this._stageDragging) return;
       this._stageDeltaX = e.clientX - this._stageStartX;
       if (!prefersReducedMotion()) {
         this._layoutSlides({ animate: false, dragOffsetPx: this._stageDeltaX * 0.72 });
-        carouselGlass.scheduleSync();
       }
     });
 
@@ -931,16 +730,7 @@ export class SilCarousel extends HTMLElementBase {
     this._stage.addEventListener('pointerup', endStageDrag);
     this._stage.addEventListener('pointercancel', endStageDrag);
 
-    // Scrub Bar Direct Drag-to-Scrub & Glass Hover Tracking
-    this._scrubRail.addEventListener('pointerenter', () => {
-      carouselGlass.setHover(this._lensEntry, true);
-    });
-
-    this._scrubRail.addEventListener('pointerleave', () => {
-      carouselGlass.setHover(this._lensEntry, false);
-      carouselGlass.setPointer(this._lensEntry, 0.5, 0.75);
-    });
-
+    // Scrub Bar Direct Drag-to-Scrub
     const scrubToPointer = (clientX) => {
       const rect = this._scrubRail.getBoundingClientRect();
       if (rect.width <= 0 || !this._stops.length) return;
@@ -959,12 +749,6 @@ export class SilCarousel extends HTMLElementBase {
     });
 
     this._scrubRail.addEventListener('pointermove', (e) => {
-      const lensRect = this._scrubLens.getBoundingClientRect();
-      if (lensRect.width > 0 && lensRect.height > 0) {
-        const nx = Math.max(0, Math.min(1, (e.clientX - lensRect.left) / lensRect.width));
-        const ny = Math.max(0, Math.min(1, 1.0 - (e.clientY - lensRect.top) / lensRect.height));
-        carouselGlass.setPointer(this._lensEntry, nx, ny);
-      }
       if (!this._scrubDragging) return;
       scrubToPointer(e.clientX);
     });
@@ -990,7 +774,6 @@ export class SilCarousel extends HTMLElementBase {
     this._scrubLens.style.width = `${targetW}px`;
     this._scrubLens.style.transform = `translate3d(${targetX}px, 0, 0)`;
     this._scrubLens.style.opacity = '1';
-    carouselGlass.schedule();
   }
 
   _syncUI() {
@@ -1065,16 +848,10 @@ export class SilCarousel extends HTMLElementBase {
       return;
     }
 
-    const dir = this._getRelativeOffset(nextIdx, prevIdx) >= 0 ? 1 : -1;
     this._index = nextIdx;
     this.setAttribute('index', String(nextIdx));
 
-    const speed = getMotionSpeed(this);
     this._layoutSlides({ animate: true });
-
-    if (!prefersReducedMotion()) {
-      carouselGlass.pulseSweep(this._stageEntry, dir, 0.56 / speed);
-    }
 
     this._positionScrubLens(nextIdx, { animate: true });
     this._syncUI();

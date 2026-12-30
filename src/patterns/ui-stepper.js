@@ -20,282 +20,8 @@ import {
   prefersReducedMotion,
   createSheet,
   applyStyles,
-  SPATIAL_GLASS_TOKENS,
-  SPATIAL_GLSL_SDF,
-  getSpatialGlassEngine,
-  vec2,
-  vec4
+  SPATIAL_GLASS_TOKENS
 } from '../utils/spatial-glass.js'; const upgrade = upgradeProperty;
-
-// ============================================================================
-// 1. COMPONENT-LEVEL OPTICAL GLASS SHADERS, RIPPLE & SWEEP EFFECTS
-//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
-// ============================================================================
-
-const WAVE_GLSL = /* glsl */ `
-  vec3 evalPondWave(vec2 fragPx, vec2 res, vec4 rData, float maxDist) {
-    float isActive = rData.w;
-    if (isActive < 0.001) return vec3(0.0);
-    float p = rData.z;
-    vec2 originPx = rData.xy * res;
-    vec2 toFrag = fragPx - originPx;
-    float dist = length(toFrag);
-    vec2 dir = dist > 0.001 ? toFrag / dist : vec2(0.0);
-    float waveFront = p * maxDist * 1.12;
-    float delta = waveFront - dist;
-    float behindMask = smoothstep(-8.0, 4.0, delta);
-    float trailEnv = exp(-max(delta, 0.0) * 0.028);
-    float slope = cos(delta * 0.24) * behindMask * trailEnv * smoothstep(0.0, 0.05, p) * pow(1.0 - p, 1.35) / (1.0 + dist * 0.004) * isActive * 1.25;
-    float impact = exp(-dist * 0.14) * exp(-p * 8.0) * isActive;
-    return vec3(dir * slope, impact);
-  }
-`;
-
-const FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-
-  uniform vec2 uSize;
-  uniform float uDark;
-  uniform float uRadius;
-  uniform float uHover;
-  uniform vec2 uPointer;
-  uniform float uSweep;
-  uniform float uDir;
-  uniform float uVert;
-  uniform vec4 uRipple;
-  uniform float uOpacity;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-  ${WAVE_GLSL}
-
-  void main() {
-    vec2 px = vUv * uSize;
-    vec2 halfSize = uSize * 0.5;
-    vec2 p = px - halfSize;
-    float d = sdRoundedBox(p, halfSize, uRadius);
-
-    // Anti-aliased outer mask
-    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (alphaMask <= 0.001) discard;
-
-    // Multi-layered Obsidian glass edge & studio gloss reflection
-    float edgeRim = smoothstep(-2.4, -0.25, d);
-    float innerBevel = smoothstep(-9.0, -0.8, d);
-    float topMask = smoothstep(0.26, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.42, 0.0, vUv.y);
-
-    float curveY = 0.54 + 0.07 * sin(vUv.x * 3.14159);
-    float glossBand = smoothstep(curveY - 0.04, curveY + 0.18, vUv.y);
-    float glossFadeTop = smoothstep(1.0, 0.72, vUv.y);
-    float glossCoat = glossBand * (0.55 + 0.45 * glossFadeTop) * (0.35 + 0.65 * uHover);
-
-    // Pointer-tracked internal crystal sheen
-    vec2 aspect = vec2(uSize.x / max(uSize.y, 1.0), 1.0);
-    float ptrDist = length((vUv - vec2(uPointer.x, mix(0.84, uPointer.y, 0.35))) * aspect);
-    float internalSheen = exp(-ptrDist * 2.2) * uHover;
-
-    // Directional refraction sweep band (horizontal or vertical)
-    float axisCoord = mix(vUv.x, 1.0 - vUv.y, uVert);
-    float slant = mix((vUv.y - 0.5) * 0.16, (vUv.x - 0.5) * 0.16, uVert);
-    float sweepCoord = mix(axisCoord + slant, 1.0 - (axisCoord + slant), step(0.0, -uDir));
-    float sweepPos = mix(-0.25, 1.25, uSweep);
-    float sweepBand = exp(-pow((sweepCoord - sweepPos) * 5.0, 2.0)) * sin(uSweep * 3.14159265);
-
-    // Water-pond click ripple wave across the crystal lens
-    float maxDist = length(uSize);
-    vec3 pond = evalPondWave(px, uSize, uRipple, maxDist);
-    float waveSpec = clamp(dot(pond.xy, normalize(vec2(-0.55, 0.85))) * 0.32, -0.15, 0.48);
-    float rippleRing = abs(pond.x) + abs(pond.y);
-    float rippleFlash = pond.z * 0.28;
-
-    vec3 rimCol = mix(vec3(0.96, 0.98, 1.0), uAccent, 0.24);
-    vec3 rippleTint = mix(vec3(0.86, 0.90, 1.0), vec3(0.56, 0.50, 1.0), 0.38);
-
-    vec3 col = mix(rimCol, rippleTint, clamp(rippleRing * 0.65 + sweepBand * 0.35, 0.0, 0.85));
-
-    float glassAlpha =
-      edgeRim * (0.24 * topMask + 0.06 * bottomMask) +
-      innerBevel * (0.06 * topMask + 0.03 * bottomMask) +
-      glossCoat * 0.10 +
-      internalSheen * 0.12 +
-      sweepBand * 0.26 +
-      max(waveSpec, 0.0) * 0.36 +
-      rippleRing * 0.10 +
-      rippleFlash;
-
-    gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.92) * alphaMask * uOpacity);
-  }
-`;
-
-const STAGE_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-
-  uniform vec2 uSize;
-  uniform float uRadius;
-  uniform float uHover;
-  uniform vec2 uPointer;
-  uniform float uSweep;
-  uniform float uSweepPos;
-  uniform float uOpacity;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uSize;
-    vec2 halfSize = uSize * 0.5;
-    vec2 p = px - halfSize;
-    float d = sdRoundedBox(p, halfSize, uRadius);
-
-    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (alphaMask <= 0.001) discard;
-
-    float edgeRim = smoothstep(-2.2, -0.25, d);
-    float innerBevel = smoothstep(-9.0, -0.8, d);
-    float topMask = smoothstep(0.35, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.32, 0.0, vUv.y);
-
-    vec2 aspect = vec2(uSize.x / max(uSize.y, 1.0), 1.0);
-    float ptrDist = length((vUv - uPointer) * aspect);
-    float ptrRim = edgeRim * exp(-ptrDist * 2.5) * uHover;
-    float ptrCaustic = exp(-ptrDist * 3.2) * uHover * 0.09;
-
-    float slant = (vUv.y - 0.5) * 0.18;
-    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 4.4, 2.0));
-    float sweepLight = scanBand * uSweep;
-
-    vec3 baseCol = vec3(0.96, 0.98, 1.0);
-    vec3 col = mix(baseCol, uAccent, clamp(sweepLight * 0.32 + ptrRim * 0.22, 0.0, 0.65));
-
-    float alpha =
-      edgeRim * (0.20 * topMask + 0.05 * bottomMask) +
-      innerBevel * (0.045 * topMask + 0.02 * bottomMask) +
-      ptrRim * 0.28 +
-      ptrCaustic * 0.45 +
-      sweepLight * 0.18;
-
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.85) * alphaMask * uOpacity);
-  }
-`;
-
-const stepperItems = new Map();
-
-const glassEngine = {
-  schedule() {
-    getSpatialGlassEngine('surface')?.schedule();
-  },
-
-  scheduleSync() {
-    getSpatialGlassEngine('surface')?.scheduleSync();
-  },
-
-  register(id, element, host, mode = 'lens') {
-    if (stepperItems.has(id)) return stepperItems.get(id);
-    const core = getSpatialGlassEngine('surface');
-    if (!core || !element) return null;
-
-    const isStage = mode === 'stage';
-    const entry = core.register(element, {
-      host,
-      fragmentShader: isStage ? STAGE_FRAGMENT_SHADER : FRAGMENT_SHADER,
-      defaultRadius: isStage ? 12 : 8,
-      minSize: 2,
-      contourGlow: true,
-      accentProps: ['--_primary', '--sil-primary'],
-      defaultAccent: 'oklch(1 0 0)',
-      uniforms: () => isStage
-        ? ({
-            uSize: { value: vec2(360, 140) },
-            uHover: { value: 0.0 },
-            uPointer: { value: vec2(0.25, 0.82) },
-            uSweep: { value: 0.0 },
-            uSweepPos: { value: 0.5 }
-          })
-        : ({
-            uSize: { value: vec2(100, 48) },
-            uDark: { value: core.isDark ? 1.0 : 0.0 },
-            uHover: { value: 0.0 },
-            uPointer: { value: vec2(0.5, 0.72) },
-            uSweep: { value: 0.0 },
-            uDir: { value: 1.0 },
-            uVert: { value: 0.0 },
-            uRipple: { value: vec4(0.5, 0.5, 0.0, 0.0) }
-          })
-    });
-
-    if (entry) {
-      stepperItems.set(id, entry);
-    }
-    return entry;
-  },
-
-  setHover(id, hovered, pointerX, pointerY) {
-    const entry = stepperItems.get(id);
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    if (pointerX !== undefined && pointerY !== undefined && u.uPointer) {
-      u.uPointer.value.set(pointerX, pointerY);
-    }
-    if (prefersReducedMotion()) {
-      u.uHover.value = hovered ? 0.55 : 0.0;
-      entry.engine.schedule();
-      return;
-    }
-    u.uHover.value = hovered ? 1.0 : 0.0;
-  },
-
-  triggerRipple(id, normX = 0.5, normY = 0.5, duration = 1.05) {
-    const entry = stepperItems.get(id);
-    if (!entry || prefersReducedMotion()) return;
-    const r = entry.material.uniforms.uRipple;
-    if (!r) return;
-    r.value.set(normX, normY, 1.0, 0.0);
-  },
-
-  triggerSweep(id, direction = 1, duration = 0.46, isVert = false) {
-    const entry = stepperItems.get(id);
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uDir.value = direction >= 0 ? 1.0 : -1.0;
-    u.uVert.value = isVert ? 1.0 : 0.0;
-    u.uSweep.value = 1.0;
-  },
-
-  triggerStageSweep(id, direction = 1, duration = 0.58) {
-    const entry = stepperItems.get(id);
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uSweepPos.value = direction >= 0 ? 1.15 : -0.15;
-    entry.engine.fromTo(
-      entry,
-      u.uSweep,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.4,
-        yoyo: true,
-        repeat: 1,
-        ease: 'sine.inOut'
-      }
-    );
-  },
-
-  unregister(id) {
-    const entry = stepperItems.get(id);
-    if (!entry) return;
-    stepperItems.delete(id);
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uSweep, u.uSweepPos, u.uHover, u.uRipple?.value, u.uPointer?.value]);
-  }
-};
-let instanceCounter = 0;
 
 // ============================================================================
 // 3. <sil-step> CHILD COMPONENT
@@ -698,9 +424,9 @@ const STEPPER_STYLES = /* css */ `
     color: var(--sil-muted);
     overflow: hidden;
     transition:
-      border-color calc(.22s / var(--_speed,var(--sil-motion-speed,.8))) ease,
-      background-color calc(.22s / var(--_speed,var(--sil-motion-speed,.8))) ease,
-      transform calc(.22s / var(--_speed,var(--sil-motion-speed,.8))) cubic-bezier(0.22, 1, 0.36, 1);
+      border-color .22s ease,
+      background-color .22s ease,
+      transform .22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .step-node::before {
@@ -710,7 +436,7 @@ const STEPPER_STYLES = /* css */ `
     border-radius: inherit;
     opacity: 0;
     pointer-events: none;
-    transition: opacity calc(.22s / var(--_speed,var(--sil-motion-speed,.8))) ease;
+    transition: opacity .22s ease;
   }
 
   .step-node > * {
@@ -813,8 +539,8 @@ const STEPPER_STYLES = /* css */ `
     -webkit-appearance: none;
     appearance: none;
     transition:
-      color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease,
-      border-color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease;
+      color .18s ease,
+      border-color .18s ease;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -889,7 +615,7 @@ const STEPPER_STYLES = /* css */ `
     font-weight: 550;
     font-variant-numeric: tabular-nums;
     color: var(--_text-subtle);
-    transition: color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease, border-color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease, background-color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease;
+    transition: color .18s ease, border-color .18s ease, background-color .18s ease;
   }
 
   .plate:hover:not(:disabled) .plate-index {
@@ -941,7 +667,7 @@ const STEPPER_STYLES = /* css */ `
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: color calc(.18s / var(--_speed,var(--sil-motion-speed,.8))) ease;
+    transition: color .18s ease;
   }
 
   .plate[aria-current="step"] .plate-subtitle {
@@ -1181,7 +907,6 @@ const stepperSheet = createSheet(STEPPER_STYLES);
  * @attr {'split'|'inline'} layout - Vertical content placement: side-by-side 'split' or accordion 'inline' (default: 'split').
  * @attr {'sm'|'md'|'lg'} size - Low-height plate tier: sm (38px), md (46px), lg (54px) (default: 'md').
  * @attr {boolean} linear - When present, users cannot jump ahead past uncompleted steps.
- * @attr {number} speed - GSAP animation speed multiplier (e.g., 0.4, 0.8, 1.2; default: CSS token or 0.8).
  * @attr {string} label - Accessible aria-label for the stepper <nav> landmark.
  *
  * @attr {boolean} disabled - Disables step navigation.
@@ -1192,7 +917,6 @@ const stepperSheet = createSheet(STEPPER_STYLES);
  * @prop {'split'|'inline'} layout - Gets or sets vertical layout mode.
  * @prop {'sm'|'md'|'lg'} size - Gets or sets the size tier.
  * @prop {boolean} linear - Gets or sets linear progression enforcement.
- * @prop {number} speed - Gets or sets GSAP animation speed multiplier.
  *
  * @fires {CustomEvent<{index: number, previousIndex: number, stepId: string, step: SilStep, direction: number}>} sil-step-change - Fired when the active step changes.
  * @fires {CustomEvent<{index: number, stepId: string, reason: string}>} sil-step-blocked - Fired when linear mode or disabled state blocks navigation.
@@ -1213,7 +937,6 @@ const stepperSheet = createSheet(STEPPER_STYLES);
  *
  * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Active primary accent token.
  * @cssprop [--sil-font-sans=Liter] - Inherited library font.
- * @cssprop [--sil-motion-speed=0.8] - Inherited motion multiplier.
  * @cssprop [--sil-control-height-sm=38px] - Small plate height.
  * @cssprop [--sil-control-height-md=46px] - Medium plate height.
  * @cssprop [--sil-control-height-lg=54px] - Large plate height.
@@ -1225,7 +948,7 @@ const stepperSheet = createSheet(STEPPER_STYLES);
  */
 export class SilStepper extends HTMLElementBase {
   static get observedAttributes() {
-    return ['active', 'orientation', 'layout', 'size', 'linear', 'speed', 'label', 'disabled'];
+    return ['active', 'orientation', 'layout', 'size', 'linear', 'label', 'disabled'];
   }
 
   constructor() {
@@ -1233,8 +956,6 @@ export class SilStepper extends HTMLElementBase {
     this.attachShadow({ mode: 'open', delegatesFocus: true });
     this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
 
-    this._instanceId = `sil-stepper-${++instanceCounter}`;
-    this._stageId = `${this._instanceId}:stage`;
     this._activeIndex = 0;
     this._prevIndex = 0;
     this._steps = [];
@@ -1258,7 +979,7 @@ export class SilStepper extends HTMLElementBase {
     this._buildDom();
 
     // Lazy property upgrade guard (React 19 / Angular / Vue interop)
-    for (const prop of ['orientation', 'layout', 'size', 'linear', 'speed', 'label', 'disabled', 'active']) {
+    for (const prop of ['orientation', 'layout', 'size', 'linear', 'label', 'disabled', 'active']) {
       this._upgradeProperty(prop);
     }
 
@@ -1278,60 +999,16 @@ export class SilStepper extends HTMLElementBase {
     this._slotObserver = new MutationObserver(records => { if (records.some(r => r.type === 'childList' || r.type === 'characterData' || ['label', 'description', 'step-id', 'status', 'disabled', 'error', 'completed'].includes(r.attributeName))) this._scheduleSync(); });
     this._slotObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['label', 'description', 'step-id', 'status', 'disabled', 'error', 'completed'] });
     this._motionMedia = window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
-    this._motionChanged = () => { this._stopMotion(); this._positionLens(true); this._updateConduit(true); glassEngine.schedule(); };
+    this._motionChanged = () => { this._stopMotion(); this._positionLens(true); this._updateConduit(true); };
     this._motionMedia.addEventListener('change', this._motionChanged);
 
     this._syncFromChildren();
-
-    // Register gliding lens & obsidian glass stage with Three.js Optical Refraction Engine
-    const entry = glassEngine.register(this._instanceId, this._lensEl, this, 'lens');
-    glassEngine.register(this._stageId, this._stageEl, this, 'stage');
-    if (entry) {
-      this._internals?.states?.add('webgl');
-    } else {
-      this._internals?.states?.delete('webgl');
-    }
-
-    this._onRailEnter = () => glassEngine.setHover(this._instanceId, true);
-    this._onRailMove = (e) => {
-      if (!this._lensEl || this._lensEl.hidden) return;
-      const r = this._lensEl.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return;
-      const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-      const ny = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
-      glassEngine.setHover(this._instanceId, true, nx, ny);
-    };
-    this._onRailLeave = () => glassEngine.setHover(this._instanceId, false);
-    this._onStageEnter = () => glassEngine.setHover(this._stageId, true);
-    this._onStageMove = (e) => {
-      const r = this._stageEl.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return;
-      const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-      const ny = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
-      glassEngine.setHover(this._stageId, true, nx, ny);
-    };
-    this._onStageLeave = () => glassEngine.setHover(this._stageId, false);
-
-    this._railNav.addEventListener('pointerenter', this._onRailEnter);
-    this._railNav.addEventListener('pointermove', this._onRailMove);
-    this._railNav.addEventListener('pointerleave', this._onRailLeave);
-    this._stageEl.addEventListener('pointerenter', this._onStageEnter);
-    this._stageEl.addEventListener('pointermove', this._onStageMove);
-    this._stageEl.addEventListener('pointerleave', this._onStageLeave);
   }
 
   disconnectedCallback() {
     this._stopMotion();
     for (const id of this._frames) cancelAnimationFrame(id); this._frames.clear();
     this._motionMedia?.removeEventListener('change', this._motionChanged);
-    this._railNav?.removeEventListener('pointerenter', this._onRailEnter);
-    this._railNav?.removeEventListener('pointermove', this._onRailMove);
-    this._railNav?.removeEventListener('pointerleave', this._onRailLeave);
-    this._stageEl?.removeEventListener('pointerenter', this._onStageEnter);
-    this._stageEl?.removeEventListener('pointermove', this._onStageMove);
-    this._stageEl?.removeEventListener('pointerleave', this._onStageLeave);
-    glassEngine.unregister(this._instanceId);
-    glassEngine.unregister(this._stageId);
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;
@@ -1352,11 +1029,6 @@ export class SilStepper extends HTMLElementBase {
         this._railNav.setAttribute('aria-label', this.label);
         return;
       }
-      if (name === 'speed') {
-        if (this.hasAttribute('speed')) this._deckEl.style.setProperty('--_speed', String(this.speed));
-        else this._deckEl.style.removeProperty('--_speed');
-        return;
-      }
       this._syncCustomStates();
       if (name === 'disabled' || name === 'linear') {
         this._updateStepButtons();
@@ -1374,8 +1046,6 @@ export class SilStepper extends HTMLElementBase {
   set disabled(value) { this.toggleAttribute('disabled', Boolean(value)); }
   _frame(callback) { const id = requestAnimationFrame(() => { this._frames.delete(id); if (this.isConnected) callback(); }); this._frames.add(id); }
   _stopMotion() {
-    const entry = stepperItems.get(this._instanceId);
-    entry?.sweepTween?.kill();
     for (const panel of this._panels) { panel.style.removeProperty('transform'); panel.style.removeProperty('opacity'); }
   }
 
@@ -1415,16 +1085,6 @@ export class SilStepper extends HTMLElementBase {
   }
   set linear(val) {
     this.toggleAttribute('linear', Boolean(val));
-  }
-
-  get speed() {
-    const s = parseFloat(this.getAttribute('speed'));
-    const inherited = this.isConnected ? parseFloat(getComputedStyle(this).getPropertyValue('--sil-motion-speed')) : .8;
-    return Number.isFinite(s) && s > 0 ? s : Number.isFinite(inherited) && inherited > 0 ? inherited : .8;
-  }
-  set speed(val) {
-    const n = parseFloat(val);
-    if (Number.isFinite(n) && n > 0) this.setAttribute('speed', String(n));
   }
 
   // ---- Public API ----
@@ -1924,18 +1584,8 @@ export class SilStepper extends HTMLElementBase {
     return ring;
   }
 
-  _handleStepClick(targetIndex, event) {
-    const changed = this._setActiveInternal(targetIndex, true);
-    if (!changed) return;
-    const btn = this._plateButtons[targetIndex];
-    if (btn && event && event.clientX) {
-      const r = btn.getBoundingClientRect();
-      const nx = r.width > 0 ? Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)) : 0.5;
-      const ny = r.height > 0 ? Math.max(0, Math.min(1, 1 - (event.clientY - r.top) / r.height)) : 0.5;
-      glassEngine.triggerRipple(this._instanceId, nx, ny, 1.05 / this.speed);
-    } else {
-      glassEngine.triggerRipple(this._instanceId, 0.5, 0.5, 1.05 / this.speed);
-    }
+  _handleStepClick(targetIndex) {
+    this._setActiveInternal(targetIndex, true);
   }
 
   _handleKeyDown(event, idx) {
@@ -2018,7 +1668,7 @@ export class SilStepper extends HTMLElementBase {
     const activeBtn = this._plateButtons[this._activeIndex];
     if (!this._lensEl || !this._railNav) return;
     this._lensEl.hidden = !activeBtn;
-    if (!activeBtn) { glassEngine.schedule(); return; }
+    if (!activeBtn) return;
 
     const railRect = this._railNav.getBoundingClientRect();
     const btnRect = activeBtn.getBoundingClientRect();
@@ -2035,18 +1685,15 @@ export class SilStepper extends HTMLElementBase {
 
     this._lensW = targetW;
     this._lensH = targetH;
-    const speedFactor = Number.isFinite(Number(this.speed)) && Number(this.speed) > 0 ? Number(this.speed) : 1;
-    const durMs = Math.max(80, Math.round(180 / speedFactor));
     Object.assign(this._lensEl.style, {
       transition: (immediate || prefersReducedMotion())
         ? 'none'
-        : `transform ${durMs}ms cubic-bezier(0.16, 1, 0.3, 1), width ${durMs}ms cubic-bezier(0.16, 1, 0.3, 1), height ${durMs}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${Math.max(80, Math.round(150 / speedFactor))}ms ease-out`,
+        : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), width 180ms cubic-bezier(0.16, 1, 0.3, 1), height 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease-out',
       width: `${targetW}px`,
       height: `${targetH}px`,
       transform: `translate3d(${targetX}px, ${targetY}px, 0)`,
       opacity: '1',
     });
-    glassEngine.scheduleSync();
   }
 
   _updateConduit(immediate = false) {

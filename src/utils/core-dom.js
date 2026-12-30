@@ -1,7 +1,7 @@
 /**
  * @file core-dom.js
  * @description Lightweight SSR-safe DOM, CSSOM, token, and motion helpers for Silica UI.
- * Kept GSAP-free so simple primitives and patterns do not pull animation code into their bundles.
+ * Kept dependency-free so simple primitives and patterns stay small.
  */
 
 import {
@@ -14,20 +14,6 @@ import {
   NOCTURNE_THEME_VARS_CSS
 } from '../tokens/tokens.js';
 
-export const vec2 = (x = 0, y = 0) => ({
-  x,
-  y,
-  set(nx, ny) { this.x = nx; this.y = ny; return this; }
-});
-
-export const vec4 = (x = 0, y = 0, z = 0, w = 0) => ({
-  x,
-  y,
-  z,
-  w,
-  set(nx, ny, nz, nw) { this.x = nx; this.y = ny; this.z = nz; this.w = nw; return this; }
-});
-
 export const HTMLElementBase = globalThis.HTMLElement ?? class { };
 export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
 
@@ -35,22 +21,6 @@ export const prefersReducedMotion = () =>
   isBrowser &&
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
-
-export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
-  if (!isBrowser) return defaultSpeed;
-  const attr = hostEl ? hostEl.getAttribute('speed') : '';
-  if (attr) {
-    if (attr === 'slow') return 0.4;
-    if (attr === 'normal') return 0.8;
-    if (attr === 'fast') return 1.2;
-    const parsed = parseFloat(attr);
-    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
-  }
-  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--sil-motion-speed') : '';
-  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--sil-motion-speed');
-  const parsed = parseFloat(hostVal || rootVal);
-  return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
-};
 
 export const upgradeProperty = (el, prop) => {
   if (Object.prototype.hasOwnProperty.call(el, prop)) {
@@ -156,23 +126,6 @@ export const applyStyles = (root, descriptor, cssText) => {
   }
 };
 
-export const parseCssColorToRGB = (cssColor, fallback = [0.345, 0.329, 0.706]) => {
-  if (!isBrowser || !cssColor) return fallback;
-  try {
-    const c = document.createElement('canvas');
-    c.width = 1;
-    c.height = 1;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return fallback;
-    ctx.fillStyle = cssColor;
-    ctx.fillRect(0, 0, 1, 1);
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-    return [r / 255, g / 255, b / 255];
-  } catch {
-    return fallback;
-  }
-};
-
 export const SPATIAL_GLASS_TOKENS = /* css */ `
   ${SHADOW_TOKENS_CSS}
   :host {
@@ -224,40 +177,5 @@ export const RAISED_CONTOUR_CSS = /* css */ `
     .raised-layer {
       border: 1px solid CanvasText;
     }
-  }
-`;
-
-export const SPATIAL_VERTEX_SHADER = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = vec4(position.xy, 0.0, 1.0);
-  }
-`;
-
-export const SPATIAL_GLSL_SDF = /* glsl */ `
-  float sdRoundedBox(vec2 p, vec2 b, float r) {
-    float cr = min(r, min(b.x, b.y));
-    vec2 q = abs(p) - b + vec2(cr);
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
-  }
-
-  vec4 spatialContourGlow(
-    vec2 px,
-    vec2 resolution,
-    float radius,
-    float isDark,
-    float hover,
-    vec3 accent
-  ) {
-    return vec4(0.0);
-  }
-`;
-
-export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-  varying vec2 vUv;
-  void main() {
-    discard;
   }
 `;

@@ -282,7 +282,6 @@ test.describe('Phase 2: Native Forms & Lifecycle Reliability', () => {
       tabs.value = 'b';
       tabs.size = 'lg';
       tabs.orientation = 'vertical';
-      tabs.speed = '0.5';
       tabs.innerHTML = `
         <sil-tab-panel value="a" label="Tab A">Panel A</sil-tab-panel>
         <sil-tab-panel value="b" label="Tab B">Panel B</sil-tab-panel>
@@ -354,7 +353,6 @@ test.describe('Phase 2: Native Forms & Lifecycle Reliability', () => {
         tabsValue: tabs.value,
         tabsSize: tabs.getAttribute('size'),
         tabsOrientation: tabs.getAttribute('orientation'),
-        tabsSpeed: tabs.getAttribute('speed'),
         drawerOpens,
         drawerCloses,
         tipOpenAttr,
@@ -370,7 +368,6 @@ test.describe('Phase 2: Native Forms & Lifecycle Reliability', () => {
     expect(result.tabsValue).toBe('b');
     expect(result.tabsSize).toBe('lg');
     expect(result.tabsOrientation).toBe('vertical');
-    expect(result.tabsSpeed).toBe('0.5');
     expect(result.drawerOpens).toBe(1);
     expect(result.drawerCloses).toBe(1);
     expect(result.tipOpenAttr).toBe(true);

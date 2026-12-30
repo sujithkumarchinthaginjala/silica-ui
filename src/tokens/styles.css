@@ -271,7 +271,6 @@
   --sil-control-height-sm: var(--sil-raw-height-sm);
   --sil-control-height-md: var(--sil-raw-height-md);
   --sil-control-height-lg: var(--sil-raw-height-lg);
-  --sil-motion-speed: 0.8;
 }
 
 :root, [data-theme] {

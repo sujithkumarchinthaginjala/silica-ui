@@ -73,7 +73,6 @@ const KEBAB_TO_PROP = {
   'card-id': 'cardId',
   'step-id': 'stepId',
   'dial-code': 'dialCode',
-  'fill-direction': 'fillDirection',
   'label-position': 'labelPosition',
   'show-strength': 'showStrength',
   'show-count': 'showCount',
@@ -215,7 +214,7 @@ function createReactWrapper(tagName, { register, props = [], events = {}, displa
 
 export const SilAccordion = /* @__PURE__ */ createReactWrapper('sil-accordion', { register: () => { defineAccordion(); },
   displayName: 'SilAccordion',
-  props: ['variant', 'multiple', 'size', 'speed'],
+  props: ['variant', 'multiple', 'size'],
   events: {
     onSilAccordionChange: 'sil-accordion-change',
     onChange: 'sil-accordion-change',
@@ -243,7 +242,7 @@ export const SilCard = /* @__PURE__ */ createReactWrapper('sil-card', { register
   displayName: 'SilCard',
   props: [
     'variant', 'size', 'tone', 'orientation', 'padding', 'interactive',
-    'selectable', 'selected', 'disabled', 'loading', 'tilt', 'cardId', 'speed',
+    'selectable', 'selected', 'disabled', 'loading', 'cardId',
   ],
   events: {
     onSilCardClick: 'sil-card-click',
@@ -253,7 +252,7 @@ export const SilCard = /* @__PURE__ */ createReactWrapper('sil-card', { register
 
 export const SilCarousel = /* @__PURE__ */ createReactWrapper('sil-carousel', { register: () => { defineCarousel(); },
   displayName: 'SilCarousel',
-  props: ['index', 'size', 'loop', 'autoplay', 'interval', 'speed', 'label'],
+  props: ['index', 'size', 'loop', 'autoplay', 'interval', 'label'],
   events: {
     onSilCarouselChange: 'sil-carousel-change',
     onChange: 'sil-carousel-change',
@@ -269,7 +268,7 @@ export const SilCheckbox = /* @__PURE__ */ createReactWrapper('sil-checkbox', { 
   displayName: 'SilCheckbox',
   props: [
     'checked', 'indeterminate', 'disabled', 'required', 'name', 'value',
-    'size', 'variant', 'label', 'badge', 'description', 'error', 'speed',
+    'size', 'variant', 'label', 'badge', 'description', 'error',
   ],
   events: {
     onSilCheckboxChange: 'sil-checkbox-change',
@@ -279,7 +278,7 @@ export const SilCheckbox = /* @__PURE__ */ createReactWrapper('sil-checkbox', { 
 
 export const SilSelect = /* @__PURE__ */ createReactWrapper('sil-select', { register: () => { defineDropdown(); },
   displayName: 'SilSelect',
-  props: ['size', 'variant', 'placeholder', 'value', 'name', 'required', 'disabled', 'error', 'speed', 'fillDirection', 'stamp'],
+  props: ['size', 'variant', 'placeholder', 'value', 'name', 'required', 'disabled', 'error'],
   events: {
     onSilSelectChange: 'sil-select-change',
     onChange: 'change',
@@ -289,7 +288,7 @@ export const SilSelect = /* @__PURE__ */ createReactWrapper('sil-select', { regi
 export const SilInput = /* @__PURE__ */ createReactWrapper('sil-input', { register: () => { defineInput(); },
   displayName: 'SilInput',
   props: [
-    'type', 'name', 'label', 'placeholder', 'value', 'helper', 'size', 'speed',
+    'type', 'name', 'label', 'placeholder', 'value', 'helper', 'size',
     'dialCode', 'required', 'disabled', 'readonly', 'clearable', 'rows',
     'minlength', 'maxlength', 'min', 'max', 'step', 'pattern', 'restrict',
     'allowedDomains', 'blockedDomains', 'requireUpper', 'requireLower',
@@ -306,7 +305,7 @@ export const SilInput = /* @__PURE__ */ createReactWrapper('sil-input', { regist
 
 export const SilDialog = /* @__PURE__ */ createReactWrapper('sil-dialog', { register: () => { defineModal(); },
   displayName: 'SilDialog',
-  props: ['open', 'view', 'size', 'placement', 'tone', 'label', 'persistent', 'speed'],
+  props: ['open', 'view', 'size', 'placement', 'tone', 'label', 'persistent'],
   events: {
     onSilDialogOpen: 'sil-dialog-open',
     onSilDialogClose: 'sil-dialog-close',
@@ -332,7 +331,7 @@ export const SilRadio = /* @__PURE__ */ createReactWrapper('sil-radio', { regist
 
 export const SilRadioGroup = /* @__PURE__ */ createReactWrapper('sil-radio-group', { register: () => { defineRadio(); },
   displayName: 'SilRadioGroup',
-  props: ['name', 'value', 'label', 'hint', 'error', 'required', 'disabled', 'orientation', 'size', 'variant', 'speed'],
+  props: ['name', 'value', 'label', 'hint', 'error', 'required', 'disabled', 'orientation', 'size', 'variant'],
   events: {
     onSilRadioChange: 'sil-radio-change',
     onChange: 'change',
@@ -351,7 +350,7 @@ export const SilSnackbar = /* @__PURE__ */ createReactWrapper('sil-snackbar', { 
 
 export const SilStepper = /* @__PURE__ */ createReactWrapper('sil-stepper', { register: () => { defineStepper(); },
   displayName: 'SilStepper',
-  props: ['active', 'orientation', 'layout', 'size', 'linear', 'speed', 'label', 'disabled'],
+  props: ['active', 'orientation', 'layout', 'size', 'linear', 'label', 'disabled'],
   events: {
     onSilStepChange: 'sil-step-change',
     onSilStepBlocked: 'sil-step-blocked',
@@ -375,7 +374,7 @@ export const SilStepPanel = /* @__PURE__ */ createReactWrapper('sil-step-panel',
 
 export const SilTabs = /* @__PURE__ */ createReactWrapper('sil-tabs', { register: () => { defineTabs(); },
   displayName: 'SilTabs',
-  props: ['value', 'size', 'orientation', 'speed', 'label'],
+  props: ['value', 'size', 'orientation', 'label'],
   events: {
     onSilTabsChange: 'sil-tabs-change',
     onChange: 'change',
@@ -404,7 +403,7 @@ export const SilToastStack = /* @__PURE__ */ createReactWrapper('sil-toast-stack
 
 export const SilSwitch = /* @__PURE__ */ createReactWrapper('sil-switch', { register: () => { defineToggle(); },
   displayName: 'SilSwitch',
-  props: ['checked', 'disabled', 'required', 'error', 'size', 'shape', 'speed', 'name', 'value', 'ariaLabel', 'labelPosition'],
+  props: ['checked', 'disabled', 'required', 'error', 'size', 'shape', 'name', 'value', 'ariaLabel', 'labelPosition'],
   events: {
     onSilSwitchChange: 'sil-switch-change',
     onChange: 'change',

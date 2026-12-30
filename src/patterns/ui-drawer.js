@@ -224,7 +224,7 @@ function collectFocusables(root, host) {
 
 export class SilDrawer extends HTMLElementBase {
   static get observedAttributes() {
-    return ['open', 'placement', 'heading', 'description', 'persistent', 'solid-edges', 'contour'];
+    return ['open', 'placement', 'heading', 'description', 'persistent', 'solid-edges'];
   }
 
   constructor() {
@@ -435,10 +435,6 @@ export function defineDrawer(tagName = 'sil-drawer') {
 defineAttributeProperties(SilDrawer, {
   "solidEdges": {
     "attribute": "solid-edges",
-    "type": "string"
-  },
-  "contour": {
-    "attribute": "contour",
     "type": "string"
   }
 });

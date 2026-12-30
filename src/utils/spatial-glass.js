@@ -12,29 +12,19 @@ import {
   setTheme,
   getTheme,
   toggleTheme,
-  vec2,
-  vec4,
   HTMLElementBase,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   createSheet,
   applyStyles,
-  parseCssColorToRGB,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS,
-  SPATIAL_VERTEX_SHADER,
-  SPATIAL_GLSL_SDF,
-  SPATIAL_CONTOUR_FRAGMENT_SHADER,
 } from './core-dom.js';
 
 export {
-  vec2,
-  vec4,
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   ensureThemeTokens,
   SILICA_THEMES,
@@ -43,12 +33,8 @@ export {
   toggleTheme,
   createSheet,
   applyStyles,
-  parseCssColorToRGB,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS,
-  SPATIAL_VERTEX_SHADER,
-  SPATIAL_GLSL_SDF,
-  SPATIAL_CONTOUR_FRAGMENT_SHADER,
 };
 
 // ============================================================================
@@ -109,46 +95,46 @@ export class SpatialGlassEngine {
     return null;
   }
 
-    unregister(entry) {
-      if (entry) {
-        this.entries.delete(entry);
-      }
+  unregister(entry) {
+    if (entry) {
+      this.entries.delete(entry);
     }
+  }
 
-      animate() {
-        return null;
-      }
+  animate() {
+    return null;
+  }
 
-        fromTo() {
-          return null;
-        }
+  fromTo() {
+    return null;
+  }
 
-        invalidateAccent() { }
+  invalidateAccent() { }
 
-        destroy() {
-          if (this.themeObserver) {
-            this.themeObserver.disconnect();
-            this.themeObserver = null;
-          }
-          this.entries.clear();
-          this.available = false;
-        }
+  destroy() {
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    this.entries.clear();
+    this.available = false;
+  }
 
-        _render() { }
-      }
+  _render() { }
+}
 
-      const LAYERS = {
-        surface: { id: 'sil-spatial-glass-surface', layer: 'surface', zIndex: '60' },
-        overlay: { id: 'sil-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
-      };
+const LAYERS = {
+  surface: { id: 'sil-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'sil-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
 
-      const engines = new Map();
+const engines = new Map();
 
-      export function getSpatialGlassEngine(layer = 'surface') {
-        if (!isBrowser) return null;
-        const key = LAYERS[layer] ? layer : 'surface';
-        if (!engines.has(key)) {
-          engines.set(key, new SpatialGlassEngine(LAYERS[key]));
-        }
-        return engines.get(key);
-      }
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}

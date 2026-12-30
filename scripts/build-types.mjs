@@ -15,9 +15,6 @@ export type SilicaTheme = 'light' | 'dark' | 'atelier' | 'nocturne';
 export declare const HTMLElementBase: typeof HTMLElement;
 export declare const isBrowser: boolean;
 export declare const SPATIAL_GLASS_TOKENS: string;
-export declare const SPATIAL_VERTEX_SHADER: string;
-export declare const SPATIAL_GLSL_SDF: string;
-export declare const SPATIAL_CONTOUR_FRAGMENT_SHADER: string;
 export declare const controlSizes: string;
 export declare const NOTIFY_GLASS_TOKENS: string;
 export declare const irisLight: { primary: string; soft: string; ring: string };
@@ -26,7 +23,6 @@ export declare const DEFAULT_ERROR_MESSAGES: Record<string, string>;
 export declare const DIAL_CODES: ReadonlyArray<{ code: string; dial: string; label: string; example?: string }>;
 
 export declare function prefersReducedMotion(hostEl?: HTMLElement | null): boolean;
-export declare function getMotionSpeed(hostEl?: HTMLElement | null, defaultSpeed?: number): number;
 export declare function upgradeProperty(el: object, prop: string): void;
 export declare const SILICA_THEMES: readonly ['light', 'dark', 'atelier', 'nocturne'];
 export declare function setTheme(theme: SilicaTheme | 'system', target?: HTMLElement | Document | null): SilicaTheme;
@@ -34,7 +30,6 @@ export declare function getTheme(target?: HTMLElement | Document | null): Silica
 export declare function toggleTheme(target?: HTMLElement | Document | null): SilicaTheme;
 export declare function createSheet(cssText: string): { cssText: string; documents: WeakMap<Document, CSSStyleSheet> };
 export declare function applyStyles(root: ShadowRoot, descriptor: { cssText: string; documents: WeakMap<Document, CSSStyleSheet> }, cssText?: string): void;
-export declare function parseCssColorToRGB(cssColor: string, fallback?: [number, number, number]): [number, number, number];
 
 export declare function registerIcons(iconsMap: Record<string, string | { viewBox?: string; body: string }>): void;
 export declare function setIconResolver(resolverFn: ((name: string) => string | { viewBox?: string; body: string } | null | undefined) | null): void;
@@ -297,7 +292,6 @@ export declare class SilAccordion extends HTMLElement {
   variant: 'separated' | 'flush';
   size: SilicaSize;
   multiple: boolean;
-  speed: string;
   readonly items: SilAccordionItem[];
 }
 
@@ -327,9 +321,7 @@ export declare class SilCard extends HTMLElement {
   selected: boolean;
   disabled: boolean;
   loading: boolean;
-  tilt: 'on' | 'off';
   cardId: string;
-  speed: string;
   pulseSweep(): void;
 }
 
@@ -341,7 +333,6 @@ export declare class SilCarousel extends HTMLElement {
   loop: boolean;
   autoplay: boolean;
   interval: number;
-  speed: string;
   label: string;
   goTo(index: number): void;
   next(): void;
@@ -363,7 +354,6 @@ export declare class SilCheckbox extends HTMLElement {
   badge: string;
   description: string;
   error: string;
-  speed: string;
   readonly form: HTMLFormElement | null;
   readonly validity: ValidityState | undefined;
   readonly validationMessage: string;
@@ -383,9 +373,6 @@ export declare class SilSelect extends HTMLElement {
   placeholder?: string;
   disabled?: boolean;
   error?: boolean;
-  speed?: string;
-  fillDirection?: 'vertical' | 'horizontal';
-  stamp?: 'on' | 'off';
   readonly form: HTMLFormElement | null;
   readonly validity: ValidityState | undefined;
   readonly validationMessage: string;
@@ -429,7 +416,6 @@ export declare class SilInput extends HTMLElement {
   placeholder?: string;
   helper?: string;
   size?: SilicaSize;
-  speed?: string;
   required?: boolean;
   disabled?: boolean;
   readonly?: boolean;
@@ -483,7 +469,6 @@ export declare class SilDialog extends HTMLElement {
   view: string;
   label: string;
   persistent: boolean;
-  speed: string;
   setView(name: string): void;
   show(sourceEl?: HTMLElement | null): void;
   close(reason?: string): void;
@@ -510,7 +495,6 @@ export declare class SilRadio extends HTMLElement {
 
 export declare class SilRadioGroup extends HTMLElement {
   requiredIndicator: string;
-  speed: string;
   readonly childCheckboxes: SilCheckbox[];
   readonly childValues: string[];
   collapsible: boolean;
@@ -573,7 +557,6 @@ export declare class SilStepper extends HTMLElement {
   layout: 'split' | 'inline';
   size: SilicaSize;
   linear: boolean;
-  speed: string;
   goTo(index: number): boolean;
   next(): boolean;
   prev(): boolean;
@@ -591,7 +574,6 @@ export declare class SilTabs extends HTMLElement {
   value: string;
   size?: SilicaSize;
   orientation?: 'horizontal' | 'vertical';
-  speed?: string;
   label?: string;
   addEventListener(type: 'change', listener: (this: SilTabs, ev: CustomEvent<SilTabsChangeDetail>) => unknown, options?: boolean | AddEventListenerOptions): void;
   addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: SilTabs, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
@@ -643,7 +625,6 @@ export declare class SilSwitch extends HTMLElement {
   labelPosition: 'right' | 'left';
   name: string;
   value: string;
-  speed: string;
   error: string;
   description: string;
   readonly form: HTMLFormElement | null;
@@ -1640,7 +1621,6 @@ export declare const SilAccordion: SilicaComponent<SilAccordionElement, {
   variant?: 'separated' | 'flush';
   size?: SilicaSize;
   multiple?: boolean;
-  speed?: string | number;
   onSilAccordionChange?: (e: CustomEvent<SilAccordionChangeDetail>) => void;
   onChange?: (e: CustomEvent<SilAccordionChangeDetail>) => void;
 }>;
@@ -1679,9 +1659,7 @@ export declare const SilCard: SilicaComponent<SilCardElement, {
   selected?: boolean;
   disabled?: boolean;
   loading?: boolean;
-  tilt?: 'on' | 'off';
   cardId?: string;
-  speed?: string | number;
   onSilCardClick?: (e: CustomEvent<SilCardClickDetail>) => void;
   onSilCardSelect?: (e: CustomEvent<SilCardSelectDetail>) => void;
 }>;
@@ -1692,7 +1670,6 @@ export declare const SilCarousel: SilicaComponent<SilCarouselElement, {
   loop?: boolean;
   autoplay?: boolean;
   interval?: number;
-  speed?: string | number;
   label?: string;
   onSilCarouselChange?: (e: CustomEvent<SilCarouselChangeDetail>) => void;
   onChange?: (e: CustomEvent<SilCarouselChangeDetail>) => void;
@@ -1713,7 +1690,6 @@ export declare const SilCheckbox: SilicaComponent<SilCheckboxElement, {
   badge?: string;
   description?: string;
   error?: string;
-  speed?: string | number;
   onSilCheckboxChange?: (e: CustomEvent<SilCheckboxChangeDetail>) => void;
   onChange?: (e: Event) => void;
 }>;
@@ -1727,9 +1703,6 @@ export declare const SilSelect: SilicaComponent<SilSelectElement, {
   required?: boolean;
   disabled?: boolean;
   error?: boolean;
-  speed?: string | number;
-  fillDirection?: 'vertical' | 'horizontal';
-  stamp?: 'on' | 'off';
   onSilSelectChange?: (e: CustomEvent<SilSelectChangeDetail>) => void;
   onChange?: (e: CustomEvent<SilSelectChangeDetail>) => void;
 }>;
@@ -1742,7 +1715,6 @@ export declare const SilInput: SilicaComponent<SilInputElement, {
   value?: string;
   helper?: string;
   size?: SilicaSize;
-  speed?: string | number;
   dialCode?: string;
   required?: boolean;
   disabled?: boolean;
@@ -1780,7 +1752,6 @@ export declare const SilDialog: SilicaComponent<SilDialogElement, {
   tone?: '' | 'success' | 'warning' | 'danger';
   label?: string;
   persistent?: boolean;
-  speed?: string | number;
   onSilDialogOpen?: (e: CustomEvent<SilDialogOpenDetail>) => void;
   onSilDialogClose?: (e: CustomEvent<SilDialogCloseDetail>) => void;
   onSilDialogView?: (e: CustomEvent<SilDialogViewDetail>) => void;
@@ -1816,7 +1787,6 @@ export declare const SilRadioGroup: SilicaComponent<SilRadioGroupElement, {
   orientation?: 'vertical' | 'horizontal';
   size?: SilicaSize;
   variant?: 'default' | 'cards';
-  speed?: string | number;
   onSilRadioChange?: (e: CustomEvent<SilRadioChangeDetail>) => void;
   onChange?: (e: Event) => void;
 }>;
@@ -1840,7 +1810,6 @@ export declare const SilStepper: SilicaComponent<SilStepperElement, {
   layout?: 'split' | 'inline';
   size?: SilicaSize;
   linear?: boolean;
-  speed?: string | number;
   label?: string;
   disabled?: boolean;
   onSilStepChange?: (e: CustomEvent<SilStepChangeDetail>) => void;
@@ -1866,7 +1835,6 @@ export declare const SilTabs: SilicaComponent<SilTabsElement, {
   value?: string;
   size?: SilicaSize;
   orientation?: 'horizontal' | 'vertical';
-  speed?: string | number;
   label?: string;
   onSilTabsChange?: (e: CustomEvent<SilTabsChangeDetail>) => void;
   onChange?: (e: CustomEvent<SilTabsChangeDetail>) => void;
@@ -1907,7 +1875,6 @@ export declare const SilSwitch: SilicaComponent<SilSwitchElement, {
   ariaLabel?: string;
   name?: string;
   value?: string;
-  speed?: string | number;
   onSilSwitchChange?: (e: CustomEvent<SilSwitchChangeDetail>) => void;
   onChange?: (e: CustomEvent<SilSwitchChangeDetail>) => void;
 }>;
@@ -2160,28 +2127,28 @@ export declare const SilicaUI: Plugin;
 
 type VueElement<P = Record<string, unknown>> = DefineComponent<P>;
 
-export declare const SilAccordion: VueElement<Partial<Pick<SilAccordionElement, 'variant' | 'size' | 'multiple' | 'speed'>>>;
+export declare const SilAccordion: VueElement<Partial<Pick<SilAccordionElement, 'variant' | 'size' | 'multiple'>>>;
 export declare const SilAccordionItem: VueElement<Partial<Pick<SilAccordionItemElement, 'open' | 'disabled' | 'value' | 'heading' | 'meta'>>>;
 export declare const SilButton: VueElement<{ size?: SilicaSize; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'default' | 'accent'; loading?: boolean; disabled?: boolean; icon?: boolean; type?: 'button' | 'submit' | 'reset'; name?: string; value?: string; formNoValidate?: boolean }>;
-export declare const SilCard: VueElement<Partial<Pick<SilCardElement, 'variant' | 'tone' | 'orientation' | 'padding' | 'interactive' | 'selectable' | 'selected' | 'disabled' | 'loading' | 'tilt' | 'cardId' | 'speed'>>>;
-export declare const SilCarousel: VueElement<{ modelValue?: number; index?: number; size?: SilicaSize; loop?: boolean; autoplay?: boolean; interval?: number; speed?: string; label?: string }>;
+export declare const SilCard: VueElement<Partial<Pick<SilCardElement, 'variant' | 'tone' | 'orientation' | 'padding' | 'interactive' | 'selectable' | 'selected' | 'disabled' | 'loading' | 'cardId'>>>;
+export declare const SilCarousel: VueElement<{ modelValue?: number; index?: number; size?: SilicaSize; loop?: boolean; autoplay?: boolean; interval?: number; label?: string }>;
 export declare const SilCarouselSlide: VueElement<{}>;
-export declare const SilCheckbox: VueElement<{ modelValue?: boolean; checked?: boolean; indeterminate?: boolean; disabled?: boolean; required?: boolean; name?: string; value?: string; size?: SilicaSize; variant?: 'default' | 'card'; label?: string; badge?: string; description?: string; error?: string; speed?: string }>;
-export declare const SilSelect: VueElement<{ onChange?: (event: CustomEvent<SilSelectChangeDetail>) => void; 'onUpdate:modelValue'?: (value: string) => void; modelValue?: string; value?: string; name?: string; required?: boolean; size?: SilicaSize; variant?: 'default' | 'accent'; placeholder?: string; disabled?: boolean; error?: boolean; speed?: string; fillDirection?: 'vertical' | 'horizontal'; stamp?: 'on' | 'off' }>;
-export declare const SilInput: VueElement<{ modelValue?: string; value?: string; type?: SilInputElement['type']; name?: string; label?: string; placeholder?: string; helper?: string; size?: SilicaSize; speed?: string; dialCode?: string; required?: boolean; disabled?: boolean; readonly?: boolean; clearable?: boolean; error?: string }>;
-export declare const SilDialog: VueElement<Partial<Pick<SilDialogElement, 'open' | 'size' | 'placement' | 'tone' | 'view' | 'label' | 'persistent' | 'speed'>>>;
+export declare const SilCheckbox: VueElement<{ modelValue?: boolean; checked?: boolean; indeterminate?: boolean; disabled?: boolean; required?: boolean; name?: string; value?: string; size?: SilicaSize; variant?: 'default' | 'card'; label?: string; badge?: string; description?: string; error?: string }>;
+export declare const SilSelect: VueElement<{ onChange?: (event: CustomEvent<SilSelectChangeDetail>) => void; 'onUpdate:modelValue'?: (value: string) => void; modelValue?: string; value?: string; name?: string; required?: boolean; size?: SilicaSize; variant?: 'default' | 'accent'; placeholder?: string; disabled?: boolean; error?: boolean }>;
+export declare const SilInput: VueElement<{ modelValue?: string; value?: string; type?: SilInputElement['type']; name?: string; label?: string; placeholder?: string; helper?: string; size?: SilicaSize; dialCode?: string; required?: boolean; disabled?: boolean; readonly?: boolean; clearable?: boolean; error?: string }>;
+export declare const SilDialog: VueElement<Partial<Pick<SilDialogElement, 'open' | 'size' | 'placement' | 'tone' | 'view' | 'label' | 'persistent'>>>;
 export declare const SilDialogView: VueElement<{ name?: string }>;
 export declare const SilRadio: VueElement<{ modelValue?: boolean; value?: string; label?: string; description?: string; badge?: string; checked?: boolean; disabled?: boolean; collapsible?: boolean; size?: SilicaSize; variant?: 'default' | 'card'; name?: string }>;
 export declare const SilRadioGroup: VueElement<{ modelValue?: string; name?: string; value?: string; label?: string; hint?: string; error?: string; required?: boolean; disabled?: boolean; orientation?: 'vertical' | 'horizontal'; size?: SilicaSize; variant?: 'default' | 'cards' }>;
 export declare const SilSnackbar: VueElement<Partial<Pick<SilSnackbarElement, 'position' | 'variant' | 'size' | 'message' | 'duration' | 'open'>>>;
-export declare const SilStepper: VueElement<Partial<Pick<SilStepperElement, 'active' | 'orientation' | 'layout' | 'size' | 'linear' | 'speed' | 'label' | 'disabled'>>>;
+export declare const SilStepper: VueElement<Partial<Pick<SilStepperElement, 'active' | 'orientation' | 'layout' | 'size' | 'linear' | 'label' | 'disabled'>>>;
 export declare const SilStep: VueElement<Partial<Pick<SilStepElement, 'status' | 'label' | 'description' | 'stepId' | 'disabled' | 'error' | 'completed'>>>;
 export declare const SilStepPanel: VueElement<{ stepId?: string }>;
-export declare const SilTabs: VueElement<{ modelValue?: string; value?: string; size?: SilicaSize; orientation?: 'horizontal' | 'vertical'; speed?: string; label?: string }>;
+export declare const SilTabs: VueElement<{ modelValue?: string; value?: string; size?: SilicaSize; orientation?: 'horizontal' | 'vertical'; label?: string }>;
 export declare const SilTabPanel: VueElement<{ value?: string; label?: string; disabled?: boolean }>;
 export declare const SilToast: VueElement<Partial<Pick<SilToastElement, 'variant' | 'size' | 'title' | 'description' | 'duration' | 'dismissible' | 'inline'>>>;
 export declare const SilToastStack: VueElement<Partial<Pick<SilToastStackElement, 'position' | 'mode'>>>;
-export declare const SilSwitch: VueElement<{ modelValue?: boolean; checked?: boolean; disabled?: boolean; required?: boolean; size?: SilicaSize; shape?: 'capsule' | 'rail'; labelPosition?: 'right' | 'left'; name?: string; value?: string; speed?: string }>;
+export declare const SilSwitch: VueElement<{ modelValue?: boolean; checked?: boolean; disabled?: boolean; required?: boolean; size?: SilicaSize; shape?: 'capsule' | 'rail'; labelPosition?: 'right' | 'left'; name?: string; value?: string }>;
 export declare const SilAlert: VueElement<Partial<Pick<SilAlertElement, 'variant' | 'title' | 'description' | 'dismissible'>>>;
 export declare const SilBadge: VueElement<Partial<Pick<SilBadgeElement, 'variant' | 'size' | 'dot'>>>;
 export declare const SilCommand: VueElement<Partial<Pick<SilCommandElement, 'label' | 'placeholder' | 'emptyText' | 'items'>>>;
@@ -2559,7 +2526,7 @@ writeDeclarationPair('register', "export * from './core.js';\n");
 mkdirSync(resolve(outTypesDir, 'register'), { recursive: true });
 
 const componentReexports = {
-  'spatial-glass': ['SpatialGlassEngine', 'getSpatialGlassEngine', 'HTMLElementBase', 'isBrowser', 'prefersReducedMotion', 'getMotionSpeed', 'upgradeProperty', 'SILICA_THEMES', 'setTheme', 'getTheme', 'toggleTheme', 'createSheet', 'applyStyles', 'parseCssColorToRGB', 'SPATIAL_GLASS_TOKENS', 'SPATIAL_VERTEX_SHADER', 'SPATIAL_GLSL_SDF'],
+  'spatial-glass': ['SpatialGlassEngine', 'getSpatialGlassEngine', 'HTMLElementBase', 'isBrowser', 'prefersReducedMotion', 'upgradeProperty', 'SILICA_THEMES', 'setTheme', 'getTheme', 'toggleTheme', 'createSheet', 'applyStyles', 'SPATIAL_GLASS_TOKENS'],
   icons: ['registerIcons', 'setIconResolver', 'getIconDefinition', 'listRegisteredIcons', 'renderIconSvg'],
   icon: ['SilIcon', 'defineIcon', 'registerIcons', 'setIconResolver'],
   accordion: ['SilAccordion', 'SilAccordionItem', 'defineAccordion', 'SilAccordionChangeDetail'],

@@ -11,179 +11,13 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
 import { controlSizes } from '../tokens/control-sizes.js';
 import {
   HTMLElementBase,
-  isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   createSheet,
   applyStyles,
-  SPATIAL_GLASS_TOKENS,
-  getSpatialGlassEngine,
-  vec2,
+  SPATIAL_GLASS_TOKENS
 } from '../utils/spatial-glass.js';
 import { REQUIRED_INDICATOR_CSS, syncRequiredIndicator } from '../utils/required-indicator.js';
-
-// ============================================================================
-// 1. COMPONENT-LEVEL WEBGL OPTICAL RADIO SHADER & EFFECTS
-// ============================================================================
-
-const RADIO_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uIsDark;
-  uniform float uHover;
-  uniform float uChecked;
-  uniform float uInvalid;
-  uniform float uOpacity;
-  uniform float uSweep;
-  uniform float uSweepPos;
-  uniform vec2 uPointer;
-  uniform vec3 uAccent;
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-    float radius = min(halfSize.x, halfSize.y);
-    float d = length(centered) - radius;
-
-    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (mask <= 0.001) discard;
-
-    float edgeRim = smoothstep(-2.2, -0.2, d);
-    float innerBevel = smoothstep(-6.0, -0.6, d);
-    float topMask = smoothstep(0.25, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.35, 0.0, vUv.y);
-
-    vec2 ptrDistVec = vUv - uPointer;
-    float ptrDist = length(ptrDistVec);
-    float ptrRim = edgeRim * exp(-ptrDist * 2.2) * uHover;
-    float ptrSheen = exp(-ptrDist * 2.8) * uHover * 0.14;
-
-    float slant = (vUv.y - 0.5) * 0.25;
-    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 3.8, 2.0));
-    float sweepLight = scanBand * uSweep;
-
-    vec3 baseCol = vec3(0.96, 0.98, 1.0);
-    vec3 errCol = vec3(1.0, 0.55, 0.55);
-    vec3 activeTint = mix(uAccent, errCol, uInvalid);
-    vec3 col = mix(
-      baseCol,
-      activeTint,
-      clamp(uChecked * 0.48 + uInvalid * 0.45 + sweepLight * 0.35 + ptrRim * 0.25, 0.0, 0.82)
-    );
-
-    float alpha =
-      edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
-      innerBevel * (0.08 * topMask + 0.03 * bottomMask) +
-      ptrRim * 0.42 +
-      ptrSheen * 0.45 +
-      sweepLight * 0.38 +
-      edgeRim * uChecked * 0.26;
-
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92) * mask * uOpacity);
-  }
-`;
-
-const radioGlass = {
-  schedule: () => getSpatialGlassEngine('surface')?.schedule(),
-  scheduleSync: () => getSpatialGlassEngine('surface')?.scheduleSync(),
-
-  register(el, hostEl) {
-    const core = getSpatialGlassEngine('surface');
-    if (!core || !el) return null;
-    return core.register(el, {
-      host: hostEl || el,
-      fragmentShader: RADIO_FRAGMENT_SHADER,
-      defaultRadius: 12,
-      minSize: 8,
-      accentProps: ['--rb-primary', '--c-primary', '--sil-primary', '--sil-accent'],
-      uniforms: () => ({
-        uResolution: { value: vec2(20, 20) },
-        uHover: { value: 0.0 },
-        uChecked: { value: 0.0 },
-        uInvalid: { value: 0.0 },
-        uSweep: { value: 0.0 },
-        uSweepPos: { value: -0.2 },
-        uPointer: { value: vec2(0.5, 0.72) },
-      }),
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uChecked, u.uInvalid, u.uSweep, u.uSweepPos, u.uPointer.value]);
-  },
-
-  setHover(entry, hovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: hovered ? 1.0 : 0.0,
-      duration: 0.24,
-      ease: 'power2.out',
-    });
-  },
-
-  setPointer(entry, nx, ny) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: nx,
-      y: ny,
-      duration: 0.2,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    });
-  },
-
-  setChecked(entry, active) {
-    if (!entry) return;
-    if (prefersReducedMotion()) {
-      entry.material.uniforms.uChecked.value = active ? 1.0 : 0.0;
-      entry.engine.schedule();
-      return;
-    }
-    entry.engine.animate(entry, entry.material.uniforms.uChecked, {
-      value: active ? 1.0 : 0.0,
-      duration: 0.26,
-      ease: 'power2.out',
-    });
-  },
-
-  setInvalid(entry, invalid) {
-    if (!entry) return;
-    entry.material.uniforms.uInvalid.value = invalid ? 1.0 : 0.0;
-    entry.engine.schedule();
-  },
-
-  pulseSweep(entry, duration = 0.44) {
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uSweepPos.value = 1.25;
-
-    entry.engine.fromTo(
-      entry,
-      u.uSweep,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.34,
-        ease: 'power2.out',
-        onComplete: () => {
-          entry.engine.animate(entry, u.uSweep, {
-            value: 0,
-            duration: duration * 0.66,
-            ease: 'power3.out',
-          });
-        },
-      }
-    );
-  },
-};
 
 // ============================================================================
 // 2. <sil-radio> & <sil-radio-group> STYLESHEETS
@@ -679,8 +513,6 @@ export class SilRadio extends HTMLElementBase {
       this._syncChildCheckboxes();
     };
 
-    this._glassEntry = null;
-
     this._onClick = (e) => {
       e.preventDefault();
       if (this.isEffectivelyDisabled()) return;
@@ -717,26 +549,6 @@ export class SilRadio extends HTMLElementBase {
         e.preventDefault();
         this._onClick(e);
       }
-    };
-
-    this._onPointerEnter = () => {
-      if (this.isEffectivelyDisabled()) return;
-      radioGlass.setHover(this._glassEntry, true);
-    };
-
-    this._onPointerMove = (e) => {
-      if (this.isEffectivelyDisabled() || !this._glassEntry) return;
-      const rect = this._orb.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const nx = (e.clientX - rect.left) / rect.width;
-        const ny = 1.0 - (e.clientY - rect.top) / rect.height;
-        radioGlass.setPointer(this._glassEntry, nx, ny);
-      }
-    };
-
-    this._onPointerLeave = () => {
-      radioGlass.setHover(this._glassEntry, false);
-      radioGlass.setPointer(this._glassEntry, 0.5, 0.72);
     };
 
     this._onPointerDown = () => {
@@ -856,9 +668,6 @@ export class SilRadio extends HTMLElementBase {
 
     this._control.addEventListener('click', this._onClick);
     this._control.addEventListener('keydown', this._onKeyDown);
-    this._control.addEventListener('pointerenter', this._onPointerEnter);
-    this._orb.addEventListener('pointermove', this._onPointerMove);
-    this._control.addEventListener('pointerleave', this._onPointerLeave);
     this._control.addEventListener('pointerdown', this._onPointerDown);
     this._control.addEventListener('pointerup', this._onPointerUp);
     this._control.addEventListener('pointercancel', this._onPointerUp);
@@ -870,19 +679,12 @@ export class SilRadio extends HTMLElementBase {
 
     this._projectChildCheckboxes();
     this._syncText();
-
-    if (isBrowser) {
-      this._glassEntry = radioGlass.register(this._orb, this);
-    }
     this._syncState();
   }
 
   disconnectedCallback() {
     this._control.removeEventListener('click', this._onClick);
     this._control.removeEventListener('keydown', this._onKeyDown);
-    this._control.removeEventListener('pointerenter', this._onPointerEnter);
-    this._orb.removeEventListener('pointermove', this._onPointerMove);
-    this._control.removeEventListener('pointerleave', this._onPointerLeave);
     this._control.removeEventListener('pointerdown', this._onPointerDown);
     this._control.removeEventListener('pointerup', this._onPointerUp);
     this._control.removeEventListener('pointercancel', this._onPointerUp);
@@ -891,9 +693,6 @@ export class SilRadio extends HTMLElementBase {
     this._subOptions.removeEventListener('keydown', this._onSubKeyDown);
     this._defaultSlot.removeEventListener('slotchange', this._onSlotMutation);
     this._childrenSlot.removeEventListener('slotchange', this._onSlotMutation);
-
-    radioGlass.unregister(this._glassEntry);
-    this._glassEntry = null;
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -971,11 +770,6 @@ export class SilRadio extends HTMLElementBase {
         this._internals.ariaDisabled = isDisabled ? 'true' : 'false';
       } catch (_) { }
     }
-
-    if (this._glassEntry) {
-      this._glassEntry.color = '';
-      radioGlass.setChecked(this._glassEntry, isChecked);
-    }
   }
 }
 
@@ -997,7 +791,7 @@ export class SilRadioGroup extends HTMLElementBase {
   static formAssociated = true;
 
   static get observedAttributes() {
-    return ['name', 'value', 'label', 'hint', 'error', 'required', 'required-indicator', 'disabled', 'orientation', 'size', 'variant', 'speed', 'class'];
+    return ['name', 'value', 'label', 'hint', 'error', 'required', 'required-indicator', 'disabled', 'orientation', 'size', 'variant', 'class'];
   }
 
   constructor() {
@@ -1169,7 +963,7 @@ export class SilRadioGroup extends HTMLElementBase {
   }
 
   connectedCallback() {
-    for (const prop of ['name', 'value', 'label', 'hint', 'error', 'required', 'requiredIndicator', 'disabled', 'orientation', 'size', 'variant', 'speed']) {
+    for (const prop of ['name', 'value', 'label', 'hint', 'error', 'required', 'requiredIndicator', 'disabled', 'orientation', 'size', 'variant']) {
       upgradeProperty(this, prop);
     }
 
@@ -1202,7 +996,7 @@ export class SilRadioGroup extends HTMLElementBase {
       this._syncSelectionFromValue();
       this._updateRovingTabIndex();
       this._updateFormState();
-    } else if (name === 'size' || name === 'variant' || name === 'disabled' || name === 'speed' || name === 'class') {
+    } else if (name === 'size' || name === 'variant' || name === 'disabled' || name === 'class') {
       this._propagateSettings();
       this._updateRovingTabIndex();
       this._updateFormState();
@@ -1253,14 +1047,11 @@ export class SilRadioGroup extends HTMLElementBase {
   _propagateSettings() {
     const size = this.size || 'md';
     const variant = this.variant || 'default';
-    const speed = this.getAttribute('speed');
     for (const r of this._getRadios()) {
       r.dataset.size = size;
       if (!r.hasAttribute('variant') && !r.classList.contains('card')) {
         r.dataset.variant = variant;
       }
-      if (speed !== null) r.setAttribute('speed', speed);
-      else r.removeAttribute('speed');
       r._syncState();
     }
   }
@@ -1358,10 +1149,6 @@ export class SilRadioGroup extends HTMLElementBase {
 
     this._errorEl.textContent = showInvalid ? msg : '';
     this._errorEl.dataset.visible = (showInvalid && msg) ? 'true' : 'false';
-
-    for (const r of this._getRadios()) {
-      if (r._glassEntry) radioGlass.setInvalid(r._glassEntry, showInvalid);
-    }
   }
 
   _updateFormState() {
@@ -1399,10 +1186,6 @@ defineAttributeProperties(SilRadio, {
 defineAttributeProperties(SilRadioGroup, {
   "requiredIndicator": {
     "attribute": "required-indicator",
-    "type": "string"
-  },
-  "speed": {
-    "attribute": "speed",
     "type": "string"
   },
   "class": {

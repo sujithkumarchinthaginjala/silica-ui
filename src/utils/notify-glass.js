@@ -9,7 +9,6 @@ import {
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS,
@@ -21,7 +20,6 @@ export {
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   createSheet,
   applyStyles,
   RAISED_CONTOUR_CSS

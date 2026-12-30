@@ -14,220 +14,15 @@
  * - Public ::part() & --ui-* Iris/Sapphire OKLCH Design Token Surface
  * - SSR-safe lifecycle (zero top-level DOM/CSSStyleSheet/WebGL access)
  * - Lazy property upgrade guards (React 19, Angular 21, Vue 3 interop)
- * - On-demand Three.js Scissor-Tested Optical Specular Slab Engine (with CSS glass fallback)
- * - GSAP damped 3D micro-tilt & directional refraction sweeps (with prefers-reduced-motion support)
  */
 
 import {
   HTMLElementBase,
   isBrowser,
-  prefersReducedMotion,
-  getMotionSpeed,
   createSheet,
   applyStyles,
-  SPATIAL_GLASS_TOKENS,
-  SPATIAL_GLSL_SDF,
-  getSpatialGlassEngine,
-  vec2
+  SPATIAL_GLASS_TOKENS
 } from '../utils/spatial-glass.js';
-
-// ============================================================================
-// 1. COMPONENT-LEVEL WEBGL SPECULAR SLAB SHADER & ANIMATIONS
-//    (Renders through the unified core SpatialGlassEngine in ./spatial-glass.js)
-// ============================================================================
-
-const CARD_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uHover;
-  uniform float uSelected;
-  uniform float uVariant; // 0 = glass, 1 = elevated, 2 = recessed, 3 = accent
-  uniform float uOpacity;
-  uniform float uSweep;
-  uniform float uSweepPos;
-  uniform vec2 uPointer;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-
-    float d = sdRoundedBox(centered, halfSize, uRadius);
-    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (mask <= 0.001) discard;
-
-    // Fresnel edge rim & smooth inner bevel
-    float edgeRim = smoothstep(-2.2, -0.25, d);
-    float innerBevel = smoothstep(-9.0, -0.8, d);
-    float topMask = smoothstep(0.32, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.36, 0.0, vUv.y);
-
-    // Pointer-tracked Fresnel rim illumination
-    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
-    float ptrDist = length((vUv - uPointer) * aspect);
-    float ptrRim = edgeRim * exp(-ptrDist * 2.4) * uHover;
-    float ptrCaustic = exp(-ptrDist * 3.1) * uHover * 0.14;
-
-    // Directional specular refraction sweep on click / selection
-    float slant = (vUv.y - 0.5) * 0.18;
-    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 4.4, 2.0));
-    float sweepLight = scanBand * uSweep;
-
-    // Variant intensity calibration (recessed is quieter, elevated is crisper)
-    float isElevated = step(0.5, uVariant) * step(uVariant, 1.5);
-    float isRecessed = step(1.5, uVariant) * step(uVariant, 2.5);
-    float isAccent = step(2.5, uVariant);
-    float intensity = mix(1.0, 1.24, isElevated) * mix(1.0, 0.52, isRecessed);
-
-    if (uIsDark <= 0.5) {
-      vec3 specCol = vec3(1.0);
-      vec3 coolCol = vec3(0.55, 0.62, 0.78);
-      vec3 crystalCol = mix(mix(specCol, coolCol, bottomMask * 0.45), uAccent, clamp(uSelected * 0.35 + isAccent * 0.30 + sweepLight * 0.25 + ptrRim * 0.22, 0.0, 0.65));
-
-      float lumaAlpha = (
-        edgeRim * (0.40 * topMask + 0.10 * bottomMask) +
-        innerBevel * (0.10 * topMask + 0.03 * bottomMask)
-      ) * intensity +
-        ptrRim * 0.36 +
-        ptrCaustic * 0.42 +
-        sweepLight * 0.18 +
-        edgeRim * uSelected * 0.24;
-
-      gl_FragColor = vec4(crystalCol, clamp(lumaAlpha, 0.0, 0.82) * mask * uOpacity);
-      return;
-    }
-
-    vec3 baseCol = vec3(0.96, 0.98, 1.0);
-    float tintMix = clamp(uSelected * 0.42 + isAccent * 0.36 + sweepLight * 0.28 + ptrRim * 0.25, 0.0, 0.75);
-    vec3 col = mix(baseCol, uAccent, tintMix);
-
-    float alpha = (
-      edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
-      innerBevel * (0.06 * topMask + 0.02 * bottomMask)
-    ) * intensity +
-      ptrRim * 0.44 +
-      ptrCaustic * 0.52 +
-      sweepLight * 0.24 +
-      edgeRim * uSelected * 0.26;
-
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.88) * mask * uOpacity);
-  }
-`;
-
-const cardGlass = {
-  _core() {
-    return getSpatialGlassEngine('surface');
-  },
-
-  schedule() {
-    this._core()?.schedule();
-  },
-
-  scheduleSync() {
-    this._core()?.scheduleSync();
-  },
-
-  register(element, hostEl) {
-    const core = this._core();
-    if (!core || !element) return null;
-    return core.register(element, {
-      host: hostEl || element,
-      fragmentShader: CARD_FRAGMENT_SHADER,
-      defaultRadius: 14,
-      minSize: 8,
-      accentProps: ['--c-tone', '--c-primary', '--sil-primary'],
-      uniforms: () => ({
-        uResolution: { value: vec2(360, 200) },
-        uHover: { value: 0.0 },
-        uSelected: { value: 0.0 },
-        uVariant: { value: 0.0 },
-        uSweep: { value: 0.0 },
-        uSweepPos: { value: -0.2 },
-        uPointer: { value: vec2(0.5, 0.72) }
-      })
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uSelected, u.uSweep, u.uSweepPos, u.uPointer.value]);
-  },
-
-  setHover(entry, hovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: hovered ? 1.0 : 0.0,
-      duration: 0.3,
-      ease: 'power2.out'
-    });
-  },
-
-  setPointer(entry, nx, ny) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: nx,
-      y: ny,
-      duration: 0.22,
-      ease: 'power2.out',
-      overwrite: 'auto'
-    });
-  },
-
-  setSelected(entry, selected) {
-    if (!entry) return;
-    if (prefersReducedMotion()) {
-      entry.material.uniforms.uSelected.value = selected ? 1.0 : 0.0;
-      entry.engine.schedule();
-      return;
-    }
-    entry.engine.animate(entry, entry.material.uniforms.uSelected, {
-      value: selected ? 1.0 : 0.0,
-      duration: 0.28,
-      ease: 'power2.out'
-    });
-  },
-
-  setVariant(entry, variantName) {
-    if (!entry) return;
-    const map = { glass: 0, elevated: 1, recessed: 2, accent: 3 };
-    entry.material.uniforms.uVariant.value = map[variantName] ?? 0;
-    entry.engine.schedule();
-  },
-
-  pulseSweep(entry, duration = 0.54) {
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uSweepPos.value = 1.2;
-
-    entry.engine.fromTo(
-      entry,
-      u.uSweep,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.32,
-        ease: 'power2.out',
-        onComplete: () => {
-          entry.engine.animate(entry, u.uSweep, {
-            value: 0,
-            duration: duration * 0.68,
-            ease: 'power3.out'
-          });
-        }
-      }
-    );
-  }
-};
 
 // ============================================================================
 // 3. <sil-card> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
@@ -539,8 +334,7 @@ const cardSheet = createSheet(CARD_CSS);
 
 /**
  * @tag sil-card
- * @summary Optical Specular Slab card with pointer-tracked Three.js Fresnel bevels,
- * damped GSAP 3D micro-tilt, semantic tone borders, and @container-responsive layouts.
+ * @summary Matte surface card with semantic tone borders and @container-responsive layouts.
  *
  * @slot - Main body content (clamped to 65ch prose limit).
  * @slot media - Optional full-bleed top or horizontal-left artwork / media slot.
@@ -551,14 +345,12 @@ const cardSheet = createSheet(CARD_CSS);
  * @attr {'primary'|'success'|'warning'|'danger'} tone - Optional semantic border ring & optical edge tint.
  * @attr {'vertical'|'horizontal'} orientation - Card layout orientation (default: 'vertical').
  * @attr {'none'|'sm'|'md'|'lg'} padding - Internal padding scale: 0 / 16 / 20 / 24px (default: 'md').
- * @attr {boolean} interactive - Enables hover elevation, 3D micro-tilt, keyboard activation, and `sil-card-click`.
+ * @attr {boolean} interactive - Enables hover elevation, keyboard activation, and `sil-card-click`.
  * @attr {boolean} selectable - Enables toggleable selection state and `sil-card-select` events.
  * @attr {boolean} selected - Reflects active selection state on selectable cards.
- * @attr {boolean} disabled - Disables hover tilt, refraction, and interaction.
+ * @attr {boolean} disabled - Disables hover states and interaction.
  * @attr {boolean} loading - Displays a quiet optical light scan across the glass surface.
- * @attr {'on'|'off'} tilt - Per-card 3D micro-tilt override (default: 'on').
  * @attr {string} card-id - Identifier included in emitted event payloads.
- * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--sil-motion-speed` or 0.8).
  *
  * @prop {string} variant - Gets or sets the surface variant.
  * @prop {string} tone - Gets or sets the semantic tone.
@@ -569,9 +361,7 @@ const cardSheet = createSheet(CARD_CSS);
  * @prop {boolean} selected - Gets or sets the selected state.
  * @prop {boolean} disabled - Gets or sets the disabled state.
  * @prop {boolean} loading - Gets or sets the loading state.
- * @prop {string} tilt - Gets or sets the micro-tilt setting ('on' | 'off').
  * @prop {string} cardId - Gets or sets the `card-id` identifier.
- * @prop {string} speed - Gets or sets the `speed` attribute override.
  *
  * @fires {CustomEvent<{cardId: string, variant: string}>} sil-card-click - Fired when an interactive card is activated.
  * @fires {CustomEvent<{cardId: string, selected: boolean}>} sil-card-select - Fired when a selectable card toggles selection.
@@ -589,7 +379,6 @@ const cardSheet = createSheet(CARD_CSS);
  * @cssprop [--sil-warning=oklch(0.68 0.16 68)] - Warning semantic tone token.
  * @cssprop [--sil-danger=oklch(0.58 0.21 25)] - Danger semantic tone token.
  * @cssprop [--sil-card-radius=14px] - Outer card corner radius.
- * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  * @cssprop [--sil-font-sans='Liter', system-ui, -apple-system, sans-serif] - Typography font family.
  */
 export class SilCard extends HTMLElementBase {
@@ -605,9 +394,7 @@ export class SilCard extends HTMLElementBase {
       'selected',
       'disabled',
       'loading',
-      'tilt',
-      'card-id',
-      'speed'
+      'card-id'
     ];
   }
 
@@ -615,7 +402,6 @@ export class SilCard extends HTMLElementBase {
     super();
     this.attachShadow({ mode: 'open', delegatesFocus: true });
     this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
-    this._glassEntry = null;
     this._domBuilt = false;
     this._bound = false;
   }
@@ -696,28 +482,12 @@ export class SilCard extends HTMLElementBase {
     this.toggleAttribute('loading', Boolean(val));
   }
 
-  get tilt() {
-    return this.getAttribute('tilt') || 'on';
-  }
-  set tilt(val) {
-    if (val) this.setAttribute('tilt', String(val));
-    else this.removeAttribute('tilt');
-  }
-
   get cardId() {
     return this.getAttribute('card-id') || '';
   }
   set cardId(val) {
     if (val !== null && val !== undefined && val !== '') this.setAttribute('card-id', String(val));
     else this.removeAttribute('card-id');
-  }
-
-  get speed() {
-    return this.getAttribute('speed') || '';
-  }
-  set speed(val) {
-    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
-    else this.removeAttribute('speed');
   }
 
   _upgradeProperty(prop) {
@@ -782,14 +552,11 @@ export class SilCard extends HTMLElementBase {
       'selected',
       'disabled',
       'loading',
-      'tilt',
-      'cardId',
-      'speed'
+      'cardId'
     ]) {
       this._upgradeProperty(prop);
     }
 
-    this._glassEntry = cardGlass.register(this._shell, this);
     this._syncSlots();
     this._syncAttributes();
 
@@ -802,24 +569,13 @@ export class SilCard extends HTMLElementBase {
     }
   }
 
-  disconnectedCallback() {
-    cardGlass.unregister(this._glassEntry);
-    this._glassEntry = null;
-  }
-
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal || !this._domBuilt) return;
     this._syncAttributes();
-
-    if (name === 'selected' && this.isConnected && !prefersReducedMotion() && this.selected) {
-      cardGlass.pulseSweep(this._glassEntry, 0.54 / getMotionSpeed(this));
-    }
   }
 
-  /** Programmatically trigger a directional optical specular sweep across the card. */
-  pulseSweep() {
-    cardGlass.pulseSweep(this._glassEntry, 0.54 / getMotionSpeed(this));
-  }
+  /** No-op compatibility hook for directional specular sweep triggers. */
+  pulseSweep() {}
 
   _syncSlots() {
     const hasNodes = (slot) =>
@@ -827,7 +583,6 @@ export class SilCard extends HTMLElementBase {
     this._mediaWrap.classList.toggle('has-content', hasNodes(this._mediaSlot));
     this._headerWrap.classList.toggle('has-content', hasNodes(this._headerSlot));
     this._footerWrap.classList.toggle('has-content', hasNodes(this._footerSlot));
-    cardGlass.schedule();
   }
 
   _syncAttributes() {
@@ -869,41 +624,10 @@ export class SilCard extends HTMLElementBase {
       set('loading', this.loading);
       set('disabled', isDisabled);
     }
-
-    if (this._glassEntry) {
-      this._glassEntry.color = '';
-      cardGlass.setVariant(this._glassEntry, this.variant);
-      cardGlass.setSelected(this._glassEntry, this.selected);
-    }
-  }
-
-  _isTiltEnabled() {
-    if (this.tilt === 'off') return false;
-    if (isBrowser && document.documentElement.getAttribute('data-tilt') === 'off') return false;
-    return true;
   }
 
   _bindPointerPhysics() {
     const isActionable = () => !this.disabled && (this.interactive || this.selectable);
-
-    this._shell.addEventListener('pointerenter', () => {
-      if (this.disabled) return;
-      cardGlass.setHover(this._glassEntry, true);
-    });
-
-    this._shell.addEventListener('pointermove', (e) => {
-      if (this.disabled) return;
-      const rect = this._shell.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = (e.clientX - rect.left) / rect.width;
-      const ny = 1.0 - (e.clientY - rect.top) / rect.height;
-      cardGlass.setPointer(this._glassEntry, nx, ny);
-    });
-
-    this._shell.addEventListener('pointerleave', () => {
-      cardGlass.setHover(this._glassEntry, false);
-      cardGlass.setPointer(this._glassEntry, 0.5, 0.72);
-    });
 
     const triggerActivate = () => {
       if (!isActionable()) return;
@@ -924,7 +648,6 @@ export class SilCard extends HTMLElementBase {
           this.selected = prev;
         }
       } else {
-        cardGlass.pulseSweep(this._glassEntry, 0.52 / getMotionSpeed(this));
         this.dispatchEvent(
           new CustomEvent('sil-card-click', {
             bubbles: true,

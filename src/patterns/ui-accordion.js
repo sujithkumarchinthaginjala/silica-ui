@@ -28,184 +28,11 @@ import {
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   createSheet,
   applyStyles,
-  vec2,
-  SPATIAL_GLASS_TOKENS,
-  SPATIAL_GLSL_SDF,
-  getSpatialGlassEngine
+  SPATIAL_GLASS_TOKENS
 } from '../utils/spatial-glass.js';
-
-// ============================================================================
-// 1. COMPONENT-LEVEL WEBGL UNFOLDING LIGHT WAVE SHADER & EFFECTS
-//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
-// ============================================================================
-
-const ACCORDION_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uHover;
-  uniform float uOpen;
-  uniform float uOpacity;
-  uniform float uSweep;
-  uniform float uSweepPos;
-  uniform vec2 uPointer;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-
-    float d = sdRoundedBox(centered, halfSize, uRadius);
-    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (mask <= 0.001) discard;
-
-    // Precision Fresnel edge bevel
-    float edgeRim = smoothstep(-2.2, -0.22, d);
-    float innerBevel = smoothstep(-8.0, -0.8, d);
-    float topMask = smoothstep(0.28, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.36, 0.0, vUv.y);
-
-    // Pointer-tracked Fresnel rim illumination
-    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
-    float ptrDist = length((vUv - uPointer) * aspect);
-    float ptrRim = edgeRim * exp(-ptrDist * 2.5) * uHover;
-    float ptrCaustic = exp(-ptrDist * 3.4) * uHover * 0.10;
-
-    // Vertical optical refraction wave that rides top-to-bottom as the plate unfolds
-    float vertCoord = 1.0 - vUv.y;
-    float slant = (vUv.x - 0.5) * 0.08;
-    float distWave = vertCoord + slant - uSweepPos;
-    float scanBand = exp(-pow(distWave * 5.2, 2.0));
-    float leadDispersion = exp(-pow((distWave - 0.04) * 7.5, 2.0));
-    float sweepLight = scanBand * uSweep;
-
-    float stateBoost = mix(0.68, 1.18, uOpen);
-
-    vec3 baseCol = vec3(0.96, 0.98, 1.0);
-    float tintAmt = clamp(
-      uOpen * 0.30 +
-      sweepLight * 0.34 +
-      leadDispersion * uSweep * 0.42 +
-      ptrRim * 0.25,
-      0.0,
-      0.76
-    );
-    vec3 col = mix(baseCol, uAccent, tintAmt);
-
-    float alpha = (
-      edgeRim * (0.28 * topMask + 0.06 * bottomMask) +
-      innerBevel * (0.06 * topMask + 0.02 * bottomMask)
-    ) * stateBoost +
-      ptrRim * 0.42 +
-      ptrCaustic * 0.42 +
-      sweepLight * 0.32 +
-      edgeRim * uSweep * 0.26 +
-      edgeRim * uOpen * 0.18;
-
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.90) * mask * uOpacity);
-  }
-`;
-
-const accordionGlass = {
-  schedule: () => getSpatialGlassEngine('surface')?.schedule(),
-  scheduleSync: () => getSpatialGlassEngine('surface')?.scheduleSync(),
-
-  register(el, hostEl) {
-    const core = getSpatialGlassEngine('surface');
-    if (!core || !el) return null;
-    return core.register(el, {
-      host: hostEl || el,
-      fragmentShader: ACCORDION_FRAGMENT_SHADER,
-      defaultRadius: 11,
-      minSize: 8,
-      accentProps: ['--a-primary', '--sil-primary'],
-      uniforms: () => ({
-        uResolution: { value: vec2(600, 46) },
-        uHover: { value: 0.0 },
-        uOpen: { value: 0.0 },
-        uSweep: { value: 0.0 },
-        uSweepPos: { value: -0.2 },
-        uPointer: { value: vec2(0.5, 0.72) }
-      })
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uOpen, u.uSweep, u.uSweepPos, u.uPointer.value]);
-  },
-
-  setHover(entry, hovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: hovered ? 1.0 : 0.0,
-      duration: 0.26,
-      ease: 'power2.out'
-    });
-  },
-
-  setOpen(entry, isOpen) {
-    if (!entry) return;
-    if (prefersReducedMotion()) {
-      entry.material.uniforms.uOpen.value = isOpen ? 1.0 : 0.0;
-      entry.engine.schedule();
-      return;
-    }
-    entry.engine.animate(entry, entry.material.uniforms.uOpen, {
-      value: isOpen ? 1.0 : 0.0,
-      duration: 0.3,
-      ease: 'power2.out'
-    });
-  },
-
-  setPointer(entry, nx, ny) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: nx,
-      y: ny,
-      duration: 0.2,
-      ease: 'power2.out',
-      overwrite: 'auto'
-    });
-  },
-
-  pulseSweep(entry, duration = 0.56) {
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uSweepPos.value = 1.22;
-
-    entry.engine.fromTo(
-      entry,
-      u.uSweep,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.32,
-        ease: 'power2.out',
-        onComplete: () => {
-          entry.engine.animate(entry, u.uSweep, {
-            value: 0,
-            duration: duration * 0.68,
-            ease: 'power3.out'
-          });
-        }
-      }
-    );
-  }
-};
 
 let uidCounter = 0;
 
@@ -514,8 +341,6 @@ export class SilAccordionItem extends HTMLElementBase {
     this._uid = ++uidCounter;
     this._domBuilt = false;
     this._bound = false;
-    this._glassEntry = null;
-    this._heightTween = null;
     this._initialized = false;
   }
 
@@ -613,7 +438,6 @@ export class SilAccordionItem extends HTMLElementBase {
     this._panelClip.setAttribute('aria-labelledby', triggerId);
 
     this._syncHeader();
-    this._syncGlassRegistration();
 
     if (!this._bound) {
       this._bindEvents();
@@ -631,8 +455,6 @@ export class SilAccordionItem extends HTMLElementBase {
       this._heightTween = null;
     }
     clearTimeout(this._closeTimer);
-    accordionGlass.unregister(this._glassEntry);
-    this._glassEntry = null;
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -640,10 +462,8 @@ export class SilAccordionItem extends HTMLElementBase {
     if (name === 'heading' || name === 'meta' || name === 'disabled') {
       this._syncHeader();
     } else if (name === 'data-variant') {
-      this._syncGlassRegistration();
       if (this._initialized) {
         this._plate.style.transform = `scale(${this._getRestingScale()})`;
-        accordionGlass.schedule();
       }
     } else if (name === 'open' && this._initialized) {
       this._applyOpenState(true);
@@ -653,21 +473,6 @@ export class SilAccordionItem extends HTMLElementBase {
   _getRestingScale() {
     const isFlush = this.getAttribute('data-variant') === 'flush';
     return isFlush && this.open ? 1.016 : 1;
-  }
-
-  _syncGlassRegistration() {
-    const isFlush = this.getAttribute('data-variant') === 'flush';
-    const shouldTrack = !isFlush || this.open;
-
-    if (!shouldTrack) {
-      if (this._glassEntry) {
-        accordionGlass.unregister(this._glassEntry);
-        this._glassEntry = null;
-      }
-    } else if (!this._glassEntry && this.isConnected) {
-      this._glassEntry = accordionGlass.register(this._plate, this);
-      accordionGlass.setOpen(this._glassEntry, this.open);
-    }
   }
 
   _syncHeader() {
@@ -698,7 +503,6 @@ export class SilAccordionItem extends HTMLElementBase {
 
     this._plate.addEventListener('pointerenter', () => {
       if (this.disabled) return;
-      if (this._glassEntry) accordionGlass.setHover(this._glassEntry, true);
       this.dispatchEvent(
         new CustomEvent('sil-accordion-item-hover', {
           bubbles: true,
@@ -706,23 +510,6 @@ export class SilAccordionItem extends HTMLElementBase {
           detail: { item: this }
         })
       );
-    });
-
-    this._plate.addEventListener('pointermove', (e) => {
-      if (this.disabled || !this._glassEntry) return;
-      const rect = this._plate.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const ny = Math.max(0, Math.min(1, 1.0 - (e.clientY - rect.top) / rect.height));
-        accordionGlass.setPointer(this._glassEntry, nx, ny);
-      }
-    });
-
-    this._plate.addEventListener('pointerleave', () => {
-      if (this._glassEntry) {
-        accordionGlass.setHover(this._glassEntry, false);
-        accordionGlass.setPointer(this._glassEntry, 0.5, 0.72);
-      }
     });
 
     // Subtle tactile press detent that respects open elevation scale
@@ -757,12 +544,6 @@ export class SilAccordionItem extends HTMLElementBase {
       else this._internals.states.delete('open');
     }
 
-    this._syncGlassRegistration();
-
-    if (this._glassEntry) {
-      accordionGlass.setOpen(this._glassEntry, isOpen);
-    }
-
     clearTimeout(this._closeTimer);
     const targetScale = this._getRestingScale();
     const useAnim = animate && !prefersReducedMotion();
@@ -785,17 +566,14 @@ export class SilAccordionItem extends HTMLElementBase {
         this._panelInner.style.opacity = '1';
         this._panelInner.style.transform = 'translate3d(0, 0, 0)';
       }
-      accordionGlass.schedule();
     } else if (!useAnim) {
       this._panelClip.hidden = true;
-      accordionGlass.schedule();
     } else {
       this._panelInner.style.transition = 'opacity 140ms ease-out, transform 140ms ease-out';
       this._panelInner.style.opacity = '0';
       this._panelInner.style.transform = 'translate3d(0, -4px, 0)';
       this._closeTimer = setTimeout(() => {
         if (!this.open) this._panelClip.hidden = true;
-        accordionGlass.scheduleSync();
       }, 150);
     }
   }
@@ -903,12 +681,10 @@ const accordionSheet = createSheet(ACCORDION_CSS);
  * @attr {'separated'|'flush'} variant - Visual layout mode (default: 'separated').
  * @attr {'sm'|'md'|'lg'} size - Shared control density & typography tier: 38px / 46px / 54px (default: 'md').
  * @attr {boolean} multiple - Allows multiple items to remain expanded simultaneously.
- * @attr {number|string} speed - GSAP motion speed multiplier (default: inherits `--sil-motion-speed` or 0.8).
  *
  * @prop {'separated'|'flush'} variant - Gets or sets the layout variant.
  * @prop {'sm'|'md'|'lg'} size - Gets or sets the size tier.
  * @prop {boolean} multiple - Gets or sets multi-expand mode.
- * @prop {string} speed - Gets or sets the motion speed override attribute.
  * @prop {SilAccordionItem[]} items - Returns direct child <sil-accordion-item> elements.
  *
  * @fires {CustomEvent<{accordionId: string, value: string, open: boolean, openValues: string[]}>} sil-accordion-change - Fired whenever an item is expanded or collapsed.
@@ -921,11 +697,10 @@ const accordionSheet = createSheet(ACCORDION_CSS);
  * @cssprop [--sil-accordion-radius] - Corner radius of plates and flush container (defaults to `--_sil-radius`).
  * @cssprop [--sil-accordion-header-height] - Minimum header button height (defaults to `--_sil-height`: 38 / 46 / 54px).
  * @cssprop [--sil-accordion-title-size] - Trigger title font size (defaults to `--_sil-font-size`).
- * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  */
 export class SilAccordion extends HTMLElementBase {
   static get observedAttributes() {
-    return ['variant', 'multiple', 'size', 'speed'];
+    return ['variant', 'multiple', 'size'];
   }
 
   constructor() {
@@ -958,14 +733,6 @@ export class SilAccordion extends HTMLElementBase {
     this.toggleAttribute('multiple', Boolean(val));
   }
 
-  get speed() {
-    return this.getAttribute('speed') || '';
-  }
-  set speed(val) {
-    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
-    else this.removeAttribute('speed');
-  }
-
   get items() {
     return Array.from(this.querySelectorAll(':scope > sil-accordion-item'));
   }
@@ -992,7 +759,7 @@ export class SilAccordion extends HTMLElementBase {
   connectedCallback() {
     this._buildDom();
 
-    for (const prop of ['variant', 'size', 'multiple', 'speed']) {
+    for (const prop of ['variant', 'size', 'multiple']) {
       upgradeProperty(this, prop);
     }
 
@@ -1017,9 +784,6 @@ export class SilAccordion extends HTMLElementBase {
     this._syncStates();
     if (name === 'variant') {
       this._syncChildrenVariant();
-      accordionGlass.schedule();
-    } else if (name === 'size') {
-      accordionGlass.schedule();
     }
   }
 

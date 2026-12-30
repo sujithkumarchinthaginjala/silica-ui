@@ -11,7 +11,6 @@ import {
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   createSheet,
   applyStyles,
   NOTIFY_GLASS_TOKENS,
@@ -281,7 +280,6 @@ const toastSheet = createSheet(TOAST_CSS);
  * @cssprop [--sil-success] - Success accent color.
  * @cssprop [--sil-warning] - Warning accent color.
  * @cssprop [--sil-danger] - Error accent color.
- * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  * @cssprop [--sil-control-height-sm=38px] - Shared small height base.
  * @cssprop [--sil-control-height-md=46px] - Shared medium height base.
  * @cssprop [--sil-control-height-lg=54px] - Shared large height base.
@@ -448,10 +446,9 @@ export class SilToast extends HTMLElementBase {
     glassEngine.scheduleSync();
   }
 
-  /** In-place Async Morph (Pending -> Resolved / Error) with WebGL Refraction Sweep */
+  /** In-place Async Morph (Pending -> Resolved / Error) */
   morph(nextOpts = {}) {
     this.configure({ ...this._config, ...nextOpts });
-    glassEngine.pulseSweep(this._glassEntry, 0.54 / getMotionSpeed(this));
     this.dispatchEvent(
       new CustomEvent('sil-toast-morph', {
         bubbles: true,
@@ -865,7 +862,6 @@ export class SilToastStack extends HTMLElementBase {
       else this._internals.states.add('expanded');
     }
     const isBottom = this.position.startsWith('bottom');
-    const speed = getMotionSpeed(this);
 
     toasts.forEach((toast, idx) => {
       toast.style.zIndex = String(100 - idx);

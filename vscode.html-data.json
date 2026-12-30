@@ -178,13 +178,7 @@
           "name": "loading"
         },
         {
-          "name": "tilt"
-        },
-        {
           "name": "card-id"
-        },
-        {
-          "name": "speed"
         }
       ]
     },
@@ -226,9 +220,6 @@
         },
         {
           "name": "error"
-        },
-        {
-          "name": "speed"
         },
         {
           "name": "class"
@@ -399,9 +390,6 @@
         },
         {
           "name": "size"
-        },
-        {
-          "name": "speed"
         },
         {
           "name": "dial-code"
@@ -709,9 +697,6 @@
           "name": "variant"
         },
         {
-          "name": "speed"
-        },
-        {
           "name": "class"
         }
       ]
@@ -987,9 +972,6 @@
           "name": "shape"
         },
         {
-          "name": "speed"
-        },
-        {
           "name": "name"
         },
         {
@@ -1026,9 +1008,6 @@
         },
         {
           "name": "solid-edges"
-        },
-        {
-          "name": "contour"
         }
       ]
     },
@@ -1043,9 +1022,6 @@
         },
         {
           "name": "size"
-        },
-        {
-          "name": "speed"
         }
       ]
     },
@@ -1120,9 +1096,6 @@
         },
         {
           "name": "interval"
-        },
-        {
-          "name": "speed"
         },
         {
           "name": "label"
@@ -1293,9 +1266,6 @@
         },
         {
           "name": "solid-edges"
-        },
-        {
-          "name": "contour"
         }
       ]
     },
@@ -1371,9 +1341,6 @@
         },
         {
           "name": "solid-edges"
-        },
-        {
-          "name": "contour"
         }
       ]
     },
@@ -1403,15 +1370,6 @@
         },
         {
           "name": "error"
-        },
-        {
-          "name": "speed"
-        },
-        {
-          "name": "fill-direction"
-        },
-        {
-          "name": "stamp"
         }
       ]
     },
@@ -1568,9 +1526,6 @@
         },
         {
           "name": "persistent"
-        },
-        {
-          "name": "speed"
         },
         {
           "name": "label"
@@ -1915,9 +1870,6 @@
           "name": "linear"
         },
         {
-          "name": "speed"
-        },
-        {
           "name": "label"
         },
         {
@@ -2048,9 +2000,6 @@
         },
         {
           "name": "orientation"
-        },
-        {
-          "name": "speed"
         },
         {
           "name": "label"

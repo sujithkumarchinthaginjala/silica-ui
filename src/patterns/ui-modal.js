@@ -24,7 +24,6 @@ import {
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   createSheet,
   applyStyles,
@@ -323,7 +322,6 @@ const modalSheet = createSheet(MODAL_CSS);
  * @attr {'warning'|'danger'|'success'} tone - Optional semantic border & Fresnel highlight tone.
  * @attr {string} view - Active <sil-dialog-view> name for multi-view height morphing.
  * @attr {boolean} persistent - Prevents dismissal via backdrop click, Escape key, or pull-to-rewind.
- * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--sil-motion-speed` or 0.8).
  *
  * @prop {boolean} open - Gets or sets open state.
  * @prop {'sm'|'md'|'lg'} size - Gets or sets size tier.
@@ -331,7 +329,6 @@ const modalSheet = createSheet(MODAL_CSS);
  * @prop {string} tone - Gets or sets semantic tone.
  * @prop {string} view - Gets or sets active view name.
  * @prop {boolean} persistent - Gets or sets persistent mode.
- * @prop {string} speed - Gets or sets speed attribute override.
  *
  * @fires {CustomEvent<{id: string, placement: string}>} sil-dialog-open - Fired when the modal opens.
  * @fires {CustomEvent<{id: string, view: string}>} sil-dialog-view - Fired when switching between <sil-dialog-view> panels.
@@ -348,11 +345,10 @@ const modalSheet = createSheet(MODAL_CSS);
  *
  * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
  * @cssprop [--sil-dialog-radius=20px] - Modal outer corner radius.
- * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  */
 export class SilDialog extends HTMLElementBase {
   static get observedAttributes() {
-    return ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'speed', 'label', 'aria-label', 'aria-labelledby', 'aria-describedby'];
+    return ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'label', 'aria-label', 'aria-labelledby', 'aria-describedby'];
   }
 
   constructor() {
@@ -432,14 +428,6 @@ export class SilDialog extends HTMLElementBase {
     else this.removeAttribute('label');
   }
 
-  get speed() {
-    return this.getAttribute('speed') || '';
-  }
-  set speed(val) {
-    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
-    else this.removeAttribute('speed');
-  }
-
   _buildDom() {
     if (this._domBuilt) return;
     applyStyles(this.shadowRoot, modalSheet, MODAL_CSS);
@@ -483,7 +471,7 @@ export class SilDialog extends HTMLElementBase {
   connectedCallback() {
     this._buildDom();
 
-    for (const prop of ['size', 'placement', 'tone', 'view', 'persistent', 'speed', 'label']) {
+    for (const prop of ['size', 'placement', 'tone', 'view', 'persistent', 'label']) {
       upgradeProperty(this, prop);
     }
 
@@ -699,7 +687,6 @@ export class SilDialog extends HTMLElementBase {
 
     const nextTarget = this._measureTargetGeometry();
     this._targetRect = nextTarget;
-    const speed = getMotionSpeed(this);
     const activeView = views.find((v) => v.getAttribute('name') === targetName);
 
     const useAnim = !prefersReducedMotion();

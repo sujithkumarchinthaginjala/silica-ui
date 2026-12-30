@@ -12,7 +12,6 @@ import {
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   createSheet,
   applyStyles,
   NOTIFY_GLASS_TOKENS,
@@ -282,7 +281,6 @@ const snackbarSheet = createSheet(SNACKBAR_CSS);
  * @cssprop [--sil-success] - Success accent color.
  * @cssprop [--sil-warning] - Warning accent color.
  * @cssprop [--sil-danger] - Error accent color.
- * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  * @cssprop [--sil-control-height-sm=38px] - Small chassis height.
  * @cssprop [--sil-control-height-md=46px] - Medium chassis height.
  * @cssprop [--sil-control-height-lg=54px] - Large chassis height.
@@ -551,8 +549,6 @@ export class SilSnackbar extends HTMLElementBase {
     const applyContent = () => {
       this._msgTextEl.textContent = message || '';
     };
-
-    const speed = getMotionSpeed(this);
 
     if (!wasOpen) {
       applyContent();
