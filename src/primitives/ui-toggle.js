@@ -23,184 +23,11 @@ import {
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   createSheet,
   applyStyles,
-  SPATIAL_GLASS_TOKENS,
-  SPATIAL_GLSL_SDF,
-  getSpatialGlassEngine,
-  vec2
+  SPATIAL_GLASS_TOKENS
 } from '../utils/spatial-glass.js';
-
-// ============================================================================
-// 1. COMPONENT-LEVEL WEBGL OPTICAL TOGGLE SHADER & EFFECTS
-//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
-// ============================================================================
-
-const TOGGLE_FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uIsThumb;
-  uniform float uChecked;
-  uniform float uHover;
-  uniform float uOpacity;
-  uniform float uTravel;
-  uniform float uTravelPos;
-  uniform vec2 uPointer;
-  uniform vec3 uAccent;
-
-  ${SPATIAL_GLSL_SDF}
-
-void main() {
-  if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-
-    float d = sdRoundedBox(centered, halfSize, uRadius);
-    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
-  if (alphaMask <= 0.001) discard;
-
-    // Multi-layered optical glass bevel & curved studio gloss coat
-    float edgeRim = smoothstep(-2.2, -0.22, d);
-    float innerBevel = smoothstep(-7.5, -0.8, d);
-    float topMask = smoothstep(0.24, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.45, 0.0, vUv.y);
-
-    float curveY = 0.52 + 0.08 * sin(vUv.x * 3.14159);
-    float glossBand = smoothstep(curveY - 0.05, curveY + 0.18, vUv.y);
-    float glossFadeTop = smoothstep(1.0, 0.70, vUv.y);
-    float glossCoat = glossBand * (0.55 + 0.45 * glossFadeTop);
-
-    float sheenDist = length((vUv - vec2(uPointer.x, 0.82)) * vec2(1.0, 1.8));
-    float internalSheen = exp(-sheenDist * 2.4) * (0.35 + 0.65 * uHover);
-
-    // Directional chromatic refraction sweep across the orb during transit
-    float slant = (vUv.y - 0.5) * 0.18;
-    float waveDist = vUv.x + slant - uTravelPos;
-    float scanBand = exp(-pow(waveDist * 4.8, 2.0));
-    float leadDispersion = exp(-pow((waveDist - 0.05) * 7.2, 2.0));
-    float refractionSweep = scanBand * uTravel * uIsThumb;
-    float rimBoost = edgeRim * uTravel * uIsThumb * 0.36;
-
-    float intensity = mix(0.62, 1.20, uIsThumb);
-    vec3 baseCol = vec3(0.96, 0.98, 1.0);
-    float tintAmt = clamp(
-    uChecked * edgeRim * 0.34 +
-    leadDispersion * uTravel * uIsThumb * 0.52 +
-    refractionSweep * 0.32,
-    0.0,
-    0.78
-  );
-    vec3 col = mix(baseCol, uAccent, tintAmt);
-
-    float glassAlpha = (
-      edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
-      innerBevel * (0.08 * topMask + 0.04 * bottomMask) +
-      glossCoat * 0.10 +
-      internalSheen * 0.07
-    ) * intensity + refractionSweep * 0.30 + rimBoost * 0.54;
-
-  gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.94) * alphaMask * uOpacity);
-}
-`;
-
-const toggleGlass = {
-  schedule: () => getSpatialGlassEngine('surface')?.schedule(),
-  scheduleSync: () => getSpatialGlassEngine('surface')?.scheduleSync(),
-
-  register(element, hostEl, { isThumb = false } = {}) {
-    const core = getSpatialGlassEngine('surface');
-    if (!core || !element) return null;
-    return core.register(element, {
-      host: hostEl || element,
-      fragmentShader: TOGGLE_FRAGMENT_SHADER,
-      defaultRadius: 999.0,
-      minSize: 4,
-      accentProps: ['--t-primary', '--c-primary', '--sil-primary', '--sil-accent'],
-      uniforms: () => ({
-        uResolution: { value: vec2(54, 30) },
-        uIsThumb: { value: isThumb ? 1.0 : 0.0 },
-        uChecked: { value: 0.0 },
-        uHover: { value: 0.0 },
-        uTravel: { value: 0.0 },
-        uTravelPos: { value: 0.5 },
-        uPointer: { value: vec2(0.5, 0.72) }
-      })
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uChecked, u.uTravel, u.uTravelPos, u.uPointer.value]);
-  },
-
-  setChecked(entry, checked) {
-    if (!entry) return;
-    entry.color = '';
-    if (prefersReducedMotion()) {
-      entry.material.uniforms.uChecked.value = checked ? 1.0 : 0.0;
-      entry.engine.schedule();
-      return;
-    }
-    entry.engine.animate(entry, entry.material.uniforms.uChecked, {
-      value: checked ? 1.0 : 0.0,
-      duration: 0.28,
-      ease: 'power2.out'
-    });
-  },
-
-  pulseRefraction(entry, { dir = 1, duration = 0.42 } = {}) {
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uTravelPos.value = dir >= 0 ? 1.2 : -0.2;
-
-    entry.engine.fromTo(
-      entry,
-      u.uTravel,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.35,
-        ease: 'power2.out',
-        onComplete: () => {
-          entry.engine.animate(entry, u.uTravel, {
-            value: 0,
-            duration: duration * 0.65,
-            ease: 'power3.out'
-          });
-        }
-      }
-    );
-  },
-
-  setHover(entry, isHovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: isHovered ? 1.0 : 0.0,
-      duration: 0.32,
-      ease: 'power2.out'
-    });
-  },
-
-  setPointer(entry, normX, normY) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: normX,
-      y: normY,
-      duration: 0.28,
-      ease: 'power2.out',
-      overwrite: 'auto'
-    });
-  }
-};
 
 // ============================================================================
 // 2. <sil-switch> STYLESHEET (SHARED VIA adoptedStyleSheets)
@@ -459,7 +286,6 @@ const toggleSheet = createSheet(TOGGLE_CSS);
  * @attr {'right'|'left'} label-position - Label placement relative to the switch track (default: 'right').
  * @attr {string} name - Form field name and identifier included in change events.
  * @attr {string} value - Submitted form value when checked (default: 'on').
- * @attr {number|string} speed - GSAP motion speed multiplier (default: inherits `--ui - motion - speed` or 0.8).
  * @attr {string} aria-label - Accessible label when used without slotted text.
  *
  * @prop {boolean} checked - Gets or sets checked state.
@@ -485,7 +311,6 @@ const toggleSheet = createSheet(TOGGLE_CSS);
  * @csspart label - Slotted label text wrapper.
  *
  * @cssprop [--sil-primary=oklch(0.479254 0.201039 271.0724)] - Primary OKLCH Iris/Sapphire accent token.
- * @cssprop [--sil-motion-speed=0.8] - GSAP animation speed multiplier.
  */
 export class SilSwitch extends HTMLElementBase {
   static formAssociated = true;
@@ -497,7 +322,6 @@ export class SilSwitch extends HTMLElementBase {
       'required',
       'size',
       'shape',
-      'speed',
       'name',
       'value',
       'error',
@@ -514,9 +338,6 @@ export class SilSwitch extends HTMLElementBase {
 
     this._domBuilt = false;
     this._bound = false;
-    this._trackEntry = null;
-    this._thumbEntry = null;
-    this._tl = null;
     this._defaultChecked = false;
     this._formDisabled = false;
     this._manualError = '';
@@ -659,12 +480,9 @@ export class SilSwitch extends HTMLElementBase {
     this._buildDom();
     this._defaultChecked = this.hasAttribute('checked');
 
-    for (const prop of ['checked', 'disabled', 'required', 'size', 'shape', 'labelPosition', 'name', 'value', 'speed', 'error', 'description']) {
+    for (const prop of ['checked', 'disabled', 'required', 'size', 'shape', 'labelPosition', 'name', 'value', 'error', 'description']) {
       upgradeProperty(this, prop);
     }
-
-    this._trackEntry = toggleGlass.register(this._channel, this, { isThumb: false });
-    this._thumbEntry = toggleGlass.register(this._thumb, this, { isThumb: true });
 
     if (!this._bound) {
       this._bindEvents();
@@ -679,17 +497,6 @@ export class SilSwitch extends HTMLElementBase {
     if (isBrowser) {
       requestAnimationFrame(() => this._applyState({ animate: false }));
     }
-  }
-
-  disconnectedCallback() {
-    if (this._tl) {
-      this._tl.kill();
-      this._tl = null;
-    }
-    toggleGlass.unregister(this._trackEntry);
-    toggleGlass.unregister(this._thumbEntry);
-    this._trackEntry = null;
-    this._thumbEntry = null;
   }
 
   formResetCallback() {
@@ -774,9 +581,6 @@ export class SilSwitch extends HTMLElementBase {
         else st.delete('dragging');
       }
     }
-
-    toggleGlass.setChecked(this._trackEntry, this.checked);
-    toggleGlass.setChecked(this._thumbEntry, this.checked);
   }
 
   _getMetrics() {
@@ -792,23 +596,8 @@ export class SilSwitch extends HTMLElementBase {
   _bindEvents() {
     const btn = this._btn;
 
-    btn.addEventListener('pointerenter', () => {
-      if (this.disabled) return;
-      toggleGlass.setHover(this._trackEntry, true);
-      toggleGlass.setHover(this._thumbEntry, true);
-    });
-
     btn.addEventListener('pointermove', (e) => {
-      if (this.disabled) return;
-      const rect = this._track.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const normX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const normY = Math.max(0, Math.min(1, 1.0 - (e.clientY - rect.top) / rect.height));
-        toggleGlass.setPointer(this._trackEntry, normX, normY);
-        toggleGlass.setPointer(this._thumbEntry, normX, normY);
-      }
-
-      if (!this._isPressed) return;
+      if (this.disabled || !this._isPressed) return;
       const dx = e.clientX - this._dragStartX;
       if (Math.abs(dx) > 5) {
         this._isDragging = true;
@@ -824,17 +613,11 @@ export class SilSwitch extends HTMLElementBase {
         this._thumb.style.transition = 'none';
         this._thumb.style.width = `${baseThumbW}px`;
         this._thumb.style.transform = `translate3d(${nextX}px, 0, 0)`;
-        toggleGlass.scheduleSync();
       }
     });
 
     btn.addEventListener('pointerleave', () => {
       if (this._isDragging) return;
-      toggleGlass.setHover(this._trackEntry, false);
-      toggleGlass.setHover(this._thumbEntry, false);
-      toggleGlass.setPointer(this._trackEntry, 0.5, 0.72);
-      toggleGlass.setPointer(this._thumbEntry, 0.5, 0.72);
-
       if (this._isPressed) {
         this._isPressed = false;
         this._releaseAnticipation();
@@ -931,7 +714,6 @@ export class SilSwitch extends HTMLElementBase {
       this._core.style.transition = useAnim ? 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
       this._core.style.transform = `scale(${isOn ? 1 : 0.85})`;
     }
-    toggleGlass.scheduleSync();
   }
 }
 
@@ -946,10 +728,6 @@ export function defineToggle() {
 }
 
 defineAttributeProperties(SilSwitch, {
-  "speed": {
-    "attribute": "speed",
-    "type": "string"
-  },
   "error": {
     "attribute": "error",
     "type": "boolean"

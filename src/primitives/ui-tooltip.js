@@ -101,7 +101,7 @@ let nextId = 0;
 
 export class SilTooltip extends HTMLElementBase {
   static get observedAttributes() {
-    return ['text', 'placement', 'open', 'disabled', 'solid-edges', 'contour'];
+    return ['text', 'placement', 'open', 'disabled', 'solid-edges'];
   }
 
   constructor() {
@@ -328,10 +328,6 @@ export function defineTooltip(tagName = 'sil-tooltip') {
 defineAttributeProperties(SilTooltip, {
   "solidEdges": {
     "attribute": "solid-edges",
-    "type": "string"
-  },
-  "contour": {
-    "attribute": "contour",
     "type": "string"
   }
 });

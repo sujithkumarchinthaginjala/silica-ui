@@ -37,28 +37,60 @@ Requires **Node.js 20+** for development builds. Framework adapters are separate
 
 ## Global Theming
 
-Set `data-theme="light"`, `"dark"`, `"atelier"`, or `"nocturne"` once on `<html>` — or switch themes programmatically from anywhere:
+Configure your app theme once in a shared `theme.ts` module and import it **before** mounting your app (works identically in HTML, React, Vue, and Angular):
+
+```ts
+// theme.ts
+import 'silica-ui/all.css';
+import { setupTheme } from 'silica-ui';
+
+export const theme = setupTheme({
+  default: 'system',          // 'system' | 'light' | 'dark' | 'atelier' | 'nocturne'
+  storageKey: 'my-app:theme', // omit for storage-free mode
+});
+```
+
+Import `./theme` once in your browser entry point (`main.ts` / `main.tsx` / `<script type="module">`). `setupTheme()` creates a single active controller per document (safe to call repeatedly during HMR), restores a valid saved preference first, follows `prefers-color-scheme` while `'system'` is active, syncs across tabs via `storage` events, and sets both `data-theme` and `style.colorScheme` on `document.documentElement`.
+
+Controller API:
+- `theme.set(preference)` — apply and persist a preference (`'system' | 'light' | 'dark' | 'atelier' | 'nocturne'`).
+- `theme.getPreference()` — return the user's chosen preference (including `'system'`).
+- `theme.getTheme()` — return the resolved active palette (`'light' | 'dark' | 'atelier' | 'nocturne'`).
+- `theme.subscribe(listener)` — observe `{ preference, theme }` updates; returns an unsubscribe function.
+- `theme.destroy()` — remove listeners and release the active controller.
+
+Drop in `<sil-theme-switch>` to synchronize automatically with the controller:
+
+```html
+<!-- Recommended settings control: System · Light · Dark -->
+<sil-theme-switch mode="system"></sil-theme-switch>
+
+<!-- All 4 palettes + System -->
+<sil-theme-switch mode="all" include-system></sil-theme-switch>
+
+<!-- Existing modes remain supported -->
+<sil-theme-switch></sil-theme-switch>
+<sil-theme-switch mode="all"></sil-theme-switch>
+<sil-theme-switch mode="pair" pair="warm"></sil-theme-switch>
+<sil-theme-switch themes="system,light,dark,atelier,nocturne"></sil-theme-switch>
+```
+
+Events:
+- `sil-theme-preference-change` — fires when the user's preference changes (`{ preference, previousPreference, theme, previousTheme, tone }`).
+- `sil-theme-change` — fires when the resolved palette changes (`{ theme, previousTheme, tone, preference, previousPreference }`).
+
+For **SSR & first paint**, use `getThemeInitScript({ default: 'system', storageKey: 'my-app:theme' })` in `<head>` (or serve it as a static file for strict CSP without `'unsafe-inline'`).
+
+Theming is strictly **global** on `document.documentElement` — once configured in `theme.ts` / `theme-init`, every Silica component inherits the active palette automatically with zero theme attributes or properties on component tags.
+
+Global helpers:
 
 ```js
 import { setTheme, getTheme, toggleTheme } from 'silica-ui';
 
-setTheme('dark');    // 'light' | 'dark' | 'atelier' | 'nocturne' | 'system'
-getTheme();          // returns the active theme name
+setTheme('dark');    // updates the global theme (and active controller, if initialized)
+getTheme();          // returns the active global palette
 toggleTheme();       // toggles light <-> dark or atelier <-> nocturne
-```
-
-Or drop in the ready-made, theme-dynamic switcher:
-
-```html
-<!-- Light / Dark polarity toggle (preserves cool or warm pair) -->
-<sil-theme-switch></sil-theme-switch>
-
-<!-- All 4 Silica themes -->
-<sil-theme-switch mode="all"></sil-theme-switch>
-
-<!-- Cool/warm pair or custom combination -->
-<sil-theme-switch mode="pair" pair="warm"></sil-theme-switch>
-<sil-theme-switch themes="light,nocturne"></sil-theme-switch>
 ```
 
 Components install their shared theme tokens automatically. Import `silica-ui/tokens.css` (or `silica-ui/all.css`) if your application CSS references tokens before any component mounts.
@@ -335,11 +367,11 @@ Production Vite builds, minified JavaScript, gzip (framework runtimes excluded; 
 | --- | ---: | ---: |
 | Badge registration | `30.3 KiB` | **`6.7 KiB`** |
 | Icon registration | `39.1 KiB` | **`9.4 KiB`** |
-| Button registration | `49.7 KiB` | **`12.3 KiB`** |
-| Vue button (Vue external) | `50.4 KiB` | **`12.6 KiB`** |
-| React button (React external) | `51.9 KiB` | **`13.2 KiB`** |
-| Angular input (Angular external) | `100.3 KiB` | **`24.0 KiB`** |
-| Whole library registration (72 elements) | `837.4 KiB` | **`181.9 KiB`** |
+| Button registration | `39.2 KiB` | **`8.6 KiB`** |
+| Vue button (Vue external) | `39.8 KiB` | **`9.0 KiB`** |
+| React button (React external) | `41.4 KiB` | **`9.6 KiB`** |
+| Angular input (Angular external) | `92.0 KiB` | **`21.2 KiB`** |
+| Whole library registration (72 elements) | `769.5 KiB` | **`161.9 KiB`** |
 
 ---
 

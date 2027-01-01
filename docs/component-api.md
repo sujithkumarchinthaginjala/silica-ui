@@ -11,54 +11,54 @@ Generated from the runtime registration map and observed attributes. Includes st
 | `sil-badge` | `SilBadge` | `variant`, `size`, `dot` |
 | `sil-bar-chart` | `SilBarChart` | `title`, `subtitle`, `target`, `target-label`, `note`, `items` |
 | `sil-button` | `SilButton` | `size`, `variant`, `loading`, `disabled`, `type`, `name`, `value`, `formnovalidate`, `aria-label`, `aria-describedby`, `aria-description` |
-| `sil-card` | `SilCard` | `variant`, `size`, `tone`, `orientation`, `padding`, `interactive`, `selectable`, `selected`, `disabled`, `loading`, `tilt`, `card-id`, `speed` |
-| `sil-checkbox` | `SilCheckbox` | `checked`, `indeterminate`, `disabled`, `required`, `name`, `value`, `size`, `variant`, `label`, `badge`, `description`, `error`, `speed`, `class` |
+| `sil-card` | `SilCard` | `variant`, `size`, `tone`, `orientation`, `padding`, `interactive`, `selectable`, `selected`, `disabled`, `loading`, `card-id` |
+| `sil-checkbox` | `SilCheckbox` | `checked`, `indeterminate`, `disabled`, `required`, `name`, `value`, `size`, `variant`, `label`, `badge`, `description`, `error`, `class` |
 | `sil-copy-button` | `SilCopyButton` | `value`, `label`, `copied-label`, `size`, `icon-only`, `timeout`, `disabled` |
 | `sil-divider` | `SilDivider` | `orientation`, `label`, `dashed` |
 | `sil-empty` | `SilEmpty` | `heading`, `description` |
 | `sil-file-picker` | `SilFilePicker` | `name`, `accept`, `multiple`, `max-files`, `max-size`, `heading`, `helper`, `button-label`, `disabled` |
 | `sil-icon` | `SilIcon` | `name`, `size`, `stroke-width`, `label`, `tile` |
 | `sil-input-group` | `SilInputGroup` | `name`, `label`, `prefix`, `value`, `placeholder`, `action-label`, `pattern`, `helper`, `disabled`, `required`, `required-indicator` |
-| `sil-input` | `SilInput` | `type`, `name`, `label`, `placeholder`, `value`, `helper`, `size`, `speed`, `dial-code`, `required`, `required-indicator`, `disabled`, `readonly`, `clearable`, `rows`, `minlength`, `maxlength`, `min`, `max`, `step`, `pattern`, `restrict`, `allowed-domains`, `blocked-domains`, `require-upper`, `require-lower`, `require-number`, `require-symbol`, `show-strength`, `show-count`, `error`, `error-required`, `error-email`, `error-domain`, `error-blocked-domain`, `error-password`, `error-url`, `error-tel`, `error-number`, `error-min`, `error-max`, `error-minlength`, `error-maxlength`, `error-pattern`, `error-restrict` |
+| `sil-input` | `SilInput` | `type`, `name`, `label`, `placeholder`, `value`, `helper`, `size`, `dial-code`, `required`, `required-indicator`, `disabled`, `readonly`, `clearable`, `rows`, `minlength`, `maxlength`, `min`, `max`, `step`, `pattern`, `restrict`, `allowed-domains`, `blocked-domains`, `require-upper`, `require-lower`, `require-number`, `require-symbol`, `show-strength`, `show-count`, `error`, `error-required`, `error-email`, `error-domain`, `error-blocked-domain`, `error-password`, `error-url`, `error-tel`, `error-number`, `error-min`, `error-max`, `error-minlength`, `error-maxlength`, `error-pattern`, `error-restrict` |
 | `sil-kbd` | `SilKbd` | `keys`, `size` |
 | `sil-loader` | `SilLoader` | `size`, `variant`, `label`, `description` |
 | `sil-number-field` | `SilNumberField` | `name`, `value`, `min`, `max`, `step`, `size`, `label`, `helper`, `disabled`, `readonly` |
 | `sil-otp` | `SilOtp` | `name`, `value`, `length`, `label`, `helper`, `disabled`, `required`, `aria-label` |
 | `sil-progress` | `SilProgress` | `value`, `max`, `label`, `show-value`, `indeterminate`, `size`, `variant` |
 | `sil-radio` | `SilRadio` | `value`, `label`, `description`, `badge`, `checked`, `disabled`, `collapsible`, `size`, `variant`, `name`, `class` |
-| `sil-radio-group` | `SilRadioGroup` | `name`, `value`, `label`, `hint`, `error`, `required`, `required-indicator`, `disabled`, `orientation`, `size`, `variant`, `speed`, `class` |
+| `sil-radio-group` | `SilRadioGroup` | `name`, `value`, `label`, `hint`, `error`, `required`, `required-indicator`, `disabled`, `orientation`, `size`, `variant`, `class` |
 | `sil-ring-chart` | `SilRingChart` | `title`, `subtitle`, `total-label`, `center-value`, `center-unit`, `center-caption`, `segments` |
 | `sil-skeleton` | `SilSkeleton` | `variant`, `rows`, `revealed` |
 | `sil-slider` | `SilSlider` | `name`, `value`, `min`, `max`, `step`, `unit`, `label`, `helper`, `ticks`, `show-output`, `disabled` |
 | `sil-snackbar` | `SilSnackbar` | `position`, `variant`, `size`, `message`, `duration`, `open`, `inline` |
 | `sil-tag-input` | `SilTagInput` | `name`, `value`, `label`, `placeholder`, `helper`, `max`, `maxlength`, `allow-duplicates`, `disabled` |
 | `sil-textarea` | `SilTextarea` | `name`, `value`, `label`, `placeholder`, `helper`, `error`, `rows`, `maxlength`, `show-count`, `disabled`, `readonly`, `required`, `required-indicator` |
-| `sil-theme-switch` | `SilThemeSwitch` | `value`, `mode`, `pair`, `themes`, `size`, `icon-only`, `no-sync`, `no-apply`, `disabled`, `aria-label` |
+| `sil-theme-switch` | `SilThemeSwitch` | `value`, `mode`, `pair`, `themes`, `include-system`, `size`, `icon-only`, `no-sync`, `no-apply`, `disabled`, `aria-label` |
 | `sil-toast` | `SilToast` | `variant`, `size`, `title`, `description`, `duration`, `dismissible`, `inline` |
 | `sil-toast-stack` | `SilToastStack` | `position`, `mode` |
-| `sil-switch` | `SilSwitch` | `checked`, `disabled`, `required`, `size`, `shape`, `speed`, `name`, `value`, `error`, `description`, `aria-label`, `label-position` |
-| `sil-tooltip` | `SilTooltip` | `text`, `placement`, `open`, `disabled`, `solid-edges`, `contour` |
-| `sil-accordion` | `SilAccordion` | `variant`, `multiple`, `size`, `speed` |
+| `sil-switch` | `SilSwitch` | `checked`, `disabled`, `required`, `size`, `shape`, `name`, `value`, `error`, `description`, `aria-label`, `label-position` |
+| `sil-tooltip` | `SilTooltip` | `text`, `placement`, `open`, `disabled`, `solid-edges` |
+| `sil-accordion` | `SilAccordion` | `variant`, `multiple`, `size` |
 | `sil-accordion-item` | `SilAccordionItem` | `open`, `heading`, `meta`, `disabled`, `value`, `data-variant` |
 | `sil-breadcrumb` | `SilBreadcrumb` | `aria-label`, `items`, `icon` |
 | `sil-breadcrumb-item` | `SilBreadcrumbItem` | `value`, `href`, `current`, `icon` |
-| `sil-carousel` | `SilCarousel` | `index`, `size`, `loop`, `autoplay`, `interval`, `speed`, `label` |
+| `sil-carousel` | `SilCarousel` | `index`, `size`, `loop`, `autoplay`, `interval`, `label` |
 | `sil-carousel-slide` | `SilCarouselSlide` |  |
 | `sil-chat` | `SilChat` | `mode`, `open`, `placement`, `title`, `subtitle`, `agent-name`, `agent-avatar`, `presence`, `unread`, `typing`, `typing-label`, `placeholder`, `allow-attachments`, `allow-emoji`, `show-rating`, `rating`, `rating-label`, `view`, `intake-intro`, `footer`, `disabled`, `quick-replies`, `messages` |
 | `sil-code-block` | `SilCodeBlock` | `filename`, `language`, `code`, `line-numbers`, `wrap`, `hide-copy`, `max-height` |
 | `sil-collapsible` | `SilCollapsible` | `heading`, `open`, `disabled` |
 | `sil-combobox` | `SilCombobox` | `name`, `label`, `placeholder`, `value`, `helper`, `empty-text`, `options`, `disabled` |
-| `sil-command` | `SilCommand` | `label`, `placeholder`, `empty-text`, `items`, `solid-edges`, `contour` |
+| `sil-command` | `SilCommand` | `label`, `placeholder`, `empty-text`, `items`, `solid-edges` |
 | `sil-command-item` | `SilCommandItem` | `value`, `shortcut`, `disabled` |
 | `sil-conversation` | `SilConversation` | `session-title`, `session-subtitle`, `show-header`, `show-reset`, `reset-label`, `busy`, `empty-title`, `empty-description`, `suggestions`, `auto-scroll`, `scroll-button-label` |
-| `sil-drawer` | `SilDrawer` | `open`, `placement`, `heading`, `description`, `persistent`, `solid-edges`, `contour` |
-| `sil-select` | `SilSelect` | `size`, `variant`, `placeholder`, `value`, `disabled`, `required`, `name`, `error`, `speed`, `fill-direction`, `stamp` |
+| `sil-drawer` | `SilDrawer` | `open`, `placement`, `heading`, `description`, `persistent`, `solid-edges` |
+| `sil-select` | `SilSelect` | `size`, `variant`, `placeholder`, `value`, `disabled`, `required`, `name`, `error` |
 | `sil-footer` | `SilFooter` | `headline`, `wordmark`, `tagline`, `copyright`, `note`, `top-label` |
 | `sil-header` | `SilHeader` | `brand`, `active`, `context`, `meta`, `items` |
 | `sil-line-chart` | `SilLineChart` | `title`, `subtitle`, `unit`, `period`, `series` |
 | `sil-menu` | `SilMenu` | `mode`, `label`, `heading`, `value`, `open`, `align`, `items`, `disabled`, `aria-label` |
 | `sil-message` | `SilMessage` | `from`, `author`, `timestamp`, `model`, `content`, `markdown`, `streaming`, `show-actions`, `show-avatar`, `editable`, `liked` |
-| `sil-dialog` | `SilDialog` | `open`, `view`, `size`, `placement`, `tone`, `persistent`, `speed`, `label`, `aria-label`, `aria-labelledby`, `aria-describedby` |
+| `sil-dialog` | `SilDialog` | `open`, `view`, `size`, `placement`, `tone`, `persistent`, `label`, `aria-label`, `aria-labelledby`, `aria-describedby` |
 | `sil-dialog-view` | `SilDialogView` | `name`, `active` |
 | `sil-navigation-item` | `SilNavigationItem` | `label`, `value`, `href`, `icon`, `layout`, `active` |
 | `sil-navigation-link` | `SilNavigationLink` | `title`, `description`, `href`, `value`, `icon`, `badge`, `featured`, `active` |
@@ -70,10 +70,10 @@ Generated from the runtime registration map and observed attributes. Includes st
 | `sil-resizable` | `SilResizable` | `value`, `min`, `max`, `label` |
 | `sil-step` | `SilStep` | `label`, `description`, `step-id`, `status`, `disabled`, `error`, `completed` |
 | `sil-step-panel` | `SilStepPanel` | `step-id` |
-| `sil-stepper` | `SilStepper` | `active`, `orientation`, `layout`, `size`, `linear`, `speed`, `label`, `disabled` |
+| `sil-stepper` | `SilStepper` | `active`, `orientation`, `layout`, `size`, `linear`, `label`, `disabled` |
 | `sil-table` | `SilTable` | `caption`, `aria-label`, `searchable`, `sortable`, `selectable`, `paginated`, `page-size`, `page`, `compact`, `striped`, `full-width`, `sticky-header`, `max-height`, `loading`, `filter-column`, `filter-label`, `filter`, `search`, `sort-by`, `sort-dir`, `row-key`, `selected-ids`, `empty-text`, `empty-heading`, `empty-description`, `empty-action`, `columns`, `rows`, `data`, `groups`, `footer` |
 | `sil-tab-panel` | `SilTabPanel` | `value`, `label`, `disabled` |
-| `sil-tabs` | `SilTabs` | `value`, `size`, `orientation`, `speed`, `label`, `aria-label` |
+| `sil-tabs` | `SilTabs` | `value`, `size`, `orientation`, `label`, `aria-label` |
 | `sil-timeline` | `SilTimeline` | `items`, `compact`, `aria-label` |
 | `sil-tool-call` | `SilToolCall` | `name`, `title`, `status`, `variant`, `duration`, `input`, `output`, `error`, `reason`, `open`, `approve-label`, `deny-label` |
 
@@ -311,7 +311,7 @@ CSS parts: `label`, `required-indicator`, `textarea`, `footer`, `helper`, `count
 
 ### sil-theme-switch
 
-Events: `sil-theme-change`.
+Events: `sil-theme-preference-change`, `sil-theme-change`.
 
 Slots: None statically declared.
 

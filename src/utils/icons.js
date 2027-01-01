@@ -38,6 +38,7 @@ const CORE_GLYPHS = Object.freeze({
   'message-circle': '<path d="M13.6 7.7a5.4 5.4 0 0 1-5.5 5.4c-.9 0-1.8-.2-2.6-.6L2.4 13.6l1.1-3A5.4 5.4 0 1 1 13.6 7.7Z"/>',
   'mic': '<rect x="5.8" y="2.2" width="4.4" height="7.6" rx="2.2"/><path d="M3.4 7.6a4.6 4.6 0 0 0 9.2 0M8 12.2v2M5.6 14.2h4.8"/>',
   'minus': '<path d="M3 8h10"/>',
+  'monitor': '<rect x="1.8" y="2.4" width="12.4" height="8.6" rx="1.4"/><path d="M5.5 13.6h5M8 11v2.6"/>',
   'moon': '<path d="M13.2 10.4A5.5 5.5 0 0 1 5.6 2.8a5.5 5.5 0 1 0 7.6 7.6Z"/>',
   'more': '<circle cx="3.8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="12.2" cy="8" r="1" fill="currentColor" stroke="none"/>',
   'paperclip': '<path d="M12.5 7.2 7.2 12.5a3 3 0 0 1-4.2-4.2l5.8-5.8a2 2 0 0 1 2.8 2.8L5.8 11a1 1 0 0 1-1.4-1.4l5.2-5.2"/>',

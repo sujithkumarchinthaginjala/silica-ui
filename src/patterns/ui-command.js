@@ -170,7 +170,7 @@ export class SilCommandItem extends HTMLElementBase {
 
 export class SilCommand extends HTMLElementBase {
   static get observedAttributes() {
-    return ['label', 'placeholder', 'empty-text', 'items', 'solid-edges', 'contour'];
+    return ['label', 'placeholder', 'empty-text', 'items', 'solid-edges'];
   }
 
   constructor() {
@@ -387,10 +387,6 @@ export function defineCommand(tagName = 'sil-command') {
 defineAttributeProperties(SilCommand, {
   "solidEdges": {
     "attribute": "solid-edges",
-    "type": "string"
-  },
-  "contour": {
-    "attribute": "contour",
     "type": "string"
   }
 });

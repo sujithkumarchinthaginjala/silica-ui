@@ -9,7 +9,7 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * Usage (HTML / React / Vue / Angular):
  *   import './ui-tabs.js';
  *
- *   <sil-tabs value="overview" size="md" orientation="horizontal" speed="0.8">
+ *   <sil-tabs value="overview" size="md" orientation="horizontal">
  *     <sil-tab-panel value="overview" label="Overview">
  *       <p>Overview panel content</p>
  *     </sil-tab-panel>
@@ -29,181 +29,23 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  *   - value: active tab value
  *   - size: "sm" | "md" (default) | "lg"
  *   - orientation: "horizontal" (default) | "vertical"
- *   - speed: "0.4" | "0.8" (default) | "1.2" | "slow" | "normal" | "fast" | number
  *
  * Events:
  *   - "change": CustomEvent with `detail: { value, label, index }`
  *
  * Theme & Token Sync:
  *   - Tracks `<html data-theme="dark">` / `<html data-theme="light">` automatically.
- *   - Inherits `--sil-primary`, `--sil-primary-soft`, `--sil-primary-ring`, and
- *     `--sil-motion-speed` from CSS (defaults to Iris Blue & 0.8x speed).
+ *   - Inherits `--sil-primary`, `--sil-primary-soft`, and `--sil-primary-ring` from CSS.
  * ============================================================================
  */
 
 import { controlSizes } from '../tokens/control-sizes.js';
-import { irisLight, irisDark } from '../tokens/iris-palette.js';
 import {
   HTMLElementBase,
   SPATIAL_GLASS_TOKENS,
-  SPATIAL_GLSL_SDF,
-  prefersReducedMotion,
   getSpatialGlassEngine,
-  upgradeProperty,
-  vec2
+  upgradeProperty
 } from '../utils/spatial-glass.js';
-
-// ============================================================================
-// 1. Component-Level Optical Glass & Directional Refraction Sweep Effects
-//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
-// ============================================================================
-
-const FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uIsLens;
-  uniform float uHover;
-  uniform float uOpacity;
-  uniform float uTravel;
-  uniform float uTravelPos;
-  uniform float uIsVert;
-  uniform vec2 uPointer;
-
-  ${SPATIAL_GLSL_SDF}
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-
-    float d = sdRoundedBox(centered, halfSize, uRadius);
-    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (alphaMask <= 0.001) discard;
-
-    // Multi-layered optical glass bevel & studio gloss coat
-    float edgeRim = smoothstep(-2.3, -0.25, d);
-    float innerBevel = smoothstep(-8.5, -0.8, d);
-    float topMask = smoothstep(0.26, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.42, 0.0, vUv.y);
-
-    // Curved upper-half studio gloss reflection
-    float curveY = 0.54 + 0.07 * sin(vUv.x * 3.14159);
-    float glossBand = smoothstep(curveY - 0.04, curveY + 0.18, vUv.y);
-    float glossFadeTop = smoothstep(1.0, 0.72, vUv.y);
-    float glossCoat = glossBand * (0.55 + 0.45 * glossFadeTop) * uHover;
-
-    // Subtle pointer-reactive internal sheen
-    float sheenDist = length((vUv - vec2(uPointer.x, 0.85)) * vec2(1.0, 2.2));
-    float internalSheen = exp(-sheenDist * 2.4) * (uHover);
-
-    // Directional optical refraction sweep during liquid-crystal transit
-    float axisCoord = mix(vUv.x, 1.0 - vUv.y, uIsVert);
-    float slant = mix((vUv.y - 0.5) * 0.16, (vUv.x - 0.5) * 0.16, uIsVert);
-    float scanBand = exp(-pow((axisCoord + slant - uTravelPos) * 5.2, 2.0));
-    float refractionSweep = scanBand * uTravel * uIsLens;
-    float rimBoost = edgeRim * uTravel * uIsLens * 0.32;
-
-    // The gliding lens gets higher specular clarity than the recessed rail
-    float intensity = mix(0.68, 1.12, uIsLens);
-    vec3 col = vec3(1.0);
-    float glassAlpha = 0.0;
-
-    glassAlpha = (
-      edgeRim * (0.28 * topMask + 0.07 * bottomMask) +
-      innerBevel * (0.07 * topMask + 0.04 * bottomMask) +
-      glossCoat * 0.09 +
-      internalSheen * 0.07
-    ) * intensity + refractionSweep * 0.26 + rimBoost * 0.55;
-    col = mix(vec3(0.96, 0.98, 1.0), ${irisDark.glsl}, refractionSweep * 0.45);
-
-    gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.94) * alphaMask * uOpacity);
-  }
-`;
-
-const tabsGlass = {
-  schedule() {
-    getSpatialGlassEngine('surface')?.schedule();
-  },
-
-  scheduleSync() {
-    getSpatialGlassEngine('surface')?.scheduleSync();
-  },
-
-  register(element, { isLens = false } = {}) {
-    const core = getSpatialGlassEngine('surface');
-    if (!core || !element) return null;
-    return core.register(element, {
-      fragmentShader: FRAGMENT_SHADER,
-      defaultRadius: 10,
-      minSize: 2,
-      uniforms: () => ({
-        uResolution: { value: vec2(160, 40) },
-        uIsLens: { value: isLens ? 1.0 : 0.0 },
-        uHover: { value: 0.0 },
-        uTravel: { value: 0.0 },
-        uTravelPos: { value: 0.5 },
-        uIsVert: { value: 0.0 },
-        uPointer: { value: vec2(0.5, 0.72) }
-      })
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uTravel, u.uTravelPos, u.uPointer.value]);
-  },
-
-  pulseRefraction(entry, { dir = 1, isVert = false, duration = 0.45 } = {}) {
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uIsVert.value = isVert ? 1.0 : 0.0;
-    u.uTravelPos.value = dir >= 0 ? 1.15 : -0.15;
-
-    entry.engine.fromTo(
-      entry,
-      u.uTravel,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.34,
-        ease: 'power2.out',
-        onComplete: () => {
-          entry.engine.animate(entry, u.uTravel, {
-            value: 0,
-            duration: duration * 0.66,
-            ease: 'power3.out'
-          });
-        }
-      }
-    );
-  },
-
-  setHover(entry, isHovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: isHovered ? 1.0 : 0.0,
-      duration: 0.35,
-      ease: 'power2.out'
-    });
-  },
-
-  setPointer(entry, normX, normY) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: normX,
-      y: normY,
-      duration: 0.32,
-      ease: 'power2.out'
-    });
-  }
-};
 
 /**
  * Returns the shared SpatialGlassEngine instance used by <sil-tabs>.
@@ -516,7 +358,7 @@ function getTabsTemplate() {
 
 export class SilTabs extends HTMLElementBase {
   static get observedAttributes() {
-    return ['value', 'size', 'orientation', 'speed', 'label', 'aria-label'];
+    return ['value', 'size', 'orientation', 'label', 'aria-label'];
   }
 
   constructor() {
@@ -529,15 +371,11 @@ export class SilTabs extends HTMLElementBase {
     this._panelsWrap = this.shadowRoot.querySelector('.panels-wrap');
     this._slot = this.shadowRoot.querySelector('slot');
 
-    this._engine = null;
-    this._railEntry = null;
-    this._lensEntry = null;
     this._bound = false;
 
     this._items = [];
     this._tabButtons = [];
     this._activeIndex = -1;
-    this._lensTl = null;
     this._resizeObserver = null;
 
     this._onSlotChange = this._onSlotChange.bind(this);
@@ -556,15 +394,11 @@ export class SilTabs extends HTMLElementBase {
   }
 
   connectedCallback() {
-    for (const prop of ['value', 'size', 'orientation', 'speed', 'label']) {
+    for (const prop of ['value', 'size', 'orientation', 'label']) {
       upgradeProperty(this, prop);
     }
-    this._engine = tabsGlass;
-    this._railEntry = tabsGlass.register(this._tablist, { isLens: false });
-    this._lensEntry = tabsGlass.register(this._lens, { isLens: true });
 
     if (!this._bound) {
-      this._bindRailEvents();
       this._slot.addEventListener('slotchange', this._onSlotChange);
       this._bound = true;
     }
@@ -580,17 +414,10 @@ export class SilTabs extends HTMLElementBase {
   }
 
   disconnectedCallback() {
-    if (this._lensTl) this._lensTl.kill();
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;
     }
-    if (this._engine) {
-      this._engine.unregister(this._railEntry);
-      this._engine.unregister(this._lensEntry);
-    }
-    this._railEntry = null;
-    this._lensEntry = null;
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -622,50 +449,6 @@ export class SilTabs extends HTMLElementBase {
 
   _onSlotChange() {
     this._syncItems();
-  }
-
-  _getSpeedMultiplier() {
-    const attr = this.getAttribute('speed');
-    if (attr) {
-      if (attr === 'slow') return 0.4;
-      if (attr === 'normal') return 0.8;
-      if (attr === 'fast') return 1.2;
-      const parsed = parseFloat(attr);
-      if (!Number.isNaN(parsed) && parsed > 0) return parsed;
-    }
-    const cssVal = parseFloat(
-      getComputedStyle(this).getPropertyValue('--sil-motion-speed') ||
-      getComputedStyle(document.documentElement).getPropertyValue('--sil-motion-speed')
-    );
-    return !Number.isNaN(cssVal) && cssVal > 0 ? cssVal : 0.8;
-  }
-
-  _bindRailEvents() {
-    const rail = this._tablist;
-
-    rail.addEventListener('pointerenter', () => {
-      if (!this._engine) return;
-      this._engine.setHover(this._railEntry, true);
-      this._engine.setHover(this._lensEntry, true);
-    });
-
-    rail.addEventListener('pointermove', (e) => {
-      if (!this._engine) return;
-      const rect = rail.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const normX = (e.clientX - rect.left) / rect.width;
-      const normY = 1.0 - (e.clientY - rect.top) / rect.height;
-      this._engine.setPointer(this._railEntry, normX, normY);
-      this._engine.setPointer(this._lensEntry, normX, normY);
-    });
-
-    rail.addEventListener('pointerleave', () => {
-      if (!this._engine) return;
-      this._engine.setHover(this._railEntry, false);
-      this._engine.setHover(this._lensEntry, false);
-      this._engine.setPointer(this._railEntry, 0.5, 0.72);
-      this._engine.setPointer(this._lensEntry, 0.5, 0.72);
-    });
   }
 
   _syncItems() {
@@ -811,8 +594,7 @@ export class SilTabs extends HTMLElementBase {
     // Move the optical liquid-crystal lens
     this._positionLens(index, { animate });
 
-    // Update panels with directional GSAP transition
-    const speed = this._getSpeedMultiplier();
+    // Update panels with directional CSS transition
     const isVert = this.getAttribute('orientation') === 'vertical';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -880,7 +662,6 @@ export class SilTabs extends HTMLElementBase {
     this._lens.style.height = `${targetH}px`;
     this._lens.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
     this._lens.style.opacity = '1';
-    tabsGlass.schedule();
   }
 }
 
@@ -903,10 +684,6 @@ defineAttributeProperties(SilTabs, {
   },
   "orientation": {
     "attribute": "orientation",
-    "type": "string"
-  },
-  "speed": {
-    "attribute": "speed",
     "type": "string"
   }
 });

@@ -9,46 +9,40 @@ import {
   isBrowser,
   ensureThemeTokens,
   SILICA_THEMES,
+  SILICA_THEME_PREFERENCES,
   setTheme,
   getTheme,
   toggleTheme,
-  vec2,
-  vec4,
+  setupTheme,
+  getThemeController,
+  getThemeInitScript,
   HTMLElementBase,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   createSheet,
   applyStyles,
-  parseCssColorToRGB,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS,
-  SPATIAL_VERTEX_SHADER,
-  SPATIAL_GLSL_SDF,
-  SPATIAL_CONTOUR_FRAGMENT_SHADER,
 } from './core-dom.js';
 
 export {
-  vec2,
-  vec4,
   HTMLElementBase,
   isBrowser,
   prefersReducedMotion,
-  getMotionSpeed,
   upgradeProperty,
   ensureThemeTokens,
   SILICA_THEMES,
+  SILICA_THEME_PREFERENCES,
   setTheme,
   getTheme,
   toggleTheme,
+  setupTheme,
+  getThemeController,
+  getThemeInitScript,
   createSheet,
   applyStyles,
-  parseCssColorToRGB,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS,
-  SPATIAL_VERTEX_SHADER,
-  SPATIAL_GLSL_SDF,
-  SPATIAL_CONTOUR_FRAGMENT_SHADER,
 };
 
 // ============================================================================
@@ -85,12 +79,6 @@ export class SpatialGlassEngine {
         attributes: true,
         attributeFilter: ['data-theme']
       });
-      if (document.body) {
-        this.themeObserver.observe(document.body, {
-          attributes: true,
-          attributeFilter: ['data-theme']
-        });
-      }
     }
     this.available = false;
     return false;
@@ -98,9 +86,7 @@ export class SpatialGlassEngine {
 
   _syncTheme() {
     if (!isBrowser) return;
-    const theme =
-      document.documentElement.getAttribute('data-theme') ||
-      document.body?.getAttribute('data-theme');
+    const theme = document.documentElement.getAttribute('data-theme');
     this.isDark = theme === 'dark' || theme === 'nocturne';
   }
 
@@ -109,46 +95,46 @@ export class SpatialGlassEngine {
     return null;
   }
 
-    unregister(entry) {
-      if (entry) {
-        this.entries.delete(entry);
-      }
+  unregister(entry) {
+    if (entry) {
+      this.entries.delete(entry);
     }
+  }
 
-      animate() {
-        return null;
-      }
+  animate() {
+    return null;
+  }
 
-        fromTo() {
-          return null;
-        }
+  fromTo() {
+    return null;
+  }
 
-        invalidateAccent() { }
+  invalidateAccent() { }
 
-        destroy() {
-          if (this.themeObserver) {
-            this.themeObserver.disconnect();
-            this.themeObserver = null;
-          }
-          this.entries.clear();
-          this.available = false;
-        }
+  destroy() {
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    this.entries.clear();
+    this.available = false;
+  }
 
-        _render() { }
-      }
+  _render() { }
+}
 
-      const LAYERS = {
-        surface: { id: 'sil-spatial-glass-surface', layer: 'surface', zIndex: '60' },
-        overlay: { id: 'sil-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
-      };
+const LAYERS = {
+  surface: { id: 'sil-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'sil-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
 
-      const engines = new Map();
+const engines = new Map();
 
-      export function getSpatialGlassEngine(layer = 'surface') {
-        if (!isBrowser) return null;
-        const key = LAYERS[layer] ? layer : 'surface';
-        if (!engines.has(key)) {
-          engines.set(key, new SpatialGlassEngine(LAYERS[key]));
-        }
-        return engines.get(key);
-      }
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}

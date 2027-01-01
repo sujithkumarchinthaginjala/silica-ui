@@ -167,8 +167,8 @@ test('mobile uses a stacked rail cleanly', async ({ page }) => {
 
 test('lens slides smoothly without stretch distortion, preserves plates, and aligns without border offset', async ({ page }) => {
   const flow = page.locator('#playground');
-  await flow.evaluate((el) => { el.speed = 0.4; el.linear = false; el.goTo(0); });
-  await page.waitForTimeout(1300);
+  await flow.evaluate((el) => { el.linear = false; el.goTo(0); });
+  await page.waitForTimeout(400);
 
   const firstPlate = flow.locator('.plate').first();
   const initialBox = await firstPlate.boundingBox();

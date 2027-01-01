@@ -271,10 +271,9 @@
   --sil-control-height-sm: var(--sil-raw-height-sm);
   --sil-control-height-md: var(--sil-raw-height-md);
   --sil-control-height-lg: var(--sil-raw-height-lg);
-  --sil-motion-speed: 0.8;
 }
 
-:root, [data-theme] {
+:root {
 
   color-scheme: var(--sil-_sc-color-scheme, light);
 
@@ -414,7 +413,7 @@
 
 }
 
-html[data-theme="light"], [data-theme="light"] {
+html[data-theme="light"] {
 
   color-scheme: light;
 
@@ -464,7 +463,7 @@ html[data-theme="light"], [data-theme="light"] {
 
 }
 
-html[data-theme="dark"], [data-theme="dark"] {
+html[data-theme="dark"] {
 
   color-scheme: dark;
 
@@ -514,7 +513,7 @@ html[data-theme="dark"], [data-theme="dark"] {
 
 }
 
-html[data-theme="atelier"], [data-theme="atelier"] {
+html[data-theme="atelier"] {
 
   color-scheme: light;
 
@@ -564,7 +563,7 @@ html[data-theme="atelier"], [data-theme="atelier"] {
 
 }
 
-html[data-theme="nocturne"], [data-theme="nocturne"] {
+html[data-theme="nocturne"] {
 
   color-scheme: dark;
 

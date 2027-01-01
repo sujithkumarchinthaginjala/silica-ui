@@ -52,7 +52,7 @@ const bundleSingleDemo = (htmlPath, sourcePaths, defineCalls, { notify = false, 
 
   let html = read(htmlPath)
     .replace('<link rel="stylesheet" href="./board.css">', `<style>${boardCss}</style>`)
-    .replace(/<script type="module">[\s\S]*?<\/script>/, moduleTag(bundled));
+    .replace(/<script\s+type="module">[\s\S]*?<\/script>/, moduleTag(bundled));
 
   void importMap;
   return html;

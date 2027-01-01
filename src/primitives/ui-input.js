@@ -64,7 +64,6 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * Attributes:
  *   - type: "text" | "email" | "password" | "search" | "number" | "tel" | "url" | "date" | "time" | "textarea"
  *   - size: "sm" | "md" (default) | "lg"
- *   - speed: "0.4" | "0.8" (default) | "1.2" | "slow" | "normal" | "fast" | number
  *   - dial-code: enables country dial-code picker when type="tel" (e.g. "+91", "+1")
  *   - restrict: "alpha" | "alpha-space" | "numeric" | "decimal" | "alphanumeric" |
  *               "alphanumeric-underscore" | "no-spaces" | "phone" | custom RegExp pattern
@@ -82,226 +81,21 @@ import { defineAttributeProperties } from '../utils/attribute-properties.js';
  * Theme & Token Sync:
  *   - Automatically tracks `<html data-theme="dark">` / `<html data-theme="light">`.
  *   - Inherits `--sil-primary`, `--sil-primary-soft`, `--sil-primary-ring`, `--sil-danger`,
- *     `--sil-danger-soft`, `--sil-danger-ring`, `--sil-success`, `--sil-warning`, and `--sil-motion-speed`.
+ *     `--sil-danger-soft`, `--sil-danger-ring`, `--sil-success`, and `--sil-warning`.
  * ============================================================================
  */
 
 import { controlSizes } from '../tokens/control-sizes.js';
-import { irisLight, irisDark } from '../tokens/iris-palette.js';
 import {
   HTMLElementBase,
   SPATIAL_GLASS_TOKENS,
   RAISED_CONTOUR_CSS,
-  SPATIAL_GLSL_SDF,
-  prefersReducedMotion,
   getSpatialGlassEngine,
   ensureThemeTokens,
-  upgradeProperty,
-  vec2
+  upgradeProperty
 } from '../utils/spatial-glass.js';
 import { renderIconSvg } from '../utils/icons.js';
 import { REQUIRED_INDICATOR_CSS, syncRequiredIndicator } from '../utils/required-indicator.js';
-
-// ============================================================================
-// 1. Component-Level Optical Glass Effects for <sil-input>
-//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
-// ============================================================================
-
-const FRAGMENT_SHADER = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform float uRadius;
-  uniform float uIsDark;
-  uniform float uHover;
-  uniform float uFocus;
-  uniform float uError;
-  uniform float uOpacity;
-  uniform float uSweep;
-  uniform float uSweepPos;
-  uniform vec2 uPointer;
-
-  ${SPATIAL_GLSL_SDF}
-
-  void main() {
-    if (uOpacity <= 0.005) discard;
-
-    vec2 px = vUv * uResolution;
-    vec2 halfSize = uResolution * 0.5;
-    vec2 centered = px - halfSize;
-
-    float d = sdRoundedBox(centered, halfSize, uRadius);
-    float alphaMask = 1.0 - smoothstep(-0.75, 0.75, d);
-    if (alphaMask <= 0.001) discard;
-
-    // Multi-layered architectural glass bevel & upper studio gloss
-    float edgeRim = smoothstep(-2.2, -0.25, d);
-    float innerBevel = smoothstep(-8.0, -0.8, d);
-    float topMask = smoothstep(0.24, 1.0, vUv.y);
-    float bottomMask = smoothstep(0.45, 0.0, vUv.y);
-
-    float curveY = 0.56 + 0.05 * sin(vUv.x * 3.14159);
-    float glossBand = smoothstep(curveY - 0.04, curveY + 0.18, vUv.y);
-    float glossFadeTop = smoothstep(1.0, 0.74, vUv.y);
-    float glossCoat = glossBand * (0.5 + 0.5 * glossFadeTop) * max(uHover, uFocus);
-
-    // Pointer-reactive sheen
-    float sheenDist = length((vUv - vec2(uPointer.x, 0.85)) * vec2(1.0, 2.4));
-    float internalSheen = exp(-sheenDist * 2.4) * (0.55 * uHover + 0.35 * uFocus);
-
-    // Directional specular refraction sweep on focus or validation pulse
-    float slant = (vUv.y - 0.5) * 0.14;
-    float scanBand = exp(-pow((vUv.x + slant - uSweepPos) * 5.0, 2.0));
-    float refractionSweep = scanBand * uSweep;
-    float rimBoost = edgeRim * (uFocus * 0.24 + uSweep * 0.28);
-
-    if (uIsDark <= 0.5) {
-      vec3 specCol = vec3(1.0);
-      vec3 coolCol = vec3(0.56, 0.64, 0.78);
-      vec3 focusAccent = ${irisLight.glsl};
-      vec3 errAccent = vec3(0.75, 0.14, 0.14);
-      vec3 crystalCol = mix(mix(specCol, coolCol, bottomMask * 0.45), focusAccent, clamp(uFocus * 0.45 + refractionSweep * 0.35, 0.0, 0.75));
-      crystalCol = mix(crystalCol, errAccent, uError * 0.62);
-
-      float lightAlpha =
-        edgeRim * (0.40 * topMask + 0.12 * bottomMask) +
-        innerBevel * (0.12 * topMask + 0.04 * bottomMask) +
-        glossCoat * 0.14 +
-        internalSheen * 0.10 +
-        refractionSweep * 0.18 +
-        rimBoost * 0.42;
-
-      gl_FragColor = vec4(crystalCol, clamp(lightAlpha, 0.0, 0.84) * alphaMask * uOpacity);
-      return;
-    }
-
-    vec3 baseCol = vec3(0.96, 0.98, 1.0);
-    vec3 errCol = vec3(1.0, 0.55, 0.55);
-    vec3 iris = ${irisDark.glsl};
-    vec3 col = mix(mix(baseCol, iris, refractionSweep * 0.35), errCol, uError * 0.55);
-
-    float glassAlpha =
-      edgeRim * (0.26 * topMask + 0.07 * bottomMask) +
-      innerBevel * (0.06 * topMask + 0.03 * bottomMask) +
-      glossCoat * 0.075 +
-      internalSheen * 0.065 +
-      refractionSweep * 0.22 +
-      rimBoost * 0.48;
-
-    gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.90) * alphaMask * uOpacity);
-  }
-`;
-
-const inputGlass = {
-  schedule() {
-    getSpatialGlassEngine('surface')?.schedule();
-  },
-
-  scheduleSync() {
-    getSpatialGlassEngine('surface')?.scheduleSync();
-  },
-
-  register(element) {
-    const core = getSpatialGlassEngine('surface');
-    if (!core || !element) return null;
-    return core.register(element, {
-      fragmentShader: FRAGMENT_SHADER,
-      defaultRadius: 11,
-      minSize: 2,
-      uniforms: () => ({
-        uResolution: { value: vec2(280, 46) },
-        uHover: { value: 0.0 },
-        uFocus: { value: 0.0 },
-        uError: { value: 0.0 },
-        uSweep: { value: 0.0 },
-        uSweepPos: { value: -0.2 },
-        uPointer: { value: vec2(0.5, 0.72) }
-      })
-    });
-  },
-
-  unregister(entry) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    entry.engine.unregister(entry, [u.uHover, u.uFocus, u.uError, u.uSweep, u.uSweepPos, u.uPointer.value]);
-  },
-
-  setHover(entry, isHovered) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uHover, {
-      value: isHovered ? 1.0 : 0.0,
-      duration: 0.28,
-      ease: 'power2.out'
-    });
-  },
-
-  setFocus(entry, isFocused, speed = 0.8) {
-    if (!entry) return;
-    const u = entry.material.uniforms;
-    if (prefersReducedMotion()) {
-      u.uFocus.value = isFocused ? 1.0 : 0.0;
-      entry.engine.schedule();
-      return;
-    }
-    entry.engine.animate(entry, u.uFocus, {
-      value: isFocused ? 1.0 : 0.0,
-      duration: 0.28 / speed,
-      ease: 'power2.out'
-    });
-    if (isFocused) {
-      this.pulseSweep(entry, 0.52 / speed);
-    }
-  },
-
-  setError(entry, isError) {
-    if (!entry) return;
-    if (prefersReducedMotion()) {
-      entry.material.uniforms.uError.value = isError ? 1.0 : 0.0;
-      entry.engine.schedule();
-      return;
-    }
-    entry.engine.animate(entry, entry.material.uniforms.uError, {
-      value: isError ? 1.0 : 0.0,
-      duration: 0.25,
-      ease: 'power2.out'
-    });
-  },
-
-  pulseSweep(entry, duration = 0.5) {
-    if (!entry || prefersReducedMotion()) return;
-    const u = entry.material.uniforms;
-    u.uSweepPos.value = 1.18;
-
-    entry.engine.fromTo(
-      entry,
-      u.uSweep,
-      { value: 0 },
-      {
-        value: 1,
-        duration: duration * 0.32,
-        ease: 'power2.out',
-        onComplete: () => {
-          entry.engine.animate(entry, u.uSweep, {
-            value: 0,
-            duration: duration * 0.68,
-            ease: 'power3.out'
-          });
-        }
-      }
-    );
-  },
-
-  setPointer(entry, normX, normY) {
-    if (!entry || prefersReducedMotion()) return;
-    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
-      x: normX,
-      y: normY,
-      duration: 0.28,
-      ease: 'power2.out'
-    });
-  }
-};
 
 /**
  * Returns the shared SpatialGlassEngine instance used by <sil-input>.
@@ -1296,7 +1090,7 @@ export class SilInput extends HTMLElementBase {
 
   static get observedAttributes() {
     return [
-      'type', 'name', 'label', 'placeholder', 'value', 'helper', 'size', 'speed', 'dial-code',
+      'type', 'name', 'label', 'placeholder', 'value', 'helper', 'size', 'dial-code',
       'required', 'required-indicator', 'disabled', 'readonly', 'clearable', 'rows',
       'minlength', 'maxlength', 'min', 'max', 'step', 'pattern', 'restrict',
       'allowed-domains', 'blocked-domains',
@@ -1343,9 +1137,7 @@ export class SilInput extends HTMLElementBase {
     this._helperEl = this.shadowRoot.querySelector('.helper-text');
     this._errorEl = this.shadowRoot.querySelector('.error-text');
 
-    this._engine = null;
     this._control = null;
-    this._glassEntry = null;
     this._bound = false;
     this._touched = false;
     this._isPasswordVisible = false;
@@ -1469,7 +1261,6 @@ export class SilInput extends HTMLElementBase {
     this._lastErrorKey = null;
     this._lastErrorMessage = '';
     this._shell.classList.remove('is-error');
-    if (this._engine) this._engine.setError(this._glassEntry, false);
     this._errorEl.textContent = '';
     this._errorEl.classList.remove('is-visible');
     this._helperEl.classList.remove('is-hidden');
@@ -1493,7 +1284,6 @@ export class SilInput extends HTMLElementBase {
 
   connectedCallback() {
     ensureThemeTokens(this.ownerDocument);
-    this._engine = inputGlass;
     upgradeProperty(this, 'type');
     upgradeProperty(this, 'value');
     if (!this._control) {
@@ -1501,7 +1291,7 @@ export class SilInput extends HTMLElementBase {
       this._mountControl();
     }
     for (const prop of [
-      'name', 'label', 'placeholder', 'helper', 'size', 'speed',
+      'name', 'label', 'placeholder', 'helper', 'size',
       'required', 'requiredIndicator', 'disabled', 'readonly', 'clearable', 'rows',
       'minlength', 'maxlength', 'min', 'max', 'step', 'pattern', 'restrict',
       'allowedDomains', 'blockedDomains',
@@ -1513,7 +1303,6 @@ export class SilInput extends HTMLElementBase {
     ]) {
       upgradeProperty(this, prop);
     }
-    this._glassEntry = inputGlass.register(this._shell);
 
     if (!this._bound) {
       this._bindShellEvents();
@@ -1532,10 +1321,6 @@ export class SilInput extends HTMLElementBase {
 
   disconnectedCallback() {
     this.closePopover();
-    if (this._engine) {
-      this._engine.unregister(this._glassEntry);
-    }
-    this._glassEntry = null;
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -1564,22 +1349,6 @@ export class SilInput extends HTMLElementBase {
     this._dialIso = DIAL_CODES.find(item => item.code === this._dialCode)?.iso || 'GL';
     this._dialCodeEl.textContent = this._dialCode;
     this._dialIsoEl.textContent = this._dialIso;
-  }
-
-  _getSpeedMultiplier() {
-    const attr = this.getAttribute('speed');
-    if (attr) {
-      if (attr === 'slow') return 0.4;
-      if (attr === 'normal') return 0.8;
-      if (attr === 'fast') return 1.2;
-      const parsed = parseFloat(attr);
-      if (!Number.isNaN(parsed) && parsed > 0) return parsed;
-    }
-    const cssVal = parseFloat(
-      getComputedStyle(this).getPropertyValue('--sil-motion-speed') ||
-      getComputedStyle(document.documentElement).getPropertyValue('--sil-motion-speed')
-    );
-    return !Number.isNaN(cssVal) && cssVal > 0 ? cssVal : 0.8;
   }
 
   _formatDateDisplay(isoStr) {
@@ -1654,26 +1423,6 @@ export class SilInput extends HTMLElementBase {
   }
 
   _bindShellEvents() {
-    this._shell.addEventListener('pointerenter', () => {
-      if (this.hasAttribute('disabled') || !this._engine) return;
-      this._engine.setHover(this._glassEntry, true);
-    });
-
-    this._shell.addEventListener('pointermove', (e) => {
-      if (this.hasAttribute('disabled') || !this._engine) return;
-      const rect = this._shell.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const normX = (e.clientX - rect.left) / rect.width;
-      const normY = 1.0 - (e.clientY - rect.top) / rect.height;
-      this._engine.setPointer(this._glassEntry, normX, normY);
-    });
-
-    this._shell.addEventListener('pointerleave', () => {
-      if (!this._engine) return;
-      this._engine.setHover(this._glassEntry, false);
-      this._engine.setPointer(this._glassEntry, 0.5, 0.72);
-    });
-
     this._dialTrigger.addEventListener('click', (e) => {
       e.stopPropagation();
       if (this.hasAttribute('disabled') || this.hasAttribute('readonly')) return;
@@ -1736,9 +1485,6 @@ export class SilInput extends HTMLElementBase {
     this._popoverMode = mode;
     this.classList.add('has-popover-open');
     this._shell.classList.add('is-focused');
-    if (this._engine) {
-      this._engine.setFocus(this._glassEntry, true, this._getSpeedMultiplier());
-    }
 
     if (mode === 'dial') {
       this._dialTrigger.setAttribute('aria-expanded', 'true');
@@ -1749,7 +1495,6 @@ export class SilInput extends HTMLElementBase {
       this._renderTimePopover();
     }
 
-    const speed = this._getSpeedMultiplier();
     this._popover.style.display = 'block';
     this._popover.style.transition = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'none'
@@ -1766,9 +1511,6 @@ export class SilInput extends HTMLElementBase {
     this._popoverMode = null;
     this._dialTrigger.setAttribute('aria-expanded', 'false');
     this._shell.classList.remove('is-focused');
-    if (this._engine) {
-      this._engine.setFocus(this._glassEntry, false, this._getSpeedMultiplier());
-    }
 
     document.removeEventListener('pointerdown', this._onDocPointerDown);
     document.removeEventListener('keydown', this._onDocKeyDown);
@@ -2119,9 +1861,7 @@ export class SilInput extends HTMLElementBase {
   }
 
   _handleFocus() {
-    const speed = this._getSpeedMultiplier();
     this._shell.classList.add('is-focused');
-    if (this._engine) this._engine.setFocus(this._glassEntry, true, speed);
 
     this._focusBeam.style.transition = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'none'
@@ -2131,9 +1871,7 @@ export class SilInput extends HTMLElementBase {
   }
 
   _handleBlur() {
-    const speed = this._getSpeedMultiplier();
     this._shell.classList.remove('is-focused');
-    if (this._engine) this._engine.setFocus(this._glassEntry, false, speed);
 
     this._focusBeam.style.opacity = '0';
     this._focusBeam.style.transform = 'scaleX(0.2)';
@@ -2404,7 +2142,6 @@ export class SilInput extends HTMLElementBase {
     this._lastErrorKey = null;
     this._lastErrorMessage = '';
     this._shell.classList.remove('is-error');
-    if (this._engine) this._engine.setError(this._glassEntry, false);
     this._errorEl.textContent = '';
     this._errorEl.classList.remove('is-visible');
     this._helperEl.classList.remove('is-hidden');
@@ -2424,11 +2161,9 @@ export class SilInput extends HTMLElementBase {
   }
 
   _renderError(message, { animate = true } = {}) {
-    const speed = this._getSpeedMultiplier();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this._shell.classList.add('is-error');
-    if (this._engine) this._engine.setError(this._glassEntry, true);
     this._updateStatusIcon('error');
 
     this._errorEl.textContent = message;
@@ -2521,10 +2256,6 @@ defineAttributeProperties(SilInput, {
   },
   "size": {
     "attribute": "size",
-    "type": "string"
-  },
-  "speed": {
-    "attribute": "speed",
     "type": "string"
   },
   "required": {
