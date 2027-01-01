@@ -181,7 +181,8 @@ test('lens slides smoothly without stretch distortion, preserves plates, and ali
     const before = stepper.shadowRoot.querySelector('.plate');
     const startLeft = stepper.shadowRoot.querySelectorAll('.plate')[0].getBoundingClientRect().left;
     stepper.goTo(2);
-    await new Promise((r) => setTimeout(r, 120));
+    // Sample while the 180ms cubic-bezier(0.16, 1, 0.3, 1) slide is mid-flight.
+    await new Promise((r) => setTimeout(r, 30));
     const after = stepper.shadowRoot.querySelector('.plate');
     const lens = stepper.shadowRoot.querySelector('.lens').getBoundingClientRect();
     const target = stepper.shadowRoot.querySelectorAll('.plate')[2].getBoundingClientRect();
