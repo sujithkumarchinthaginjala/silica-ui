@@ -4,8 +4,14 @@ import { FormControl } from '@angular/forms';
 import { SilOtp, SilDialog } from 'silica-ui/react';
 import { SilOtp as VueOtp } from 'silica-ui/vue';
 import { SilOtpValueAccessor, SILICA_UI_DIRECTIVES } from 'silica-ui/angular';
-import { SilOtp as OtpElement } from 'silica-ui';
+import { SilOtp as OtpElement, setupTheme, getThemeController, getThemeInitScript, type ThemePreference, type ThemeController } from 'silica-ui';
 import 'silica-ui/register/dialog';
+
+const pref: ThemePreference = 'system';
+const themeController: ThemeController = setupTheme({ default: pref, storageKey: 'consumer:theme' });
+const activeController: ThemeController | null = getThemeController();
+const earlyScript: string = getThemeInitScript({ default: 'system', storageKey: 'consumer:theme' });
+void [themeController, activeController, earlyScript];
 
 const otp = document.createElement('sil-otp');
 otp.label = 'Verification';

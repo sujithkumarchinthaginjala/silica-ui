@@ -15,12 +15,17 @@ import {
   applyStyles,
   SPATIAL_GLASS_TOKENS,
   SILICA_THEMES,
+  SILICA_THEME_PREFERENCES,
   getTheme,
-  setTheme
+  setTheme,
+  getThemeController,
+  getSystemPrefersDark,
+  resolveThemePreference
 } from '../utils/core-dom.js';
 import { renderIconSvg } from '../utils/icons.js';
 
 const THEME_META = Object.freeze({
+  system: { label: 'System', short: 'System', icon: 'monitor', tone: 'system' },
   light: { label: 'Chalk', short: 'Light', icon: 'sun', tone: 'light' },
   atelier: { label: 'Atelier', short: 'Atelier', icon: 'sun', tone: 'light' },
   dark: { label: 'Graphite', short: 'Dark', icon: 'moon', tone: 'dark' },
@@ -159,6 +164,24 @@ const THEME_SWITCH_CSS = /* css */ `
       transition: none;
     }
   }
+
+  @media (forced-colors: active) {
+    .switch-track {
+      border-color: CanvasText;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: Highlight;
+      color: HighlightText;
+      outline: 2px solid Highlight;
+      outline-offset: -1px;
+    }
+
+    .switch-btn:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
 `;
 
 const themeSwitchSheet = createSheet(THEME_SWITCH_CSS);
@@ -174,6 +197,7 @@ export class SilThemeSwitch extends HTMLElementBase {
       'mode',
       'pair',
       'themes',
+      'include-system',
       'size',
       'icon-only',
       'no-sync',
@@ -194,11 +218,13 @@ export class SilThemeSwitch extends HTMLElementBase {
     this._trackEl = this.shadowRoot.querySelector('.switch-track');
     this._themesProp = null;
     this._observer = null;
+    this._subscribedController = null;
+    this._unsubscribeController = null;
   }
 
   connectedCallback() {
     if (!isBrowser) return;
-    for (const p of ['value', 'mode', 'pair', 'themes', 'size', 'iconOnly', 'noSync', 'noApply', 'disabled']) {
+    for (const p of ['value', 'mode', 'pair', 'themes', 'includeSystem', 'size', 'iconOnly', 'noSync', 'noApply', 'disabled']) {
       upgradeProperty(this, p);
     }
     this._setupObserver();
@@ -206,10 +232,7 @@ export class SilThemeSwitch extends HTMLElementBase {
   }
 
   disconnectedCallback() {
-    if (this._observer) {
-      this._observer.disconnect();
-      this._observer = null;
-    }
+    this._teardownSync();
   }
 
   attributeChangedCallback(name) {
@@ -218,24 +241,78 @@ export class SilThemeSwitch extends HTMLElementBase {
     this._render();
   }
 
-  _setupObserver() {
+  _teardownSync() {
+    if (this._unsubscribeController) {
+      this._unsubscribeController();
+      this._unsubscribeController = null;
+    }
+    this._subscribedController = null;
     if (this._observer) {
       this._observer.disconnect();
       this._observer = null;
     }
-    if (this.noSync || typeof MutationObserver === 'undefined' || !document?.documentElement) return;
-    this._observer = new MutationObserver(() => {
-      if (!this.hasAttribute('value')) this._render();
-    });
-    this._observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme']
-    });
+  }
+
+  _attachController() {
+    if (this.noSync) return;
+    const doc = this.ownerDocument || document;
+    const controller = getThemeController(doc);
+    if (controller === this._subscribedController) return;
+    if (this._unsubscribeController) {
+      this._unsubscribeController();
+      this._unsubscribeController = null;
+    }
+    this._subscribedController = controller;
+    if (controller) {
+      this._unsubscribeController = controller.subscribe(() => {
+        if (!this.hasAttribute('value')) this._render();
+      });
+    }
+  }
+
+  _setupObserver() {
+    this._teardownSync();
+    const doc = this.ownerDocument || document;
+    if (this.noSync || !doc?.documentElement) return;
+    this._attachController();
+    if (typeof MutationObserver !== 'undefined') {
+      this._observer = new MutationObserver(() => {
+        this._attachController();
+        if (!this.hasAttribute('value')) {
+          const pref = this._activePreference();
+          const theme = this._activeTheme();
+          if (pref !== this._lastRenderedPref || theme !== this._lastRenderedTheme) {
+            this._render();
+          }
+        }
+      });
+      this._observer.observe(doc.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+    }
+  }
+
+  _activePreference() {
+    const explicit = this.getAttribute('value');
+    if (explicit && SILICA_THEME_PREFERENCES.includes(explicit)) return explicit;
+    if (!this.noSync) {
+      const controller = getThemeController(this.ownerDocument || document);
+      if (controller) return controller.getPreference();
+    }
+    return getTheme();
   }
 
   _activeTheme() {
     const explicit = this.getAttribute('value');
     if (explicit && SILICA_THEMES.includes(explicit)) return explicit;
+    if (explicit === 'system') {
+      return resolveThemePreference('system', getSystemPrefersDark(this.ownerDocument || document));
+    }
+    if (!this.noSync) {
+      const controller = getThemeController(this.ownerDocument || document);
+      if (controller) return controller.getTheme();
+    }
     return getTheme();
   }
 
@@ -243,24 +320,35 @@ export class SilThemeSwitch extends HTMLElementBase {
     const custom = Array.isArray(this._themesProp)
       ? this._themesProp
       : (this.getAttribute('themes') || '').split(',').map((s) => s.trim()).filter(Boolean);
-    const validCustom = custom.filter((t) => SILICA_THEMES.includes(t));
+    const validCustom = custom.filter((t) => SILICA_THEME_PREFERENCES.includes(t));
     if (validCustom.length) {
       return validCustom.map((id) => ({
         id,
-        label: THEME_META[id]?.label || id,
+        label: id === 'system' ? 'System' : (THEME_META[id]?.label || id),
         icon: THEME_META[id]?.icon || 'sun',
-        swatch: validCustom.length > 2 ? id : ''
+        swatch: id !== 'system' && validCustom.filter((x) => x !== 'system').length > 2 ? id : ''
       }));
     }
 
     const mode = this.mode;
+    if (mode === 'system') {
+      return [
+        { id: 'system', label: 'System', icon: 'monitor', swatch: '' },
+        { id: 'light', label: 'Light', icon: 'sun', swatch: '' },
+        { id: 'dark', label: 'Dark', icon: 'moon', swatch: '' }
+      ];
+    }
     if (mode === 'all') {
-      return ['light', 'atelier', 'dark', 'nocturne'].map((id) => ({
+      const palettes = ['light', 'atelier', 'dark', 'nocturne'].map((id) => ({
         id,
         label: THEME_META[id].label,
         icon: '',
         swatch: id
       }));
+      if (this.includeSystem) {
+        return [{ id: 'system', label: 'System', icon: 'monitor', swatch: '' }, ...palettes];
+      }
+      return palettes;
     }
     if (mode === 'pair') {
       const pairIds = this.pair === 'warm' ? ['atelier', 'nocturne'] : ['light', 'dark'];
@@ -282,29 +370,68 @@ export class SilThemeSwitch extends HTMLElementBase {
     ];
   }
 
-  _select(nextTheme) {
-    if (this.disabled || !SILICA_THEMES.includes(nextTheme)) return;
-    const prev = this._activeTheme();
+  _select(nextPref) {
+    if (this.disabled || !SILICA_THEME_PREFERENCES.includes(nextPref)) return;
+    const doc = this.ownerDocument || document;
+    const prevPref = this._activePreference();
+    const prevTheme = this._activeTheme();
+    let nextTheme;
+
     if (!this.noApply) {
-      setTheme(nextTheme);
+      const controller = getThemeController(doc);
+      if (controller) {
+        this._attachController();
+        nextTheme = controller.set(nextPref);
+      } else {
+        nextTheme = setTheme(nextPref);
+      }
+    } else {
+      nextTheme = resolveThemePreference(nextPref, getSystemPrefersDark(doc));
     }
+
     if (this.hasAttribute('value')) {
-      this.setAttribute('value', nextTheme);
+      this.setAttribute('value', nextPref);
     }
     this._render();
-    if (nextTheme !== prev) {
+
+    if (nextPref !== prevPref) {
+      this.dispatchEvent(new CustomEvent('sil-theme-preference-change', {
+        bubbles: true,
+        composed: true,
+        detail: {
+          preference: nextPref,
+          previousPreference: prevPref,
+          theme: nextTheme,
+          previousTheme: prevTheme,
+          tone: themeTone(nextTheme)
+        }
+      }));
+    }
+    if (nextTheme !== prevTheme) {
       this.dispatchEvent(new CustomEvent('sil-theme-change', {
         bubbles: true,
         composed: true,
-        detail: { theme: nextTheme, previousTheme: prev, tone: themeTone(nextTheme) }
+        detail: {
+          theme: nextTheme,
+          previousTheme: prevTheme,
+          tone: themeTone(nextTheme),
+          preference: nextPref,
+          previousPreference: prevPref
+        }
       }));
     }
   }
 
   _render() {
     if (!this._trackEl) return;
+    this._attachController();
+    const activePref = this._activePreference();
     const active = this._activeTheme();
+    this._lastRenderedPref = activePref;
+    this._lastRenderedTheme = active;
+    const focusedOption = this.shadowRoot?.activeElement?.getAttribute?.('data-theme-option') || null;
     const options = this._resolveOptions(active);
+    const hasSystemOption = options.some((opt) => opt.id === 'system');
     const iconOnly = this.iconOnly;
     const isDisabled = this.disabled;
 
@@ -313,7 +440,9 @@ export class SilThemeSwitch extends HTMLElementBase {
 
     const buttons = [];
     options.forEach((opt, idx) => {
-      const isSelected = opt.id === active || (this.mode === 'polarity' && themeTone(opt.id) === themeTone(active) && !this.hasAttribute('themes'));
+      const isSelected = hasSystemOption
+        ? opt.id === activePref
+        : (opt.id === active || (this.mode === 'polarity' && themeTone(opt.id) === themeTone(active) && !this.hasAttribute('themes')));
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = iconOnly ? 'switch-btn icon-only' : 'switch-btn';
@@ -349,9 +478,12 @@ export class SilThemeSwitch extends HTMLElementBase {
 
       btn.addEventListener('click', () => this._select(opt.id));
       btn.addEventListener('keydown', (e) => {
+        const rtl = getComputedStyle(this).direction === 'rtl';
         let nextIdx = -1;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % buttons.length;
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + buttons.length) % buttons.length;
+        if (e.key === 'ArrowRight') nextIdx = (idx + (rtl ? -1 : 1) + buttons.length) % buttons.length;
+        else if (e.key === 'ArrowDown') nextIdx = (idx + 1) % buttons.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx + (rtl ? 1 : -1) + buttons.length) % buttons.length;
+        else if (e.key === 'ArrowUp') nextIdx = (idx - 1 + buttons.length) % buttons.length;
         else if (e.key === 'Home') nextIdx = 0;
         else if (e.key === 'End') nextIdx = buttons.length - 1;
         if (nextIdx >= 0) {
@@ -371,9 +503,20 @@ export class SilThemeSwitch extends HTMLElementBase {
     if (buttons.length && !buttons.some((b) => b.tabIndex === 0)) {
       buttons[0].tabIndex = 0;
     }
+
+    if (focusedOption) {
+      const restored = this._trackEl.querySelector(`[data-theme-option="${focusedOption}"]`);
+      if (restored && !restored.disabled) restored.focus();
+    }
   }
 
-  get value() { return this._activeTheme(); }
+  get preference() { return this._activePreference(); }
+
+  get value() {
+    const explicit = this.getAttribute('value');
+    if (explicit && SILICA_THEME_PREFERENCES.includes(explicit)) return explicit;
+    return this.mode === 'system' || this.includeSystem ? this._activePreference() : this._activeTheme();
+  }
   set value(val) {
     if (val == null || val === '') this.removeAttribute('value');
     else this.setAttribute('value', String(val));
@@ -381,12 +524,15 @@ export class SilThemeSwitch extends HTMLElementBase {
 
   get mode() {
     const m = this.getAttribute('mode');
-    return m === 'all' || m === 'pair' ? m : 'polarity';
+    return m === 'all' || m === 'pair' || m === 'system' ? m : 'polarity';
   }
   set mode(val) {
-    if (val === 'all' || val === 'pair') this.setAttribute('mode', val);
+    if (val === 'all' || val === 'pair' || val === 'system') this.setAttribute('mode', val);
     else this.removeAttribute('mode');
   }
+
+  get includeSystem() { return this.hasAttribute('include-system'); }
+  set includeSystem(val) { val ? this.setAttribute('include-system', '') : this.removeAttribute('include-system'); }
 
   get pair() { return this.getAttribute('pair') === 'warm' ? 'warm' : 'cool'; }
   set pair(val) {
@@ -401,7 +547,7 @@ export class SilThemeSwitch extends HTMLElementBase {
   }
   set themes(val) {
     if (Array.isArray(val)) {
-      this._themesProp = val.filter((t) => SILICA_THEMES.includes(t));
+      this._themesProp = val.filter((t) => SILICA_THEME_PREFERENCES.includes(t));
       this._render();
     } else if (typeof val === 'string' && val.trim()) {
       this._themesProp = null;
@@ -441,6 +587,7 @@ defineAttributeProperties(SilThemeSwitch, {
   "value": { "attribute": "value", "type": "string" },
   "mode": { "attribute": "mode", "type": "string" },
   "pair": { "attribute": "pair", "type": "string" },
+  "includeSystem": { "attribute": "include-system", "type": "boolean" },
   "size": { "attribute": "size", "type": "string" },
   "iconOnly": { "attribute": "icon-only", "type": "boolean" },
   "noSync": { "attribute": "no-sync", "type": "boolean" },

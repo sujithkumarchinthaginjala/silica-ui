@@ -33,7 +33,7 @@ Generated from the runtime registration map and observed attributes. Includes st
 | `sil-snackbar` | `SilSnackbar` | `position`, `variant`, `size`, `message`, `duration`, `open`, `inline` |
 | `sil-tag-input` | `SilTagInput` | `name`, `value`, `label`, `placeholder`, `helper`, `max`, `maxlength`, `allow-duplicates`, `disabled` |
 | `sil-textarea` | `SilTextarea` | `name`, `value`, `label`, `placeholder`, `helper`, `error`, `rows`, `maxlength`, `show-count`, `disabled`, `readonly`, `required`, `required-indicator` |
-| `sil-theme-switch` | `SilThemeSwitch` | `value`, `mode`, `pair`, `themes`, `size`, `icon-only`, `no-sync`, `no-apply`, `disabled`, `aria-label` |
+| `sil-theme-switch` | `SilThemeSwitch` | `value`, `mode`, `pair`, `themes`, `include-system`, `size`, `icon-only`, `no-sync`, `no-apply`, `disabled`, `aria-label` |
 | `sil-toast` | `SilToast` | `variant`, `size`, `title`, `description`, `duration`, `dismissible`, `inline` |
 | `sil-toast-stack` | `SilToastStack` | `position`, `mode` |
 | `sil-switch` | `SilSwitch` | `checked`, `disabled`, `required`, `size`, `shape`, `name`, `value`, `error`, `description`, `aria-label`, `label-position` |
@@ -311,7 +311,7 @@ CSS parts: `label`, `required-indicator`, `textarea`, `footer`, `helper`, `count
 
 ### sil-theme-switch
 
-Events: `sil-theme-change`.
+Events: `sil-theme-preference-change`, `sil-theme-change`.
 
 Slots: None statically declared.
 

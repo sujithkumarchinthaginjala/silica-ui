@@ -1,19 +1,23 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Theme Switch · Silica UI</title>
   <link rel="stylesheet" href="./board.css">
-  <script type="module">import { defineThemeSwitch } from '../src/primitives/ui-theme-switch.js'; defineThemeSwitch();</script>
+  <script
+    type="module">import { defineThemeSwitch } from '../src/primitives/ui-theme-switch.js'; defineThemeSwitch();</script>
 </head>
+
 <body>
   <div id="root" class="silica-board">
     <header class="board-head">
       <div>
         <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · theme switch</span></a>
         <h1>Four atmospheres, one control.</h1>
-        <p>Theme-dynamic segmented switch supporting Light/Dark polarity, cool/warm pairs, all 4 Silica themes, or custom combinations.</p>
+        <p>Theme-dynamic segmented switch supporting Light/Dark polarity, cool/warm pairs, all 4 Silica themes, or
+          custom combinations.</p>
       </div>
       <div class="board-id">SILICA UI / PRIMITIVE<br>SIL-THEME-SWITCH</div>
     </header>
@@ -32,9 +36,10 @@
         <section class="spec">
           <div class="spec-heading"><span class="num">47</span><h3>Theme switch</h3><span class="spec-code">sil-theme-switch</span></div>
           <div style="display:grid;gap:14px;justify-items:start;">
+            <sil-theme-switch mode="system" value="${t === 'dark' ? 'dark' : t === 'light' ? 'light' : 'system'}" no-apply no-sync aria-label="${t} system switch"></sil-theme-switch>
             <sil-theme-switch value="${t}" no-apply no-sync aria-label="${t} polarity switch"></sil-theme-switch>
             <sil-theme-switch mode="pair" pair="warm" value="${t === 'nocturne' ? 'nocturne' : 'atelier'}" no-apply no-sync aria-label="${t} warm pair switch"></sil-theme-switch>
-            <sil-theme-switch mode="all" value="${t}" no-apply no-sync aria-label="${t} all themes switch"></sil-theme-switch>
+            <sil-theme-switch mode="all" include-system value="${t}" no-apply no-sync aria-label="${t} all themes with system switch"></sil-theme-switch>
           </div>
         </section>
       </section>`;
@@ -47,4 +52,5 @@
     }));
   </script>
 </body>
+
 </html>

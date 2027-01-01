@@ -3246,6 +3246,9 @@
               "name": "themes"
             },
             {
+              "name": "include-system"
+            },
+            {
               "name": "size"
             },
             {
@@ -3267,11 +3270,20 @@
           "members": [
             {
               "kind": "field",
+              "name": "preference",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "value"
             },
             {
               "kind": "field",
               "name": "mode"
+            },
+            {
+              "kind": "field",
+              "name": "includeSystem"
             },
             {
               "kind": "field",
@@ -3303,6 +3315,12 @@
             }
           ],
           "events": [
+            {
+              "name": "sil-theme-preference-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
             {
               "name": "sil-theme-change",
               "type": {

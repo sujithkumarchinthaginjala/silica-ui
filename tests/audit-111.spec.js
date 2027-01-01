@@ -821,7 +821,13 @@ test.describe('Support Chat, Real-LLM Prompt Input & Global Theme Helpers', () =
     expect(res.customCount).toBe(2);
     expect(res.themeAfterDarkClick).toBe('dark');
     expect(res.themeAfterArrow).toBe('nocturne');
-    expect(res.event).toEqual({ theme: 'dark', previousTheme: 'light', tone: 'dark' });
+    expect(res.event).toEqual({
+      theme: 'dark',
+      previousTheme: 'light',
+      tone: 'dark',
+      preference: 'dark',
+      previousPreference: 'light',
+    });
     expect(res.tfootBL).toBe('4px');
     expect(res.tfootBR).toBe('14px');
     expect(res.pgVisible).toBe(true);

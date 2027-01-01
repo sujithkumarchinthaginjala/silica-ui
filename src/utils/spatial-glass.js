@@ -9,9 +9,13 @@ import {
   isBrowser,
   ensureThemeTokens,
   SILICA_THEMES,
+  SILICA_THEME_PREFERENCES,
   setTheme,
   getTheme,
   toggleTheme,
+  setupTheme,
+  getThemeController,
+  getThemeInitScript,
   HTMLElementBase,
   prefersReducedMotion,
   upgradeProperty,
@@ -28,9 +32,13 @@ export {
   upgradeProperty,
   ensureThemeTokens,
   SILICA_THEMES,
+  SILICA_THEME_PREFERENCES,
   setTheme,
   getTheme,
   toggleTheme,
+  setupTheme,
+  getThemeController,
+  getThemeInitScript,
   createSheet,
   applyStyles,
   SPATIAL_GLASS_TOKENS,
@@ -71,12 +79,6 @@ export class SpatialGlassEngine {
         attributes: true,
         attributeFilter: ['data-theme']
       });
-      if (document.body) {
-        this.themeObserver.observe(document.body, {
-          attributes: true,
-          attributeFilter: ['data-theme']
-        });
-      }
     }
     this.available = false;
     return false;
@@ -84,9 +86,7 @@ export class SpatialGlassEngine {
 
   _syncTheme() {
     if (!isBrowser) return;
-    const theme =
-      document.documentElement.getAttribute('data-theme') ||
-      document.body?.getAttribute('data-theme');
+    const theme = document.documentElement.getAttribute('data-theme');
     this.isDark = theme === 'dark' || theme === 'nocturne';
   }
 

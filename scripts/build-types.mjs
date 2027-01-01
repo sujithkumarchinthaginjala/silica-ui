@@ -11,6 +11,30 @@ mkdirSync(adaptersTypesDir, { recursive: true });
 
 let CORE_DTS = `export type SilicaSize = 'sm' | 'md' | 'lg';
 export type SilicaTheme = 'light' | 'dark' | 'atelier' | 'nocturne';
+export type ThemePreference = 'system' | SilicaTheme;
+export interface SetupThemeOptions {
+  /** Initial preference used when no valid saved preference exists (default: 'system'). */
+  default?: ThemePreference;
+  /** Optional localStorage key for persistence and cross-tab synchronization. Omit for storage-free operation. */
+  storageKey?: string;
+}
+export interface ThemeState {
+  preference: ThemePreference;
+  theme: SilicaTheme;
+}
+export type ThemeListener = (state: ThemeState) => void;
+export interface ThemeController {
+  /** Applies and persists a theme preference, returning the resolved active palette. */
+  set(preference: ThemePreference): SilicaTheme;
+  /** Returns the current preference ('system', 'light', 'dark', 'atelier', or 'nocturne'). */
+  getPreference(): ThemePreference;
+  /** Returns the currently active resolved palette. */
+  getTheme(): SilicaTheme;
+  /** Subscribes to preference and resolved palette changes. Returns an unsubscribe function. */
+  subscribe(listener: ThemeListener): () => void;
+  /** Removes listeners and releases the active controller for the document. */
+  destroy(): void;
+}
 
 export declare const HTMLElementBase: typeof HTMLElement;
 export declare const isBrowser: boolean;
@@ -25,9 +49,13 @@ export declare const DIAL_CODES: ReadonlyArray<{ code: string; dial: string; lab
 export declare function prefersReducedMotion(hostEl?: HTMLElement | null): boolean;
 export declare function upgradeProperty(el: object, prop: string): void;
 export declare const SILICA_THEMES: readonly ['light', 'dark', 'atelier', 'nocturne'];
-export declare function setTheme(theme: SilicaTheme | 'system', target?: HTMLElement | Document | null): SilicaTheme;
-export declare function getTheme(target?: HTMLElement | Document | null): SilicaTheme;
-export declare function toggleTheme(target?: HTMLElement | Document | null): SilicaTheme;
+export declare const SILICA_THEME_PREFERENCES: readonly ['system', 'light', 'dark', 'atelier', 'nocturne'];
+export declare function setupTheme(options?: SetupThemeOptions): ThemeController;
+export declare function getThemeController(doc?: Document | null): ThemeController | null;
+export declare function getThemeInitScript(options?: SetupThemeOptions): string;
+export declare function setTheme(theme: ThemePreference): SilicaTheme;
+export declare function getTheme(): SilicaTheme;
+export declare function toggleTheme(): SilicaTheme;
 export declare function createSheet(cssText: string): { cssText: string; documents: WeakMap<Document, CSSStyleSheet> };
 export declare function applyStyles(root: ShadowRoot, descriptor: { cssText: string; documents: WeakMap<Document, CSSStyleSheet> }, cssText?: string): void;
 
@@ -153,7 +181,8 @@ export interface SilButtonClickDetail { variant: string; size: string }
 export interface SilActivitySelectDetail { day: number; count: number; month: string }
 export interface SilBreadcrumbChangeDetail { value: string; label: string; index: number }
 export interface SilPageChangeDetail { page: number; previousPage: number; totalPages: number }
-export interface SilThemeChangeDetail { theme: 'light' | 'dark' | 'atelier' | 'nocturne'; previousTheme: 'light' | 'dark' | 'atelier' | 'nocturne'; tone: 'light' | 'dark' }
+export interface SilThemeChangeDetail { theme: SilicaTheme; previousTheme: SilicaTheme; tone: 'light' | 'dark'; preference?: ThemePreference; previousPreference?: ThemePreference }
+export interface SilThemePreferenceChangeDetail { preference: ThemePreference; previousPreference: ThemePreference; theme: SilicaTheme; previousTheme: SilicaTheme; tone: 'light' | 'dark' }
 export interface SilMenuItem { id?: string; value?: string; label?: string; icon?: string; shortcut?: string; badge?: string; disabled?: boolean; danger?: boolean; checked?: boolean; expanded?: boolean; type?: 'item' | 'separator' | 'label' | 'checkbox'; children?: SilMenuItem[] }
 export interface SilMenuSelectDetail { value: string; label: string; path: string[]; checked?: boolean; item: SilMenuItem }
 export interface SilMenuToggleDetail { value: string; expanded: boolean; path: string[] }
@@ -222,6 +251,7 @@ export interface SilicaElementEventMap {
   'sil-otp-input': CustomEvent<SilOtpInputDetail>;
   'sil-page-change': CustomEvent<SilPageChangeDetail>;
   'sil-theme-change': CustomEvent<SilThemeChangeDetail>;
+  'sil-theme-preference-change': CustomEvent<SilThemePreferenceChangeDetail>;
   'sil-menu-select': CustomEvent<SilMenuSelectDetail>;
   'sil-menu-toggle': CustomEvent<SilMenuToggleDetail>;
   'sil-menu-open-change': CustomEvent<SilMenuOpenChangeDetail>;
@@ -897,10 +927,12 @@ export declare class SilPagination extends HTMLElement {
 }
 
 export declare class SilThemeSwitch extends HTMLElement {
-  value: 'light' | 'dark' | 'atelier' | 'nocturne';
-  mode: 'polarity' | 'all' | 'pair';
+  readonly preference: ThemePreference;
+  value: ThemePreference;
+  mode: 'polarity' | 'all' | 'pair' | 'system';
   pair: 'cool' | 'warm';
   themes: string[] | string;
+  includeSystem: boolean;
   size: 'sm' | 'md';
   iconOnly: boolean;
   noSync: boolean;
@@ -1530,6 +1562,8 @@ import type {
   SilBreadcrumbChangeDetail,
   SilPageChangeDetail,
   SilThemeChangeDetail,
+  SilThemePreferenceChangeDetail,
+  ThemePreference,
   SilMenuItem,
   SilMenuSelectDetail,
   SilMenuToggleDetail,
@@ -1936,7 +1970,7 @@ export declare const SilBarChart: SilicaComponent<SilBarChartElement, { title?: 
 export declare const SilBreadcrumb: SilicaComponent<SilBreadcrumbElement, { items?: unknown[]; icon?: string; onSilBreadcrumbChange?: (e: CustomEvent<SilBreadcrumbChangeDetail>) => void }>;
 export declare const SilBreadcrumbItem: SilicaComponent<SilBreadcrumbItemElement, { value?: string; href?: string; icon?: string; current?: boolean }>;
 export declare const SilPagination: SilicaComponent<SilPaginationElement, { page?: number; totalPages?: number; siblingCount?: number; size?: 'sm' | 'md'; prevLabel?: string; nextLabel?: string; disabled?: boolean; hideLabels?: boolean; onSilPageChange?: (e: CustomEvent<SilPageChangeDetail>) => void }>;
-export declare const SilThemeSwitch: SilicaComponent<SilThemeSwitchElement, { value?: 'light' | 'dark' | 'atelier' | 'nocturne'; mode?: 'polarity' | 'all' | 'pair'; pair?: 'cool' | 'warm'; themes?: string[] | string; size?: 'sm' | 'md'; iconOnly?: boolean; noSync?: boolean; noApply?: boolean; disabled?: boolean; onSilThemeChange?: (e: CustomEvent<SilThemeChangeDetail>) => void }>;
+export declare const SilThemeSwitch: SilicaComponent<SilThemeSwitchElement, { value?: ThemePreference; mode?: 'polarity' | 'all' | 'pair' | 'system'; pair?: 'cool' | 'warm'; themes?: string[] | string; includeSystem?: boolean; size?: 'sm' | 'md'; iconOnly?: boolean; noSync?: boolean; noApply?: boolean; disabled?: boolean; onSilThemeChange?: (e: CustomEvent<SilThemeChangeDetail>) => void; onSilThemePreferenceChange?: (e: CustomEvent<SilThemePreferenceChangeDetail>) => void }>;
 export declare const SilMenu: SilicaComponent<SilMenuElement, { mode?: 'menu' | 'tree'; label?: string; heading?: string; value?: string; open?: boolean; align?: 'start' | 'end'; items?: SilMenuItem[]; disabled?: boolean; onSilMenuSelect?: (e: CustomEvent<SilMenuSelectDetail>) => void; onSilMenuToggle?: (e: CustomEvent<SilMenuToggleDetail>) => void; onSilMenuOpenChange?: (e: CustomEvent<SilMenuOpenChangeDetail>) => void }>;
 export declare const SilDivider: SilicaComponent<SilDividerElement, { orientation?: 'horizontal' | 'vertical'; label?: string; dashed?: boolean }>;
 export declare const SilCopyButton: SilicaComponent<SilCopyButtonElement, { value?: string; label?: string; copiedLabel?: string; size?: 'sm' | 'md'; iconOnly?: boolean; timeout?: number; disabled?: boolean; onSilCopy?: (e: CustomEvent<SilCopyDetail>) => void }>;
@@ -2043,6 +2077,7 @@ export { Snackbar, Toast, registerAll, registerIcons, setIconResolver };
 const VUE_DTS = `import type { DefineComponent, Plugin } from 'vue';
 import type {
   SilicaSize,
+  ThemePreference,
   SilSelectChangeDetail,
   Snackbar,
   Toast,
@@ -2172,7 +2207,7 @@ export declare const SilBarChart: VueElement<Partial<Pick<SilBarChartElement, 't
 export declare const SilBreadcrumb: VueElement<Partial<Pick<SilBreadcrumbElement, 'items' | 'icon'>>>;
 export declare const SilBreadcrumbItem: VueElement<{ value?: string; href?: string; icon?: string; current?: boolean }>;
 export declare const SilPagination: VueElement<{ modelValue?: number } & Partial<Pick<SilPaginationElement, 'page' | 'totalPages' | 'siblingCount' | 'size' | 'prevLabel' | 'nextLabel' | 'disabled' | 'hideLabels'>>>;
-export declare const SilThemeSwitch: VueElement<{ modelValue?: 'light' | 'dark' | 'atelier' | 'nocturne' } & Partial<Pick<SilThemeSwitchElement, 'value' | 'mode' | 'pair' | 'themes' | 'size' | 'iconOnly' | 'noSync' | 'noApply' | 'disabled'>>>;
+export declare const SilThemeSwitch: VueElement<{ modelValue?: ThemePreference } & Partial<Pick<SilThemeSwitchElement, 'value' | 'mode' | 'pair' | 'themes' | 'includeSystem' | 'size' | 'iconOnly' | 'noSync' | 'noApply' | 'disabled'>>>;
 export declare const SilMenu: VueElement<{ modelValue?: string } & Partial<Pick<SilMenuElement, 'mode' | 'label' | 'heading' | 'value' | 'open' | 'align' | 'items' | 'disabled'>>>;
 export declare const SilDivider: VueElement<Partial<Pick<SilDividerElement, 'orientation' | 'label' | 'dashed'>>>;
 export declare const SilCopyButton: VueElement<Partial<Pick<SilCopyButtonElement, 'value' | 'label' | 'copiedLabel' | 'size' | 'iconOnly' | 'timeout' | 'disabled'>>>;
@@ -2526,7 +2561,7 @@ writeDeclarationPair('register', "export * from './core.js';\n");
 mkdirSync(resolve(outTypesDir, 'register'), { recursive: true });
 
 const componentReexports = {
-  'spatial-glass': ['SpatialGlassEngine', 'getSpatialGlassEngine', 'HTMLElementBase', 'isBrowser', 'prefersReducedMotion', 'upgradeProperty', 'SILICA_THEMES', 'setTheme', 'getTheme', 'toggleTheme', 'createSheet', 'applyStyles', 'SPATIAL_GLASS_TOKENS'],
+  'spatial-glass': ['SpatialGlassEngine', 'getSpatialGlassEngine', 'HTMLElementBase', 'isBrowser', 'prefersReducedMotion', 'upgradeProperty', 'SILICA_THEMES', 'SILICA_THEME_PREFERENCES', 'setupTheme', 'getThemeController', 'getThemeInitScript', 'setTheme', 'getTheme', 'toggleTheme', 'createSheet', 'applyStyles', 'SPATIAL_GLASS_TOKENS'],
   icons: ['registerIcons', 'setIconResolver', 'getIconDefinition', 'listRegisteredIcons', 'renderIconSvg'],
   icon: ['SilIcon', 'defineIcon', 'registerIcons', 'setIconResolver'],
   accordion: ['SilAccordion', 'SilAccordionItem', 'defineAccordion', 'SilAccordionChangeDetail'],
@@ -2576,7 +2611,7 @@ const componentReexports = {
   'line-chart': ['SilLineChart', 'defineLineChart', 'SilChartPeriodDetail'],
   otp: ['SilOtp', 'defineOtp', 'SilOtpInputDetail', 'SilOtpCompleteDetail'],
   pagination: ['SilPagination', 'definePagination', 'SilPageChangeDetail'],
-  'theme-switch': ['SilThemeSwitch', 'defineThemeSwitch', 'SilThemeChangeDetail'],
+  'theme-switch': ['SilThemeSwitch', 'defineThemeSwitch', 'SilThemeChangeDetail', 'SilThemePreferenceChangeDetail'],
   menu: ['SilMenu', 'defineMenu', 'SilMenuItem', 'SilMenuSelectDetail', 'SilMenuToggleDetail', 'SilMenuOpenChangeDetail'],
   divider: ['SilDivider', 'defineDivider'],
   'copy-button': ['SilCopyButton', 'defineCopyButton', 'SilCopyDetail'],

@@ -73,6 +73,7 @@ const KEBAB_TO_PROP = {
   'card-id': 'cardId',
   'step-id': 'stepId',
   'dial-code': 'dialCode',
+  'include-system': 'includeSystem',
   'label-position': 'labelPosition',
   'show-strength': 'showStrength',
   'show-count': 'showCount',
@@ -584,8 +585,11 @@ export const SilPagination = /* @__PURE__ */ createReactWrapper('sil-pagination'
 
 export const SilThemeSwitch = /* @__PURE__ */ createReactWrapper('sil-theme-switch', { register: () => { defineThemeSwitch(); },
   displayName: 'SilThemeSwitch',
-  props: ['value', 'mode', 'pair', 'themes', 'size', 'iconOnly', 'noSync', 'noApply', 'disabled'],
-  events: { onSilThemeChange: 'sil-theme-change' },
+  props: ['value', 'mode', 'pair', 'themes', 'includeSystem', 'size', 'iconOnly', 'noSync', 'noApply', 'disabled'],
+  events: {
+    onSilThemeChange: 'sil-theme-change',
+    onSilThemePreferenceChange: 'sil-theme-preference-change',
+  },
 });
 
 export const SilMenu = /* @__PURE__ */ createReactWrapper('sil-menu', { register: () => { defineMenu(); },
